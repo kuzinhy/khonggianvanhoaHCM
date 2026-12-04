@@ -32,6 +32,9 @@ import { EVALUATION_CRITERIA_5, QUY_DINH_144_STANDARDS_5 } from '../hcmCoreDatas
 import { DEFAULT_UNITS } from '../data/hcmContestData';
 import { useApp } from '../AppContext';
 import type { HcmChecklistMap, HcmCulturalEntryDto } from '../hcmSpaceClient';
+import { HcmCriteria52Evaluator } from './HcmCriteria52Evaluator';
+import { HcmSmartQrStationsView } from './HcmSmartQrStationsView';
+import { HcmImpactDashboardView } from './HcmImpactDashboardView';
 
 // 25 Tiêu chí hành vi cụ thể cho bộ công cụ "Tự soi — Tự sửa" (5 tiêu chí x 5 chuẩn mực)
 export interface SelfReflectionCriterion {
@@ -251,7 +254,9 @@ export const HcmEvaluationAndModelsView: React.FC<{
   const { currentUser } = useApp();
 
   // Sub-tab khi ở chế độ EVALUATION
-  const [evalSubTab, setEvalSubTab] = useState<'TU_SOI' | 'QUY_DINH_144' | 'CAM_KET' | 'KHONG_GIAN_HCM'>('TU_SOI');
+  const [evalSubTab, setEvalSubTab] = useState<
+    'TU_SOI' | 'QUY_DINH_144' | 'CAM_KET' | 'KHONG_GIAN_HCM' | 'TIEU_CHI_52' | 'TRAM_QR' | 'TAC_DONG'
+  >('TIEU_CHI_52');
 
   // Đơn vị và QR code cho phần Thẩm định Không gian Văn hóa
   const [selectedUnit, setSelectedUnit] = useState(DEFAULT_UNITS[0].name);
@@ -549,8 +554,50 @@ export const HcmEvaluationAndModelsView: React.FC<{
           </div>
         </div>
 
-        {/* 4 Nút Sub-Tab */}
+        {/* Các Nút Sub-Tab */}
         <div className="flex flex-wrap items-center gap-1.5 bg-slate-100/90 p-1.5 rounded-2xl border border-slate-200 text-xs font-bold w-full xl:w-auto">
+          <button
+            type="button"
+            onClick={() => setEvalSubTab('TIEU_CHI_52')}
+            className={`flex items-center gap-1.5 px-3 py-2 rounded-xl transition-all cursor-pointer ${
+              evalSubTab === 'TIEU_CHI_52'
+                ? 'bg-[#751D2C] text-amber-200 shadow-xs'
+                : 'text-slate-700 hover:text-slate-900 hover:bg-white/60'
+            }`}
+          >
+            <Award className="w-3.5 h-3.5 shrink-0" />
+            <span>Bộ 52 Tiêu chí TP.HCM</span>
+            <span className="px-1.5 py-0.2 rounded-full text-[9.5px] bg-amber-400 text-amber-950 shrink-0 font-black">
+              2026
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setEvalSubTab('TRAM_QR')}
+            className={`flex items-center gap-1.5 px-3 py-2 rounded-xl transition-all cursor-pointer ${
+              evalSubTab === 'TRAM_QR'
+                ? 'bg-[#751D2C] text-amber-200 shadow-xs'
+                : 'text-slate-700 hover:text-slate-900 hover:bg-white/60'
+            }`}
+          >
+            <QrCode className="w-3.5 h-3.5 shrink-0" />
+            <span>Trạm QR 6 Thiết chế</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setEvalSubTab('TAC_DONG')}
+            className={`flex items-center gap-1.5 px-3 py-2 rounded-xl transition-all cursor-pointer ${
+              evalSubTab === 'TAC_DONG'
+                ? 'bg-[#751D2C] text-amber-200 shadow-xs'
+                : 'text-slate-700 hover:text-slate-900 hover:bg-white/60'
+            }`}
+          >
+            <Sparkles className="w-3.5 h-3.5 shrink-0" />
+            <span>Dashboard Tác động</span>
+          </button>
+
           <button
             type="button"
             onClick={() => setEvalSubTab('TU_SOI')}
@@ -607,6 +654,21 @@ export const HcmEvaluationAndModelsView: React.FC<{
           </button>
         </div>
       </div>
+
+      {/* =========================================================================
+          TAB 0A: PHIẾU CHẤM CHUẨN SỞ VH&TT TP.HCM (5 NHÓM - 20 NỘI DUNG - 52 TIÊU CHÍ)
+          ========================================================================= */}
+      {evalSubTab === 'TIEU_CHI_52' && <HcmCriteria52Evaluator />}
+
+      {/* =========================================================================
+          TAB 0B: HỆ THỐNG TRẠM QR ĐIỂM CHẠM 6 LOẠI HÌNH THIẾT CHẾ
+          ========================================================================= */}
+      {evalSubTab === 'TRAM_QR' && <HcmSmartQrStationsView />}
+
+      {/* =========================================================================
+          TAB 0C: DASHBOARD TÁC ĐỘNG & SỨC LAN TỎA PHƯỜNG THỦ DẦU MỘT
+          ========================================================================= */}
+      {evalSubTab === 'TAC_DONG' && <HcmImpactDashboardView />}
 
       {/* =========================================================================
           TAB 1: CÔNG CỤ TỰ SOI — TỰ SỬA (25 TIÊU CHÍ HÀNH VI)

@@ -2,6 +2,7 @@ import { Router } from 'express';
 import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
+import { remoteDataFilePath } from './db/remoteDb';
 
 export interface ContestSubmission {
   id: string;
@@ -104,6 +105,49 @@ export interface SiteNavigationConfig {
   updatedAt: string;
 }
 
+export interface Hcm52EvaluationEntry {
+  id: string;
+  unit: string;
+  evaluatorName: string;
+  evaluatorRole: string;
+  scores: Record<string, number>; // key = criterion id (1..5)
+  evidenceNotes?: Record<string, string>;
+  evidenceImages?: string[];
+  weightedScore: number; // 0..5.0
+  minScore: number;
+  accuracyScore: number;
+  passedExemplary: boolean;
+  rankLabel: string;
+  updatedAt: string;
+}
+
+export interface QrStationScanRecord {
+  stationId: string;
+  scans: number;
+  lastScannedAt: string;
+}
+
+export interface CuratedPhotoSubmission {
+  id: string;
+  code: string;
+  title: string;
+  yearOrPeriod: string;
+  location: string;
+  imageUrl: string;
+  caption: string;
+  historicalSignificance?: string;
+  localConnectionToTDM?: string;
+  citation: string;
+  theme: 'QUE_HUONG_CUU_NUOC' | 'CACH_MANG_KHANG_CHIEN' | 'GAN_DAN_THIEU_NHI' | 'NHA_SAN_DI_CHUC';
+  submittedBy: string;
+  unit: string;
+  status: 'PENDING' | 'APPROVED' | 'REJECTED';
+  verifiedBy?: string;
+  verifiedAt?: string;
+  reviewNote?: string;
+  createdAt: string;
+}
+
 interface CommunityStore {
   contest: ContestSubmission[];
   qd144: Qd144Submission[];
@@ -111,10 +155,13 @@ interface CommunityStore {
   practiceTasks: Directive07PracticeTask[];
   citizenFeedback: CitizenSatisfactionEntry[];
   localReports: LocalReportEntry[];
+  hcm52Evaluations: Hcm52EvaluationEntry[];
+  qrScans: Record<string, QrStationScanRecord>;
+  photoSubmissions: CuratedPhotoSubmission[];
 }
 
-const DATA_FILE = path.resolve('data', 'community-submissions.json');
-const NAV_CONFIG_FILE = path.resolve('data', 'site-navigation.json');
+const DATA_FILE = remoteDataFilePath('community-submissions.json');
+const NAV_CONFIG_FILE = remoteDataFilePath('site-navigation.json');
 const UPLOADS_DIR = path.resolve('public', 'uploads');
 
 const DEFAULT_SITE_NAVIGATION: SiteNavigationConfig = {
@@ -498,6 +545,16 @@ const SEED_DATA: CommunityStore = {
   practiceTasks: SEED_PRACTICE_TASKS,
   citizenFeedback: SEED_SATISFACTION,
   localReports: SEED_LOCAL_REPORTS,
+  hcm52Evaluations: [],
+  qrScans: {
+    MOT_CUA: { stationId: 'MOT_CUA', scans: 42, lastScannedAt: '2026-12-03T08:00:00.000Z' },
+    TRAM_Y_TE: { stationId: 'TRAM_Y_TE', scans: 28, lastScannedAt: '2026-12-03T09:15:00.000Z' },
+    TRUONG_HOC: { stationId: 'TRUONG_HOC', scans: 65, lastScannedAt: '2026-12-03T10:30:00.000Z' },
+    KHU_PHO: { stationId: 'KHU_PHO', scans: 84, lastScannedAt: '2026-12-03T14:20:00.000Z' },
+    TON_GIAO: { stationId: 'TON_GIAO', scans: 31, lastScannedAt: '2026-12-03T15:10:00.000Z' },
+    DOANH_NGHIEP: { stationId: 'DOANH_NGHIEP', scans: 24, lastScannedAt: '2026-12-03T16:00:00.000Z' },
+  },
+  photoSubmissions: [],
 };
 
 function readStore(): CommunityStore {
@@ -516,6 +573,9 @@ function readStore(): CommunityStore {
       practiceTasks: Array.isArray(parsed.practiceTasks) ? parsed.practiceTasks : SEED_PRACTICE_TASKS,
       citizenFeedback: Array.isArray(parsed.citizenFeedback) ? parsed.citizenFeedback : SEED_SATISFACTION,
       localReports: Array.isArray(parsed.localReports) && parsed.localReports.length > 0 ? parsed.localReports : SEED_LOCAL_REPORTS,
+      hcm52Evaluations: Array.isArray(parsed.hcm52Evaluations) ? parsed.hcm52Evaluations : [],
+      qrScans: parsed.qrScans && typeof parsed.qrScans === 'object' ? { ...SEED_DATA.qrScans, ...parsed.qrScans } : { ...SEED_DATA.qrScans },
+      photoSubmissions: Array.isArray(parsed.photoSubmissions) ? parsed.photoSubmissions : [],
     };
   } catch {
     return JSON.parse(JSON.stringify(SEED_DATA));
@@ -1312,6 +1372,147 @@ Trả về đúng 2 mô hình chất lượng nhất, mang tính tham khảo th�
       'attachment; filename="bao-cao-thuc-hanh-chi-thi-07-phuong-thu-dau-mot.csv"'
     );
     res.send(csv);
+  });
+
+  // =========================================================================
+  // ĐỢT 2A: PHIẾU THẨM ĐỊNH 5 NHÓM - 20 NỘI DUNG - 52 TIÊU CHÍ TP.HCM (THANG 5)
+  // =========================================================================
+  router.get('/hcm52-evaluations', (_req, res) => {
+    const store = readStore();
+    res.json({ ok: true, items: store.hcm52Evaluations });
+  });
+
+  router.post('/hcm52-evaluations', (req, res) => {
+    const body = req.body as Partial<Hcm52EvaluationEntry>;
+    const unit = String(body.unit || '').trim();
+    if (!unit) return res.status(400).json({ ok: false, error: 'Thiếu tên đơn vị đánh giá.' });
+
+    const store = readStore();
+    const entry: Hcm52EvaluationEntry = {
+      id: body.id || `eval52-${Date.now()}`,
+      unit,
+      evaluatorName: String(body.evaluatorName || 'Cán bộ tự đánh giá').trim(),
+      evaluatorRole: String(body.evaluatorRole || 'Chi bộ / Cơ quan').trim(),
+      scores: body.scores && typeof body.scores === 'object' ? body.scores : {},
+      evidenceNotes: body.evidenceNotes && typeof body.evidenceNotes === 'object' ? body.evidenceNotes : {},
+      evidenceImages: Array.isArray(body.evidenceImages) ? body.evidenceImages.slice(0, 6) : [],
+      weightedScore: Number(body.weightedScore || 0),
+      minScore: Number(body.minScore || 0),
+      accuracyScore: Number(body.accuracyScore || 0),
+      passedExemplary: Boolean(body.passedExemplary),
+      rankLabel: String(body.rankLabel || 'Chưa đạt chuẩn'),
+      updatedAt: new Date().toISOString(),
+    };
+
+    const idx = store.hcm52Evaluations.findIndex((e) => e.unit === unit);
+    if (idx >= 0) {
+      store.hcm52Evaluations[idx] = entry;
+    } else {
+      store.hcm52Evaluations.unshift(entry);
+    }
+    writeStore(store);
+    res.json({ ok: true, entry });
+  });
+
+  // =========================================================================
+  // ĐỢT 2B: BỘ ĐẾM LƯỢT QUÉT TRẠM QR ĐIỂM CHẠM 6 LOẠI HÌNH THIẾT CHẾ
+  // =========================================================================
+  router.get('/qr-scans', (_req, res) => {
+    const store = readStore();
+    res.json({ ok: true, scans: store.qrScans });
+  });
+
+  router.post('/qr-scans/hit', (req, res) => {
+    const stationId = String(req.body?.stationId || '').trim().toUpperCase();
+    if (!stationId) return res.status(400).json({ ok: false, error: 'Thiếu mã trạm QR.' });
+
+    const store = readStore();
+    const current = store.qrScans[stationId] || { stationId, scans: 0, lastScannedAt: '' };
+    store.qrScans[stationId] = {
+      stationId,
+      scans: current.scans + 1,
+      lastScannedAt: new Date().toISOString(),
+    };
+    writeStore(store);
+    res.json({ ok: true, record: store.qrScans[stationId], scans: store.qrScans });
+  });
+
+  // =========================================================================
+  // ĐỢT 3B: CMS QUẢN TRỊ & THẨM ĐỊNH ẢNH TƯ LIỆU 2 BƯỚC (CHUẨN 5,0/5,0)
+  // =========================================================================
+  router.get('/photos', (req, res) => {
+    const statusFilter = String(req.query.status || '').toUpperCase();
+    const store = readStore();
+    const items = statusFilter
+      ? store.photoSubmissions.filter((p) => p.status === statusFilter)
+      : store.photoSubmissions;
+    res.json({ ok: true, items });
+  });
+
+  router.post('/photos', (req, res) => {
+    const body = req.body as Partial<CuratedPhotoSubmission>;
+    const title = String(body.title || '').trim();
+    const imageUrl = String(body.imageUrl || '').trim();
+    const caption = String(body.caption || '').trim();
+    const citation = String(body.citation || '').trim();
+    if (!title || !imageUrl || !caption || !citation) {
+      return res.status(400).json({ ok: false, error: 'Vui lòng nhập đầy đủ tiêu đề, ảnh, ghi chú và nguồn trích dẫn.' });
+    }
+
+    const store = readStore();
+    const seq = store.photoSubmissions.length + 1;
+    const entry: CuratedPhotoSubmission = {
+      id: `photo-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      code: `TDM-IMG-${String(seq).padStart(3, '0')}`,
+      title,
+      yearOrPeriod: String(body.yearOrPeriod || '2026').trim(),
+      location: String(body.location || 'Phường Thủ Dầu Một, TP.HCM').trim(),
+      imageUrl,
+      caption,
+      historicalSignificance: body.historicalSignificance ? String(body.historicalSignificance).trim() : undefined,
+      localConnectionToTDM: body.localConnectionToTDM ? String(body.localConnectionToTDM).trim() : undefined,
+      citation,
+      theme: (body.theme as CuratedPhotoSubmission['theme']) || 'GAN_DAN_THIEU_NHI',
+      submittedBy: String(body.submittedBy || 'Biên tập viên cơ sở').trim(),
+      unit: String(body.unit || 'Phường Thủ Dầu Một').trim(),
+      status: body.status === 'APPROVED' ? 'APPROVED' : 'PENDING',
+      verifiedBy: body.status === 'APPROVED' ? String(body.verifiedBy || body.submittedBy || 'Quản trị viên') : undefined,
+      verifiedAt: body.status === 'APPROVED' ? new Date().toISOString() : undefined,
+      createdAt: new Date().toISOString(),
+    };
+    store.photoSubmissions.unshift(entry);
+    writeStore(store);
+    res.json({ ok: true, entry });
+  });
+
+  router.patch('/photos/:id/review', (req, res) => {
+    const { id } = req.params;
+    const status = String(req.body?.status || '').toUpperCase();
+    if (!['APPROVED', 'REJECTED', 'PENDING'].includes(status)) {
+      return res.status(400).json({ ok: false, error: 'Trạng thái duyệt không hợp lệ.' });
+    }
+    const store = readStore();
+    const item = store.photoSubmissions.find((p) => p.id === id);
+    if (!item) return res.status(404).json({ ok: false, error: 'Không tìm thấy tư liệu ảnh.' });
+
+    item.status = status as CuratedPhotoSubmission['status'];
+    item.verifiedBy = String(req.body?.verifiedBy || 'Ban Tuyên giáo Đảng ủy Phường').trim();
+    item.verifiedAt = new Date().toISOString();
+    if (req.body?.reviewNote !== undefined) item.reviewNote = String(req.body.reviewNote).trim();
+    writeStore(store);
+    res.json({ ok: true, entry: item });
+  });
+
+  router.delete('/photos/:id', (req, res) => {
+    const { id } = req.params;
+    const store = readStore();
+    const before = store.photoSubmissions.length;
+    store.photoSubmissions = store.photoSubmissions.filter((p) => p.id !== id);
+    if (store.photoSubmissions.length === before) {
+      return res.status(404).json({ ok: false, error: 'Không tìm thấy tư liệu ảnh.' });
+    }
+    writeStore(store);
+    res.json({ ok: true });
   });
 
   return router;

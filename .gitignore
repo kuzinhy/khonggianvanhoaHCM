@@ -44,3 +44,5 @@ scratch/
 nul
 data/*.db-shm
 data/*.db-wal
+
+.env*

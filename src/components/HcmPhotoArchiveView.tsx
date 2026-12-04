@@ -18,10 +18,13 @@ import {
   ZoomIn,
   Calendar,
   BookOpen,
+  ImagePlus,
 } from 'lucide-react';
 import { HCM_MUSEUM_PHOTO_ALBUMS } from '../data/hcmMuseumPhotosData';
 import { EXHIBITION_117_PHOTOS, EXHIBITION_PHASES_9 } from '../data/hcmExhibitionData';
 import { hcmVoiceService } from '../services/hcmVoiceService';
+import { fetchCuratedPhotoSubmissions, type CuratedPhotoSubmissionDto } from '../services/communitySyncService';
+import { HcmPhotoCmsModal } from './HcmPhotoCmsModal';
 
 export type PhotoThemeKey =
   | 'ALL'
@@ -257,13 +260,42 @@ export const HcmPhotoArchiveView: React.FC = () => {
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [speakingId, setSpeakingId] = useState<string | null>(null);
+  const [approvedCommunityPhotos, setApprovedCommunityPhotos] = useState<CuratedPhotoSubmissionDto[]>([]);
+  const [cmsModalOpen, setCmsModalOpen] = useState(false);
+
+  const loadApprovedPhotos = () => {
+    void fetchCuratedPhotoSubmissions('APPROVED').then(setApprovedCommunityPhotos);
+  };
+
+  useEffect(() => {
+    loadApprovedPhotos();
+  }, []);
+
+  const allCuratedPhotos = useMemo<UnifiedPhotoItem[]>(() => {
+    const dynamicItems: UnifiedPhotoItem[] = approvedCommunityPhotos.map((p) => ({
+      id: p.id,
+      code: p.code,
+      title: p.title,
+      yearOrPeriod: p.yearOrPeriod,
+      location: p.location,
+      imageUrl: p.imageUrl,
+      fallbackImageUrl: '/assets/hcm-space/chandungbac.png',
+      caption: p.caption,
+      historicalSignificance: p.historicalSignificance,
+      localConnectionToTDM: p.localConnectionToTDM || `Đã thẩm định nguồn 5,0/5,0 bởi ${p.verifiedBy || 'Ban Tuyên giáo Phường'}`,
+      citation: p.citation,
+      theme: p.theme,
+      themeLabel: THEME_META[p.theme]?.shortLabel || 'Đã thẩm định 5,0/5,0',
+    }));
+    return [...dynamicItems, ...CURATED_PHOTOS_ALL];
+  }, [approvedCommunityPhotos]);
 
   // Tập ảnh hiển thị hiện tại (phục vụ Lightbox Next / Prev)
   const visiblePhotos: UnifiedPhotoItem[] = useMemo(() => {
     const q = normalizeVi(searchQuery);
 
     if (collectionTab === 'CURATED') {
-      return CURATED_PHOTOS_ALL.filter((item) => {
+      return allCuratedPhotos.filter((item) => {
         if (themeFilter !== 'ALL' && item.theme !== themeFilter) return false;
         if (!q) return true;
         const haystack = normalizeVi(
@@ -304,7 +336,7 @@ export const HcmPhotoArchiveView: React.FC = () => {
         themeLabel: `GĐ ${p.phaseId} (${phase?.period || ''})`,
       };
     });
-  }, [collectionTab, themeFilter, phaseFilter, searchQuery]);
+  }, [collectionTab, themeFilter, phaseFilter, searchQuery, allCuratedPhotos]);
 
   const activePhoto = selectedIndex !== null ? visiblePhotos[selectedIndex] || null : null;
 
@@ -362,7 +394,7 @@ export const HcmPhotoArchiveView: React.FC = () => {
     );
   };
 
-  const totalPhotoCount = CURATED_PHOTOS_ALL.length + EXHIBITION_117_PHOTOS.length;
+  const totalPhotoCount = allCuratedPhotos.length + EXHIBITION_117_PHOTOS.length;
 
   return (
     <div className="space-y-6 animate-in fade-in duration-300">
@@ -392,7 +424,7 @@ export const HcmPhotoArchiveView: React.FC = () => {
           {/* 3 Thẻ thống kê nhanh */}
           <div className="grid grid-cols-3 gap-2.5 shrink-0">
             <div className="rounded-2xl border border-[#E5D3B2] bg-white/90 px-3.5 py-3 text-center shadow-2xs">
-              <p className="font-serif text-xl sm:text-2xl font-black text-[#751D2C]">{CURATED_PHOTOS_ALL.length}</p>
+              <p className="font-serif text-xl sm:text-2xl font-black text-[#751D2C]">{allCuratedPhotos.length}</p>
               <p className="text-[10.5px] font-bold text-slate-600 mt-0.5">Ảnh chú thích sâu</p>
             </div>
             <div className="rounded-2xl border border-[#E5D3B2] bg-white/90 px-3.5 py-3 text-center shadow-2xs">
@@ -422,7 +454,7 @@ export const HcmPhotoArchiveView: React.FC = () => {
               }`}
             >
               <Sparkles className="h-3.5 w-3.5" />
-              <span>Tuyển tập tiêu biểu &amp; chú thích chuyên sâu ({CURATED_PHOTOS_ALL.length})</span>
+              <span>Tuyển tập tiêu biểu &amp; chú thích chuyên sâu ({allCuratedPhotos.length})</span>
             </button>
             <button
               type="button"
@@ -441,18 +473,28 @@ export const HcmPhotoArchiveView: React.FC = () => {
             </button>
           </div>
 
-          <div className="relative flex-1 max-w-md">
-            <Search className="h-4 w-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-            <input
-              type="search"
-              value={searchQuery}
-              onChange={(e) => {
-                setSearchQuery(e.target.value);
-                setSelectedIndex(null);
-              }}
-              placeholder="Tìm ảnh theo sự kiện, địa danh, năm (VD: Pác Bó, 1945, thiếu nhi, Di chúc)..."
-              className="w-full rounded-xl border border-[#E5D3B2] bg-white pl-10 pr-4 py-2 text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#751D2C]/30 focus:border-[#751D2C]"
-            />
+          <div className="flex flex-wrap items-center gap-2 flex-1 max-w-xl justify-end">
+            <div className="relative flex-1 min-w-[220px]">
+              <Search className="h-4 w-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <input
+                type="search"
+                value={searchQuery}
+                onChange={(e) => {
+                  setSearchQuery(e.target.value);
+                  setSelectedIndex(null);
+                }}
+                placeholder="Tìm ảnh theo sự kiện, địa danh, năm (VD: Pác Bó, 1945, thiếu nhi, Di chúc)..."
+                className="w-full rounded-xl border border-[#E5D3B2] bg-white pl-10 pr-4 py-2 text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#751D2C]/30 focus:border-[#751D2C]"
+              />
+            </div>
+            <button
+              type="button"
+              onClick={() => setCmsModalOpen(true)}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 border border-amber-300 px-3.5 py-2 text-xs font-bold text-amber-950 cursor-pointer shrink-0 shadow-2xs"
+            >
+              <ImagePlus className="h-3.5 w-3.5 text-[#751D2C]" />
+              <span>Gửi &amp; Duyệt ảnh CMS</span>
+            </button>
           </div>
         </div>
       </section>
@@ -464,8 +506,8 @@ export const HcmPhotoArchiveView: React.FC = () => {
           {(Object.keys(THEME_META) as PhotoThemeKey[]).map((key) => {
             const count =
               key === 'ALL'
-                ? CURATED_PHOTOS_ALL.length
-                : CURATED_PHOTOS_ALL.filter((item) => item.theme === key).length;
+                ? allCuratedPhotos.length
+                : allCuratedPhotos.filter((item) => item.theme === key).length;
             return (
               <button
                 key={key}
@@ -866,6 +908,13 @@ export const HcmPhotoArchiveView: React.FC = () => {
           </div>
         </div>
       )}
+
+      {/* Modal CMS Quản trị & Thẩm định Ảnh 2 bước */}
+      <HcmPhotoCmsModal
+        isOpen={cmsModalOpen}
+        onClose={() => setCmsModalOpen(false)}
+        onPhotosChanged={loadApprovedPhotos}
+      />
     </div>
   );
 };

@@ -437,3 +437,159 @@ export async function requestAiModelSuggestion(payload: {
 export function getCommunityExportCsvUrl(): string {
   return `${API_BASE}/export-csv`;
 }
+
+// === ĐỢT 2A: PHIẾU THẨM ĐỊNH 52 TIÊU CHÍ TP.HCM (THANG 5) ===
+export interface Hcm52EvaluationDto {
+  id: string;
+  unit: string;
+  evaluatorName: string;
+  evaluatorRole: string;
+  scores: Record<string, number>;
+  evidenceNotes?: Record<string, string>;
+  evidenceImages?: string[];
+  weightedScore: number;
+  minScore: number;
+  accuracyScore: number;
+  passedExemplary: boolean;
+  rankLabel: string;
+  updatedAt: string;
+}
+
+export async function fetchHcm52Evaluations(): Promise<Hcm52EvaluationDto[]> {
+  try {
+    const res = await fetch(`${API_BASE}/hcm52-evaluations`);
+    if (!res.ok) return [];
+    const data = await res.json();
+    return Array.isArray(data.items) ? (data.items as Hcm52EvaluationDto[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+export async function saveHcm52Evaluation(
+  payload: Omit<Hcm52EvaluationDto, 'id' | 'updatedAt'> & { id?: string }
+): Promise<Hcm52EvaluationDto | null> {
+  try {
+    const res = await fetch(`${API_BASE}/hcm52-evaluations`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    if (!res.ok) return null;
+    const data = await res.json();
+    return (data.entry as Hcm52EvaluationDto) || null;
+  } catch {
+    return null;
+  }
+}
+
+// === ĐỢT 2B: BỘ ĐẾM LƯỢT QUÉT TRẠM QR ĐIỂM CHẠM ===
+export interface QrStationScanDto {
+  stationId: string;
+  scans: number;
+  lastScannedAt: string;
+}
+
+export async function fetchQrStationScans(): Promise<Record<string, QrStationScanDto>> {
+  try {
+    const res = await fetch(`${API_BASE}/qr-scans`);
+    if (!res.ok) return {};
+    const data = await res.json();
+    return (data.scans as Record<string, QrStationScanDto>) || {};
+  } catch {
+    return {};
+  }
+}
+
+export async function recordQrStationScan(stationId: string): Promise<Record<string, QrStationScanDto> | null> {
+  try {
+    const res = await fetch(`${API_BASE}/qr-scans/hit`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ stationId }),
+    });
+    if (!res.ok) return null;
+    const data = await res.json();
+    return (data.scans as Record<string, QrStationScanDto>) || null;
+  } catch {
+    return null;
+  }
+}
+
+// === ĐỢT 3B: CMS ẢNH TƯ LIỆU 2 BƯỚC (BIÊN TẬP -> THẨM ĐỊNH NGUỒN 5,0/5,0) ===
+export interface CuratedPhotoSubmissionDto {
+  id: string;
+  code: string;
+  title: string;
+  yearOrPeriod: string;
+  location: string;
+  imageUrl: string;
+  caption: string;
+  historicalSignificance?: string;
+  localConnectionToTDM?: string;
+  citation: string;
+  theme: 'QUE_HUONG_CUU_NUOC' | 'CACH_MANG_KHANG_CHIEN' | 'GAN_DAN_THIEU_NHI' | 'NHA_SAN_DI_CHUC';
+  submittedBy: string;
+  unit: string;
+  status: 'PENDING' | 'APPROVED' | 'REJECTED';
+  verifiedBy?: string;
+  verifiedAt?: string;
+  reviewNote?: string;
+  createdAt: string;
+}
+
+export async function fetchCuratedPhotoSubmissions(status?: 'PENDING' | 'APPROVED' | 'REJECTED'): Promise<CuratedPhotoSubmissionDto[]> {
+  try {
+    const qs = status ? `?status=${encodeURIComponent(status)}` : '';
+    const res = await fetch(`${API_BASE}/photos${qs}`);
+    if (!res.ok) return [];
+    const data = await res.json();
+    return Array.isArray(data.items) ? (data.items as CuratedPhotoSubmissionDto[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+export async function createCuratedPhotoSubmission(
+  payload: Omit<CuratedPhotoSubmissionDto, 'id' | 'code' | 'createdAt' | 'verifiedAt'>
+): Promise<CuratedPhotoSubmissionDto | null> {
+  try {
+    const res = await fetch(`${API_BASE}/photos`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    if (!res.ok) return null;
+    const data = await res.json();
+    return (data.entry as CuratedPhotoSubmissionDto) || null;
+  } catch {
+    return null;
+  }
+}
+
+export async function reviewCuratedPhotoSubmission(
+  id: string,
+  payload: { status: 'APPROVED' | 'REJECTED' | 'PENDING'; verifiedBy: string; reviewNote?: string }
+): Promise<CuratedPhotoSubmissionDto | null> {
+  try {
+    const res = await fetch(`${API_BASE}/photos/${encodeURIComponent(id)}/review`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    if (!res.ok) return null;
+    const data = await res.json();
+    return (data.entry as CuratedPhotoSubmissionDto) || null;
+  } catch {
+    return null;
+  }
+}
+
+export async function deleteCuratedPhotoSubmission(id: string): Promise<boolean> {
+  try {
+    const res = await fetch(`${API_BASE}/photos/${encodeURIComponent(id)}`, { method: 'DELETE' });
+    return res.ok;
+  } catch {
+    return false;
+  }
+}

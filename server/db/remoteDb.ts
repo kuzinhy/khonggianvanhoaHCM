@@ -2,15 +2,14 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-// Remote SQLite persistence for Vercel Serverless.
-// node:sqlite can only write to the ephemeral /tmp filesystem, so we keep a
-// snapshot of data/hcm_space.db in a private Vercel Blob store:
-//   - cold start: download latest blob -> /tmp/hcm_space.db
-//               (fallback: bundled data/hcm_space.db shipped via includeFiles)
-//   - after each mutating request: upload /tmp/hcm_space.db back to the blob
+// Remote persistence for Vercel Serverless (private Vercel Blob store).
+// Serverless filesystem (/var/task) is read-only; writable files live in /tmp:
+//   - cold start: download latest blob -> /tmp/<filename> (fallback: bundled data/<filename>)
+//   - after each mutating request: upload modified /tmp files back to Vercel Blob
 
 const BLOB_PREFIX = 'hcm-space-db/';
 const DB_FILENAME = 'hcm_space.db';
+const JSON_FILES = ['community-submissions.json', 'site-navigation.json'] as const;
 
 export function isVercelServerless(): boolean {
   return Boolean(process.env.VERCEL);
@@ -20,11 +19,17 @@ export function remoteDbFilePath(): string {
   return path.join(os.tmpdir(), DB_FILENAME);
 }
 
-function bundledDbCandidates(): string[] {
+export function remoteDataFilePath(filename: string): string {
+  return isVercelServerless()
+    ? path.join(os.tmpdir(), filename)
+    : path.resolve('data', filename);
+}
+
+function bundledDataCandidates(filename: string): string[] {
   return [
-    path.resolve('data', DB_FILENAME),
-    path.resolve('/var/task/data', DB_FILENAME),
-    path.resolve(process.cwd(), 'data', DB_FILENAME),
+    path.resolve('data', filename),
+    path.resolve('/var/task/data', filename),
+    path.resolve(process.cwd(), 'data', filename),
   ];
 }
 
@@ -32,7 +37,7 @@ let readyPromise: Promise<void> | null = null;
 
 export function ensureRemoteDbReady(): Promise<void> {
   if (!readyPromise) {
-    readyPromise = doEnsureRemoteDb().catch((err) => {
+    readyPromise = doEnsureAllRemoteFiles().catch((err) => {
       readyPromise = null;
       throw err;
     });
@@ -40,48 +45,50 @@ export function ensureRemoteDbReady(): Promise<void> {
   return readyPromise;
 }
 
-async function doEnsureRemoteDb(): Promise<void> {
-  const target = remoteDbFilePath();
+async function restoreSingleFile(filename: string, isBinary: boolean): Promise<void> {
+  const target = path.join(os.tmpdir(), filename);
   if (fs.existsSync(target) && fs.statSync(target).size > 0) return;
 
-  // 1) Latest snapshot from Vercel Blob
-  try {
-    const { list, get } = await import('@vercel/blob');
-    const token = process.env.BLOB_READ_WRITE_TOKEN;
-    const { blobs } = await list({ prefix: BLOB_PREFIX, token });
-    const latest = blobs
-      .filter((b) => b.pathname.endsWith('.db'))
-      .sort((a, b) => +new Date(b.uploadedAt) - +new Date(a.uploadedAt))[0];
+  // 1) Try latest snapshot from Vercel Blob
+  const token = process.env.BLOB_READ_WRITE_TOKEN;
+  if (token) {
+    try {
+      const { list, get } = await import('@vercel/blob');
+      const { blobs } = await list({ prefix: BLOB_PREFIX, token });
+      const latest = blobs
+        .filter((b) => b.pathname.endsWith(filename))
+        .sort((a, b) => +new Date(b.uploadedAt) - +new Date(a.uploadedAt))[0];
 
-    if (latest) {
-      const result = await get(latest.pathname, {
-        access: 'private',
-        token,
-        useCache: false,
-      });
-      if (result && result.statusCode === 200 && result.stream) {
-        const chunks: Buffer[] = [];
-        const reader = result.stream.getReader();
-        for (;;) {
-          const { done, value } = await reader.read();
-          if (done) break;
-          if (value) chunks.push(Buffer.from(value));
+      if (latest) {
+        const result = await get(latest.pathname, {
+          access: 'private',
+          token,
+          useCache: false,
+        });
+        if (result && result.statusCode === 200 && result.stream) {
+          const chunks: Buffer[] = [];
+          const reader = result.stream.getReader();
+          for (;;) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            if (value) chunks.push(Buffer.from(value));
+          }
+          fs.writeFileSync(target, Buffer.concat(chunks));
+          console.log(`[remoteDb] restored ${filename} from ${latest.pathname}`);
+          return;
         }
-        fs.writeFileSync(target, Buffer.concat(chunks));
-        console.log(`[remoteDb] restored snapshot ${latest.pathname}`);
-        return;
       }
+    } catch (err) {
+      console.warn(`[remoteDb] blob restore failed for ${filename}, trying bundled file:`, err);
     }
-  } catch (err) {
-    console.warn('[remoteDb] blob restore failed, trying bundled snapshot:', err);
   }
 
-  // 2) Bundled snapshot shipped inside the function bundle
-  for (const candidate of bundledDbCandidates()) {
+  // 2) Fallback: bundled file inside deployment bundle
+  for (const candidate of bundledDataCandidates(filename)) {
     try {
       if (fs.existsSync(candidate) && fs.statSync(candidate).size > 0) {
         fs.copyFileSync(candidate, target);
-        console.log(`[remoteDb] seeded from bundled ${candidate}`);
+        console.log(`[remoteDb] seeded ${filename} from bundled ${candidate}`);
         return;
       }
     } catch {
@@ -89,22 +96,35 @@ async function doEnsureRemoteDb(): Promise<void> {
     }
   }
 
-  // 3) Empty database — repositories create their schema lazily
-  fs.writeFileSync(target, '');
-  console.warn('[remoteDb] no snapshot found; starting with an empty database');
+  // 3) Empty placeholder for SQLite (JSON files will self-seed via router)
+  if (isBinary) {
+    fs.writeFileSync(target, '');
+    console.warn(`[remoteDb] no snapshot found for ${filename}; starting empty`);
+  }
+}
+
+async function doEnsureAllRemoteFiles(): Promise<void> {
+  await restoreSingleFile(DB_FILENAME, true);
+  await Promise.all(JSON_FILES.map((f) => restoreSingleFile(f, false)));
 }
 
 let persistRunning = false;
 let persistPending = false;
+const lastPersistedHashes = new Map<string, string>();
+
+function quickSignature(buf: Buffer): string {
+  return `${buf.length}:${buf.subarray(0, 64).toString('hex')}:${buf.subarray(Math.max(0, buf.length - 64)).toString('hex')}`;
+}
 
 export function persistRemoteDb(): void {
   if (!isVercelServerless()) return;
+  if (!process.env.BLOB_READ_WRITE_TOKEN) return;
   if (persistRunning) {
     persistPending = true;
     return;
   }
   persistRunning = true;
-  doPersistRemoteDb()
+  doPersistAllRemoteFiles()
     .catch((err) => console.error('[remoteDb] persist failed:', err))
     .finally(() => {
       persistRunning = false;
@@ -115,22 +135,29 @@ export function persistRemoteDb(): void {
     });
 }
 
-async function doPersistRemoteDb(): Promise<void> {
-  const file = remoteDbFilePath();
+async function persistFileIfChanged(filename: string, contentType: string): Promise<void> {
+  const file = path.join(os.tmpdir(), filename);
   if (!fs.existsSync(file) || fs.statSync(file).size === 0) return;
 
-  // Snapshot the file before any await so concurrent writes are not lost
-  // from this upload; a follow-up persist is scheduled via persistPending.
   const body = fs.readFileSync(file);
+  const sig = quickSignature(body);
+  if (lastPersistedHashes.get(filename) === sig) return;
 
   const { put } = await import('@vercel/blob');
-  const stamp = new Date().toISOString().replace(/[:.]/g, '-');
-  await put(`${BLOB_PREFIX}${stamp}-${DB_FILENAME}`, body, {
+  await put(`${BLOB_PREFIX}latest-${filename}`, body, {
     access: 'private',
     addRandomSuffix: false,
     allowOverwrite: true,
-    contentType: 'application/octet-stream',
+    contentType,
     token: process.env.BLOB_READ_WRITE_TOKEN,
   });
-  console.log(`[remoteDb] persisted ${body.length} bytes`);
+  lastPersistedHashes.set(filename, sig);
+  console.log(`[remoteDb] persisted ${filename} (${body.length} bytes)`);
+}
+
+async function doPersistAllRemoteFiles(): Promise<void> {
+  await persistFileIfChanged(DB_FILENAME, 'application/octet-stream');
+  for (const jsonFile of JSON_FILES) {
+    await persistFileIfChanged(jsonFile, 'application/json');
+  }
 }

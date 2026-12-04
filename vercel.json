@@ -2,7 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "functions": {
     "api/**": {
-      "includeFiles": "data/hcm_space.db"
+      "includeFiles": "data/{hcm_space.db,community-submissions.json,site-navigation.json}"
     }
   },
   "rewrites": [

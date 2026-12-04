@@ -8,16 +8,17 @@ import { HCM_NEWS_ARTICLES_6, BIO_CHAPTERS, HISTORICAL_EVENTS_30, CLASSIC_WORKS_
 import { fetchFanpageArticles } from '../hcmSpaceClient';
 import { hcmVoiceService } from '../services/hcmVoiceService';
 import { HcmCitizenResumeBanner } from './HcmCitizenResumeBanner';
-import { HcmCitizenNominationModal } from './HcmCitizenNominationModal';
-import { HcmDatThuMiniQuizModal } from './HcmDatThuMiniQuizModal';
-import { HcmFlowerTributeModal } from './HcmFlowerTributeModal';
+const HcmCitizenNominationModal = React.lazy(() => import('./HcmCitizenNominationModal').then((m) => ({ default: m.HcmCitizenNominationModal })));
+const HcmDatThuMiniQuizModal = React.lazy(() => import('./HcmDatThuMiniQuizModal').then((m) => ({ default: m.HcmDatThuMiniQuizModal })));
+const HcmFlowerTributeModal = React.lazy(() => import('./HcmFlowerTributeModal').then((m) => ({ default: m.HcmFlowerTributeModal })));
 import { HcmNationalTreasuresShowcase } from './HcmNationalTreasuresShowcase';
 import { HcmDemographicsWisdomCompass } from './HcmDemographicsWisdomCompass';
-import { HcmVirtualRealityModal } from './HcmVirtualRealityModal';
+const HcmVirtualRealityModal = React.lazy(() => import('./HcmVirtualRealityModal').then((m) => ({ default: m.HcmVirtualRealityModal })));
 import './HcmHomeExhibitionView.css';
 import './HcmHomeRefinement.css';
 import { HcmHomeHeritagePreview } from './HcmHomeHeritagePreview';
 import { HcmSiteHeader } from './HcmSiteHeader';
+import { HcmDailyFlashcardWidget } from './HcmDailyFlashcardWidget';
 
 interface HcmHomeExhibitionViewProps {
   activeTab?: SpaceTab;
@@ -447,6 +448,11 @@ export const HcmHomeExhibitionView: React.FC<HcmHomeExhibitionViewProps> = (prop
       <HcmNationalTreasuresShowcase onOpenToanTap={props.onOpenToanTap} />
     </div>
 
+    <HcmDailyFlashcardWidget
+      onOpenPhotoArchive={() => navigate('PHOTO_ARCHIVE')}
+      onOpenContest={() => navigate('CONTEST')}
+    />
+
     <section className="hcm-home-local-wrap" aria-labelledby="home-local-title"><div className="hcm-home-shell hcm-home-local-grid"><div><p className="hcm-home-eyebrow">DI SẢN ĐẤT THỦ · PHƯỜNG THỦ DẦU MỘT, TP. HỒ CHÍ MINH</p><h2 id="home-local-title">Câu chuyện bắt đầu<br />từ nơi ta sống.</h2><p>Tìm hiểu lịch sử địa phương, những địa chỉ di sản, mạng lưới KGVH tại khu phố và các hành trình về nguồn qua kho tư liệu của website.</p><div className="flex flex-wrap items-center gap-2 mt-2"><button className="hcm-home-text-link" onClick={() => navigate('TDM_HOUSE')}><MapPin size={17} />Khám phá di tích Đất Thủ</button>{props.onOpenAiTourArchitect && <button type="button" onClick={props.onOpenAiTourArchitect} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-amber-300 bg-gradient-to-r from-amber-50 to-amber-100/80 hover:from-amber-100 hover:to-amber-200 text-amber-950 font-bold text-xs shadow-2xs transition-all cursor-pointer"><Sparkles size={14} className="text-amber-700 animate-pulse" /><span>✨ AI Lập Tour Tham Quan</span></button>}</div>
       {props.onOpenWardHub && (
         <div className="mt-4 pt-3 border-t border-amber-200/70 flex flex-wrap gap-1.5">
@@ -710,18 +716,22 @@ export const HcmHomeExhibitionView: React.FC<HcmHomeExhibitionViewProps> = (prop
     </section>
 
     <dialog ref={quickRef} className="hcm-home-quick-dialog" aria-labelledby="home-quick-title" onCancel={() => setQuickStartOpen(false)} onClose={() => { setQuickStartOpen(false); quickOpener.current?.focus(); }}><div className="hcm-home-quick-top"><span><Clock size={16} />BẮT ĐẦU TRONG 5 PHÚT</span><button className="hcm-home-icon" aria-label="Đóng hướng dẫn" onClick={() => setQuickStartOpen(false)}><X size={22} /></button></div><div className="hcm-home-quick-body"><p className="hcm-home-eyebrow">BƯỚC {quickStep + 1} / 3</p><h2 id="home-quick-title" tabIndex={-1}>{['Đọc một lời dạy', 'Kết nối với cuộc sống', 'Chọn hành trình tiếp theo'][quickStep]}</h2>{quickStep === 0 && <><blockquote>“{featuredQuote}”</blockquote><p>{quoteSource}</p><p>Hãy dành một phút suy ngẫm: việc học tập hôm nay giúp ích gì cho bản thân và cộng đồng?</p></>}{quickStep === 1 && <><p>Hành động nào gần với tinh thần học tập lâu dài?</p><div className="hcm-home-quick-options"><button aria-pressed={quickAnswer === true} onClick={() => setQuickAnswer(true)}>Duy trì việc đọc và chia sẻ điều hữu ích mỗi ngày.</button><button aria-pressed={quickAnswer === false} onClick={() => setQuickAnswer(false)}>Chỉ học khi cần hoàn thành một bài kiểm tra.</button></div>{quickAnswer !== null && <p role="status">{quickAnswer ? 'Một gợi ý phù hợp. Bạn có thể bắt đầu từ một việc nhỏ, đều đặn mỗi ngày.' : 'Hãy thử nghĩ đến một thói quen có thể duy trì lâu dài và mang lại ích lợi.'}</p>}</>}{quickStep === 2 && <><p>Tiếp tục với một câu chuyện, tìm hiểu tiểu sử hoặc khám phá thư viện theo nhịp của bạn.</p><div className="hcm-home-quick-options">{[{ title: 'Đọc chuyện kể học Bác', tab: 'STORIES_LEARNING' as SpaceTab }, { title: 'Tìm hiểu cuộc đời của Bác', tab: 'BIO' as SpaceTab }, { title: 'Mở thư viện số', tab: 'BOOKS' as SpaceTab }].map(item => <button key={item.tab} onClick={() => { quickRef.current?.close(); setQuickStartOpen(false); navigate(item.tab); }}>{item.title}</button>)}</div></>}<div className="hcm-home-actions">{quickStep > 0 && <button className="hcm-home-button" onClick={() => setQuickStep(quickStep - 1)}>Quay lại</button>}{quickStep < 2 && <button className="hcm-home-button primary" onClick={() => setQuickStep(quickStep + 1)}>Tiếp tục</button>}</div></div></dialog>
-    <HcmCitizenNominationModal isOpen={nominationOpen} onClose={() => setNominationOpen(false)} />
-    <HcmDatThuMiniQuizModal isOpen={quizOpen} onClose={() => setQuizOpen(false)} />
-    <HcmFlowerTributeModal isOpen={flowerTributeOpen} onClose={() => setFlowerTributeOpen(false)} onOpenGoldenBook={props.onOpenGoldenBook} />
-    <HcmVirtualRealityModal
-      isOpen={vrModalOpen}
-      onClose={() => setVrModalOpen(false)}
-      initialMode={vrInitialMode}
-      onNavigateToTab={(tabKey) => {
-        setVrModalOpen(false);
-        navigate(tabKey as SpaceTab);
-      }}
-    />
+    <React.Suspense fallback={null}>
+      {nominationOpen && <HcmCitizenNominationModal isOpen={nominationOpen} onClose={() => setNominationOpen(false)} />}
+      {quizOpen && <HcmDatThuMiniQuizModal isOpen={quizOpen} onClose={() => setQuizOpen(false)} />}
+      {flowerTributeOpen && <HcmFlowerTributeModal isOpen={flowerTributeOpen} onClose={() => setFlowerTributeOpen(false)} onOpenGoldenBook={props.onOpenGoldenBook} />}
+      {vrModalOpen && (
+        <HcmVirtualRealityModal
+          isOpen={vrModalOpen}
+          onClose={() => setVrModalOpen(false)}
+          initialMode={vrInitialMode}
+          onNavigateToTab={(tabKey) => {
+            setVrModalOpen(false);
+            navigate(tabKey as SpaceTab);
+          }}
+        />
+      )}
+    </React.Suspense>
     <div className={`hcm-home-status ${status ? 'visible' : ''}`} role="status" aria-live="polite">{status}</div>
   </main>;
 };

@@ -31,30 +31,32 @@ import {
   X,
 } from 'lucide-react';
 import { DongSonDrumIcon, ChimHacIcon, HoaSenIcon, TraditionalBorderPattern } from './components/TraditionalMotifs';
-import { SkillActionWidget } from './components/SkillActionWidget';
 import { HcmSiteHeader } from './components/HcmSiteHeader';
 import { HcmInteriorHeader } from './components/HcmInteriorHeader';
-import { HcmDatThuMiniQuizModal } from './components/HcmDatThuMiniQuizModal';
 import './components/HcmInterior.css';
-import { HcmDiscoveryView } from './components/HcmDiscoveryView';
 import { HcmPresentationEffects } from './components/HcmPresentationEffects';
 import './components/HcmPresentationMotion.css';
-import { AudioHeritagePlayer } from './components/AudioHeritagePlayer';
-import { QuickSearchModal } from './components/QuickSearchModal';
 import { HcmSmartCompanion } from './components/HcmSmartCompanion';
 import './components/HcmModernWhite.css';
-import { LucianQrShareModal } from './components/LucianQrShareModal';
-import { LucianSignInModal } from './components/LucianSignInModal';
 import { InstitutionalFooter } from './components/InstitutionalFooter';
 import { type SpaceTab } from './components/ProfessionalNavbar';
 import { HcmHomeExhibitionView } from './components/HcmHomeExhibitionView';
-import { HcmSpatial3DMinimap } from './components/HcmSpatial3DMinimap';
 import { HcmPageLoader } from './components/HcmPageLoader';
-import { HcmAdminLoginModal } from './components/HcmAdminLoginModal';
-import { HcmFanpageConfigModal } from './components/HcmFanpageConfigModal';
-import { HcmAiTourArchitectModal } from './components/HcmAiTourArchitectModal';
-import { HcmAiModelAdvisorModal } from './components/HcmAiModelAdvisor';
-import { HcmWardNewFeaturesHubModal, type WardFeatureTab } from './components/HcmWardNewFeaturesHubModal';
+import { type WardFeatureTab } from './components/HcmWardNewFeaturesHubModal';
+
+// Lazy-loaded tab views & heavy interactive modals (code-splitting for fast 4G/QR load)
+const SkillActionWidget = React.lazy(() => import('./components/SkillActionWidget').then((m) => ({ default: m.SkillActionWidget })));
+const HcmDiscoveryView = React.lazy(() => import('./components/HcmDiscoveryView').then((m) => ({ default: m.HcmDiscoveryView })));
+const AudioHeritagePlayer = React.lazy(() => import('./components/AudioHeritagePlayer').then((m) => ({ default: m.AudioHeritagePlayer })));
+const LucianQrShareModal = React.lazy(() => import('./components/LucianQrShareModal').then((m) => ({ default: m.LucianQrShareModal })));
+const LucianSignInModal = React.lazy(() => import('./components/LucianSignInModal').then((m) => ({ default: m.LucianSignInModal })));
+const HcmSpatial3DMinimap = React.lazy(() => import('./components/HcmSpatial3DMinimap').then((m) => ({ default: m.HcmSpatial3DMinimap })));
+const HcmDatThuMiniQuizModal = React.lazy(() => import('./components/HcmDatThuMiniQuizModal').then((m) => ({ default: m.HcmDatThuMiniQuizModal })));
+const HcmAdminLoginModal = React.lazy(() => import('./components/HcmAdminLoginModal').then((m) => ({ default: m.HcmAdminLoginModal })));
+const HcmFanpageConfigModal = React.lazy(() => import('./components/HcmFanpageConfigModal').then((m) => ({ default: m.HcmFanpageConfigModal })));
+const HcmAiTourArchitectModal = React.lazy(() => import('./components/HcmAiTourArchitectModal').then((m) => ({ default: m.HcmAiTourArchitectModal })));
+const HcmAiModelAdvisorModal = React.lazy(() => import('./components/HcmAiModelAdvisor').then((m) => ({ default: m.HcmAiModelAdvisorModal })));
+const HcmWardNewFeaturesHubModal = React.lazy(() => import('./components/HcmWardNewFeaturesHubModal').then((m) => ({ default: m.HcmWardNewFeaturesHubModal })));
 const HcmDirective07PracticeView = React.lazy(() =>
   import('./components/HcmDirective07PracticeView').then((m) => ({ default: m.HcmDirective07PracticeView }))
 );
@@ -70,20 +72,19 @@ const HcmMasterCompendiumView = React.lazy(() =>
 const HcmPhotoArchiveView = React.lazy(() =>
   import('./components/HcmPhotoArchiveView').then((m) => ({ default: m.HcmPhotoArchiveView }))
 );
-import { HcmArticleManagerModal } from './components/HcmArticleManagerModal';
-import { HcmDigitalGoldenBookModal } from './components/HcmDigitalGoldenBookModal';
-import { HcmFlowerTributeModal } from './components/HcmFlowerTributeModal';
-import { HcmRedHeritageMapModal } from './components/HcmRedHeritageMapModal';
-import { DailyHeritageQuoteRibbon } from './components/DailyHeritageQuoteRibbon';
+const HcmArticleManagerModal = React.lazy(() => import('./components/HcmArticleManagerModal').then((m) => ({ default: m.HcmArticleManagerModal })));
+const HcmDigitalGoldenBookModal = React.lazy(() => import('./components/HcmDigitalGoldenBookModal').then((m) => ({ default: m.HcmDigitalGoldenBookModal })));
+const HcmFlowerTributeModal = React.lazy(() => import('./components/HcmFlowerTributeModal').then((m) => ({ default: m.HcmFlowerTributeModal })));
+const HcmOnThisDayWidget = React.lazy(() => import('./components/HcmOnThisDayWidget').then((m) => ({ default: m.HcmOnThisDayWidget })));
+const HcmQuoteCardGeneratorModal = React.lazy(() => import('./components/HcmQuoteCardGeneratorModal').then((m) => ({ default: m.HcmQuoteCardGeneratorModal })));
+const HcmToanTapExplorerModal = React.lazy(() => import('./components/HcmToanTapExplorerModal').then((m) => ({ default: m.HcmToanTapExplorerModal })));
+const HcmChiBoWorkspaceModal = React.lazy(() => import('./components/HcmChiBoWorkspaceModal').then((m) => ({ default: m.HcmChiBoWorkspaceModal })));
+const ChiBoBulletinPrintModal = React.lazy(() => import('./components/ChiBoBulletinPrintModal').then((m) => ({ default: m.ChiBoBulletinPrintModal })));
+const HcmVoiceStudioModal = React.lazy(() => import('./components/HcmVoiceStudioModal').then((m) => ({ default: m.HcmVoiceStudioModal })));
+const HcmGoogleDriveStorageModal = React.lazy(() => import('./components/HcmGoogleDriveStorageModal').then((m) => ({ default: m.HcmGoogleDriveStorageModal })));
 import { parseDomainFromUrl, updateBrowserUrl, type HcmDomainKey } from './utils/hcmNavigation';
-import { HcmOnThisDayWidget } from './components/HcmOnThisDayWidget';
+import { recordQrStationScan } from './services/communitySyncService';
 import { useScrollReveal } from './hooks/useScrollReveal';
-import { HcmQuoteCardGeneratorModal } from './components/HcmQuoteCardGeneratorModal';
-import { HcmToanTapExplorerModal, HCM_TOAN_TAP_DRIVE_URL } from './components/HcmToanTapExplorerModal';
-import { HcmChiBoWorkspaceModal } from './components/HcmChiBoWorkspaceModal';
-import { ChiBoBulletinPrintModal } from './components/ChiBoBulletinPrintModal';
-import { HcmVoiceStudioModal } from './components/HcmVoiceStudioModal';
-import { HcmGoogleDriveStorageModal } from './components/HcmGoogleDriveStorageModal';
 import { HCM_DRIVE_STORAGE_CONFIG, convertDriveToDirectImageUrl } from './lib/hcmDriveStorage';
 import { hcmCloudSync } from './lib/hcmCloudSync';
 import { useApp } from './AppContext';
@@ -117,34 +118,33 @@ import {
   VERIFIED_QUOTES_12,
   VIDEO_DOCUMENTARIES_11,
 } from './hcmCoreDataset';
-import { HcmExhibitGalleryView, HcmFootprintsMapView } from './components/HcmExhibitionAndMapViews';
-import {
-  HcmBiographyChaptersView,
-  HcmBookshelfView,
-  HcmMediaLibraryView,
-  HcmTimeline30View,
-} from './components/HcmLibraryAndMediaViews';
-import { HcmIdeologyAndQuizView, HcmNewsEventsView } from './components/HcmNewsAndIdeologyViews';
-import { HcmEvaluationAndModelsView } from './components/HcmEvaluationAndModelsView';
-import { HcmDossierExplorerView } from './components/HcmDossierExplorerView';
-import { HcmAdminCmsView } from './components/HcmAdminCmsView';
+const HcmExhibitGalleryView = React.lazy(() => import('./components/HcmExhibitionAndMapViews').then((m) => ({ default: m.HcmExhibitGalleryView })));
+const HcmFootprintsMapView = React.lazy(() => import('./components/HcmExhibitionAndMapViews').then((m) => ({ default: m.HcmFootprintsMapView })));
+const HcmBiographyChaptersView = React.lazy(() => import('./components/HcmLibraryAndMediaViews').then((m) => ({ default: m.HcmBiographyChaptersView })));
+const HcmBookshelfView = React.lazy(() => import('./components/HcmLibraryAndMediaViews').then((m) => ({ default: m.HcmBookshelfView })));
+const HcmMediaLibraryView = React.lazy(() => import('./components/HcmLibraryAndMediaViews').then((m) => ({ default: m.HcmMediaLibraryView })));
+const HcmTimeline30View = React.lazy(() => import('./components/HcmLibraryAndMediaViews').then((m) => ({ default: m.HcmTimeline30View })));
+const HcmIdeologyAndQuizView = React.lazy(() => import('./components/HcmNewsAndIdeologyViews').then((m) => ({ default: m.HcmIdeologyAndQuizView })));
+const HcmNewsEventsView = React.lazy(() => import('./components/HcmNewsAndIdeologyViews').then((m) => ({ default: m.HcmNewsEventsView })));
+const HcmEvaluationAndModelsView = React.lazy(() => import('./components/HcmEvaluationAndModelsView').then((m) => ({ default: m.HcmEvaluationAndModelsView })));
+const HcmDossierExplorerView = React.lazy(() => import('./components/HcmDossierExplorerView').then((m) => ({ default: m.HcmDossierExplorerView })));
+const HcmAdminCmsView = React.lazy(() => import('./components/HcmAdminCmsView').then((m) => ({ default: m.HcmAdminCmsView })));
 const HcmThuDauMotHeritageHouseView = React.lazy(() => import('./components/HcmThuDauMotHeritageHouseView').then(module => ({ default: module.HcmThuDauMotHeritageHouseView })));
-import { HcmTwentyOneDayChallengeModal } from './components/HcmTwentyOneDayChallengeModal';
-import { HcmChiBoDigitalPocketModal } from './components/HcmChiBoDigitalPocketModal';
-import { HcmHandwritingDeepZoomModal } from './components/HcmHandwritingDeepZoomModal';
-import { HcmRedTourNavigatorModal } from './components/HcmRedTourNavigatorModal';
-import { HcmHeritageAnalyticsModal } from './components/HcmHeritageAnalyticsModal';
-import { HcmCitizenAuthModal } from './components/HcmCitizenAuthModal';
-import { HcmGuidedJourneyModal } from './components/HcmGuidedJourneyModal';
-import { HcmDynamicHeritageMapModal } from './components/HcmDynamicHeritageMapModal';
-import { HcmPartyHistoryFullView } from './components/HcmPartyHistoryFullView';
-import { HcmThuDauMotChronologyView } from './components/HcmThuDauMotChronologyView';
-import { HcmExemplaryPeopleView } from './components/HcmExemplaryPeopleView';
-import { HcmKidsSpaceView } from './components/HcmKidsSpaceView';
-import { HcmGeneralStoriesView } from './components/HcmGeneralStoriesView';
-import { HcmContestView } from './components/HcmContestView';
-import { HcmLifelongLearningView } from './components/HcmLifelongLearningView';
-import { HcmArtifactArchiveView } from './components/HcmArtifactArchiveView';
+const HcmTwentyOneDayChallengeModal = React.lazy(() => import('./components/HcmTwentyOneDayChallengeModal').then((m) => ({ default: m.HcmTwentyOneDayChallengeModal })));
+const HcmChiBoDigitalPocketModal = React.lazy(() => import('./components/HcmChiBoDigitalPocketModal').then((m) => ({ default: m.HcmChiBoDigitalPocketModal })));
+const HcmHandwritingDeepZoomModal = React.lazy(() => import('./components/HcmHandwritingDeepZoomModal').then((m) => ({ default: m.HcmHandwritingDeepZoomModal })));
+const HcmRedTourNavigatorModal = React.lazy(() => import('./components/HcmRedTourNavigatorModal').then((m) => ({ default: m.HcmRedTourNavigatorModal })));
+const HcmHeritageAnalyticsModal = React.lazy(() => import('./components/HcmHeritageAnalyticsModal').then((m) => ({ default: m.HcmHeritageAnalyticsModal })));
+const HcmGuidedJourneyModal = React.lazy(() => import('./components/HcmGuidedJourneyModal').then((m) => ({ default: m.HcmGuidedJourneyModal })));
+const HcmDynamicHeritageMapModal = React.lazy(() => import('./components/HcmDynamicHeritageMapModal').then((m) => ({ default: m.HcmDynamicHeritageMapModal })));
+const HcmPartyHistoryFullView = React.lazy(() => import('./components/HcmPartyHistoryFullView').then((m) => ({ default: m.HcmPartyHistoryFullView })));
+const HcmThuDauMotChronologyView = React.lazy(() => import('./components/HcmThuDauMotChronologyView').then((m) => ({ default: m.HcmThuDauMotChronologyView })));
+const HcmExemplaryPeopleView = React.lazy(() => import('./components/HcmExemplaryPeopleView').then((m) => ({ default: m.HcmExemplaryPeopleView })));
+const HcmKidsSpaceView = React.lazy(() => import('./components/HcmKidsSpaceView').then((m) => ({ default: m.HcmKidsSpaceView })));
+const HcmGeneralStoriesView = React.lazy(() => import('./components/HcmGeneralStoriesView').then((m) => ({ default: m.HcmGeneralStoriesView })));
+const HcmContestView = React.lazy(() => import('./components/HcmContestView').then((m) => ({ default: m.HcmContestView })));
+const HcmLifelongLearningView = React.lazy(() => import('./components/HcmLifelongLearningView').then((m) => ({ default: m.HcmLifelongLearningView })));
+const HcmArtifactArchiveView = React.lazy(() => import('./components/HcmArtifactArchiveView').then((m) => ({ default: m.HcmArtifactArchiveView })));
 import { HcmFloatingMiniPlayer } from './components/HcmFloatingMiniPlayer';
 import { hcmSfx } from './services/hcmSoundEffects';
 
@@ -305,6 +305,11 @@ export const HcmCulturalSpacePage: React.FC = () => {
 
     window.addEventListener('popstate', handleUrlSync);
     window.addEventListener('hashchange', handleUrlSync);
+    // Ghi nhận lượt quét thực tế từ Trạm QR điểm chạm (?qr=MOT_CUA|TRAM_Y_TE|TRUONG_HOC|KHU_PHO|TON_GIAO|DOANH_NGHIEP)
+    const qrParam = new URLSearchParams(window.location.search).get('qr')?.trim().toUpperCase();
+    if (qrParam && ['MOT_CUA', 'TRAM_Y_TE', 'TRUONG_HOC', 'KHU_PHO', 'TON_GIAO', 'DOANH_NGHIEP'].includes(qrParam)) {
+      void recordQrStationScan(qrParam);
+    }
     return () => {
       window.removeEventListener('popstate', handleUrlSync);
       window.removeEventListener('hashchange', handleUrlSync);
@@ -852,7 +857,9 @@ export const HcmCulturalSpacePage: React.FC = () => {
 
             {/* Sa Bàn 3D Isometric Không Gian Văn Hóa HCM */}
             <div className="scroll-reveal">
-              <HcmSpatial3DMinimap onSelectZone={(_idx) => handleSelectTab('EXHIBIT')} />
+              <React.Suspense fallback={null}>
+                <HcmSpatial3DMinimap onSelectZone={(_idx) => handleSelectTab('EXHIBIT')} />
+              </React.Suspense>
             </div>
 
             {/* SECTION VII.B: THỐNG KÊ TƯ LIỆU ĐÃ THẨM ĐỊNH - 6 CỘT CÂN ĐỐI */}
@@ -893,10 +900,12 @@ export const HcmCulturalSpacePage: React.FC = () => {
 
             {/* BÁC HỒ VỚI NGÀY NÀY NĂM XƯA — TƯ LIỆU BẢO TÀNG HỒ CHÍ MINH */}
             <div className="scroll-reveal">
-              <HcmOnThisDayWidget
-                onOpenCardGenerator={handleOpenQuoteCard}
-                onSelectTab={handleSelectTab}
-              />
+              <React.Suspense fallback={null}>
+                <HcmOnThisDayWidget
+                  onOpenCardGenerator={handleOpenQuoteCard}
+                  onSelectTab={handleSelectTab}
+                />
+              </React.Suspense>
             </div>
 
             {/* Highlight New Points ("Điểm mới" tại Phường Thủ Dầu Một) & Spatial Exhibition Showcase */}
@@ -1157,6 +1166,13 @@ export const HcmCulturalSpacePage: React.FC = () => {
         </div>
       )}
 
+      <React.Suspense
+        fallback={
+          <div role="status" className="rounded-3xl bg-white border border-rose-200 p-10 text-center text-sm font-bold text-[#751D2C]">
+            Đang mở không gian chuyên đề…
+          </div>
+        }
+      >
       {activeTab === 'NEWS' && (
         <HcmNewsEventsView
           customNews={customNews}
@@ -1334,13 +1350,6 @@ export const HcmCulturalSpacePage: React.FC = () => {
         />
       )}
 
-      <React.Suspense
-        fallback={
-          <div role="status" className="rounded-3xl bg-white border border-rose-200 p-10 text-center text-sm font-bold text-[#751D2C]">
-            Đang mở không gian chuyên đề…
-          </div>
-        }
-      >
         {activeTab === 'PRACTICE_07' && (
           <HcmDirective07PracticeView onBackToFoyer={() => handleSelectTab('FOYER')} />
         )}
@@ -1358,20 +1367,24 @@ export const HcmCulturalSpacePage: React.FC = () => {
         )}
 
         {activeTab === 'PHOTO_ARCHIVE' && <HcmPhotoArchiveView />}
-      </React.Suspense>
 
       {activeTab === 'CMS' && !canEdit && <section className="hcm-access-state"><ShieldCheck size={32} /><h2>Đăng nhập để quản trị nội dung</h2><p>Khu vực này dành cho tài khoản được phân quyền biên tập và quản trị.</p><button onClick={() => setIsAdminLoginOpen(true)}>Đăng nhập quản trị</button><button onClick={() => handleSelectTab('FOYER')}>Về trang chủ</button></section>}
       {activeTab === 'CMS' && canEdit && (
         <HcmAdminCmsView overview={v2Overview} onRefreshOverview={refreshV2Overview} />
       )}
+      </React.Suspense>
 
       {/* Lucian UX/UI Prompt #478 QR Code Share with Laser Beam & Animated Copy Button */}
-      <LucianQrShareModal
-        isOpen={shareOpen}
-        onClose={() => setShareOpen(false)}
-        title="Không Gian Văn Hóa Hồ Chí Minh"
-        subtitle="Quét mã QR bằng Camera điện thoại để truy cập ngay"
-      />
+      <React.Suspense fallback={null}>
+        {shareOpen && (
+          <LucianQrShareModal
+            isOpen={shareOpen}
+            onClose={() => setShareOpen(false)}
+            title="Không Gian Văn Hóa Hồ Chí Minh"
+            subtitle="Quét mã QR bằng Camera điện thoại để truy cập ngay"
+          />
+        )}
+      </React.Suspense>
 
       {/* Modal Tùy chỉnh Header Chuyên mục */}
       {editingSettings && (
@@ -1585,191 +1598,216 @@ export const HcmCulturalSpacePage: React.FC = () => {
         onOpenAdminLogin={() => setIsAdminLoginOpen(true)}
       />
 
-      <HcmDatThuMiniQuizModal isOpen={datThuQuizOpen} onClose={() => setDatThuQuizOpen(false)} />
-      {/* Audio Heritage Recital Player */}
-      <AudioHeritagePlayer
-        isOpen={audioOpen}
-        onClose={() => setAudioOpen(false)}
-        onPlayingChange={(playing) => setIsAudioPlaying(playing)}
-        onOpenVoiceStudio={() => setIsVoiceStudioOpen(true)}
-      />
-
       {/* Lucian UX/UI Prompt #046 Command Palette & Quick Search */}
       <HcmSmartCompanion activeTab={activeTab} isOpen={searchOpen} onOpen={() => setSearchOpen(true)} onClose={() => setSearchOpen(false)} onNavigate={handleSelectTab} />
 
-      {/* Social Heritage Quote Card Generator Modal */}
-      <HcmQuoteCardGeneratorModal
-        isOpen={isQuoteCardOpen}
-        onClose={() => setIsQuoteCardOpen(false)}
-        initialQuoteText={quoteCardText}
-        initialQuoteSource={quoteCardSource}
-      />
+      <React.Suspense fallback={null}>
+        {datThuQuizOpen && <HcmDatThuMiniQuizModal isOpen={datThuQuizOpen} onClose={() => setDatThuQuizOpen(false)} />}
 
-      {/* 15 Volumes Ho Chi Minh Toan Tap & Google Drive Explorer Modal */}
-      <HcmToanTapExplorerModal
-        isOpen={isToanTapOpen}
-        onClose={() => setIsToanTapOpen(false)}
-        onOpenCardGenerator={handleOpenQuoteCard}
-      />
+        {audioOpen && (
+          <AudioHeritagePlayer
+            isOpen={audioOpen}
+            onClose={() => setAudioOpen(false)}
+            onPlayingChange={(playing) => setIsAudioPlaying(playing)}
+            onOpenVoiceStudio={() => setIsVoiceStudioOpen(true)}
+          />
+        )}
 
-      {/* Chi Bo Workspace & Quy Dinh 144 Toolkit Modal */}
-      <HcmChiBoWorkspaceModal
-        isOpen={isChiBoWorkspaceOpen}
-        onClose={() => setIsChiBoWorkspaceOpen(false)}
-        onOpenCardGenerator={handleOpenQuoteCard}
-        onOpenBulletinModal={() => setIsChiBoBulletinOpen(true)}
-      />
+        {isQuoteCardOpen && (
+          <HcmQuoteCardGeneratorModal
+            isOpen={isQuoteCardOpen}
+            onClose={() => setIsQuoteCardOpen(false)}
+            initialQuoteText={quoteCardText}
+            initialQuoteSource={quoteCardSource}
+          />
+        )}
 
-      {/* Chi Bo Monthly Printable Bulletin Modal */}
-      <ChiBoBulletinPrintModal
-        isOpen={isChiBoBulletinOpen}
-        onClose={() => setIsChiBoBulletinOpen(false)}
-      />
+        {isToanTapOpen && (
+          <HcmToanTapExplorerModal
+            isOpen={isToanTapOpen}
+            onClose={() => setIsToanTapOpen(false)}
+            onOpenCardGenerator={handleOpenQuoteCard}
+          />
+        )}
 
-      {/* CIT Voice Studio AI Narration Modal */}
-      <HcmVoiceStudioModal
-        isOpen={isVoiceStudioOpen}
-        onClose={() => setIsVoiceStudioOpen(false)}
-      />
+        {isChiBoWorkspaceOpen && (
+          <HcmChiBoWorkspaceModal
+            isOpen={isChiBoWorkspaceOpen}
+            onClose={() => setIsChiBoWorkspaceOpen(false)}
+            onOpenCardGenerator={handleOpenQuoteCard}
+            onOpenBulletinModal={() => setIsChiBoBulletinOpen(true)}
+          />
+        )}
 
-      {/* Cổng đăng nhập Quản trị viên */}
-      <HcmAdminLoginModal
-        isOpen={isAdminLoginOpen}
-        onClose={() => setIsAdminLoginOpen(false)}
-        onLoginSuccess={(u) => showNotice(`Đồng chí ${u.name} (${u.unit}) đã đăng nhập hệ thống quản trị thành công.`)}
-      />
+        {isChiBoBulletinOpen && (
+          <ChiBoBulletinPrintModal
+            isOpen={isChiBoBulletinOpen}
+            onClose={() => setIsChiBoBulletinOpen(false)}
+          />
+        )}
 
-      {/* Cấu hình kết nối Facebook Fanpage & Đồng bộ Meta Graph API */}
-      <HcmFanpageConfigModal
-        isOpen={isGlobalFanpageModalOpen}
-        onClose={() => setIsGlobalFanpageModalOpen(false)}
-        onSuccess={() => showNotice('Đã cập nhật cấu hình và đồng bộ Fanpage Đất Thủ Quê Hương Tôi thành công.')}
-      />
+        {isVoiceStudioOpen && (
+          <HcmVoiceStudioModal
+            isOpen={isVoiceStudioOpen}
+            onClose={() => setIsVoiceStudioOpen(false)}
+          />
+        )}
 
-      {/* Trợ lý AI Lập Tour Du Lịch Tham Quan Phường Thủ Dầu Một */}
-      <HcmAiTourArchitectModal
-        isOpen={isAiTourOpen}
-        onClose={() => setIsAiTourOpen(false)}
-        onOpenHeritageSite={handleOpenHeritage3D}
-      />
+        {isAdminLoginOpen && (
+          <HcmAdminLoginModal
+            isOpen={isAdminLoginOpen}
+            onClose={() => setIsAdminLoginOpen(false)}
+            onLoginSuccess={(u) => showNotice(`Đồng chí ${u.name} (${u.unit}) đã đăng nhập hệ thống quản trị thành công.`)}
+          />
+        )}
 
-      {/* Trợ lý AI Gợi Ý Mô Hình Học Tập & Thực Hành Theo Bác (Tham Khảo) */}
-      <HcmAiModelAdvisorModal
-        isOpen={isAiModelAdvisorOpen}
-        onClose={() => setIsAiModelAdvisorOpen(false)}
-        onApplyToPractice6Ro={() => {
-          setIsAiModelAdvisorOpen(false);
-          handleSelectTab('PRACTICE_07');
-        }}
-      />
+        {isGlobalFanpageModalOpen && (
+          <HcmFanpageConfigModal
+            isOpen={isGlobalFanpageModalOpen}
+            onClose={() => setIsGlobalFanpageModalOpen(false)}
+            onSuccess={() => showNotice('Đã cập nhật cấu hình và đồng bộ Fanpage Đất Thủ Quê Hương Tôi thành công.')}
+          />
+        )}
 
-      {/* Hệ sinh thái 5 chuyên mục mới Phường Thủ Dầu Một, TP. Hồ Chí Minh */}
-      <HcmWardNewFeaturesHubModal
-        isOpen={wardHubTab !== null}
-        initialTab={wardHubTab || 'WARD_SPACES'}
-        onClose={() => setWardHubTab(null)}
-      />
+        {isAiTourOpen && (
+          <HcmAiTourArchitectModal
+            isOpen={isAiTourOpen}
+            onClose={() => setIsAiTourOpen(false)}
+            onOpenHeritageSite={handleOpenHeritage3D}
+          />
+        )}
 
-      {/* Quản trị bài viết & nội dung (Thêm, Sửa, Xóa CRUD) */}
-      <HcmArticleManagerModal
-        isOpen={isArticleManagerOpen}
-        onClose={() => setIsArticleManagerOpen(false)}
-        items={items}
-        onSaveEntry={handleArticleSave}
-        onDeleteEntry={handleDeleteEntry}
-      />
+        {isAiModelAdvisorOpen && (
+          <HcmAiModelAdvisorModal
+            isOpen={isAiModelAdvisorOpen}
+            onClose={() => setIsAiModelAdvisorOpen(false)}
+            onApplyToPractice6Ro={() => {
+              setIsAiModelAdvisorOpen(false);
+              handleSelectTab('PRACTICE_07');
+            }}
+          />
+        )}
 
-      {/* Sổ vàng truyền thống số & Lời hứa danh dự */}
-      <HcmDigitalGoldenBookModal
-        isOpen={isGoldenBookOpen}
-        onClose={() => setIsGoldenBookOpen(false)}
-      />
+        {wardHubTab !== null && (
+          <HcmWardNewFeaturesHubModal
+            isOpen={wardHubTab !== null}
+            initialTab={wardHubTab || 'WARD_SPACES'}
+            onClose={() => setWardHubTab(null)}
+          />
+        )}
 
-      {/* Modal Kính Dâng Hoa Sen & Nén Tâm Hương Lên Bác Hồ */}
-      <HcmFlowerTributeModal
-        isOpen={isFlowerTributeOpen}
-        onClose={() => setIsFlowerTributeOpen(false)}
-        onOpenGoldenBook={() => setIsGoldenBookOpen(true)}
-      />
+        {isArticleManagerOpen && (
+          <HcmArticleManagerModal
+            isOpen={isArticleManagerOpen}
+            onClose={() => setIsArticleManagerOpen(false)}
+            items={items}
+            onSaveEntry={handleArticleSave}
+            onDeleteEntry={handleDeleteEntry}
+          />
+        )}
 
-      {/* Hệ thống Bản Đồ Số Sinh Động: Bản đồ Thế Giới (Hành trình 30 năm), Bản đồ Việt Nam (Hoàng Sa - Trường Sa) & Bản đồ Phường Thủ Dầu Một (5 Khu phố) */}
-      <HcmDynamicHeritageMapModal
-        isOpen={isRedMapOpen}
-        onClose={() => setIsRedMapOpen(false)}
-        initialMode="WORLD"
-        onNavigateToTab={(tab) => {
-          setIsRedMapOpen(false);
-          handleSelectTab(tab);
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        }}
-      />
+        {isGoldenBookOpen && (
+          <HcmDigitalGoldenBookModal
+            isOpen={isGoldenBookOpen}
+            onClose={() => setIsGoldenBookOpen(false)}
+          />
+        )}
 
-      {/* Kho Lưu trữ Đám mây Google Drive của Toàn Bộ Không Gian */}
-      <HcmGoogleDriveStorageModal
-        isOpen={isDriveStorageOpen}
-        onClose={() => setIsDriveStorageOpen(false)}
-        onApplyImageUrl={(url) => {
-          setEntryForm((prev) => (prev ? { ...prev, imageUrl: url } : prev));
-        }}
-        fullStateJson={{ settings, items, checklist }}
-      />
+        {isFlowerTributeOpen && (
+          <HcmFlowerTributeModal
+            isOpen={isFlowerTributeOpen}
+            onClose={() => setIsFlowerTributeOpen(false)}
+            onOpenGoldenBook={() => setIsGoldenBookOpen(true)}
+          />
+        )}
 
-      {/* 5 Modal Nâng Cấp Đột Phá 2026 */}
-      {/* 1. Thử Thách 21 Ngày "Học Và Thực Hành Theo Bác" (Quy định 144-QĐ/TW) */}
-      <HcmTwentyOneDayChallengeModal
-        isOpen={isTwentyOneDayOpen}
-        onClose={() => setIsTwentyOneDayOpen(false)}
-      />
+        {isRedMapOpen && (
+          <HcmDynamicHeritageMapModal
+            isOpen={isRedMapOpen}
+            onClose={() => setIsRedMapOpen(false)}
+            initialMode="WORLD"
+            onNavigateToTab={(tab) => {
+              setIsRedMapOpen(false);
+              handleSelectTab(tab);
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+          />
+        )}
 
-      {/* 2. Sổ Tay Sinh Hoạt Chi Bộ Thông Minh 2026 (Chỉ thị 07-CT/TW) */}
-      <HcmChiBoDigitalPocketModal
-        isOpen={isChiBoPocketOpen}
-        onClose={() => setIsChiBoPocketOpen(false)}
-        onOpenBulletinModal={() => setIsChiBoBulletinOpen(true)}
-      />
+        {isDriveStorageOpen && (
+          <HcmGoogleDriveStorageModal
+            isOpen={isDriveStorageOpen}
+            onClose={() => setIsDriveStorageOpen(false)}
+            onApplyImageUrl={(url) => {
+              setEntryForm((prev) => (prev ? { ...prev, imageUrl: url } : prev));
+            }}
+            fullStateJson={{ settings, items, checklist }}
+          />
+        )}
 
-      {/* 3. Kính Lúp Soi Bản Thảo Bút Tích Bác Hồ */}
-      <HcmHandwritingDeepZoomModal
-        isOpen={isHandwritingZoomOpen}
-        onClose={() => setIsHandwritingZoomOpen(false)}
-      />
+        {isTwentyOneDayOpen && (
+          <HcmTwentyOneDayChallengeModal
+            isOpen={isTwentyOneDayOpen}
+            onClose={() => setIsTwentyOneDayOpen(false)}
+          />
+        )}
 
-      {/* 4. Tuyến Du Lịch Đỏ Về Nguồn Thủ Dầu Một (5 trạm liên hoàn) */}
-      <HcmRedTourNavigatorModal
-        isOpen={isRedTourOpen}
-        onClose={() => setIsRedTourOpen(false)}
-        onOpenHeritageSite={(siteId) => {
-          setIsRedTourOpen(false);
-          handleSelectTab('TDM_HOUSE');
-        }}
-      />
+        {isChiBoPocketOpen && (
+          <HcmChiBoDigitalPocketModal
+            isOpen={isChiBoPocketOpen}
+            onClose={() => setIsChiBoPocketOpen(false)}
+            onOpenBulletinModal={() => setIsChiBoBulletinOpen(true)}
+          />
+        )}
 
-      {/* 5. Trung Tâm Thống Kê Học Tập Di Sản (Báo cáo Đảng bộ & Cấp ủy) */}
-      <HcmHeritageAnalyticsModal
-        isOpen={isHeritageAnalyticsOpen}
-        onClose={() => setIsHeritageAnalyticsOpen(false)}
-      />
+        {isHandwritingZoomOpen && (
+          <HcmHandwritingDeepZoomModal
+            isOpen={isHandwritingZoomOpen}
+            onClose={() => setIsHandwritingZoomOpen(false)}
+          />
+        )}
 
-      {/* Lucian UX/UI Prompt #403 & #401 Cổng Đăng Nhập Email & Google */}
-      <LucianSignInModal
-        isOpen={citizenAuthOpen}
-        onClose={() => setCitizenAuthOpen(false)}
-        onAuthSuccess={(u) => {
-          setNotice(`Chào mừng ${u.name} tham gia Không gian Văn hóa Hồ Chí Minh! Hệ thống tự động ghi nhớ lộ trình học tập.`);
-          setTimeout(() => setNotice(null), 5000);
-        }}
-      />
+        {isRedTourOpen && (
+          <HcmRedTourNavigatorModal
+            isOpen={isRedTourOpen}
+            onClose={() => setIsRedTourOpen(false)}
+            onOpenHeritageSite={() => {
+              setIsRedTourOpen(false);
+              handleSelectTab('TDM_HOUSE');
+            }}
+          />
+        )}
 
-      {/* Modal Hướng Dẫn Lộ Trình Cuộc Đời & Dấu Chân Bác */}
-      <HcmGuidedJourneyModal
-        isOpen={guidedJourneyOpen}
-        onClose={() => setGuidedJourneyOpen(false)}
-        onNavigateToTab={(tab) => {
-          setGuidedJourneyOpen(false);
-          handleSelectTab(tab);
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        }}
-      />
+        {isHeritageAnalyticsOpen && (
+          <HcmHeritageAnalyticsModal
+            isOpen={isHeritageAnalyticsOpen}
+            onClose={() => setIsHeritageAnalyticsOpen(false)}
+          />
+        )}
+
+        {citizenAuthOpen && (
+          <LucianSignInModal
+            isOpen={citizenAuthOpen}
+            onClose={() => setCitizenAuthOpen(false)}
+            onAuthSuccess={(u) => {
+              setNotice(`Chào mừng ${u.name} tham gia Không gian Văn hóa Hồ Chí Minh! Hệ thống tự động ghi nhớ lộ trình học tập.`);
+              setTimeout(() => setNotice(null), 5000);
+            }}
+          />
+        )}
+
+        {guidedJourneyOpen && (
+          <HcmGuidedJourneyModal
+            isOpen={guidedJourneyOpen}
+            onClose={() => setGuidedJourneyOpen(false)}
+            onNavigateToTab={(tab) => {
+              setGuidedJourneyOpen(false);
+              handleSelectTab(tab);
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+          />
+        )}
+      </React.Suspense>
 
       {/* Trình phát đĩa than thu nhỏ nổi góc màn hình (Floating Mini Player) */}
       <HcmFloatingMiniPlayer
