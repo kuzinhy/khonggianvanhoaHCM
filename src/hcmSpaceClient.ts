@@ -989,7 +989,7 @@ async function callV2Json<T>(url: string, init?: RequestInit): Promise<T> {
 
 function buildStaticV2OverviewFallback(): HcmV2OverviewDto {
   const categories: HcmCategoryDto[] = [
-    { id: 'cat_bio', slug: 'cuoc-doi-su-nghiep', title: 'Cuộc đời & Sự nghiệp', description: '06 chương tiểu sử và 30 mốc biên niên lịch sử chuẩn xác.', iconName: 'History', sortOrder: 1, isActive: true },
+    { id: 'cat_bio', slug: 'cuoc-doi-su-nghiep', title: 'Cuộc đời & Sự nghiệp', description: '06 chương tiểu sử chuyên khảo và 63 mốc biên niên lịch sử chuẩn xác.', iconName: 'History', sortOrder: 1, isActive: true },
     { id: 'cat_works', slug: 'tac-pham-loi-day', title: 'Tác phẩm & Lời Bác dạy', description: '15 tập Hồ Chí Minh Toàn tập, tác phẩm kinh điển và trích dẫn xác thực.', iconName: 'BookMarked', sortOrder: 2, isActive: true },
     { id: 'cat_exhibit', slug: 'bao-tang-trung-bay', title: 'Bảo tàng & Hiện vật Số', description: '08 gian trưng bày hiện vật, di tích quốc gia và không gian 3D.', iconName: 'Landmark', sortOrder: 3, isActive: true },
     { id: 'cat_world', slug: 'dau-chan-quoc-te', title: 'Dấu chân Người & Thế giới', description: 'Hành trình 30 năm tìm đường cứu nước qua 20 tọa độ lịch sử.', iconName: 'Compass', sortOrder: 4, isActive: true },

@@ -3,22 +3,30 @@ import {
   Award,
   BookOpen,
   Check,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
+  ChevronUp,
   Clock,
+  Compass,
   Copy,
   Edit3,
   ExternalLink,
+  FileText,
   Film,
   FolderOpen,
   Headphones,
+  HelpCircle,
   History,
   Image as ImageIcon,
   Landmark,
+  Layers,
   MapPin,
   Pause,
   Play,
   Plus,
+  Printer,
+  Quote,
   Radio,
   ScrollText,
   Search,
@@ -34,6 +42,13 @@ import {
   AlertCircle,
   Link2,
 } from 'lucide-react';
+import { hcmVoiceService } from '../services/hcmVoiceService';
+import {
+  DEEP_BIO_CHAPTER_SUPPLEMENTS,
+  DEEP_CHRONICLE_EVENTS_60,
+  DEEP_ERA_MONOGRAPHS_8,
+  type DeepChronicleEvent,
+} from '../data/hcmDeepChronicleData';
 import { HcmQuoteCardGeneratorModal } from './HcmQuoteCardGeneratorModal';
 import { HcmMultimediaMasterView } from './HcmMultimediaMasterView';
 import { TOAN_TAP_15_VOLUMES_DETAILS } from './HcmToanTapExplorerModal';
@@ -55,7 +70,6 @@ import {
   HCM_PHOTO_GALLERY,
   HCM_STORIES_5,
   HISTORICAL_ERAS,
-  HISTORICAL_EVENTS_30,
   TOAN_TAP_VOLUMES,
   VERIFIED_QUOTES_12,
   VIDEO_DOCUMENTARIES_11,
@@ -88,104 +102,331 @@ import type { HcmCulturalEntryDto } from '../hcmSpaceClient';
 export const HcmBiographyChaptersView: React.FC = () => {
   const [selectedId, setSelectedId] = useState(BIO_CHAPTERS[0].id);
   const [query, setQuery] = useState('');
-  const [showFullProse, setShowFullProse] = useState(false);
+  const [showFullProse, setShowFullProse] = useState(true);
+  const [copiedChapterId, setCopiedChapterId] = useState<string | null>(null);
+  const [speakingId, setSpeakingId] = useState<string | null>(null);
+
+  useEffect(() => {
+    return () => {
+      hcmVoiceService.stop();
+    };
+  }, []);
 
   const filtered = useMemo(() => {
     const q = query.trim();
     if (!q) return BIO_CHAPTERS;
-    return BIO_CHAPTERS.filter((c) =>
-      vietnameseMatch(`${c.code} ${c.title} ${c.summary} ${c.fullProse}`, q)
-    );
+    return BIO_CHAPTERS.filter((c) => {
+      const sup = DEEP_BIO_CHAPTER_SUPPLEMENTS[c.id];
+      const extraText = sup
+        ? `${sup.historicalTheme} ${sup.keyAliases.join(' ')} ${sup.majorWorks.join(' ')} ${sup.coreQuote.text} ${sup.detailedSections.map((s) => `${s.heading} ${s.content}`).join(' ')}`
+        : '';
+      return vietnameseMatch(`${c.code} ${c.period} ${c.title} ${c.summary} ${c.fullProse} ${c.keyPoints.join(' ')} ${extraText}`, q);
+    });
   }, [query]);
 
   const active = filtered.find((c) => c.id === selectedId) || filtered[0] || BIO_CHAPTERS[0];
+  const supplement = DEEP_BIO_CHAPTER_SUPPLEMENTS[active.id];
+  const linkedMilestones = useMemo(() => {
+    if (!supplement) return [];
+    return DEEP_CHRONICLE_EVENTS_60.filter((ev) => supplement.linkedEraIds.includes(ev.eraId));
+  }, [supplement]);
+
+  const handleToggleSpeakChapter = async () => {
+    const targetId = `bio-${active.id}`;
+    if (speakingId === targetId) {
+      hcmVoiceService.stop();
+      setSpeakingId(null);
+      return;
+    }
+    hcmVoiceService.stop();
+    setSpeakingId(targetId);
+    const narration = [
+      `${active.code}, giai đoạn ${active.period}: ${active.title}.`,
+      active.summary,
+      active.fullProse,
+      ...(supplement ? supplement.detailedSections.map((s) => `${s.heading}. ${s.content}`) : []),
+    ].join(' ');
+    try {
+      await hcmVoiceService.speak(narration);
+    } catch {
+      // Fallback handled inside service
+    } finally {
+      setSpeakingId((prev) => (prev === targetId ? null : prev));
+    }
+  };
+
+  const handleCopyChapterCitation = async () => {
+    const citationText = [
+      `[${active.code} (${active.period}) — ${active.title}]`,
+      supplement ? `Trích dẫn: "${supplement.coreQuote.text}" (${supplement.coreQuote.source}).` : active.summary,
+      `Nguồn đối chiếu: ${supplement?.citation || 'Hồ Chí Minh – Biên niên tiểu sử (10 tập), NXB Chính trị quốc gia Sự thật'}.`,
+      'Không gian Văn hóa Hồ Chí Minh — Phường Thủ Dầu Một, TP. Hồ Chí Minh.',
+    ].join('\n');
+    try {
+      await navigator.clipboard.writeText(citationText);
+      setCopiedChapterId(active.id);
+      window.setTimeout(() => setCopiedChapterId(null), 2200);
+    } catch {
+      // Ignore clipboard fallback
+    }
+  };
 
   return (
     <div className="space-y-4">
+      <div className="rounded-2xl border border-amber-200 bg-gradient-to-r from-[#FFFBF2] via-white to-[#F5F9FF] p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div className="space-y-1">
+          <p className="text-[11px] font-extrabold uppercase tracking-wider text-rose-700 flex items-center gap-1.5">
+            <BookOpen className="h-3.5 w-3.5" /> Chuyên khảo Nghiên cứu Cuộc đời &amp; Sự nghiệp Chủ tịch Hồ Chí Minh (1890 – Nay)
+          </p>
+          <p className="text-xs text-slate-600">
+            06 chương biên soạn chuyên sâu · Đối chiếu <strong>Hồ Chí Minh – Biên niên tiểu sử (10 tập)</strong> &amp; <strong>Hồ Chí Minh Toàn tập (15 tập)</strong> · Liên kết trực tiếp <strong>{DEEP_CHRONICLE_EVENTS_60.length} mốc biên niên sử</strong>.
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={() => window.print()}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-700 cursor-pointer"
+          >
+            <Printer className="h-3.5 w-3.5" /> In đề cương A4
+          </button>
+          <button
+            type="button"
+            onClick={() => setShowFullProse((v) => !v)}
+            className="rounded-xl border border-blue-200 bg-[#EFF6FF] hover:bg-blue-100 px-3 py-1.5 text-xs font-bold text-blue-700 cursor-pointer"
+          >
+            {showFullProse ? 'Chế độ tóm tắt nhanh' : 'Mở toàn văn nghiên cứu sâu'}
+          </button>
+        </div>
+      </div>
+
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 rounded-2xl border border-slate-200 bg-white p-3.5">
-        <div className="relative flex-1 max-w-md">
+        <div className="relative flex-1 max-w-xl">
           <Search className="h-4 w-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Tra cứu từ khóa trong 06 chương Cuộc đời – Sự nghiệp..."
+            placeholder="Tra cứu tên gọi, địa danh, tác phẩm, sự kiện trong 06 chương Cuộc đời – Sự nghiệp..."
             className="w-full rounded-xl border border-slate-200 bg-[#F8FBFF] pl-9 pr-3 py-1.5 text-xs"
           />
         </div>
-        <button
-          type="button"
-          onClick={() => setShowFullProse((v) => !v)}
-          className="rounded-xl border border-blue-200 bg-[#EFF6FF] px-3 py-1.5 text-xs font-bold text-blue-700 cursor-pointer"
-        >
-          {showFullProse ? 'Thu gọn tóm tắt' : 'Xem toàn văn diễn giải chương'}
-        </button>
+        <span className="text-[11px] font-semibold text-slate-500">
+          Hiển thị {filtered.length}/{BIO_CHAPTERS.length} chương
+        </span>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
         {filtered.map((ch) => {
           const isSelected = ch.id === active.id;
+          const chSup = DEEP_BIO_CHAPTER_SUPPLEMENTS[ch.id];
+          const chEventCount = chSup
+            ? DEEP_CHRONICLE_EVENTS_60.filter((ev) => chSup.linkedEraIds.includes(ev.eraId)).length
+            : 0;
           return (
             <button
               key={ch.id}
               type="button"
               aria-pressed={isSelected}
               onClick={() => setSelectedId(ch.id)}
-              className={`rounded-2xl border p-3 text-left transition-colors cursor-pointer ${
-                isSelected ? 'border-rose-600 bg-rose-50/70 shadow-xs' : 'border-slate-200 bg-white hover:border-blue-300'
+              className={`rounded-2xl border p-3.5 text-left transition-all cursor-pointer ${
+                isSelected ? 'border-rose-600 bg-rose-50/75 shadow-sm ring-1 ring-rose-200' : 'border-slate-200 bg-white hover:border-blue-300'
               }`}
             >
-              <span className={`text-[10.5px] font-black ${isSelected ? 'text-rose-700' : 'text-blue-700'}`}>
-                {ch.code} ({ch.period})
-              </span>
+              <div className="flex items-center justify-between gap-2">
+                <span className={`text-[10.5px] font-black ${isSelected ? 'text-rose-700' : 'text-blue-700'}`}>
+                  {ch.code} ({ch.period})
+                </span>
+                <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-600">
+                  {chEventCount} mốc sử
+                </span>
+              </div>
               <p className="mt-1 text-xs font-extrabold text-slate-900 line-clamp-2">{ch.title}</p>
+              {chSup && (
+                <p className="mt-1 text-[11px] text-slate-600 line-clamp-2">{chSup.historicalTheme}</p>
+              )}
             </button>
           );
         })}
       </div>
 
-      {filtered.length === 0 && <div role="status" className="hcm-empty-state"><Search size={28} /><h2>Không tìm thấy chương phù hợp</h2><p>Thử tên địa danh, sự kiện hoặc xóa từ khóa để xem lại toàn bộ chương.</p><button onClick={() => setQuery('')}>Xóa tìm kiếm</button></div>}
-      {filtered.length > 0 && <article className="rounded-3xl border border-blue-200 bg-white p-5 sm:p-6 shadow-2xs space-y-4">
-        <div className="flex flex-col md:flex-row gap-5">
-          {active.imageUrl && (
-            <div className="md:w-64 shrink-0 space-y-1.5">
-              <img
-                src={active.imageUrl}
-                alt={active.title}
-                className="w-full h-48 md:h-52 rounded-2xl object-cover border border-amber-200 bg-[#FBF5EA] shadow-2xs"
-              />
-              {active.imageCaption && (
-                <p className="text-[11px] text-slate-500 leading-snug">{active.imageCaption}</p>
-              )}
-            </div>
-          )}
-          <div className="flex-1 space-y-3">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="rounded-lg bg-rose-700 px-2.5 py-1 text-xs font-bold text-white">
-                {active.code} · {active.period}
-              </span>
-              <span className="text-xs font-bold text-blue-700">Nguồn: Biên niên tiểu sử Chủ tịch Hồ Chí Minh</span>
-            </div>
-            <h3 className="text-lg font-bold text-slate-900">{active.title}</h3>
-            <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">{active.summary}</p>
-            {showFullProse && (
-              <div className="rounded-2xl border border-amber-200 bg-[#FFFDF9] p-4 text-xs sm:text-sm text-slate-800 leading-relaxed">
-                {active.fullProse}
+      {filtered.length === 0 && (
+        <div role="status" className="hcm-empty-state">
+          <Search size={28} />
+          <h2>Không tìm thấy chương phù hợp</h2>
+          <p>Thử tên địa danh, tác phẩm, bút danh hoặc xóa từ khóa để xem lại toàn bộ 06 chương.</p>
+          <button onClick={() => setQuery('')}>Xóa tìm kiếm</button>
+        </div>
+      )}
+
+      {filtered.length > 0 && (
+        <article className="rounded-3xl border border-blue-200 bg-white p-5 sm:p-6 shadow-2xs space-y-5">
+          <div className="flex flex-col md:flex-row gap-5">
+            {active.imageUrl && (
+              <div className="md:w-72 shrink-0 space-y-2">
+                <img
+                  src={active.imageUrl}
+                  alt={active.title}
+                  className="w-full h-52 md:h-56 rounded-2xl object-cover border border-amber-200 bg-[#FBF5EA] shadow-2xs"
+                />
+                {active.imageCaption && (
+                  <p className="text-[11px] text-slate-500 leading-snug">{active.imageCaption}</p>
+                )}
+                {supplement && (
+                  <div className="rounded-xl border border-slate-200 bg-[#F8FBFF] p-3 space-y-1.5">
+                    <p className="text-[10.5px] font-extrabold uppercase tracking-wide text-blue-800">
+                      Tên gọi / Bút danh của Bác trong giai đoạn
+                    </p>
+                    <div className="flex flex-wrap gap-1">
+                      {supplement.keyAliases.map((alias) => (
+                        <span
+                          key={alias}
+                          className="rounded-md border border-blue-200 bg-white px-2 py-0.5 text-[11px] font-semibold text-slate-800"
+                        >
+                          {alias}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </div>
             )}
+
+            <div className="flex-1 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="rounded-lg bg-rose-700 px-2.5 py-1 text-xs font-bold text-white">
+                    {active.code} · {active.period}
+                  </span>
+                  <span className="rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1 text-[11px] font-bold text-amber-900">
+                    Liên kết {linkedMilestones.length} mốc biên niên sử
+                  </span>
+                </div>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={handleToggleSpeakChapter}
+                    className={`inline-flex items-center gap-1 rounded-xl px-2.5 py-1 text-[11px] font-bold cursor-pointer ${
+                      speakingId === `bio-${active.id}`
+                        ? 'bg-rose-700 text-white'
+                        : 'border border-blue-200 bg-[#EFF6FF] text-blue-800 hover:bg-blue-100'
+                    }`}
+                  >
+                    {speakingId === `bio-${active.id}` ? <VolumeX className="h-3.5 w-3.5" /> : <Volume2 className="h-3.5 w-3.5" />}
+                    {speakingId === `bio-${active.id}` ? 'Dừng đọc' : 'Nghe thuyết minh'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleCopyChapterCitation}
+                    className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 px-2.5 py-1 text-[11px] font-bold text-slate-700 cursor-pointer"
+                  >
+                    {copiedChapterId === active.id ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <Copy className="h-3.5 w-3.5" />}
+                    {copiedChapterId === active.id ? 'Đã chép trích dẫn' : 'Chép trích dẫn'}
+                  </button>
+                </div>
+              </div>
+
+              <div>
+                <h3 className="text-lg sm:text-xl font-extrabold text-slate-900">{active.title}</h3>
+                {supplement && (
+                  <p className="mt-1 text-xs font-bold text-rose-700">
+                    Chủ đề trọng tâm: {supplement.historicalTheme}
+                  </p>
+                )}
+              </div>
+
+              <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">{active.summary}</p>
+
+              <div className="rounded-2xl border border-amber-200 bg-[#FFFDF9] p-4 text-xs sm:text-sm text-slate-800 leading-relaxed">
+                <p className="text-[11px] font-extrabold uppercase tracking-wide text-amber-900 mb-1">
+                  Tổng luận giai đoạn
+                </p>
+                {active.fullProse}
+              </div>
+            </div>
           </div>
-        </div>
-        <div className="space-y-1.5 pt-1">
-          <p className="text-xs font-bold text-slate-900">Các mốc lịch sử then chốt trong chương:</p>
-          <ul className="space-y-1.5">
-            {active.keyPoints.map((kp, i) => (
-              <li key={i} className="rounded-xl border border-slate-100 bg-[#F8FBFF] px-3 py-2 text-xs text-slate-800">
-                {i + 1}. {kp}
-              </li>
-            ))}
-          </ul>
-        </div>
-      </article>}
+
+          {showFullProse && supplement && (
+            <div className="space-y-4 pt-2 border-t border-slate-100">
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-3.5">
+                {supplement.detailedSections.map((sec) => (
+                  <div key={sec.heading} className="rounded-2xl border border-slate-200 bg-[#FBFDFF] p-4 space-y-1.5">
+                    <h4 className="text-xs sm:text-sm font-extrabold text-blue-900">{sec.heading}</h4>
+                    <p className="text-xs sm:text-[13px] text-slate-700 leading-relaxed">{sec.content}</p>
+                  </div>
+                ))}
+              </div>
+
+              <div className="rounded-2xl border border-amber-300 bg-gradient-to-r from-[#FFFBEB] to-[#FFFDF7] p-4 space-y-1.5">
+                <p className="text-[11px] font-extrabold uppercase tracking-wider text-rose-800 flex items-center gap-1.5">
+                  <Quote className="h-3.5 w-3.5" /> Trích dẫn kinh điển trong giai đoạn
+                </p>
+                <blockquote className="text-xs sm:text-sm font-semibold italic text-slate-900 leading-relaxed">
+                  &ldquo;{supplement.coreQuote.text}&rdquo;
+                </blockquote>
+                <p className="text-[11px] font-semibold text-slate-600">— {supplement.coreQuote.source}</p>
+              </div>
+
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-3.5">
+                <div className="rounded-2xl border border-slate-200 bg-white p-4 space-y-2">
+                  <p className="text-xs font-extrabold text-slate-900 flex items-center gap-1.5">
+                    <FileText className="h-3.5 w-3.5 text-blue-700" /> Tác phẩm, văn kiện &amp; di tích tiêu biểu
+                  </p>
+                  <ul className="space-y-1.5">
+                    {supplement.majorWorks.map((w, idx) => (
+                      <li key={idx} className="rounded-xl bg-[#F8FBFF] border border-slate-100 px-3 py-2 text-xs text-slate-800">
+                        • {w}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div className="rounded-2xl border border-emerald-200 bg-emerald-50/40 p-4 space-y-2">
+                  <p className="text-xs font-extrabold text-emerald-950 flex items-center gap-1.5">
+                    <HelpCircle className="h-3.5 w-3.5 text-emerald-700" /> Gợi ý nghiên cứu &amp; thảo luận Chi bộ / Học tập
+                  </p>
+                  <ul className="space-y-1.5">
+                    {supplement.studyQuestions.map((q, idx) => (
+                      <li key={idx} className="rounded-xl bg-white border border-emerald-100 px-3 py-2 text-xs text-slate-800 leading-relaxed">
+                        <strong>Câu {idx + 1}:</strong> {q}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            </div>
+          )}
+
+          <div className="space-y-2 pt-2 border-t border-slate-100">
+            <p className="text-xs font-extrabold text-slate-900 flex items-center gap-1.5">
+              <History className="h-3.5 w-3.5 text-rose-700" /> Các mốc lịch sử then chốt trong chương ({linkedMilestones.length} mốc biên niên chi tiết):
+            </p>
+            <ul className="grid grid-cols-1 md:grid-cols-2 gap-2">
+              {linkedMilestones.length > 0
+                ? linkedMilestones.map((ev, i) => (
+                    <li key={ev.id} className="rounded-xl border border-slate-100 bg-[#F8FBFF] px-3 py-2.5 text-xs text-slate-800 space-y-0.5">
+                      <div className="flex items-center gap-1.5">
+                        <span className="rounded bg-rose-700 px-1.5 py-0.5 text-[10px] font-bold text-white">{ev.date}</span>
+                        <span className="text-[11px] font-semibold text-blue-700 truncate">{ev.location}</span>
+                      </div>
+                      <p className="font-bold text-slate-900">
+                        {i + 1}. {ev.title}
+                      </p>
+                      <p className="text-[11px] text-slate-600 leading-relaxed">{ev.summary}</p>
+                    </li>
+                  ))
+                : active.keyPoints.map((kp, i) => (
+                    <li key={i} className="rounded-xl border border-slate-100 bg-[#F8FBFF] px-3 py-2 text-xs text-slate-800">
+                      {i + 1}. {kp}
+                    </li>
+                  ))}
+            </ul>
+            <p className="text-[11px] text-slate-500 pt-1">
+              <strong>Nguồn đối chiếu chuẩn hóa:</strong> {supplement?.citation || 'Hồ Chí Minh – Biên niên tiểu sử (10 tập), NXB Chính trị quốc gia Sự thật.'}
+            </p>
+          </div>
+        </article>
+      )}
     </div>
   );
 };
@@ -199,122 +440,527 @@ export const HcmTimeline30View: React.FC<{
 }> = ({ customMilestones, canEdit, onAddMilestone, onEditEntry, onDeleteEntry }) => {
   const [eraFilter, setEraFilter] = useState<number | 'ALL'>('ALL');
   const [query, setQuery] = useState('');
-  const [expandedId, setExpandedId] = useState<string>('ev01');
+  const [expandedIds, setExpandedIds] = useState<Record<string, boolean>>({ ev01: true, ev08: true });
+  const [expandAll, setExpandAll] = useState(false);
+  const [showMonograph, setShowMonograph] = useState(true);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [speakingId, setSpeakingId] = useState<string | null>(null);
+
+  useEffect(() => {
+    return () => {
+      hcmVoiceService.stop();
+    };
+  }, []);
+
+  const eraCounts = useMemo(() => {
+    const counts: Record<number, number> = {};
+    for (const ev of DEEP_CHRONICLE_EVENTS_60) {
+      counts[ev.eraId] = (counts[ev.eraId] || 0) + 1;
+    }
+    return counts;
+  }, []);
 
   const filteredEvents = useMemo(() => {
     const q = query.trim();
-    return HISTORICAL_EVENTS_30.filter((ev) => {
+    return DEEP_CHRONICLE_EVENTS_60.filter((ev) => {
       if (eraFilter !== 'ALL' && ev.eraId !== eraFilter) return false;
       if (!q) return true;
-      return vietnameseMatch(`${ev.date} ${ev.title} ${ev.location} ${ev.summary}`, q);
+      return vietnameseMatch(
+        `${ev.date} ${ev.year} ${ev.title} ${ev.location} ${ev.summary} ${ev.context} ${ev.deepAnalysis} ${ev.significance} ${ev.keyWorksOrDocs.join(' ')} ${ev.primaryQuote?.text || ''} ${ev.localConnection || ''} ${ev.citation}`,
+        q
+      );
     });
   }, [eraFilter, query]);
 
+  const activeMonograph = useMemo(() => {
+    if (eraFilter === 'ALL') return null;
+    return DEEP_ERA_MONOGRAPHS_8.find((m) => m.eraId === eraFilter) || null;
+  }, [eraFilter]);
+
+  const toggleExpand = (id: string) => {
+    if (expandAll) {
+      setExpandAll(false);
+      const next: Record<string, boolean> = {};
+      for (const ev of filteredEvents) {
+        if (ev.id !== id) next[ev.id] = true;
+      }
+      setExpandedIds(next);
+      return;
+    }
+    setExpandedIds((prev) => ({ ...prev, [id]: !prev[id] }));
+  };
+
+  const handleToggleExpandAll = () => {
+    setExpandAll((prev) => !prev);
+  };
+
+  const handleCopyEventCitation = async (ev: DeepChronicleEvent) => {
+    const text = [
+      `[${ev.date} — ${ev.title} (${ev.location})]`,
+      ev.summary,
+      ev.primaryQuote ? `Trích dẫn: "${ev.primaryQuote.text}" (${ev.primaryQuote.source}).` : '',
+      `Nguồn đối chiếu: ${ev.citation}`,
+      'Không gian Văn hóa Hồ Chí Minh — Phường Thủ Dầu Một, TP. Hồ Chí Minh.',
+    ]
+      .filter(Boolean)
+      .join('\n');
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedId(ev.id);
+      window.setTimeout(() => setCopiedId((prev) => (prev === ev.id ? null : prev)), 2200);
+    } catch {
+      // Ignore clipboard error
+    }
+  };
+
+  const handleSpeakText = async (id: string, text: string) => {
+    if (speakingId === id) {
+      hcmVoiceService.stop();
+      setSpeakingId(null);
+      return;
+    }
+    hcmVoiceService.stop();
+    setSpeakingId(id);
+    try {
+      await hcmVoiceService.speak(text);
+    } catch {
+      // Fallback handled in hcmVoiceService
+    } finally {
+      setSpeakingId((prev) => (prev === id ? null : prev));
+    }
+  };
+
+  const handleSelectEra = (nextEra: number | 'ALL') => {
+    setEraFilter(nextEra);
+    if (nextEra !== 'ALL') {
+      const firstOfEra = DEEP_CHRONICLE_EVENTS_60.find((ev) => ev.eraId === nextEra);
+      if (firstOfEra) {
+        setExpandedIds((prev) => ({ ...prev, [firstOfEra.id]: true }));
+      }
+    }
+  };
+
   return (
     <div className="space-y-4">
-      <div className="rounded-2xl border border-slate-200 bg-white p-3.5 space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="relative flex-1 max-w-md">
+      {/* Header học thuật & Công cụ nghiên cứu */}
+      <div className="rounded-2xl border border-amber-200 bg-gradient-to-r from-[#FFFBF2] via-white to-[#F5F9FF] p-4 space-y-3">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div className="space-y-1">
+            <p className="text-[11px] font-extrabold uppercase tracking-wider text-rose-700 flex items-center gap-1.5">
+              <Layers className="h-3.5 w-3.5" /> Biên Niên Sử Nghiên Cứu Chuyên Sâu Hồ Chí Minh (1890 – Nay)
+            </p>
+            <p className="text-xs text-slate-700 leading-relaxed">
+              Hệ thống hóa <strong>08 Thời kỳ lịch sử</strong> với <strong>{DEEP_CHRONICLE_EVENTS_60.length} mốc biên niên chuẩn xác</strong>, chuyên khảo tổng luận từng thời kỳ, phân tích chuyên sâu, trích dẫn gốc <strong>Hồ Chí Minh Toàn tập (15 tập)</strong> &amp; <strong>Biên niên tiểu sử (10 tập)</strong>, câu hỏi thảo luận sinh hoạt Chi bộ và liên hệ thực tiễn Phường Thủ Dầu Một – TP. Hồ Chí Minh.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={handleToggleExpandAll}
+              className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold cursor-pointer ${
+                expandAll
+                  ? 'bg-rose-700 text-white'
+                  : 'border border-blue-200 bg-[#EFF6FF] text-blue-800 hover:bg-blue-100'
+              }`}
+            >
+              {expandAll ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
+              {expandAll ? 'Thu gọn tất cả' : 'Mở rộng tất cả để nghiên cứu'}
+            </button>
+            <button
+              type="button"
+              onClick={() => window.print()}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-700 cursor-pointer"
+            >
+              <Printer className="h-3.5 w-3.5" /> In đề cương A4
+            </button>
+            {canEdit && (
+              <button
+                type="button"
+                onClick={onAddMilestone}
+                className="inline-flex items-center gap-1 rounded-xl bg-blue-600 hover:bg-blue-700 px-3 py-1.5 text-xs font-bold text-white cursor-pointer"
+              >
+                <Plus className="h-3.5 w-3.5" /> Thêm mốc địa phương
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* Tìm kiếm & Lọc 8 thời kỳ */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-1">
+          <div className="relative flex-1 max-w-xl">
             <Search className="h-4 w-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Tìm sự kiện, địa danh, năm trong 30 sự kiện chuẩn..."
-              className="w-full rounded-xl border border-slate-200 bg-[#F8FBFF] pl-9 pr-3 py-1.5 text-xs"
+              placeholder={`Tìm sự kiện, năm, địa danh, tác phẩm, trích dẫn trong ${DEEP_CHRONICLE_EVENTS_60.length} mốc biên niên...`}
+              className="w-full rounded-xl border border-slate-200 bg-white pl-9 pr-3 py-1.5 text-xs"
             />
           </div>
-          {canEdit && (
-            <button
-              type="button"
-              onClick={onAddMilestone}
-              className="inline-flex items-center gap-1 rounded-xl bg-blue-600 hover:bg-blue-700 px-3 py-1.5 text-xs font-bold text-white cursor-pointer"
-            >
-              <Plus className="h-3.5 w-3.5" /> Thêm mốc sự kiện địa phương
-            </button>
-          )}
+          <span className="text-[11px] font-bold text-slate-600">
+            Đang hiển thị <span className="text-rose-700">{filteredEvents.length}</span> / {DEEP_CHRONICLE_EVENTS_60.length} mốc chuẩn
+          </span>
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5">
           <button
             type="button"
-            onClick={() => setEraFilter('ALL')}
-            className={`rounded-xl px-2.5 py-1 text-[11px] font-bold cursor-pointer ${
-              eraFilter === 'ALL' ? 'bg-blue-600 text-white' : 'bg-[#F5F9FF] text-slate-700 hover:bg-blue-50'
+            onClick={() => handleSelectEra('ALL')}
+            className={`rounded-xl px-2.5 py-1.5 text-[11px] font-bold cursor-pointer transition-colors ${
+              eraFilter === 'ALL' ? 'bg-blue-600 text-white shadow-2xs' : 'bg-white border border-slate-200 text-slate-700 hover:bg-blue-50'
             }`}
           >
-            Tất cả 08 thời kỳ (30)
+            Tất cả 08 thời kỳ ({DEEP_CHRONICLE_EVENTS_60.length})
           </button>
           {HISTORICAL_ERAS.map((era) => (
             <button
               key={era.id}
               type="button"
-              onClick={() => setEraFilter(era.id)}
-              className={`rounded-xl px-2.5 py-1 text-[11px] font-bold cursor-pointer ${
-                eraFilter === era.id ? 'bg-blue-600 text-white' : 'bg-[#F5F9FF] text-slate-700 hover:bg-blue-50'
+              onClick={() => handleSelectEra(era.id)}
+              className={`rounded-xl px-2.5 py-1.5 text-[11px] font-bold cursor-pointer transition-colors ${
+                eraFilter === era.id ? 'bg-rose-700 text-white shadow-2xs' : 'bg-white border border-slate-200 text-slate-700 hover:bg-rose-50'
               }`}
             >
-              {era.code}: {era.label}
+              {era.code}: {era.label} ({eraCounts[era.id] || 0})
             </button>
           ))}
         </div>
       </div>
 
-      {eraFilter === 8 && (
-        <div className="rounded-2xl border border-rose-200 bg-rose-50/70 p-4 text-xs text-rose-950 space-y-1">
-          <p className="font-extrabold">Thời kỳ 8 — Di sản Bất hủ (1969 – Nay)</p>
-          <p>
-            Năm 1987, UNESCO ban hành Nghị quyết <strong>24C/18.65</strong> tôn vinh Chủ tịch Hồ Chí Minh là
-            <em> &ldquo;Anh hùng giải phóng dân tộc và Nhà văn hóa kiệt xuất của Việt Nam&rdquo;</em>. Tư tưởng, đạo đức, phương pháp, phong cách của Người tiếp tục soi đường cho sự nghiệp xây dựng phường Thủ Dầu Một văn minh, hiện đại.
-          </p>
+      {/* Bảng tổng quan nhanh 8 thời kỳ khi chọn ALL và chưa gõ từ khóa */}
+      {eraFilter === 'ALL' && !query.trim() && (
+        <section className="rounded-2xl border border-slate-200 bg-white p-4 space-y-2.5">
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-xs font-extrabold text-slate-900 flex items-center gap-1.5">
+              <Compass className="h-4 w-4 text-rose-700" /> Chọn nhanh một Thời kỳ để đọc Chuyên khảo tổng luận &amp; danh mục tác phẩm:
+            </p>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+            {DEEP_ERA_MONOGRAPHS_8.map((m) => (
+              <button
+                key={m.eraId}
+                type="button"
+                onClick={() => handleSelectEra(m.eraId)}
+                className="rounded-xl border border-slate-200 bg-[#FBFDFF] hover:border-rose-400 hover:bg-rose-50/40 p-3 text-left transition-all cursor-pointer space-y-1"
+              >
+                <div className="flex items-center justify-between gap-1">
+                  <span className="rounded bg-rose-700 px-1.5 py-0.5 text-[10px] font-black text-white">{m.code}</span>
+                  <span className="text-[10.5px] font-bold text-blue-700">{m.period} · {eraCounts[m.eraId] || 0} mốc</span>
+                </div>
+                <p className="text-xs font-extrabold text-slate-900 line-clamp-2">{m.title}</p>
+                <p className="text-[11px] text-slate-600 line-clamp-2">{m.subtitle}</p>
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Chuyên khảo tổng luận Thời kỳ khi lọc theo từng TK 1..8 */}
+      {activeMonograph && (
+        <section className="rounded-3xl border border-rose-200 bg-gradient-to-br from-[#FFF8F6] via-white to-[#FFFDF7] p-5 shadow-2xs space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+            <div className="space-y-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="rounded-lg bg-rose-700 px-2.5 py-1 text-xs font-black text-white">
+                  {activeMonograph.code} · {activeMonograph.period}
+                </span>
+                <span className="rounded-lg bg-amber-100 px-2.5 py-1 text-[11px] font-bold text-amber-950">
+                  {eraCounts[activeMonograph.eraId] || 0} mốc lịch sử nghiên cứu sâu
+                </span>
+              </div>
+              <h3 className="text-base sm:text-lg font-extrabold text-slate-900">{activeMonograph.title}</h3>
+              <p className="text-xs font-semibold text-blue-800">{activeMonograph.subtitle}</p>
+            </div>
+            <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                onClick={() =>
+                  handleSpeakText(
+                    `era-${activeMonograph.eraId}`,
+                    `Thời kỳ ${activeMonograph.eraId}, giai đoạn ${activeMonograph.period}: ${activeMonograph.title}. ${activeMonograph.overview.join(' ')} Bước ngoặt tư tưởng: ${activeMonograph.ideologicalBreakthrough}`
+                  )
+                }
+                className={`inline-flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-[11px] font-bold cursor-pointer ${
+                  speakingId === `era-${activeMonograph.eraId}`
+                    ? 'bg-rose-700 text-white'
+                    : 'border border-blue-200 bg-[#EFF6FF] text-blue-800 hover:bg-blue-100'
+                }`}
+              >
+                {speakingId === `era-${activeMonograph.eraId}` ? <VolumeX className="h-3.5 w-3.5" /> : <Volume2 className="h-3.5 w-3.5" />}
+                {speakingId === `era-${activeMonograph.eraId}` ? 'Dừng đọc' : 'Nghe tổng luận'}
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowMonograph((v) => !v)}
+                className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-bold text-slate-700 cursor-pointer"
+              >
+                {showMonograph ? 'Thu gọn tổng luận' : 'Mở tổng luận'}
+              </button>
+            </div>
+          </div>
+
+          {showMonograph && (
+            <div className="space-y-3.5">
+              <div className="space-y-2 text-xs sm:text-[13px] text-slate-800 leading-relaxed">
+                {activeMonograph.overview.map((p, i) => (
+                  <p key={i}>{p}</p>
+                ))}
+              </div>
+
+              <div className="rounded-2xl border border-amber-200 bg-amber-50/60 p-3.5 space-y-1">
+                <p className="text-[11px] font-extrabold uppercase tracking-wide text-rose-800">
+                  Bước ngoặt tư tưởng &amp; Phương pháp luận của thời kỳ
+                </p>
+                <p className="text-xs sm:text-[13px] font-medium text-slate-900 leading-relaxed">
+                  {activeMonograph.ideologicalBreakthrough}
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+                <div className="rounded-2xl border border-slate-200 bg-white p-3.5 space-y-1.5">
+                  <p className="font-extrabold text-blue-900">Tên gọi / Bút danh Bác sử dụng</p>
+                  <div className="flex flex-wrap gap-1">
+                    {activeMonograph.keyAliases.map((a) => (
+                      <span key={a} className="rounded-md bg-blue-50 border border-blue-100 px-2 py-0.5 text-[11px] font-semibold text-blue-900">
+                        {a}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+                <div className="rounded-2xl border border-slate-200 bg-white p-3.5 space-y-1.5">
+                  <p className="font-extrabold text-slate-900">Tác phẩm &amp; Văn kiện tiêu biểu</p>
+                  <ul className="space-y-1 text-[11.5px] text-slate-700">
+                    {activeMonograph.majorWorksAndDocs.map((doc, idx) => (
+                      <li key={idx}>• {doc}</li>
+                    ))}
+                  </ul>
+                </div>
+                <div className="rounded-2xl border border-emerald-200 bg-emerald-50/40 p-3.5 space-y-1.5">
+                  <p className="font-extrabold text-emerald-950">Trọng tâm nghiên cứu &amp; học tập</p>
+                  <ul className="space-y-1 text-[11.5px] text-slate-700">
+                    {activeMonograph.studyObjectives.map((obj, idx) => (
+                      <li key={idx}>✓ {obj}</li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+
+              <p className="text-[11px] text-slate-500">
+                <strong>Tài liệu gốc đối chiếu:</strong> {activeMonograph.primarySources}
+              </p>
+            </div>
+          )}
+        </section>
+      )}
+
+      {/* Danh sách 63 mốc biên niên sử nghiên cứu sâu */}
+      {filteredEvents.length === 0 && (
+        <div role="status" className="hcm-empty-state">
+          <Search size={28} />
+          <h2>Không tìm thấy mốc lịch sử phù hợp</h2>
+          <p>Thử tìm theo năm (vd: 1911, 1930, 1941, 1945, 1969), tên tác phẩm hoặc bấm xóa bộ lọc.</p>
+          <button
+            onClick={() => {
+              setQuery('');
+              setEraFilter('ALL');
+            }}
+          >
+            Xem tất cả {DEEP_CHRONICLE_EVENTS_60.length} mốc
+          </button>
         </div>
       )}
 
-      <div className="space-y-2.5">
-        {filteredEvents.map((ev) => {
-          const open = expandedId === ev.id;
+      <div className="space-y-3">
+        {filteredEvents.map((ev, index) => {
+          const open = expandAll || Boolean(expandedIds[ev.id]);
+          const eraMeta = HISTORICAL_ERAS.find((e) => e.id === ev.eraId);
           return (
-            <article key={ev.id} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs space-y-2.5">
-              <div className="flex flex-col sm:flex-row gap-3.5">
+            <article
+              key={ev.id}
+              className={`rounded-2xl border bg-white p-4 sm:p-5 shadow-2xs space-y-3 transition-colors ${
+                open ? 'border-blue-300 ring-1 ring-blue-100' : 'border-slate-200 hover:border-slate-300'
+              }`}
+            >
+              <div className="flex flex-col sm:flex-row gap-4">
                 {ev.imageUrl && (
                   <img
                     src={ev.imageUrl}
                     alt={ev.title}
-                    className="h-24 w-28 shrink-0 rounded-xl object-cover border border-amber-200 bg-[#FBF5EA]"
+                    className="h-32 sm:h-28 w-full sm:w-36 shrink-0 rounded-xl object-cover border border-amber-200 bg-[#FBF5EA]"
                     loading="lazy"
                   />
                 )}
-                <div className="min-w-0 flex-1 space-y-1.5">
+                <div className="min-w-0 flex-1 space-y-2">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex flex-wrap items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[10.5px] font-black text-slate-600">
+                        #{String(index + 1).padStart(2, '0')}
+                      </span>
+                      {eraMeta && (
+                        <span className="rounded-md bg-blue-50 border border-blue-200 px-2 py-0.5 text-[10.5px] font-extrabold text-blue-800">
+                          {eraMeta.code}
+                        </span>
+                      )}
                       <span className="rounded-md bg-rose-700 px-2 py-0.5 text-[11px] font-bold text-white">
                         {ev.date}
                       </span>
                       <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-blue-700">
-                        <MapPin className="h-3 w-3" /> {ev.location}
+                        <MapPin className="h-3 w-3 shrink-0" /> {ev.location}
                       </span>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => setExpandedId(open ? '' : ev.id)}
-                      className="text-[11px] font-bold text-blue-700 hover:underline cursor-pointer"
-                    >
-                      {open ? 'Thu gọn chi tiết' : 'Xem bối cảnh & ý nghĩa'}
-                    </button>
+
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          handleSpeakText(
+                            ev.id,
+                            `Mốc lịch sử ngày ${ev.date}, tại ${ev.location}: ${ev.title}. ${ev.summary} ${ev.deepAnalysis} Ý nghĩa lịch sử: ${ev.significance}`
+                          )
+                        }
+                        className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-bold cursor-pointer ${
+                          speakingId === ev.id
+                            ? 'bg-rose-700 text-white'
+                            : 'border border-slate-200 bg-slate-50 text-slate-700 hover:bg-blue-50 hover:text-blue-800'
+                        }`}
+                        title="Nghe thuyết minh mốc lịch sử"
+                      >
+                        {speakingId === ev.id ? <VolumeX className="h-3 w-3" /> : <Volume2 className="h-3 w-3" />}
+                        {speakingId === ev.id ? 'Dừng' : 'Nghe'}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleCopyEventCitation(ev)}
+                        className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 px-2 py-1 text-[11px] font-bold text-slate-700 cursor-pointer"
+                        title="Sao chép trích dẫn chuẩn"
+                      >
+                        {copiedId === ev.id ? <Check className="h-3 w-3 text-emerald-600" /> : <Copy className="h-3 w-3" />}
+                        {copiedId === ev.id ? 'Đã chép' : 'Trích dẫn'}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => toggleExpand(ev.id)}
+                        className="inline-flex items-center gap-1 rounded-lg bg-[#EFF6FF] hover:bg-blue-100 px-2.5 py-1 text-[11px] font-bold text-blue-800 cursor-pointer"
+                      >
+                        {open ? (
+                          <>
+                            <ChevronUp className="h-3.5 w-3.5" /> Thu gọn
+                          </>
+                        ) : (
+                          <>
+                            <ChevronDown className="h-3.5 w-3.5" /> Nghiên cứu sâu
+                          </>
+                        )}
+                      </button>
+                    </div>
                   </div>
-                  <h4 className="text-sm font-bold text-slate-900">{ev.title}</h4>
-                  <p className="text-xs text-slate-700">{ev.summary}</p>
+
+                  <h4 className="text-sm sm:text-[15px] font-extrabold text-slate-900 leading-snug">{ev.title}</h4>
+                  <p className="text-xs sm:text-[13px] text-slate-700 leading-relaxed">{ev.summary}</p>
+
+                  {!open && (
+                    <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+                      {ev.primaryQuote && (
+                        <span className="rounded-md bg-amber-50 border border-amber-200 px-2 py-0.5 text-[10.5px] font-semibold text-amber-900">
+                          Có trích dẫn gốc Toàn tập
+                        </span>
+                      )}
+                      {ev.keyWorksOrDocs.length > 0 && (
+                        <span className="rounded-md bg-slate-50 border border-slate-200 px-2 py-0.5 text-[10.5px] font-semibold text-slate-700">
+                          {ev.keyWorksOrDocs.length} văn kiện / tư liệu
+                        </span>
+                      )}
+                      {ev.localConnection && (
+                        <span className="rounded-md bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-[10.5px] font-semibold text-emerald-800">
+                          Liên hệ Thủ Dầu Một – TP.HCM
+                        </span>
+                      )}
+                    </div>
+                  )}
                 </div>
               </div>
+
               {open && (
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-2 pt-2 border-t border-slate-100 text-xs">
-                  <div className="rounded-xl bg-[#F8FBFF] p-3">
-                    <p className="font-bold text-slate-900">Bối cảnh lịch sử:</p>
-                    <p className="text-slate-700 mt-0.5">{ev.context}</p>
+                <div className="space-y-3 pt-3 border-t border-slate-100 text-xs">
+                  {/* Bối cảnh & Ý nghĩa */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                    <div className="rounded-xl bg-[#F8FBFF] border border-blue-100 p-3.5 space-y-1">
+                      <p className="font-extrabold text-blue-900">1. Bối cảnh lịch sử</p>
+                      <p className="text-slate-700 leading-relaxed">{ev.context}</p>
+                    </div>
+                    <div className="rounded-xl bg-[#FFFDF9] border border-amber-200 p-3.5 space-y-1">
+                      <p className="font-extrabold text-rose-800">3. Ý nghĩa lịch sử &amp; Giá trị đương đại</p>
+                      <p className="text-slate-700 leading-relaxed">{ev.significance}</p>
+                    </div>
                   </div>
-                  <div className="rounded-xl bg-[#FFFDF9] p-3 border border-amber-100">
-                    <p className="font-bold text-rose-800">Ý nghĩa lịch sử:</p>
-                    <p className="text-slate-700 mt-0.5">{ev.significance}</p>
+
+                  {/* Diễn biến & Phân tích chuyên sâu */}
+                  <div className="rounded-xl bg-slate-50/90 border border-slate-200 p-3.5 sm:p-4 space-y-1.5">
+                    <p className="font-extrabold text-slate-900 flex items-center gap-1.5">
+                      <BookOpen className="h-3.5 w-3.5 text-rose-700" /> 2. Diễn biến &amp; Phân tích chuyên sâu
+                    </p>
+                    <p className="text-slate-800 text-xs sm:text-[13px] leading-relaxed">{ev.deepAnalysis}</p>
+                  </div>
+
+                  {/* Trích dẫn gốc */}
+                  {ev.primaryQuote && (
+                    <div className="rounded-xl border border-amber-300 bg-gradient-to-r from-[#FFFBEB] to-[#FFFDF7] p-3.5 space-y-1">
+                      <p className="text-[11px] font-extrabold uppercase tracking-wide text-rose-800 flex items-center gap-1.5">
+                        <Quote className="h-3.5 w-3.5" /> Trích dẫn gốc
+                      </p>
+                      <blockquote className="text-xs sm:text-[13px] font-semibold italic text-slate-900 leading-relaxed">
+                        &ldquo;{ev.primaryQuote.text}&rdquo;
+                      </blockquote>
+                      <p className="text-[11px] font-semibold text-slate-600">— {ev.primaryQuote.source}</p>
+                    </div>
+                  )}
+
+                  {/* Văn kiện liên quan + Câu hỏi nghiên cứu */}
+                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-2.5">
+                    {ev.keyWorksOrDocs.length > 0 && (
+                      <div className="rounded-xl border border-slate-200 bg-white p-3.5 space-y-1.5">
+                        <p className="font-extrabold text-slate-900 flex items-center gap-1.5">
+                          <FileText className="h-3.5 w-3.5 text-blue-700" /> Tác phẩm, văn kiện &amp; di tích liên quan
+                        </p>
+                        <ul className="space-y-1 text-slate-700">
+                          {ev.keyWorksOrDocs.map((doc, idx) => (
+                            <li key={idx}>• {doc}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+
+                    {ev.researchQuestions.length > 0 && (
+                      <div className="rounded-xl border border-emerald-200 bg-emerald-50/45 p-3.5 space-y-1.5">
+                        <p className="font-extrabold text-emerald-950 flex items-center gap-1.5">
+                          <HelpCircle className="h-3.5 w-3.5 text-emerald-700" /> Gợi ý thảo luận Chi bộ / Tự nghiên cứu
+                        </p>
+                        <ul className="space-y-1 text-slate-800 leading-relaxed">
+                          {ev.researchQuestions.map((rq, idx) => (
+                            <li key={idx}>
+                              <strong>•</strong> {rq}
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Liên hệ địa phương */}
+                  {ev.localConnection && (
+                    <div className="rounded-xl border border-rose-200 bg-rose-50/50 p-3.5 space-y-0.5">
+                      <p className="font-extrabold text-rose-900 flex items-center gap-1.5">
+                        <Landmark className="h-3.5 w-3.5 text-rose-700" /> Liên hệ thực tiễn Phường Thủ Dầu Một – TP. Hồ Chí Minh
+                      </p>
+                      <p className="text-slate-800 leading-relaxed">{ev.localConnection}</p>
+                    </div>
+                  )}
+
+                  {/* Nguồn đối chiếu */}
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px] text-slate-500">
+                    <span>
+                      <strong>Nguồn đối chiếu:</strong> {ev.citation}
+                    </span>
                   </div>
                 </div>
               )}

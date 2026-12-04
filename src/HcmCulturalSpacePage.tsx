@@ -828,7 +828,7 @@ export const HcmCulturalSpacePage: React.FC = () => {
                     onClick={() => handleSelectTab('TIMELINE')}
                     className="px-3 py-1.5 rounded-lg border border-[#E5D3B2] hover:border-[#751D2C] hover:bg-rose-50 text-[#262321] hover:text-[#751D2C] font-semibold transition-all cursor-pointer"
                   >
-                    8 Thời kỳ &amp; 30 Mốc son
+                    8 Thời kỳ &amp; 63 Mốc son
                   </button>
                   <button
                     type="button"
@@ -869,7 +869,7 @@ export const HcmCulturalSpacePage: React.FC = () => {
             >
               {[
                 { label: 'Thời kỳ cách mạng', count: HISTORICAL_ERAS.length, sub: 'Từ 1890 đến Di sản', icon: Calendar, tab: 'TIMELINE' as SpaceTab },
-                { label: 'Sự kiện lịch sử', count: HISTORICAL_EVENTS_30.length + customMilestones.length, sub: 'Các mốc trong kho tư liệu', icon: Sparkles, tab: 'TIMELINE' as SpaceTab },
+                { label: 'Sự kiện lịch sử', count: 63 + customMilestones.length, sub: '63 mốc biên niên nghiên cứu sâu', icon: Sparkles, tab: 'TIMELINE' as SpaceTab },
                 { label: 'Tác phẩm kinh điển', count: CLASSIC_WORKS_15.length + customWorks.length, sub: 'Tác phẩm trong thư viện', icon: BookMarked, tab: 'BOOKS' as SpaceTab },
                 { label: 'Lời Bác dặn', count: VERIFIED_QUOTES_12.length + customQuotes.length, sub: 'Trích dẫn trong kho tư liệu', icon: Quote, tab: 'QUOTES' as SpaceTab },
                 { label: 'Dấu chân Bác Hồ', count: FOOTPRINTS_20.length, sub: '20 tọa độ cứu nước', icon: Compass, tab: 'FOOTPRINTS' as SpaceTab },

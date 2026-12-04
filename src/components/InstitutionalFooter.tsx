@@ -154,7 +154,7 @@ export const InstitutionalFooter: React.FC<InstitutionalFooterProps> = ({
               {[
                 { label: 'Sảnh Trung tâm Tư liệu', tab: 'FOYER' },
                 { label: 'Tư liệu Hình ảnh Bác Hồ (145 ảnh)', tab: 'PHOTO_ARCHIVE' },
-                { label: '30 Mốc Lịch sử Biên niên', tab: 'TIMELINE' },
+                { label: '63 Mốc Biên niên sử (08 Thời kỳ)', tab: 'TIMELINE' },
                 { label: 'Tủ sách 15 Tập Toàn tập', tab: 'BOOKS' },
                 { label: '20 Tọa độ Bôn ba Cứu nước', tab: 'FOOTPRINTS' },
                 { label: 'Bảo tàng Không gian 3D', tab: 'EXHIBIT' },
