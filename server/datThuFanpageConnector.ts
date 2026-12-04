@@ -1,6 +1,6 @@
 import crypto from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
-import { getSqliteDb, withSqliteTransaction } from './db/sqliteClient';
+import { getSqliteDb, withSqliteTransaction } from './db/sqliteClient.js';
 
 export type ExemplaryTheme = 'NGUOI_TOT_VIEC_TOT' | 'AN_SINH_XA_HOI' | 'HOC_TAP_LAM_THEO_BAC';
 export type ExemplarySource = 'FANPAGE_DAT_THU' | 'MANUAL_LOCAL';

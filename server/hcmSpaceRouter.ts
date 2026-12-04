@@ -1,6 +1,6 @@
 import crypto from 'node:crypto';
 import { Router } from 'express';
-import { getSqliteDb, withSqliteTransaction } from './db/sqliteClient';
+import { getSqliteDb, withSqliteTransaction } from './db/sqliteClient.js';
 import {
   authenticateUser,
   revokeSession,
@@ -8,16 +8,17 @@ import {
   EDITOR_ROLES,
   VERIFIER_ROLES,
   APPROVER_ROLES,
+  ADMIN_ROLES,
   requireApiRoles,
   sanitizeAuditPayload,
-} from './apiIdentity';
+} from './apiIdentity.js';
 import {
   fetchPortalArticleDetail,
   fetchPortalFeed,
   isValidPortalArticlePath,
   PORTAL_CHANNELS,
   type PortalChannelKey,
-} from './hcmPortalConnector';
+} from './hcmPortalConnector.js';
 import {
   createOrUpdateDossier,
   ensureHcmV2Initialized,
@@ -45,7 +46,7 @@ import {
   resetVisitorStats,
   setVisitorStats,
   type HcmActor,
-} from './hcmDossierRepository';
+} from './hcmDossierRepository.js';
 import {
   listDatThuExemplaryItems,
   addManualDatThuItem,
@@ -54,7 +55,7 @@ import {
   verifyAndSaveFacebookFanpageConfig,
   likeDatThuItem,
   type ExemplaryTheme,
-} from './datThuFanpageConnector';
+} from './datThuFanpageConnector.js';
 
 function extractActor(req: any): HcmActor {
   const u = req.apiActor || req.authUser || req.user || {};

@@ -1,10 +1,10 @@
 import express from 'express';
 import cors from 'cors';
 import path from 'node:path';
-import { createHcmSpaceRouter } from './hcmSpaceRouter';
-import { createVoiceStudioProxyRouter } from './voiceStudioRouter';
-import { createCommunitySyncRouter } from './communitySyncRouter';
-import { ensureRemoteDbReady, isVercelServerless, persistRemoteDb } from './db/remoteDb';
+import { createHcmSpaceRouter } from './hcmSpaceRouter.js';
+import { createVoiceStudioProxyRouter } from './voiceStudioRouter.js';
+import { createCommunitySyncRouter } from './communitySyncRouter.js';
+import { ensureRemoteDbReady, isVercelServerless, persistRemoteDb } from './db/remoteDb.js';
 
 const app = express();
 

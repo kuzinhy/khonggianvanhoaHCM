@@ -2,8 +2,8 @@ import { Router } from 'express';
 import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
-import { remoteDataFilePath } from './db/remoteDb';
-import { EDITOR_ROLES, VERIFIER_ROLES, getEffectiveActor, requireApiRoles } from './apiIdentity';
+import { remoteDataFilePath } from './db/remoteDb.js';
+import { EDITOR_ROLES, VERIFIER_ROLES, getEffectiveActor, requireApiRoles } from './apiIdentity.js';
 
 export interface ContestSubmission {
   id: string;

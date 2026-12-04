@@ -1,11 +1,11 @@
 import crypto from 'node:crypto';
-import { getSqliteDb, withSqliteTransaction } from './db/sqliteClient';
-import { harvestOfficialSource, type OfficialHarvestItem } from './hcmPortalConnector';
+import { getSqliteDb, withSqliteTransaction } from './db/sqliteClient.js';
+import { harvestOfficialSource, type OfficialHarvestItem } from './hcmPortalConnector.js';
 import {
   computeTrigramSimilarity,
   normalizeVietnameseText,
   safeJsonParse,
-} from './utils/textSimilarity';
+} from './utils/textSimilarity.js';
 
 export type HcmDossierType =
   | 'EVENT'

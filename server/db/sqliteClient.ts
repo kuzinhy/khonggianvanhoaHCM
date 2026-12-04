@@ -1,7 +1,7 @@
 import { DatabaseSync } from 'node:sqlite';
 import fs from 'node:fs';
 import path from 'node:path';
-import { isVercelServerless, remoteDbFilePath } from './remoteDb';
+import { isVercelServerless, remoteDbFilePath } from './remoteDb.js';
 
 const dbCache = new Map<string, DatabaseSync>();
 
