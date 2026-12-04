@@ -22,6 +22,7 @@ import {
 import { OFFICIAL_ATTRIBUTION_SOURCES } from '../hcmCoreDataset';
 import { useApp } from '../AppContext';
 import { hcmVisitorService } from '../services/hcmVisitorService';
+import { HcmContentCorrectionModal } from './HcmContentCorrectionModal';
 
 interface InstitutionalFooterProps {
   compact?: boolean;
@@ -38,6 +39,7 @@ export const InstitutionalFooter: React.FC<InstitutionalFooterProps> = ({
 }) => {
   const { visitorStats } = useApp();
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const [correctionOpen, setCorrectionOpen] = useState(false);
 
   const handleRefresh = async () => {
     setIsRefreshing(true);
@@ -48,9 +50,10 @@ export const InstitutionalFooter: React.FC<InstitutionalFooterProps> = ({
     <footer className="hcm-compact-footer">
       <div className="hcm-compact-footer-inner">
         <div className="hcm-compact-footer-brand"><img src="/assets/hcm-space/logo-phuong-thu-dau-mot.png" alt="Biểu trưng Phường Thủ Dầu Một" width="44" height="44" /><div><strong>Không gian văn hóa Hồ Chí Minh</strong><p>Phường Thủ Dầu Một</p></div></div>
-        <nav aria-label="Liên kết cuối trang"><button onClick={() => onSelectTab('OFFICIAL_PORTALS')}>Nguồn tư liệu</button><button onClick={() => onSelectTab('NEWS')}>Tin tức & hoạt động</button><button onClick={onOpenShare}>Chia sẻ mã QR</button>{onOpenAdminLogin && <button onClick={onOpenAdminLogin}>Đăng nhập quản trị</button>}</nav>
+        <nav aria-label="Liên kết cuối trang"><button onClick={() => onSelectTab('OFFICIAL_PORTALS')}>Nguồn tư liệu</button><button onClick={() => onSelectTab('PHOTO_ARCHIVE')}>Tư liệu hình ảnh</button><button onClick={() => setCorrectionOpen(true)}>Góp ý &amp; Đính chính</button><button onClick={onOpenShare}>Chia sẻ mã QR</button>{onOpenAdminLogin && <button onClick={onOpenAdminLogin}>Đăng nhập quản trị</button>}</nav>
         <div className="hcm-compact-footer-bottom"><p>Gìn giữ di sản · Kết nối thế hệ · Lan tỏa giá trị</p><p>{visitorStats.totalVisits.toLocaleString('vi-VN')} lượt xem · {visitorStats.onlineCount} đang truy cập</p></div>
       </div>
+      <HcmContentCorrectionModal isOpen={correctionOpen} onClose={() => setCorrectionOpen(false)} />
     </footer>
   );
   return (
@@ -354,10 +357,16 @@ export const InstitutionalFooter: React.FC<InstitutionalFooterProps> = ({
             <p>100% tư liệu đối chiếu Bảo tàng Hồ Chí Minh, Hồ Chí Minh Toàn tập &amp; nguồn chính thống (Chuẩn 5,0/5,0).</p>
             <p>Ghi rõ nguồn “Không gian Văn hóa Hồ Chí Minh — Phường Thủ Dầu Một, TP.HCM” khi trích dẫn.</p>
           </div>
-          <div className="space-y-0.5">
+          <div className="space-y-1">
             <p className="font-bold text-amber-200/90 uppercase text-[10.5px]">Tiếp nhận góp ý &amp; Bảo mật dữ liệu</p>
             <p>Tiếp nhận đăng ký Trạm QR doanh nghiệp/khu phố &amp; phản ánh đính chính tư liệu qua Cổng Tuyên giáo Phường.</p>
-            <p>Dữ liệu cá nhân người dân tham gia Hội thi/Sổ vàng được bảo vệ, chỉ phục vụ công tác tuyên giáo cơ sở.</p>
+            <button
+              type="button"
+              onClick={() => setCorrectionOpen(true)}
+              className="mt-1 inline-flex items-center gap-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 px-2.5 py-1 text-[11px] font-bold text-amber-200 transition cursor-pointer"
+            >
+              Gửi góp ý / Đính chính tư liệu &amp; Đăng ký Trạm QR →
+            </button>
           </div>
         </div>
 
@@ -383,6 +392,7 @@ export const InstitutionalFooter: React.FC<InstitutionalFooterProps> = ({
           </div>
         </div>
       </div>
+      <HcmContentCorrectionModal isOpen={correctionOpen} onClose={() => setCorrectionOpen(false)} />
     </footer>
   );
 };

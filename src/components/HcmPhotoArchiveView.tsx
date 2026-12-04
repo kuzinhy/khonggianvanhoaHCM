@@ -25,6 +25,7 @@ import { EXHIBITION_117_PHOTOS, EXHIBITION_PHASES_9 } from '../data/hcmExhibitio
 import { hcmVoiceService } from '../services/hcmVoiceService';
 import { fetchCuratedPhotoSubmissions, type CuratedPhotoSubmissionDto } from '../services/communitySyncService';
 import { HcmPhotoCmsModal } from './HcmPhotoCmsModal';
+import { HcmContentCorrectionModal } from './HcmContentCorrectionModal';
 
 export type PhotoThemeKey =
   | 'ALL'
@@ -262,6 +263,7 @@ export const HcmPhotoArchiveView: React.FC = () => {
   const [speakingId, setSpeakingId] = useState<string | null>(null);
   const [approvedCommunityPhotos, setApprovedCommunityPhotos] = useState<CuratedPhotoSubmissionDto[]>([]);
   const [cmsModalOpen, setCmsModalOpen] = useState(false);
+  const [correctionOpen, setCorrectionOpen] = useState(false);
 
   const loadApprovedPhotos = () => {
     void fetchCuratedPhotoSubmissions('APPROVED').then(setApprovedCommunityPhotos);
@@ -730,15 +732,24 @@ export const HcmPhotoArchiveView: React.FC = () => {
             <em>Cục Văn thư và Lưu trữ Nhà nước</em> và <em>Bộ Triển lãm ảnh Trung tâm Chuyển đổi số TP.HCM</em>, đáp ứng yêu cầu chuẩn xác tư liệu (5,0/5,0) theo Dự thảo Bộ tiêu chí đánh giá Không gian văn hóa Hồ Chí Minh TP.HCM.
           </p>
         </div>
-        <a
-          href="https://baotanghochiminh.vn/hinh-anh.htm"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center gap-1.5 rounded-xl border border-[#751D2C]/30 bg-white px-3.5 py-2 text-xs font-bold text-[#751D2C] hover:bg-rose-50 shrink-0"
-        >
-          <span>Kho ảnh Bảo tàng HCM</span>
-          <ExternalLink className="h-3.5 w-3.5" />
-        </a>
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={() => setCorrectionOpen(true)}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 px-3.5 py-2 text-xs font-bold text-amber-950 cursor-pointer"
+          >
+            <span>Đính chính nguồn ảnh</span>
+          </button>
+          <a
+            href="https://baotanghochiminh.vn/hinh-anh.htm"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[#751D2C]/30 bg-white px-3.5 py-2 text-xs font-bold text-[#751D2C] hover:bg-rose-50 shrink-0"
+          >
+            <span>Kho ảnh Bảo tàng HCM</span>
+            <ExternalLink className="h-3.5 w-3.5" />
+          </a>
+        </div>
       </section>
 
       {/* MODAL LIGHTBOX PHÓNG TO & ĐỌC GHI CHÚ ĐẦY ĐỦ */}
@@ -914,6 +925,12 @@ export const HcmPhotoArchiveView: React.FC = () => {
         isOpen={cmsModalOpen}
         onClose={() => setCmsModalOpen(false)}
         onPhotosChanged={loadApprovedPhotos}
+      />
+      <HcmContentCorrectionModal
+        isOpen={correctionOpen}
+        onClose={() => setCorrectionOpen(false)}
+        defaultTargetTitle="Chuyên mục Tư liệu hình ảnh Bác Hồ"
+        defaultTargetType="PHOTO"
       />
     </div>
   );

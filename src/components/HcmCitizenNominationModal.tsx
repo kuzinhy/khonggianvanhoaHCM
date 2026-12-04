@@ -156,7 +156,7 @@ export const HcmCitizenNominationModal: React.FC<HcmCitizenNominationModalProps>
                   <span>Cùng chung tay lan tỏa việc làm tử tế quanh mình</span>
                 </div>
                 <p className="text-[11.5px] text-slate-700">
-                  Dành cho người dân, đảng viên, đoàn viên tại 5 khu phố Phường Thủ Dầu Một giới thiệu những hành động đẹp, mô hình an sinh xã hội, người thật việc thật từ 01/7/2025 đến nay.
+                  Dành cho người dân, đảng viên, đoàn viên tại các Khu phố &amp; Chi bộ trực thuộc Phường Thủ Dầu Một, TP. Hồ Chí Minh giới thiệu những hành động đẹp, mô hình an sinh xã hội, người thật việc thật từ 01/7/2025 đến nay.
                 </p>
               </div>
 
