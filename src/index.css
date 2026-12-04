@@ -476,3 +476,28 @@
     box-shadow: none !important;
   }
 }
+
+/* Thanh Trợ năng Toàn diện cho Người cao tuổi & Người khiếm thị (WCAG) */
+html.hcm-a11y-font-115 {
+  font-size: 115%;
+}
+html.hcm-a11y-font-130 {
+  font-size: 130%;
+}
+html.hcm-a11y-contrast body {
+  background: #ffffff !important;
+  color: #000000 !important;
+  filter: contrast(1.18);
+}
+html.hcm-a11y-contrast a,
+html.hcm-a11y-contrast button {
+  text-underline-offset: 3px;
+}
+html.hcm-a11y-reduce-motion *,
+html.hcm-a11y-reduce-motion *::before,
+html.hcm-a11y-reduce-motion *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
+}

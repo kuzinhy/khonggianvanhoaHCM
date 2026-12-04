@@ -59,6 +59,12 @@ export type SpaceTab =
   | 'LOCAL_REPORTS'
   | 'CREATIVE_HUB'
   | 'MASTER_COMPENDIUM'
+  | 'AVATAR_STUDIO'
+  | 'PROFESSION_HANDBOOK'
+  | 'LOCAL_SPACES_MAP'
+  | 'DAILY_TEACHING_PODCAST'
+  | 'FLIPBOOK_READER'
+  | 'MULTILINGUAL_UNITY'
   | 'CMS';
 
 export interface TabConfig {

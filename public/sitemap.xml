@@ -25,4 +25,10 @@
   <url><loc>https://khonggianvanhoa-hcm.vercel.app/tin-tuc</loc><priority>0.7</priority></url>
   <url><loc>https://khonggianvanhoa-hcm.vercel.app/bai-viet-bao-cao-dia-phuong</loc><priority>0.7</priority></url>
   <url><loc>https://khonggianvanhoa-hcm.vercel.app/chuyen-trang-tu-lieu</loc><priority>0.8</priority></url>
+  <url><loc>https://khonggianvanhoa-hcm.vercel.app/khung-avatar</loc><priority>0.8</priority></url>
+  <url><loc>https://khonggianvanhoa-hcm.vercel.app/cam-nang-nganh-nghe</loc><priority>0.9</priority></url>
+  <url><loc>https://khonggianvanhoa-hcm.vercel.app/ban-do-khong-gian-phuong</loc><priority>0.9</priority></url>
+  <url><loc>https://khonggianvanhoa-hcm.vercel.app/loi-bac-ngay-nay</loc><priority>0.8</priority></url>
+  <url><loc>https://khonggianvanhoa-hcm.vercel.app/sach-lat-3d</loc><priority>0.9</priority></url>
+  <url><loc>https://khonggianvanhoa-hcm.vercel.app/da-ngon-ngu-dai-doan-ket</loc><priority>0.9</priority></url>
 </urlset>

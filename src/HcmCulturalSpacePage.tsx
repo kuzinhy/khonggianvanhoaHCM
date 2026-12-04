@@ -72,6 +72,25 @@ const HcmMasterCompendiumView = React.lazy(() =>
 const HcmPhotoArchiveView = React.lazy(() =>
   import('./components/HcmPhotoArchiveView').then((m) => ({ default: m.HcmPhotoArchiveView }))
 );
+const HcmAvatarFrameAndInfographicView = React.lazy(() =>
+  import('./components/HcmAvatarFrameAndInfographicView').then((m) => ({ default: m.HcmAvatarFrameAndInfographicView }))
+);
+const HcmProfessionHandbookView = React.lazy(() =>
+  import('./components/HcmProfessionHandbookView').then((m) => ({ default: m.HcmProfessionHandbookView }))
+);
+const HcmLocalSpacesMapView = React.lazy(() =>
+  import('./components/HcmLocalSpacesMapView').then((m) => ({ default: m.HcmLocalSpacesMapView }))
+);
+const HcmDailyTeachingPodcastView = React.lazy(() =>
+  import('./components/HcmDailyTeachingPodcastView').then((m) => ({ default: m.HcmDailyTeachingPodcastView }))
+);
+const HcmFlipbookReaderView = React.lazy(() =>
+  import('./components/HcmFlipbookReaderView').then((m) => ({ default: m.HcmFlipbookReaderView }))
+);
+const HcmUnityAndMultilingualView = React.lazy(() =>
+  import('./components/HcmUnityAndMultilingualView').then((m) => ({ default: m.HcmUnityAndMultilingualView }))
+);
+import { HcmAccessibilityToolbar } from './components/HcmAccessibilityToolbar';
 const HcmArticleManagerModal = React.lazy(() => import('./components/HcmArticleManagerModal').then((m) => ({ default: m.HcmArticleManagerModal })));
 const HcmDigitalGoldenBookModal = React.lazy(() => import('./components/HcmDigitalGoldenBookModal').then((m) => ({ default: m.HcmDigitalGoldenBookModal })));
 const HcmFlowerTributeModal = React.lazy(() => import('./components/HcmFlowerTributeModal').then((m) => ({ default: m.HcmFlowerTributeModal })));
@@ -1368,6 +1387,18 @@ export const HcmCulturalSpacePage: React.FC = () => {
 
         {activeTab === 'PHOTO_ARCHIVE' && <HcmPhotoArchiveView />}
 
+        {activeTab === 'AVATAR_STUDIO' && <HcmAvatarFrameAndInfographicView />}
+
+        {activeTab === 'PROFESSION_HANDBOOK' && <HcmProfessionHandbookView />}
+
+        {activeTab === 'LOCAL_SPACES_MAP' && <HcmLocalSpacesMapView />}
+
+        {activeTab === 'DAILY_TEACHING_PODCAST' && <HcmDailyTeachingPodcastView />}
+
+        {activeTab === 'FLIPBOOK_READER' && <HcmFlipbookReaderView />}
+
+        {activeTab === 'MULTILINGUAL_UNITY' && <HcmUnityAndMultilingualView />}
+
       {activeTab === 'CMS' && !canEdit && <section className="hcm-access-state"><ShieldCheck size={32} /><h2>Đăng nhập để quản trị nội dung</h2><p>Khu vực này dành cho tài khoản được phân quyền biên tập và quản trị.</p><button onClick={() => setIsAdminLoginOpen(true)}>Đăng nhập quản trị</button><button onClick={() => handleSelectTab('FOYER')}>Về trang chủ</button></section>}
       {activeTab === 'CMS' && canEdit && (
         <HcmAdminCmsView overview={v2Overview} onRefreshOverview={refreshV2Overview} />
@@ -1808,6 +1839,9 @@ export const HcmCulturalSpacePage: React.FC = () => {
           />
         )}
       </React.Suspense>
+
+      {/* Thanh Trợ năng Toàn diện (Cỡ chữ lớn, Tương phản cao, Đọc giọng nói) */}
+      <HcmAccessibilityToolbar />
 
       {/* Trình phát đĩa than thu nhỏ nổi góc màn hình (Floating Mini Player) */}
       <HcmFloatingMiniPlayer

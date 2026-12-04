@@ -26,6 +26,12 @@ const descriptions: Partial<Record<SpaceTab, string>> = {
   PARTY_HISTORY: 'Tìm đọc tư liệu lịch sử Đảng bộ theo giai đoạn và chuyên đề.',
   EXHIBIT: 'Chọn không gian trưng bày để khám phá hình ảnh, hiện vật và trải nghiệm 3D.',
   DISCOVERY: 'Khám phá theo chuyên đề, thử thách kiến thức và ghi lại những việc làm tốt mỗi ngày.',
+  AVATAR_STUDIO: 'Tạo ảnh đại diện hưởng ứng kỷ niệm 19/5, 05/6, 02/9 độ phân giải cao và tải bộ Infographic chuẩn dọc chia sẻ nhóm Zalo, Facebook.',
+  PROFESSION_HANDBOOK: 'Tra cứu lời Bác dạy riêng cho 08 nhóm ngành nghề và lập ngay Phiếu Cam kết tu dưỡng chuẩn A4 theo Quy định 144-QĐ/TW.',
+  LOCAL_SPACES_MAP: 'Định vị trực quan 10 điểm Không gian Văn hóa Hồ Chí Minh vật thể tại Phường Thủ Dầu Một kèm chỉ đường Google Maps, Check-in số và tải QR tại điểm.',
+  DAILY_TEACHING_PODCAST: 'Tra cứu lời Bác dạy ngày này năm xưa theo lịch 12 tháng và nghe Đài Podcast kể chuyện tự động phát liên tục mỗi sáng.',
+  FLIPBOOK_READER: 'Trải nghiệm lật từng trang 05 Bảo vật Quốc gia và Chuyên tập Di sản Thủ Dầu Một như sách thật kèm đánh dấu trang và giọng đọc.',
+  MULTILINGUAL_UNITY: 'Triển lãm di sản Chủ tịch Hồ Chí Minh 3 ngôn ngữ (Việt – Anh – Hoa) và Không gian Đại đoàn kết Dân tộc – Tôn giáo “Tốt đời, đẹp đạo”.',
   CMS: 'Quản lý nội dung và theo dõi quy trình biên tập theo quyền truy cập của bạn.',
 };
 export interface InteriorTool { title: string; action: () => void; }

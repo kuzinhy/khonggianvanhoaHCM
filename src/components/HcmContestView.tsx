@@ -49,7 +49,7 @@ import {
   contestStorage,
 } from '../data/hcmContestData';
 import { hcmSfx } from '../services/hcmSoundEffects';
-import { syncContestSubmission } from '../services/communitySyncService';
+import { fetchCommunitySummary, syncContestSubmission } from '../services/communitySyncService';
 
 export const HcmContestView: React.FC<{ onBackToFoyer?: () => void }> = ({ onBackToFoyer }) => {
   // Navigation tabs
@@ -60,6 +60,55 @@ export const HcmContestView: React.FC<{ onBackToFoyer?: () => void }> = ({ onBac
   const [questions, setQuestions] = useState<ContestQuestion[]>(() => contestStorage.getQuestions());
   const [submissions, setSubmissions] = useState<ContestSubmission[]>(() => contestStorage.getSubmissions());
   const [units, setUnits] = useState<UnitInfo[]>(() => contestStorage.getUnits());
+  const [syncingLeaderboard, setSyncingLeaderboard] = useState(false);
+  const [cloudSyncedCount, setCloudSyncedCount] = useState(0);
+
+  const syncLeaderboardFromServer = async () => {
+    setSyncingLeaderboard(true);
+    try {
+      const summary = await fetchCommunitySummary();
+      if (summary?.contest?.length) {
+        setCloudSyncedCount(summary.contest.length);
+        setSubmissions((prev) => {
+          const existingKeys = new Set(prev.map((s) => `${s.fullName}|${s.unitName}|${s.score}|${s.submittedAt.slice(0, 16)}`));
+          const merged = [...prev];
+          for (const remote of summary.contest) {
+            const key = `${remote.fullName}|${remote.unit}|${remote.score}|${String(remote.submittedAt || '').slice(0, 16)}`;
+            if (!existingKeys.has(key)) {
+              const matchedUnit = units.find((u) => u.name.toLowerCase() === String(remote.unit || '').toLowerCase());
+              const totalQ = Math.max(remote.totalQuestions || 20, 1);
+              const pct = Math.round(((remote.score || 0) / totalQ) * 100);
+              merged.push({
+                id: `cloud_${remote.id}`,
+                fullName: remote.fullName || 'Thí sinh Phường Thủ Dầu Một',
+                unitId: matchedUnit?.id || 'unit_khac',
+                unitName: remote.unit || 'Phường Thủ Dầu Một',
+                roleTitle: 'Cán bộ / Đảng viên / Nhân dân',
+                phone: '',
+                submittedAt: remote.submittedAt || new Date().toISOString(),
+                score: remote.score || 0,
+                totalQuestions: totalQ,
+                scorePercent: pct,
+                timeSpentSeconds: remote.durationSeconds || 120,
+                answers: {},
+                passed: pct >= config.passingScorePercent,
+                certificateCode: `HCM-SYNC-${String(remote.id).slice(-5).toUpperCase()}`,
+              });
+              existingKeys.add(key);
+            }
+          }
+          return merged.sort((a, b) => new Date(b.submittedAt).getTime() - new Date(a.submittedAt).getTime());
+        });
+      }
+    } finally {
+      setSyncingLeaderboard(false);
+    }
+  };
+
+  useEffect(() => {
+    void syncLeaderboardFromServer();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // ==========================================
   // PHÒNG THI (EXAM STATE)
@@ -1102,7 +1151,26 @@ export const HcmContestView: React.FC<{ onBackToFoyer?: () => void }> = ({ onBac
                 </p>
               </div>
 
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2 print:hidden">
+                <button
+                  type="button"
+                  onClick={() => void syncLeaderboardFromServer()}
+                  disabled={syncingLeaderboard}
+                  className="px-3 py-2 rounded-xl border border-blue-200 bg-[#EFF6FF] hover:bg-blue-100 text-blue-800 font-bold text-xs flex items-center gap-1.5 cursor-pointer transition-all"
+                  title="Đồng bộ bài thi toàn Phường từ máy chủ"
+                >
+                  <RefreshCw className={`w-3.5 h-3.5 ${syncingLeaderboard ? 'animate-spin' : ''}`} />
+                  <span>{syncingLeaderboard ? 'Đang đồng bộ...' : `Đồng bộ toàn Phường (${cloudSyncedCount})`}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => window.print()}
+                  className="px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-800 font-bold text-xs flex items-center gap-1.5 cursor-pointer transition-all"
+                  title="In bảng xếp hạng thi đua A4 báo cáo Đảng ủy Phường"
+                >
+                  <Printer className="w-3.5 h-3.5" />
+                  <span>In Báo cáo Thi đua A4</span>
+                </button>
                 <button
                   type="button"
                   onClick={handleExportCSV}
