@@ -401,8 +401,8 @@ export const HISTORICAL_SITES: HistoricalSiteItem[] = [
   {
     id: 'site_chua_hoi_khanh',
     name: 'Chùa Hội Khánh & Đất Thủ',
-    location: 'Đường Chùa Hội Khánh, Phường Phú Cường',
-    province: 'TP. Thủ Dầu Một (Bình Dương)',
+    location: 'Đường Chùa Hội Khánh, Phường Thủ Dầu Một, TP. Hồ Chí Minh',
+    province: 'TP. Hồ Chí Minh',
     role: 'Dấu ấn cụ Phó bảng Nguyễn Sinh Sắc & Hội Danh dự',
     yearPeriod: '1923 – 1926',
     imageUrl: '/assets/hcm-space/khu-pho.jpg',
@@ -410,7 +410,7 @@ export const HISTORICAL_SITES: HistoricalSiteItem[] = [
       'Tại Chùa Hội Khánh cổ kính của Đất Thủ, thân sinh Bác Hồ là cụ Phó bảng Nguyễn Sinh Sắc đã cùng Hòa thượng Từ Văn và các chí sĩ yêu nước sáng lập Hội Danh dự yêu nước, bốc thuốc chữa bệnh cho người nghèo và gieo mầm cách mạng.',
     childhoodConnection:
       'Đây là niềm tự hào sâu sắc của học sinh và thiếu nhi Thủ Dầu Một khi quê hương mình được vinh dự lưu dấu bước chân của thân sinh Chủ tịch Hồ Chí Minh kính yêu.',
-    address: 'Số 35 đường Yersin / Chùa Hội Khánh, TP. Thủ Dầu Một',
+    address: 'Số 35 đường Yersin / Chùa Hội Khánh, Phường Thủ Dầu Một, TP.HCM',
   },
 ];
 
@@ -1157,7 +1157,7 @@ export const KIDS_QUIZ_QUESTIONS: KidsQuizQuestion[] = [
   {
     id: 6,
     topic: 'Di Tích Đất Thủ',
-    question: 'Tại TP. Thủ Dầu Một, ngôi chùa cổ nào là nơi thân sinh Bác Hồ (cụ Phó bảng Nguyễn Sinh Sắc) từng dạy học và lập Hội Danh dự yêu nước?',
+    question: 'Tại phường Thủ Dầu Một (TP.HCM), ngôi chùa cổ nào là nơi thân sinh Bác Hồ (cụ Phó bảng Nguyễn Sinh Sắc) từng dạy học và lập Hội Danh dự yêu nước?',
     options: [
       'A. Chùa Bà Thiên Hậu',
       'B. Chùa Hội Khánh',
@@ -1262,13 +1262,13 @@ export const COLORING_PAGES: ColoringPageItem[] = [
   },
 ];
 
-// 8. LIÊN ĐỘI TIÊU BIỂU CÁC TRƯỜNG HỌC TẠI TP. THỦ DẦU MỘT
+// 8. LIÊN ĐỘI TIÊU BIỂU CÁC TRƯỜNG HỌC TẠI PHƯỜNG THỦ DẦU MỘT, TP.HCM
 export const SCHOOL_BRIGADES: SchoolBrigadeItem[] = [
   {
     id: 'sch_01',
     schoolName: 'Trường Tiểu học Nguyễn Du',
     brigadeName: 'Liên đội Nguyễn Du',
-    ward: 'Phường Phú Cường',
+    ward: 'Phường Thủ Dầu Một',
     highlightModel: 'Không gian văn hóa Bác Hồ học đường & Tủ sách măng non',
     studentCount: 1450,
     goodDeedsCount: 3820,
@@ -1277,7 +1277,7 @@ export const SCHOOL_BRIGADES: SchoolBrigadeItem[] = [
     id: 'sch_02',
     schoolName: 'Trường Tiểu học Phú Cường',
     brigadeName: 'Liên đội Phú Cường',
-    ward: 'Phường Phú Cường',
+    ward: 'Phường Thủ Dầu Một',
     highlightModel: 'Công trình Măng non Vườn hoa ơn Bác & Về nguồn Chùa Hội Khánh',
     studentCount: 1280,
     goodDeedsCount: 3410,
@@ -1286,7 +1286,7 @@ export const SCHOOL_BRIGADES: SchoolBrigadeItem[] = [
     id: 'sch_03',
     schoolName: 'Trường Tiểu học Lê Hồng Phong',
     brigadeName: 'Liên đội Lê Hồng Phong',
-    ward: 'Phường Phú Hòa',
+    ward: 'Phường Phú Lợi',
     highlightModel: 'Nhật ký nghìn việc tốt & Phong trào Kế hoạch nhỏ nuôi heo đất',
     studentCount: 1620,
     goodDeedsCount: 4120,
@@ -1295,7 +1295,7 @@ export const SCHOOL_BRIGADES: SchoolBrigadeItem[] = [
     id: 'sch_04',
     schoolName: 'Trường THCS Chu Văn An',
     brigadeName: 'Liên đội Chu Văn An',
-    ward: 'Phường Hiệp Thành',
+    ward: 'Phường Phú Lợi',
     highlightModel: 'Hành trình Địa chỉ đỏ số hóa & CLB Em yêu lịch sử Đất Thủ',
     studentCount: 1850,
     goodDeedsCount: 4950,
@@ -1304,7 +1304,7 @@ export const SCHOOL_BRIGADES: SchoolBrigadeItem[] = [
     id: 'sch_05',
     schoolName: 'Trường THCS Phú Cường',
     brigadeName: 'Liên đội THCS Phú Cường',
-    ward: 'Phường Phú Cường',
+    ward: 'Phường Thủ Dầu Một',
     highlightModel: 'Phòng truyền thống số hóa & Diễn đàn Khát vọng cống hiến tuổi trẻ',
     studentCount: 1390,
     goodDeedsCount: 3670,
@@ -1313,7 +1313,7 @@ export const SCHOOL_BRIGADES: SchoolBrigadeItem[] = [
     id: 'sch_06',
     schoolName: 'Trường Tiểu học Tương Bình Hiệp',
     brigadeName: 'Liên đội Tương Bình Hiệp',
-    ward: 'Phường Tương Bình Hiệp',
+    ward: 'Phường Chánh Hiệp',
     highlightModel: 'Làng nghề sơn mài truyền thống noi gương Bác yêu lao động',
     studentCount: 980,
     goodDeedsCount: 2890,

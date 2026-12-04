@@ -1,71 +1,23 @@
-import React, { useState, useEffect } from 'react';
-import './HcmHomeExhibitionView.css';
-import { useScrollReveal } from '../hooks/useScrollReveal';
-import {
-  Search,
-  User,
-  BookOpen,
-  GitCommit,
-  Box,
-  Play,
-  Volume2,
-  VolumeX,
-  ArrowRight,
-  Share2,
-  Sparkles,
-  ExternalLink,
-  Menu,
-  X,
-  Compass,
-  FileText,
-  Bookmark,
-  Calendar,
-  Layers,
-  Award,
-  Lock,
-  LogOut,
-  ShieldCheck,
-  ChevronDown,
-  MapPin,
-  Edit3,
-  UserPlus,
-  LogIn,
-  Eye,
-  Activity,
-  Users,
-  RefreshCw,
-  Heart,
-  Radio,
-  CheckCircle2,
-  ThumbsUp,
-  RotateCw,
-  Smile,
-  Flag,
-  Landmark,
-  Building2,
-  History,
-  Clock,
-  BookMarked,
-} from 'lucide-react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { ArrowRight, BookOpen, Bookmark, Box, Calendar, Check, ChevronDown, ChevronLeft, ChevronRight, Clock, Compass, FileText, Headphones, Heart, Landmark, MapPin, Menu, Search, Share2, ShieldCheck, Sparkles, Trophy, Users, Volume2, X } from 'lucide-react';
 import type { SpaceTab } from './ProfessionalNavbar';
-import { hcmVoiceService } from '../services/hcmVoiceService';
 import { useApp } from '../AppContext';
-import { HcmSpotlightCard } from './HcmSpotlightCard';
-import { HcmSlidingPillTabs039 } from './HcmSlidingPillTabs039';
-import { HcmMorphingMegaMenu354 } from './HcmMorphingMegaMenu354';
-import { HcmPhuCuongHeritage3DModel } from './HcmPhuCuongHeritage3DModel';
-import {
-  EXEMPLARY_PEOPLE_LIST,
-  type ExemplaryPerson,
-  type ExemplaryTheme,
-} from '../data/hcmExemplaryPeopleData';
-import { ChevronRight } from 'lucide-react';
+import { GENERAL_STORIES } from '../data/hcmGeneralStoriesData';
+import { HCM_DOMAINS } from '../utils/hcmNavigation';
+import { HCM_NEWS_ARTICLES_6, BIO_CHAPTERS, HISTORICAL_EVENTS_30, CLASSIC_WORKS_15, VERIFIED_QUOTES_12 } from '../hcmCoreDataset';
+import { fetchFanpageArticles } from '../hcmSpaceClient';
+import { hcmVoiceService } from '../services/hcmVoiceService';
 import { HcmCitizenResumeBanner } from './HcmCitizenResumeBanner';
-import { GoogleIcon } from './GoogleIcon';
-import { HcmTraditionalQuoteCard } from './HcmTraditionalQuoteCard';
-import { hcmSfx } from '../services/hcmSoundEffects';
 import { HcmCitizenNominationModal } from './HcmCitizenNominationModal';
 import { HcmDatThuMiniQuizModal } from './HcmDatThuMiniQuizModal';
+import { HcmFlowerTributeModal } from './HcmFlowerTributeModal';
+import { HcmNationalTreasuresShowcase } from './HcmNationalTreasuresShowcase';
+import { HcmDemographicsWisdomCompass } from './HcmDemographicsWisdomCompass';
+import { HcmVirtualRealityModal } from './HcmVirtualRealityModal';
+import './HcmHomeExhibitionView.css';
+import './HcmHomeRefinement.css';
+import { HcmHomeHeritagePreview } from './HcmHomeHeritagePreview';
+import { HcmSiteHeader } from './HcmSiteHeader';
 
 interface HcmHomeExhibitionViewProps {
   activeTab?: SpaceTab;
@@ -87,2032 +39,642 @@ interface HcmHomeExhibitionViewProps {
   onOpenRedTour?: () => void;
   onOpenHeritageAnalytics?: () => void;
   onOpenCitizenAuth?: (mode: 'login' | 'register') => void;
+  onOpenFlowerTribute?: () => void;
   onOpenGuidedJourney?: () => void;
   onOpenHeritage3D?: () => void;
+  onOpenAdminCms?: () => void;
+  onOpenFanpageConfig?: () => void;
+  onOpenAiTourArchitect?: () => void;
+  onOpenAiModelAdvisor?: () => void;
+  onOpenWardHub?: (tab: 'WARD_SPACES' | 'CHIBO_LIBRARY' | 'THEN_AND_NOW' | 'MUSIC_POETRY' | 'FIELD_QR_POSTER') => void;
+  onOpenOverview?: () => void;
+  overviewOpen?: boolean;
 }
 
-export const HcmHomeExhibitionView: React.FC<HcmHomeExhibitionViewProps> = ({
-  activeTab = 'FOYER',
-  onSelectTab,
-  onOpenSearch,
-  onOpenShare,
-  onOpenToanTap,
-  onOpenQuoteCard,
-  onOpenChiBoWorkspace,
-  onOpenChiBoBulletin,
-  onOpenVoiceStudio,
-  onOpenAdminLogin,
-  onOpenArticleManager,
-  onOpenGoldenBook,
-  onOpenRedMap,
-  onOpenTwentyOneDayChallenge,
-  onOpenChiBoPocket,
-  onOpenHandwritingZoom,
-  onOpenRedTour,
-  onOpenHeritageAnalytics,
-  onOpenCitizenAuth,
-  onOpenGuidedJourney,
-  onOpenHeritage3D,
-}) => {
-  const { currentUser, setCurrentUser, logout, visitorStats } = useApp();
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [adminMenuOpen, setAdminMenuOpen] = useState(false);
-  const [isPlayingQuote, setIsPlayingQuote] = useState(false);
-  const [fanpageSyncStatus, setFanpageSyncStatus] = useState<'idle' | 'syncing' | 'synced'>('idle');
-  const [fanpageSyncNotice, setFanpageSyncNotice] = useState<string | null>(null);
-  const [selectedExemplaryTheme, setSelectedExemplaryTheme] = useState<string>('ALL');
-  const [isNominationModalOpen, setIsNominationModalOpen] = useState<boolean>(false);
-  const [isMiniQuizOpen, setIsMiniQuizOpen] = useState<boolean>(false);
+const ASSETS = '/assets/hcm-space/';
+const SAVED_KEY = 'hcm.home.reading-list.v1';
+const destinations: { id: SpaceTab; title: string; description: string; image: string; icon: React.ElementType }[] = [
+  { id: 'BIO', title: 'Cuộc đời & sự nghiệp', description: 'Theo những dấu mốc trên hành trình cuộc đời của Bác.', image: 'card-cuoc-doi.jpg', icon: Users },
+  { id: 'BOOKS', title: 'Tác phẩm & tư liệu', description: 'Tìm đọc tác phẩm, bản thảo và những trang tư liệu.', image: 'card-tac-pham.jpg', icon: BookOpen },
+  { id: 'FOOTPRINTS', title: 'Hành trình & dấu chân', description: 'Khám phá các địa danh qua bản đồ và dòng thời gian.', image: 'card-dong-thoi-gian.jpg', icon: Compass },
+  { id: 'TDM_HOUSE', title: 'Di sản Đất Thủ', description: 'Kết nối lịch sử, di tích và những câu chuyện địa phương.', image: 'nha-viec-phu-cuong-chinh-dien.jpg', icon: Landmark },
+];
 
-  const handleSyncFanpage = async () => {
-    try {
-      setFanpageSyncStatus('syncing');
-      setFanpageSyncNotice('Đang kết nối API và đồng bộ bài viết mới nhất từ Fanpage Đất Thủ Quê Hương Tôi...');
-      const res = await fetch('/api/hcm-space/fanpage-dat-thu/sync', { method: 'POST' });
-      const data = await res.json();
-      setFanpageSyncStatus('synced');
-      setFanpageSyncNotice(data.message || 'Đã đồng bộ thành công bài viết mới nhất từ Fanpage Đất Thủ Quê Hương Tôi!');
-      setTimeout(() => setFanpageSyncNotice(null), 5000);
-    } catch {
-      setFanpageSyncStatus('synced');
-      setFanpageSyncNotice('Đã cập nhật bài viết và mô hình an sinh xã hội mới nhất (từ 01/7/2025).');
-      setTimeout(() => setFanpageSyncNotice(null), 4000);
-    }
-  };
+function loadSaved(): SpaceTab[] {
+  try {
+    const value: unknown = JSON.parse(localStorage.getItem(SAVED_KEY) || '[]');
+    return Array.isArray(value) ? [...new Set(value.filter((key): key is SpaceTab => typeof key === 'string' && key in HCM_DOMAINS && !['CMS', 'GOLDEN_BOOK', 'RED_MAP'].includes(key)))] : [];
+  } catch { return []; }
+}
 
-  const isCadreLoggedIn = currentUser.role === 'ADMIN' || currentUser.role === 'EDITOR';
-  const isCitizenLoggedIn = currentUser.role === 'CITIZEN';
-  const isLoggedIn = currentUser.role !== 'VIEWER';
+export const HcmHomeExhibitionView: React.FC<HcmHomeExhibitionViewProps> = (props) => {
+  const { currentUser } = useApp();
+  const canEdit = currentUser.role === 'ADMIN' || currentUser.role === 'EDITOR';
+  const [saved, setSaved] = useState<SpaceTab[]>(loadSaved);
+  const [playing, setPlaying] = useState(false);
+  const [status, setStatus] = useState('');
+  const [audience, setAudience] = useState<'CITIZEN' | 'YOUTH' | 'CADRE' | 'VISITOR'>('CITIZEN');
+  const [nominationOpen, setNominationOpen] = useState(false);
+  const [quizOpen, setQuizOpen] = useState(false);
+  const [flowerTributeOpen, setFlowerTributeOpen] = useState(false);
+  const [vrModalOpen, setVrModalOpen] = useState(false);
+  const [vrInitialMode, setVrInitialMode] = useState<'HCM_VR' | 'HOUSE_3D' | 'MINIMAP_3D'>('HOUSE_3D');
+  const [quickStartOpen, setQuickStartOpen] = useState(false);
+  const [quickStep, setQuickStep] = useState(0);
+  const [quickAnswer, setQuickAnswer] = useState<boolean | null>(null);
+  const [fanpageArticles, setFanpageArticles] = useState<any[]>([]);
 
-  // Kích hoạt hiệu ứng xuất hiện các thành phần khi người dùng kéo chuột xuống
-  useScrollReveal();
-
-  // Cho phép cán bộ / quản trị viên mở cổng đăng nhập an toàn bằng tổ hợp phím Ctrl + Shift + A
   useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.ctrlKey && e.shiftKey && (e.key === 'A' || e.key === 'a')) {
-        e.preventDefault();
-        onOpenAdminLogin?.();
-      }
+    let active = true;
+    fetchFanpageArticles()
+      .then((data) => {
+        if (active && Array.isArray(data) && data.length > 0) {
+          setFanpageArticles(data.slice(0, 3));
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
     };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [onOpenAdminLogin]);
+  }, []);
 
-  const handleLogout = () => {
-    setCurrentUser({
-      id: 'usr-viewer',
-      name: 'Độc giả',
-      role: 'VIEWER',
-      unit: 'Cộng đồng',
-    });
-    setAdminMenuOpen(false);
+  const homeNews = useMemo(() => {
+    if (fanpageArticles.length > 0) {
+      return fanpageArticles.map((fa, i) => ({
+        id: fa.id || `fp-${i}`,
+        title: fa.title,
+        category: fa.themeLabel || fa.categoryLabel || 'Fanpage Đất Thủ',
+        date: fa.postDate || 'Mới cập nhật',
+        snippet: fa.goodDeedSummary || (fa.storyContent ? fa.storyContent.slice(0, 160) + '…' : 'Bản tin từ Fanpage Đất Thủ Quê Hương Tôi.'),
+        imageUrl: fa.avatarUrl || '/assets/hcm-space/khu-pho.jpg',
+        url: fa.sourceUrl,
+      }));
+    }
+    return HCM_NEWS_ARTICLES_6.slice(0, 3);
+  }, [fanpageArticles]);
+
+  const quickRef = useRef<HTMLDialogElement>(null);
+  const quickOpener = useRef<HTMLElement | null>(null);
+  const voiceOwner = useRef(false);
+  const story = GENERAL_STORIES[0];
+  const ICONIC_QUOTES = [
+    {
+      id: 'q10',
+      year: '1966',
+      label: 'Độc lập tự do',
+      quote: 'Không có gì quý hơn độc lập, tự do.',
+      cite: 'Lời kêu gọi toàn quốc · 17/7/1966',
+      sourceUrl: 'https://hochiminh.vn',
+    },
+    {
+      id: 'q12',
+      year: '1958',
+      label: 'Trồng người',
+      quote: 'Vì lợi ích mười năm thì phải trồng cây, vì lợi ích trăm năm thì phải trồng người.',
+      cite: 'Bài nói chuyện với ngành giáo dục · 13/9/1958',
+      sourceUrl: 'https://baotanghochiminh.vn/bien-nien-tieu-su/p-478.htm',
+    },
+    {
+      id: 'q01',
+      year: '1963',
+      label: 'Đại đoàn kết',
+      quote: 'Đoàn kết, đoàn kết, đại đoàn kết. Thành công, thành công, đại thành công.',
+      cite: 'Diễn văn bế mạc Đại hội toàn quốc MTTQ Việt Nam',
+      sourceUrl: 'https://hochiminh.vn',
+    },
+    {
+      id: 'q17',
+      year: '1945',
+      label: 'Non sông tươi đẹp',
+      quote: 'Non sông Việt Nam có trở nên tươi đẹp hay không, dân tộc Việt Nam có bước tới đài vinh quang để sánh vai với các cường quốc năm châu được hay không, chính là nhờ một phần lớn ở công học tập của các em.',
+      cite: 'Thư gửi học sinh nhân ngày khai trường đầu tiên · 9/1945',
+      sourceUrl: 'https://hochiminh.vn',
+    },
+  ];
+
+  const [activeQuoteIdx, setActiveQuoteIdx] = useState(0);
+  const curQuote = ICONIC_QUOTES[activeQuoteIdx];
+  const featuredQuote = curQuote.quote;
+  const quoteSource = `${curQuote.cite} (${curQuote.year})`;
+
+  const navigate = (tab: SpaceTab) => { if (voiceOwner.current) { hcmVoiceService.stop(); voiceOwner.current = false; setPlaying(false); } props.onSelectTab(tab); };
+  useEffect(() => () => { if (voiceOwner.current) hcmVoiceService.stop(); }, []);
+  useEffect(() => { if (!status) return; const timer = window.setTimeout(() => setStatus(''), 4500); return () => clearTimeout(timer); }, [status]);
+  useEffect(() => {
+    const dialog = quickRef.current;
+    if (!dialog) return;
+    if (quickStartOpen) { quickOpener.current = document.activeElement as HTMLElement; dialog.showModal(); }
+    else if (dialog.open) dialog.close();
+  }, [quickStartOpen]);
+
+  useEffect(() => {
+    if (quickStartOpen) quickRef.current?.querySelector<HTMLElement>('#home-quick-title')?.focus();
+  }, [quickStep, quickStartOpen]);
+
+  const toggleSaved = (id: SpaceTab) => {
+    const next = saved.includes(id) ? saved.filter(key => key !== id) : [...saved, id];
     try {
-      localStorage.removeItem('hcm_logged_user');
-    } catch {}
+      localStorage.setItem(SAVED_KEY, JSON.stringify(next)); setSaved(next);
+      setStatus(next.includes(id) ? 'Đã lưu trên thiết bị này. Xem lại trong mục Đọc sau.' : 'Đã bỏ khỏi danh sách đọc sau.');
+    } catch { setStatus('Trình duyệt chưa cho phép lưu. Bạn vẫn có thể mở nội dung để đọc.'); }
   };
-
-  const featuredQuote = 'Vì lợi ích mười năm thì phải trồng cây, vì lợi ích trăm năm thì phải trồng người.';
-  const featuredQuoteSource = 'Hồ Chí Minh Toàn tập, Tập 11, tr. 528 (Bài nói chuyện tại lớp hướng dẫn giáo viên cấp II, cấp III toàn miền Bắc, 13/09/1958), NXB CTQG Sự thật';
-
-  // Phát giọng đọc lời Bác dạy qua in-web TTS
-  const handlePlayQuoteAudio = () => {
-    if (isPlayingQuote) {
-      hcmVoiceService.stop();
-      setIsPlayingQuote(false);
-      return;
-    }
-
-    setIsPlayingQuote(true);
-    hcmVoiceService.speak(
-      `${featuredQuote}. Lời Chủ tịch Hồ Chí Minh.`,
-      () => setIsPlayingQuote(false),
-      () => setIsPlayingQuote(false)
-    );
+  const toggleQuote = () => {
+    if (playing) { hcmVoiceService.stop(); voiceOwner.current = false; setPlaying(false); return; }
+    setPlaying(true); voiceOwner.current = true;
+    const finish = () => { setPlaying(false); voiceOwner.current = false; };
+    hcmVoiceService.speak(curQuote.quote + '. ' + curQuote.cite, finish, finish);
   };
-
-  const handleScrollToExplore = () => {
-    const el = document.getElementById('heritage-explore-section');
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth' });
-    }
+  const openQuickStart = () => { setQuickStep(0); setQuickAnswer(null); setQuickStartOpen(true); };
+  const recommendations: Record<typeof audience, { title: string; description: string; tab: SpaceTab }[]> = {
+    CITIZEN: [{ title: 'Một câu chuyện, một bài học', description: 'Đọc và suy ngẫm từ những điều gần gũi.', tab: 'STORIES_LEARNING' }, { title: 'Về với di sản Đất Thủ', description: 'Khám phá tư liệu và các địa điểm địa phương.', tab: 'TDM_HOUSE' }, { title: 'Những việc làm đẹp', description: 'Tìm hiểu các mô hình và câu chuyện tại cơ sở.', tab: 'MODELS' }],
+    YOUTH: [{ title: 'Khám phá cuộc đời của Bác', description: 'Bắt đầu bằng những dấu mốc dễ theo dõi.', tab: 'BIO' }, { title: 'Không gian dành cho thiếu nhi', description: 'Câu chuyện và hoạt động học tập tương tác.', tab: 'KIDS' }, { title: 'Theo dấu một hành trình', description: 'Kết nối bản đồ với các mốc thời gian.', tab: 'FOOTPRINTS' }],
+    CADRE: [{ title: 'Tư tưởng & lời dạy', description: 'Tìm đọc và đối chiếu các nguồn tư liệu.', tab: 'QUOTES' }, { title: 'Tủ sách học tập', description: 'Tra cứu tác phẩm và nội dung chuyên đề.', tab: 'BOOKS' }, { title: 'Thực hành tại cơ sở', description: 'Tham khảo mô hình và tự đánh giá.', tab: 'EVALUATION' }],
+    VISITOR: [{ title: 'Bản đồ 17 di tích Đất Thủ', description: 'Khám phá các di tích lịch sử và văn hóa tâm linh.', tab: 'TDM_HOUSE' }, { title: '06 Tuyến tour du khảo gợi ý', description: 'Lộ trình tham quan ven sông Sài Gòn và di tích trăm năm.', tab: 'TDM_HOUSE' }, { title: 'Nhà truyền thống 3D VR', description: 'Trải nghiệm không gian thực tế ảo di tích Nhà việc Phú Cường.', tab: 'TDM_HOUSE' }],
   };
+  const tools = [
+    { title: 'Hội thi trực tuyến lời Bác', icon: Trophy, action: () => props.onSelectTab('CONTEST') },
+    { title: 'Không gian thực tế ảo 3D VR', icon: Box, action: () => { setVrInitialMode('HCM_VR'); setVrModalOpen(true); } },
+    { title: 'Dâng hương tưởng nhớ Bác', icon: Heart, action: () => (props.onOpenFlowerTribute ? props.onOpenFlowerTribute() : setFlowerTributeOpen(true)) },
+    { title: 'Hành trình học tập', icon: Compass, action: props.onOpenGuidedJourney },
+    { title: 'Hồ Chí Minh Toàn tập', icon: BookOpen, action: props.onOpenToanTap },
+    { title: 'Tạo thiệp lời Bác dạy', icon: Share2, action: () => props.onOpenQuoteCard?.(featuredQuote, quoteSource) },
+    { title: 'Rèn luyện 21 ngày', icon: Check, action: props.onOpenTwentyOneDayChallenge },
+    { title: 'Sổ tay chi bộ', icon: FileText, action: props.onOpenChiBoPocket },
+    { title: 'Soi bản thảo', icon: Search, action: props.onOpenHandwritingZoom },
+    { title: 'Tuyến tham quan về nguồn', icon: MapPin, action: props.onOpenRedTour },
+    { title: 'Sổ vàng truyền thống', icon: Bookmark, action: props.onOpenGoldenBook },
+    { title: 'Bản đồ địa chỉ đỏ', icon: Compass, action: props.onOpenRedMap },
+    { title: 'Giọng đọc thuyết minh', icon: Headphones, action: props.onOpenVoiceStudio },
+    { title: 'Không gian sinh hoạt chi bộ', icon: Users, action: props.onOpenChiBoWorkspace },
+    { title: 'Bản tin sinh hoạt chi bộ', icon: FileText, action: props.onOpenChiBoBulletin },
+    { title: 'Đề cử việc tốt', icon: Heart, action: () => setNominationOpen(true) },
+    { title: 'Đố vui Đất Thủ', icon: Sparkles, action: () => setQuizOpen(true) },
+    ...(canEdit ? [{ title: 'Quản lý bài viết', icon: ShieldCheck, action: props.onOpenArticleManager }, { title: 'Thống kê học tập', icon: FileText, action: props.onOpenHeritageAnalytics }] : []),
+  ].filter(tool => !!tool.action);
 
-  return (
-    <div className="heritage-home w-full bg-gradient-to-b from-[#FFFDFD] via-white to-rose-50/30 text-slate-900 font-sans antialiased">
-      {/* =========================================================================
-          TẦNG 1: THANH THÔNG ĐIỆP TRÊN CÙNG (Thin Message Bar)
-          Chiều cao ~32-34px, nền đỏ trầm #751D2C, chữ vàng nhạt #E5D3B2, căn giữa
-          ========================================================================= */}
-      <div className="heritage-message-bar w-full bg-gradient-to-r from-[#881337] via-[#9F1239] to-[#BE123C] text-white py-1.5 px-3 sm:px-6 flex flex-wrap items-center justify-between text-[11px] sm:text-[12px] font-medium border-b border-rose-900/40 select-none">
-        <div className="flex items-center gap-2 tracking-[0.16em] uppercase mx-auto sm:mx-0">
-          <span className="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
-          <span>DI SẢN HỒ CHÍ MINH • KẾT NỐI GIÁ TRỊ VIỆT</span>
-        </div>
+  return <main className="hcm-home" id="main-content">
+    <HcmSiteHeader
+      activeTab="FOYER"
+      onSelectTab={navigate}
+      onOpenSearch={props.onOpenSearch}
+      onOpenCitizenAuth={props.onOpenCitizenAuth}
+      onOpenAdminLogin={props.onOpenAdminLogin}
+      onOpenFlowerTribute={props.onOpenFlowerTribute || (() => setFlowerTributeOpen(true))}
+      onOpenToanTap={props.onOpenToanTap}
+      onOpenAdminCms={props.onOpenAdminCms}
+      onOpenFanpageConfig={props.onOpenFanpageConfig}
+      onOpenArticleManager={props.onOpenArticleManager}
+      onOpenAiTourArchitect={props.onOpenAiTourArchitect}
+      onOpenAiModelAdvisor={props.onOpenAiModelAdvisor}
+    onOpenWardHub={props.onOpenWardHub}
+    />
 
-        {/* Bộ đếm: Đang online & Tổng lượt xem */}
-        <div className="flex items-center gap-2 mx-auto sm:mx-0 sm:ml-auto mt-1 sm:mt-0">
-          <div className="flex items-center gap-1.5 bg-black/35 px-2.5 py-0.5 rounded-full border border-[#ECC880]/30 text-[10.5px] font-bold text-emerald-300 shadow-inner" title="Số lượng độc giả đang truy cập đồng thời">
-            <span className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-400"></span>
-            </span>
-            <span>{visitorStats.onlineCount} đang online</span>
+    <section className="hcm-home-hero hcm-home-hero-refined" aria-labelledby="home-title">
+      <div className="hcm-home-shell hcm-home-hero-grid">
+        <div className="hcm-home-hero-copy">
+          <p className="hcm-home-eyebrow"><span />DI SẢN HỒ CHÍ MINH · KẾT NỐI GIÁ TRỊ VIỆT</p>
+          <h1 id="home-title" tabIndex={-1}><span>Không gian văn hóa</span><strong>Hồ Chí Minh</strong></h1>
+          <p className="hcm-home-tagline">Di sản sống trong từng điều tốt đẹp.</p>
+          <p className="hcm-home-description">Một hành trình tìm hiểu cuộc đời, tư tưởng và những giá trị di sản của Bác. Từ trang tư liệu đến trải nghiệm số, từ câu chuyện hôm qua đến việc làm đẹp hôm nay.</p>
+          <div className="hcm-home-actions">
+            <a className="hcm-home-button primary" href="#home-explore"><Compass size={18} />Bắt đầu khám phá</a>
+            <button
+              className="hcm-home-button"
+              onClick={() => props.onSelectTab('CONTEST')}
+              title="Hội thi trực tuyến: Hồ Chí Minh - Sáng Mãi Tên Người"
+              style={{
+                borderColor: '#c4a06b',
+                background: 'linear-gradient(135deg, #fffbeb, #fef3c7)',
+                color: '#751d2c',
+                fontWeight: 700,
+              }}
+            >
+              <Trophy size={18} className="text-amber-600" />
+              <span>Hội thi trực tuyến</span>
+            </button>
+            <button className="hcm-home-button" onClick={() => { setVrInitialMode('HCM_VR'); setVrModalOpen(true); }}><Box size={18} />Trải nghiệm 3D VR</button>
+            <button className="hcm-home-button quiet" onClick={props.onOpenSearch} title="Tìm nhanh tư liệu (Ctrl+K)"><Search size={16} />Tìm kiếm tư liệu</button>
           </div>
-
-          <div className="flex items-center gap-1 bg-black/35 px-2.5 py-0.5 rounded-full border border-[#ECC880]/30 text-[10.5px] font-semibold text-amber-200 shadow-inner" title="Tổng lượt truy cập Cổng Không Gian Văn Hóa Hồ Chí Minh">
-            <Eye className="w-3 h-3 text-amber-300" />
-            <span>{visitorStats.totalVisits.toLocaleString('vi-VN')} lượt xem</span>
-          </div>
+          <button className="hcm-home-text-link" onClick={openQuickStart}><Clock size={16} />Dành 5 phút để bắt đầu</button>
+          <div className="hcm-hero-values"><span><BookOpen size={14} />Tư liệu &amp; câu chuyện</span><span><Box size={14} />Trải nghiệm tương tác 3D</span><span><Heart size={14} />Học tập &amp; thực hành</span></div>
         </div>
+        <figure className="hcm-home-portrait">
+          <div className="hcm-hero-aura" aria-hidden="true">
+            <span className="hcm-aura-glow" />
+            <span className="hcm-aura-ring hcm-aura-ring-1" />
+            <span className="hcm-aura-ring hcm-aura-ring-2" />
+            <span className="hcm-aura-ring hcm-aura-ring-3" />
+            <span className="hcm-aura-ring hcm-aura-ring-4" />
+          </div>
+          <span className="hcm-portrait-orbit" aria-hidden="true" />
+          <div className="hcm-home-portrait-frame"><img src={`${ASSETS}bac-ho-arch-portal-2x.png`} alt="Chân dung Chủ tịch Hồ Chí Minh" width="1178" height="530" loading="eager" /></div><figcaption><span><small>CHỦ TỊCH</small><strong>Hồ Chí Minh</strong></span><span>1890 <i /> 1969</span></figcaption><div className="hcm-portrait-seal" aria-hidden="true"><img src={`${ASSETS}logo-sen-gold-transparent.png`} alt="" /><span>DI SẢN<br />CÒN MÃI</span></div></figure>
+      </div>
+    </section>
+    <nav className="hcm-home-collection-strip" aria-label="Khám phá nhanh kho tư liệu"><div className="hcm-home-shell">{[
+      { count: BIO_CHAPTERS.length, name: 'Chương cuộc đời', note: 'Theo dấu một hành trình', tab: 'BIO' as SpaceTab },
+      { count: HISTORICAL_EVENTS_30.length, name: 'Dấu mốc lịch sử', note: 'Kết nối các thời kỳ', tab: 'TIMELINE' as SpaceTab },
+      { count: CLASSIC_WORKS_15.length, name: 'Tác phẩm kinh điển', note: 'Đọc để hiểu sâu hơn', tab: 'BOOKS' as SpaceTab },
+      { count: VERIFIED_QUOTES_12.length, name: 'Lời dạy cốt lõi', note: 'Suy ngẫm & thực hành', tab: 'QUOTES' as SpaceTab },
+    ].map(item => <a key={item.tab} href={HCM_DOMAINS[item.tab].path} onClick={e => { e.preventDefault(); navigate(item.tab); }}><strong>{String(item.count).padStart(2, '0')}</strong><span><b>{item.name}</b><small>{item.note}</small></span></a>)}</div></nav>
+
+    {props.onOpenGuidedJourney && <div className="hcm-home-shell hcm-home-resume"><HcmCitizenResumeBanner onOpenGuidedJourney={props.onOpenGuidedJourney} onNavigateToSection={navigate} /></div>}
+
+    <section className="hcm-home-section hcm-home-shell" id="home-explore" aria-labelledby="home-explore-title">
+      <div className="hcm-home-section-heading"><div><p className="hcm-home-eyebrow">BẮT ĐẦU HÀNH TRÌNH</p><h2 id="home-explore-title">Một di sản, nhiều cách khám phá.</h2></div><button className="hcm-home-text-link" onClick={props.onOpenSearch}><Search size={16} />Tìm tư liệu bạn cần (Ctrl+K)</button></div>
+      <div className="hcm-home-destinations">
+        {destinations.map(item => (
+          <article className="hcm-home-destination" key={item.id}>
+            <a href={HCM_DOMAINS[item.id].path} onClick={event => { event.preventDefault(); navigate(item.id); }}>
+              <div className="hcm-home-destination-image">
+                <img src={`${ASSETS}${item.image}`} alt={item.title} loading="lazy" width="500" height="300" />
+              </div>
+              <div className="hcm-home-destination-copy">
+                <h3>{item.title}</h3>
+                <p>{item.description}</p>
+                <span className="hcm-home-card-action">Khám phá chuyên mục →</span>
+              </div>
+            </a>
+          </article>
+        ))}
       </div>
 
-      {/* =========================================================================
-          TẦNG 2: ĐẦU TRANG & ĐIỀU HƯỚNG CHÍNH (Header & Main Navigation)
-          Nền trắng ngà #FAF7F0, viền dưới nhẹ #E5D3B2, bên trái logo hoa sen + tên,
-          bên phải các mục Giới thiệu, Khám phá di sản, Thư viện số, Tin tức, Kính lúp
-          ========================================================================= */}
-      <header className="heritage-site-header">
-        <div className="heritage-header-inner">
-          <div className="heritage-brand-row">
-          {/* Logo & Brand Identity */}
-          <a
-            href="/gioi-thieu"
-            onClick={(e) => {
-              e.preventDefault();
-              window.scrollTo({ top: 0, behavior: 'smooth' });
-              onSelectTab('FOYER');
-            }}
-            className="flex items-center gap-3.5 cursor-pointer group shrink-0 min-w-max"
-          >
-            {/* Biểu trưng chính thức Phường Thủ Dầu Một */}
-            <div className="w-10 h-10 sm:w-11 sm:h-11 flex-shrink-0 flex items-center justify-center">
-              <img
-                src="/assets/hcm-space/logo-phuong-thu-dau-mot.png"
-                alt="Biểu trưng Phường Thủ Dầu Một"
-                className="w-full h-full object-contain filter drop-shadow-xs group-hover:scale-105 transition-transform"
-                onError={(e) => {
-                  (e.target as HTMLElement).style.display = 'none';
-                }}
-              />
-            </div>
-
-            {/* Tên cơ quan & Không gian Văn hóa 2 dòng trang trọng */}
-            <div className="flex flex-col justify-center whitespace-nowrap">
-              <span className="text-[10px] sm:text-[11px] font-bold text-[#881337] tracking-[0.14em] uppercase leading-tight">
-                KHÔNG GIAN VĂN HÓA
-              </span>
-              <span className="font-serif text-[17px] sm:text-[20px] font-black text-[#881337] tracking-wide leading-none mt-0.5">
-                HỒ CHÍ MINH
-              </span>
-              <span className="text-[10.5px] sm:text-[11.5px] text-slate-600 font-medium leading-tight mt-0.5">
-                Phường Thủ Dầu Một
-              </span>
-            </div>
-          </a>
-
-            <div className="heritage-desktop-actions hidden lg:flex">
-            {/* Nút Tìm kiếm kính lúp */}
-            <button
-              type="button"
-              onClick={onOpenSearch}
-              aria-label="Tìm kiếm tư liệu" title="Tìm kiếm tư liệu, tác phẩm, mốc lịch sử..."
-              className="p-1.5 text-slate-900 hover:text-[#881337] hover:bg-rose-50 rounded-full transition-all cursor-pointer shrink-0"
-            >
-              <Search className="w-4 h-4 stroke-[2]" />
-            </button>
-
-            {/* Phân hệ Tài khoản: Người dân / Cán bộ / Khách vãng lai */}
-            {isCitizenLoggedIn ? (
-              <div className="flex items-center gap-1.5 shrink-0">
-                {onOpenGuidedJourney && (
-                  <button
-                    type="button"
-                    onClick={onOpenGuidedJourney}
-                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white font-bold text-xs shadow-xs cursor-pointer transition-all"
-                    title="Mở Lộ trình học tập theo cuộc đời Bác"
-                  >
-                    <Compass className="w-3.5 h-3.5 text-amber-100 animate-spin-slow" />
-                    <span>Lộ Trình Bác</span>
-                  </button>
-                )}
-                <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-amber-50 border border-amber-300 text-amber-950 font-bold text-xs shadow-2xs max-w-[175px]">
-                  {currentUser.email ? (
-                    <GoogleIcon className="w-3.5 h-3.5 shrink-0" />
-                  ) : (
-                    <User className="w-3.5 h-3.5 text-[#881337] shrink-0" />
-                  )}
-                  <span className="truncate">{currentUser.name.split(' ').slice(-1).join(' ')}</span>
-                  <span className="text-[10px] bg-red-100 text-[#881337] px-1 py-0.2 rounded font-semibold shrink-0">
-                    {currentUser.email ? 'Gmail' : currentUser.khuPho ? currentUser.khuPho.replace('Khu phố ', 'KP') : 'Dân'}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={logout}
-                    className="text-slate-400 hover:text-red-700 ml-0.5 p-0.5 cursor-pointer shrink-0"
-                    title="Đăng xuất"
-                  >
-                    <LogOut className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              </div>
-            ) : isCadreLoggedIn ? (
-              <div className="relative shrink-0">
-                <button
-                  type="button"
-                  onClick={() => setAdminMenuOpen((p) => !p)}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#751D2C] text-white font-semibold text-xs shadow-xs hover:bg-[#5B1522] transition-all cursor-pointer whitespace-nowrap"
-                >
-                  <ShieldCheck className="w-3.5 h-3.5 text-rose-600" />
-                  <span>{currentUser.name.length > 20 ? currentUser.name.slice(0, 18) + '...' : currentUser.name}</span>
-                  <ChevronDown className="w-3.5 h-3.5" />
-                </button>
-
-                {adminMenuOpen && (
-                  <div className="absolute right-0 mt-2 w-56 rounded-2xl bg-white border border-rose-200/80 shadow-xl p-2 text-xs space-y-1 z-40 animate-in fade-in zoom-in-95">
-                    <div className="p-2 border-b border-rose-200/80/40 text-slate-600">
-                      <div className="font-bold text-[#881337]">{currentUser.name}</div>
-                      <div className="text-[10px]">{currentUser.unit} ({currentUser.role})</div>
-                    </div>
-
-                    {onOpenArticleManager && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          onOpenArticleManager();
-                          setAdminMenuOpen(false);
-                        }}
-                        className="w-full text-left p-2 rounded-lg hover:bg-rose-50 text-[#881337] font-semibold flex items-center gap-2 cursor-pointer"
-                      >
-                        <Edit3 className="w-4 h-4 text-[#881337]" />
-                        <span>Quản trị bài viết (CRUD)</span>
-                      </button>
-                    )}
-
-                    <button
-                      type="button"
-                      onClick={() => {
-                        onSelectTab('CMS');
-                        setAdminMenuOpen(false);
-                      }}
-                      className="w-full text-left p-2 rounded-lg hover:bg-gradient-to-b from-[#FFFDFD] via-white to-rose-50/30 text-slate-900 font-medium flex items-center gap-2 cursor-pointer"
-                    >
-                      <Layers className="w-4 h-4 text-rose-600" />
-                      <span>Bảng điều khiển CMS</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={handleLogout}
-                      className="w-full text-left p-2 rounded-lg hover:bg-rose-50 text-rose-700 font-semibold flex items-center gap-2 cursor-pointer border-t border-rose-200/80/30"
-                    >
-                      <LogOut className="w-4 h-4" />
-                      <span>Đăng xuất quản trị</span>
-                    </button>
-                  </div>
-                )}
-              </div>
-            ) : (
-              <div className="flex items-center gap-1.5 shrink-0">
-                {onOpenGuidedJourney && (
-                  <button
-                    type="button"
-                    onClick={onOpenGuidedJourney}
-                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white font-bold text-xs shadow-xs cursor-pointer transition-all"
-                    title="Lộ trình học tập theo cuộc đời và dấu mốc của Bác"
-                  >
-                    <Compass className="w-3.5 h-3.5 text-white animate-spin-slow" />
-                    <span>Dấu chân Bác</span>
-                  </button>
-                )}
-                {onOpenCitizenAuth && (
-                  <button
-                    type="button"
-                    onClick={() => onOpenCitizenAuth('login')}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 hover:border-slate-300 text-slate-700 hover:text-[#881337] font-semibold text-xs shadow-2xs transition-all cursor-pointer whitespace-nowrap"
-                    title="Đăng nhập nhanh bằng Gmail"
-                  >
-                    <GoogleIcon className="w-3.5 h-3.5 shrink-0" />
-                    <span className="hidden sm:inline">Đăng nhập Gmail</span>
-                    <span className="sm:hidden">Gmail</span>
-                  </button>
-                )}
-              </div>
-            )}
-            </div>
-          {/* Mobile Right Controls */}
-          <div className="flex lg:hidden items-center gap-2">
-            <button
-              type="button"
-              onClick={onOpenSearch}
-              aria-label="Tìm kiếm tư liệu"
-              className="p-2 text-[#881337] hover:bg-rose-50 rounded-lg cursor-pointer"
-            >
-              <Search className="w-5 h-5" />
-            </button>
-            <button
-              type="button"
-              onClick={() => setMobileMenuOpen((p) => !p)}
-              className="p-2 text-[#881337] hover:bg-rose-50 rounded-lg cursor-pointer"
-              aria-label={mobileMenuOpen ? "Đóng bảng điều hướng" : "Mở bảng điều hướng"}
-              aria-expanded={mobileMenuOpen}
-              aria-controls="heritage-mobile-navigation"
-            >
-              {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-            </button>
-          </div>
-          </div>
-          <nav className="heritage-desktop-nav relative z-50 hidden lg:flex" aria-label="Điều hướng chính">
-            <HcmMorphingMegaMenu354
-              activeTab={activeTab}
-              onSelectTab={onSelectTab}
-              onOpenRedMap={onOpenRedMap}
-              onOpenGuidedJourney={onOpenGuidedJourney}
-              onOpenArticleManager={onOpenArticleManager}
-              onOpenHeritageAnalytics={onOpenHeritageAnalytics}
-              onOpenCitizenAuth={onOpenCitizenAuth}
-              onSyncFanpage={handleSyncFanpage}
-              fanpageSyncStatus={fanpageSyncStatus}
-              setIsNominationModalOpen={setIsNominationModalOpen}
-              setIsMiniQuizOpen={setIsMiniQuizOpen}
-            />
-          </nav>
-        </div>
-        {/* Mobile Navigation Drawer */}
-        {mobileMenuOpen && (
-          <div id="heritage-mobile-navigation" className="heritage-mobile-navigation lg:hidden border-t border-rose-200/80 bg-white px-4 py-4 space-y-4 shadow-lg animate-in fade-in slide-in-from-top-2">
-            {/* 1. Sảnh Trung Tâm */}
-            <div className="pb-2 border-b border-rose-100">
-              <button
-                type="button"
-                onClick={() => {
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
-                  onSelectTab('FOYER');
-                  setMobileMenuOpen(false);
-                }}
-                className={`w-full text-left py-2 px-3 rounded-xl flex items-center gap-2.5 font-bold text-sm ${activeTab === 'FOYER' ? 'bg-rose-50 text-[#881337]' : 'text-slate-800 hover:bg-slate-50'}`}
-              >
-                <Landmark className="w-4 h-4 text-[#881337]" />
-                <span>Sảnh Trung Tâm</span>
-              </button>
-            </div>
-
-            {/* 2. Di Sản Hồ Chí Minh */}
-            <div className="pb-2 border-b border-rose-100 space-y-1">
-              <div className="px-3 py-1 text-[11px] font-black uppercase tracking-wider text-rose-800 flex items-center gap-1.5">
-                <BookOpen className="w-3.5 h-3.5" />
-                <span>Di Sản Hồ Chí Minh</span>
-              </div>
-              <button
-                type="button"
-                onClick={() => { onSelectTab('BIO'); setMobileMenuOpen(false); }}
-                className="w-full text-left py-1.5 px-3 rounded-lg text-xs font-semibold text-slate-700 hover:bg-rose-50 flex items-center justify-between cursor-pointer"
-              >
-                <span>Cuộc Đời &amp; Sự Nghiệp (6 Chương)</span>
-                <span className="text-[10px] text-slate-400">Tiểu Sử</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => { onSelectTab('BOOKS'); setMobileMenuOpen(false); }}
-                className="w-full text-left py-1.5 px-3 rounded-lg text-xs font-semibold text-slate-700 hover:bg-rose-50 flex items-center justify-between cursor-pointer"
-              >
-                <span>Tủ Sách Kinh Điển 15 Tác Phẩm</span>
-                <span className="text-[10px] text-amber-600 font-bold">15 Tập</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => { onSelectTab('TIMELINE'); setMobileMenuOpen(false); }}
-                className="w-full text-left py-1.5 px-3 rounded-lg text-xs font-semibold text-slate-700 hover:bg-rose-50 flex items-center justify-between cursor-pointer"
-              >
-                <span>Dòng Thời Gian &amp; 30 Mốc Son</span>
-                <span className="text-[10px] text-blue-600 font-bold">Biên Niên</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => { onSelectTab('QUOTES'); setMobileMenuOpen(false); }}
-                className="w-full text-left py-1.5 px-3 rounded-lg text-xs font-semibold text-slate-700 hover:bg-rose-50 flex items-center justify-between cursor-pointer"
-              >
-                <span>Tư Tưởng, Đạo Đức &amp; Lời Dạy Của Bác</span>
-                <span className="text-[10px] text-emerald-600 font-bold">12 Lời</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => { onSelectTab('OFFICIAL_PORTALS'); setMobileMenuOpen(false); }}
-                className="w-full text-left py-1.5 px-3 rounded-lg text-xs font-bold text-[#881337] hover:bg-rose-50 flex items-center justify-between cursor-pointer"
-              >
-                <span>🏛️ 08 Chuyên Trang Tư Liệu Về Bác</span>
-                <span className="text-[9px] bg-red-100 text-red-900 px-1.5 py-0.5 rounded font-bold">Trung Ương</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => { onSelectTab('MEDIA'); setMobileMenuOpen(false); }}
-                className="w-full text-left py-1.5 px-3 rounded-lg text-xs font-semibold text-slate-700 hover:bg-rose-50 flex items-center justify-between cursor-pointer"
-              >
-                <span>Kho Tư Liệu Âm Thanh &amp; Video Di Sản</span>
-                <span className="text-[10px] text-rose-600 font-bold">Media</span>
-              </button>
-            </div>
-
-            {/* 3. Chuyện Kể Học Bác */}
-            <div className="pb-2 border-b border-rose-100 space-y-1">
-              <div className="px-3 py-1 text-[11px] font-black uppercase tracking-wider text-amber-800 flex items-center gap-1.5">
-                <BookOpen className="w-3.5 h-3.5" />
-                <span>Chuyện Kể Học Bác</span>
-              </div>
-              <button
-                type="button"
-                onClick={() => { onSelectTab('STORIES_LEARNING'); setMobileMenuOpen(false); }}
-                className="w-full text-left py-1.5 px-3 rounded-lg text-xs font-bold text-amber-900 hover:bg-amber-50 flex items-center justify-between cursor-pointer"
-              >
-                <span>📖 Toàn Bộ 120 Mẩu Chuyện Về Bác</span>
-                <span className="text-[10px] bg-amber-100 text-amber-950 px-1.5 py-0.5 rounded font-bold">120 Bài</span>
-              </button>
-              {onOpenTwentyOneDayChallenge && (
-                <button
-                  type="button"
-                  onClick={() => { onOpenTwentyOneDayChallenge(); setMobileMenuOpen(false); }}
-                  className="w-full text-left py-1.5 px-3 rounded-lg text-xs font-semibold text-slate-700 hover:bg-amber-50 flex items-center justify-between cursor-pointer"
-                >
-                  <span>🎯 Thử Thách 21 Ngày Học &amp; Làm Theo Bác</span>
-                  <span className="text-[10px] text-amber-700 font-bold">Rèn Luyện</span>
-                </button>
-              )}
-            </div>
-
-            {/* 4. Lịch Sử Đảng Bộ TP */}
-            <div className="pb-2 border-b border-rose-100 space-y-1">
-              <div className="px-3 py-1 text-[11px] font-black uppercase tracking-wider text-[#881337] flex items-center gap-1.5">
-                <ShieldCheck className="w-3.5 h-3.5" />
-                <span>Lịch Sử Đảng Bộ TP</span>
-              </div>
-              <button
-                type="button"
-                onClick={() => { onSelectTab('PARTY_HISTORY'); setMobileMenuOpen(false); }}
-                className="w-full text-left py-1.5 px-3 rounded-lg text-xs font-semibold text-slate-700 hover:bg-rose-50 flex items-center justify-between cursor-pointer"
-              >
-                <span>Toàn Văn Pho Sử Vàng 600 Trang</span>
-                <span className="text-[10px] text-rose-700 font-bold">600 Trang</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => { onSelectTab('TDM_CHRONOLOGY'); setMobileMenuOpen(false); }}
-                className="w-full text-left py-1.5 px-3 rounded-lg text-xs font-semibold text-slate-700 hover:bg-rose-50 flex items-center justify-between cursor-pointer"
-              >
-                <span>Biên Niên Sử Phường (Từ 01/7/2025)</span>
-                <span className="text-[10px] bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded font-bold">Mới Nhất</span>
-              </button>
-            </div>
-
-            {/* 5. Nhà Truyền Thống 3D (VR 360°) */}
-            <div className="pb-2 border-b border-rose-100 space-y-1">
-              <div className="px-3 py-1 text-[11px] font-black uppercase tracking-wider text-rose-800 flex items-center gap-1.5">
-                <Box className="w-3.5 h-3.5" />
-                <span>Nhà Truyền Thống 3D (VR 360°)</span>
-              </div>
-              <button
-                type="button"
-                onClick={() => {
-                  if (onOpenHeritage3D) onOpenHeritage3D();
-                  else onSelectTab('TDM_HOUSE');
-                  setMobileMenuOpen(false);
-                }}
-                className="w-full text-left py-1.5 px-3 rounded-lg text-xs font-bold text-[#881337] hover:bg-rose-50 flex items-center justify-between cursor-pointer"
-              >
-                <span>👓 Trải Nghiệm VR 360° Nhà Việc Phú Cường</span>
-                <span className="text-[10px] bg-amber-400 text-slate-950 px-1.5 py-0.5 rounded font-bold">VR 360°</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => { onSelectTab('TDM_HOUSE'); setMobileMenuOpen(false); }}
-                className="w-full text-left py-1.5 px-3 rounded-lg text-xs font-semibold text-slate-700 hover:bg-rose-50 flex items-center justify-between cursor-pointer"
-              >
-                <span>Bản Đồ 8 Điểm Di Tích Lịch Sử Đất Thủ</span>
-                <span className="text-[10px] text-amber-700 font-bold">8 Điểm</span>
-              </button>
-              {onOpenRedMap && (
-                <button
-                  type="button"
-                  onClick={() => { onOpenRedMap(); setMobileMenuOpen(false); }}
-                  className="w-full text-left py-1.5 px-3 rounded-lg text-xs font-semibold text-slate-700 hover:bg-rose-50 flex items-center justify-between cursor-pointer"
-                >
-                  <span>📍 Bản Đồ Địa Chỉ Đỏ Tương Tác</span>
-                  <span className="text-[10px] text-rose-700 font-bold">Bản Đồ</span>
-                </button>
-              )}
-            </div>
-
-            {/* 6. Không Gian Thiếu Nhi */}
-            <div className="pb-2 border-b border-rose-100 space-y-1">
-              <div className="px-3 py-1 text-[11px] font-black uppercase tracking-wider text-amber-700 flex items-center gap-1.5">
-                <Smile className="w-3.5 h-3.5" />
-                <span>Không Gian Thiếu Nhi</span>
-              </div>
-              <button
-                type="button"
-                onClick={() => { onSelectTab('KIDS'); setMobileMenuOpen(false); }}
-                className="w-full text-left py-1.5 px-3 rounded-lg text-xs font-bold text-amber-900 hover:bg-amber-50 flex items-center justify-between cursor-pointer"
-              >
-                <span>🎒 Không Gian Thiếu Nhi Đất Thủ (5 Điều Bác Dạy)</span>
-                <span className="text-[10px] bg-amber-400 text-slate-950 px-1.5 py-0.5 rounded font-black">5 Điều Bác</span>
-              </button>
-              {setIsMiniQuizOpen && (
-                <button
-                  type="button"
-                  onClick={() => { setIsMiniQuizOpen(true); setMobileMenuOpen(false); }}
-                  className="w-full text-left py-1.5 px-3 rounded-lg text-xs font-semibold text-slate-700 hover:bg-amber-50 flex items-center justify-between cursor-pointer"
-                >
-                  <span>🎯 Đố Vui Tìm Hiểu Cuộc Đời Bác Hồ</span>
-                  <span className="text-[10px] text-amber-800 font-bold">Mini Quiz</span>
-                </button>
-              )}
-            </div>
-
-            {/* 7. Rèn Luyện & Đời Sống */}
-            <div className="pb-2 border-b border-rose-100 space-y-1">
-              <div className="px-3 py-1 text-[11px] font-black uppercase tracking-wider text-emerald-800 flex items-center gap-1.5">
-                <Award className="w-3.5 h-3.5" />
-                <span>Rèn Luyện &amp; Đời Sống</span>
-              </div>
-              <button
-                type="button"
-                onClick={() => { onSelectTab('EXEMPLARY_PEOPLE'); setMobileMenuOpen(false); }}
-                className="w-full text-left py-1.5 px-3 rounded-lg text-xs font-bold text-emerald-900 hover:bg-emerald-50 flex items-center justify-between cursor-pointer"
-              >
-                <span>🌟 Gương Sáng Tiêu Biểu Học Theo Bác</span>
-                <span className="text-[10px] bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded font-bold">Tuyên Dương</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => { onSelectTab('MODELS'); setMobileMenuOpen(false); }}
-                className="w-full text-left py-1.5 px-3 rounded-lg text-xs font-semibold text-slate-700 hover:bg-emerald-50 flex items-center justify-between cursor-pointer"
-              >
-                <span>Mô Hình Tiêu Biểu &amp; Không Gian Cơ Sở</span>
-                <span className="text-[10px] text-emerald-700 font-bold">Mô Hình</span>
-              </button>
-              {onOpenChiBoPocket && (
-                <button
-                  type="button"
-                  onClick={() => { onOpenChiBoPocket(); setMobileMenuOpen(false); }}
-                  className="w-full text-left py-1.5 px-3 rounded-lg text-xs font-semibold text-slate-700 hover:bg-emerald-50 flex items-center justify-between cursor-pointer"
-                >
-                  <span>📱 Sổ Tay Chi Bộ Điện Tử 2026</span>
-                  <span className="text-[10px] text-emerald-700 font-bold">Chi Bộ</span>
-                </button>
-              )}
-            </div>
-
-            {/* 8. Tin Tức & Tiện Ích */}
-            <div className="pb-2 border-b border-rose-100 space-y-1">
-              <div className="px-3 py-1 text-[11px] font-black uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
-                <Layers className="w-3.5 h-3.5" />
-                <span>Tin Tức &amp; Tiện Ích</span>
-              </div>
-              <button
-                type="button"
-                onClick={() => { onSelectTab('NEWS'); setMobileMenuOpen(false); }}
-                className="w-full text-left py-1.5 px-3 rounded-lg text-xs font-semibold text-slate-700 hover:bg-slate-50 flex items-center justify-between cursor-pointer"
-              >
-                <span>Tin Tức &amp; Hoạt Động Di Sản Phường</span>
-                <span className="text-[10px] text-blue-700 font-bold">Bản Tin</span>
-              </button>
-              {onOpenGoldenBook && (
-                <button
-                  type="button"
-                  onClick={() => { onOpenGoldenBook(); setMobileMenuOpen(false); }}
-                  className="w-full text-left py-1.5 px-3 rounded-lg text-xs font-semibold text-slate-700 hover:bg-slate-50 flex items-center justify-between cursor-pointer"
-                >
-                  <span>📜 Sổ Vàng Truyền Thống Số</span>
-                  <span className="text-[10px] text-amber-700 font-bold">Sổ Vàng</span>
-                </button>
-              )}
-              {onOpenHeritageAnalytics && (
-                <button
-                  type="button"
-                  onClick={() => { onOpenHeritageAnalytics(); setMobileMenuOpen(false); }}
-                  className="w-full text-left py-1.5 px-3 rounded-lg text-xs font-semibold text-slate-700 hover:bg-slate-50 flex items-center justify-between cursor-pointer"
-                >
-                  <span>📊 Thống Kê &amp; Giám Sát Di Sản Số</span>
-                  <span className="text-[10px] text-slate-600 font-bold">Dữ Liệu</span>
-                </button>
-              )}
-            </div>
-            <div className="heritage-mobile-account">
-            {/* Phân hệ Tài khoản: Người dân / Cán bộ / Khách vãng lai */}
-            {isCitizenLoggedIn ? (
-              <div className="flex items-center gap-1.5 shrink-0">
-                {onOpenGuidedJourney && (
-                  <button
-                    type="button"
-                    onClick={onOpenGuidedJourney}
-                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white font-bold text-xs shadow-xs cursor-pointer transition-all"
-                    title="Mở Lộ trình học tập theo cuộc đời Bác"
-                  >
-                    <Compass className="w-3.5 h-3.5 text-amber-100 animate-spin-slow" />
-                    <span>Lộ Trình Bác</span>
-                  </button>
-                )}
-                <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-amber-50 border border-amber-300 text-amber-950 font-bold text-xs shadow-2xs max-w-[175px]">
-                  {currentUser.email ? (
-                    <GoogleIcon className="w-3.5 h-3.5 shrink-0" />
-                  ) : (
-                    <User className="w-3.5 h-3.5 text-[#881337] shrink-0" />
-                  )}
-                  <span className="truncate">{currentUser.name.split(' ').slice(-1).join(' ')}</span>
-                  <span className="text-[10px] bg-red-100 text-[#881337] px-1 py-0.2 rounded font-semibold shrink-0">
-                    {currentUser.email ? 'Gmail' : currentUser.khuPho ? currentUser.khuPho.replace('Khu phố ', 'KP') : 'Dân'}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={logout}
-                    className="text-slate-400 hover:text-red-700 ml-0.5 p-0.5 cursor-pointer shrink-0"
-                    title="Đăng xuất"
-                  >
-                    <LogOut className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              </div>
-            ) : isCadreLoggedIn ? (
-              <div className="relative shrink-0">
-                <button
-                  type="button"
-                  onClick={() => setAdminMenuOpen((p) => !p)}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#751D2C] text-white font-semibold text-xs shadow-xs hover:bg-[#5B1522] transition-all cursor-pointer whitespace-nowrap"
-                >
-                  <ShieldCheck className="w-3.5 h-3.5 text-rose-600" />
-                  <span>{currentUser.name.length > 20 ? currentUser.name.slice(0, 18) + '...' : currentUser.name}</span>
-                  <ChevronDown className="w-3.5 h-3.5" />
-                </button>
-
-                {adminMenuOpen && (
-                  <div className="absolute right-0 mt-2 w-56 rounded-2xl bg-white border border-rose-200/80 shadow-xl p-2 text-xs space-y-1 z-40 animate-in fade-in zoom-in-95">
-                    <div className="p-2 border-b border-rose-200/80/40 text-slate-600">
-                      <div className="font-bold text-[#881337]">{currentUser.name}</div>
-                      <div className="text-[10px]">{currentUser.unit} ({currentUser.role})</div>
-                    </div>
-
-                    {onOpenArticleManager && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          onOpenArticleManager();
-                          setAdminMenuOpen(false);
-                        }}
-                        className="w-full text-left p-2 rounded-lg hover:bg-rose-50 text-[#881337] font-semibold flex items-center gap-2 cursor-pointer"
-                      >
-                        <Edit3 className="w-4 h-4 text-[#881337]" />
-                        <span>Quản trị bài viết (CRUD)</span>
-                      </button>
-                    )}
-
-                    <button
-                      type="button"
-                      onClick={() => {
-                        onSelectTab('CMS');
-                        setAdminMenuOpen(false);
-                      }}
-                      className="w-full text-left p-2 rounded-lg hover:bg-gradient-to-b from-[#FFFDFD] via-white to-rose-50/30 text-slate-900 font-medium flex items-center gap-2 cursor-pointer"
-                    >
-                      <Layers className="w-4 h-4 text-rose-600" />
-                      <span>Bảng điều khiển CMS</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={handleLogout}
-                      className="w-full text-left p-2 rounded-lg hover:bg-rose-50 text-rose-700 font-semibold flex items-center gap-2 cursor-pointer border-t border-rose-200/80/30"
-                    >
-                      <LogOut className="w-4 h-4" />
-                      <span>Đăng xuất quản trị</span>
-                    </button>
-                  </div>
-                )}
-              </div>
-            ) : (
-              <div className="flex items-center gap-1.5 shrink-0">
-                {onOpenGuidedJourney && (
-                  <button
-                    type="button"
-                    onClick={onOpenGuidedJourney}
-                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white font-bold text-xs shadow-xs cursor-pointer transition-all"
-                    title="Lộ trình học tập theo cuộc đời và dấu mốc của Bác"
-                  >
-                    <Compass className="w-3.5 h-3.5 text-white animate-spin-slow" />
-                    <span>Dấu chân Bác</span>
-                  </button>
-                )}
-                {onOpenCitizenAuth && (
-                  <button
-                    type="button"
-                    onClick={() => onOpenCitizenAuth('login')}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 hover:border-slate-300 text-slate-700 hover:text-[#881337] font-semibold text-xs shadow-2xs transition-all cursor-pointer whitespace-nowrap"
-                    title="Đăng nhập nhanh bằng Gmail"
-                  >
-                    <GoogleIcon className="w-3.5 h-3.5 shrink-0" />
-                    <span className="hidden sm:inline">Đăng nhập Gmail</span>
-                    <span className="sm:hidden">Gmail</span>
-                  </button>
-                )}
-              </div>
-            )}
-
-            </div>
-          </div>
-        )}
-      </header>
-
-      {/* Banner Tự Động Gợi Nhớ Tiến Trình & Gợi Ý Chặng Tiếp Theo Cho Người Dân */}
-      {onOpenGuidedJourney && (
-        <HcmCitizenResumeBanner
-          onNavigateToSection={(tab) => onSelectTab(tab)}
-          onOpenGuidedJourney={onOpenGuidedJourney}
-        />
-      )}
-
-      {/* =========================================================================
-          TẦNG 3: KHỐI GIỚI THIỆU NỔI BẬT (Hero Section - 2 Cột Chuẩn Mực)
-          Bên trái (~50%): Nhãn KHÔNG GIAN DI SẢN SỐ, Tiêu đề serif đỏ trầm giãn dòng thoáng,
-          Slogan nghiêng, Đoạn mô tả, 2 Nút (Khám phá di sản ->, Tham quan 3D).
-          Bên phải (~50%): Khung vòm nghệ thuật đỏ trầm viền vàng đồng Bác Hồ lớn hơn, trang trọng.
-          ========================================================================= */}
-      <section className="heritage-hero">
-        <div className="heritage-hero-grid">
-          {/* Cột trái: Nội dung giới thiệu (~42%) */}
-          <div className="heritage-hero-copy scroll-reveal">
-            {/* Nhãn nhỏ phía trên */}
-            <div className="inline-flex items-center gap-2.5 text-xs sm:text-[13px] font-bold text-[#881337] tracking-[0.16em] uppercase">
-              <span className="w-9 h-[2px] bg-rose-600"></span>
-              <span>KHÔNG GIAN DI SẢN SỐ</span>
-            </div>
-
-            {/* Tiêu đề lớn Serif đỏ trầm - Giãn cách dòng thoáng, không bị che/dính chữ */}
-            <h1 className="heritage-hero-title">
-              <span>Không gian văn hóa</span>
-              <strong>Hồ Chí Minh</strong>
-            </h1>
-
-            {/* Thông điệp phụ Serif Nghiêng */}
-            <p className="heritage-hero-slogan">
-              Khám phá di sản. Kết nối hôm nay.
-            </p>
-
-            {/* Đoạn giới thiệu súc tích */}
-            <p className="heritage-hero-description">
-              Tìm hiểu cuộc đời, sự nghiệp và những giá trị di sản của Chủ tịch Hồ Chí Minh qua tư liệu số và trải nghiệm tương tác.
-            </p>
-
-            {/* Cụm 2 nút hành động (Call To Action) */}
-            <div className="heritage-hero-actions">
-              {/* Nút chính: Khám phá di sản -> */}
-              <button
-                type="button"
-                onClick={handleScrollToExplore}
-                className="inline-flex items-center gap-2.5 px-6 sm:px-7 py-3 rounded-xl bg-gradient-to-r from-[#751D2C] via-[#851E32] to-[#751D2C] hover:from-[#5B1522] hover:to-[#751D2C] text-white font-semibold text-[15px] shadow-sm transition-all duration-200 cursor-pointer group"
-              >
-                <span>Khám phá di sản</span>
-                <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
-              </button>
-
-              {/* Nút phụ: Tham quan 3D */}
-              <button
-                type="button"
-                onClick={() => onSelectTab('EXHIBIT')}
-                className="inline-flex items-center gap-2 px-6 sm:px-7 py-3 rounded-xl border border-[#BE123C]/50 text-[#881337] hover:bg-rose-50/80 font-semibold text-[15px] transition-all duration-200 cursor-pointer"
-              >
-                <Box className="w-4 h-4 text-[#BE123C]" />
-                <span>Tham quan 3D</span>
-              </button>
-
-              {/* Nút mới: Bản đồ Di tích & Nhà truyền thống */}
-              <button
-                type="button"
-                onClick={() => onSelectTab('TDM_HOUSE')}
-                className="inline-flex items-center gap-2 px-5 sm:px-6 py-3 rounded-lg bg-gradient-to-r from-[#C59A55] to-[#B28236] hover:from-[#B28236] hover:to-[#996C26] text-white font-semibold text-[15px] shadow-sm transition-all duration-200 cursor-pointer"
-              >
-                <Compass className="w-4 h-4 text-white" />
-                <span>Bản đồ di tích &amp; Đất Thủ</span>
-              </button>
-            </div>
-            <div className="heritage-hero-highlights" aria-label="Nội dung nổi bật">
-              <span><strong>15</strong><small>Tập Toàn tập</small></span>
-              <span><strong>600</strong><small>Trang lịch sử</small></span>
-              <span><strong>3D</strong><small>Trải nghiệm di sản</small></span>
-            </div>
-          </div>
-
-          <figure className="heritage-portrait scroll-reveal stagger-2">
-            <div className="heritage-portrait-image">
-              <img
-                src="/assets/hcm-space/bac-ho-arch-portal.png?v=5"
-                alt="Chủ tịch Hồ Chí Minh"
-                onError={(e) => { const image = e.currentTarget; if (!image.src.endsWith('/assets/hcm-space/hero-arch-transparent.png')) image.src = '/assets/hcm-space/hero-arch-transparent.png'; }}
-              />
-            </div>
-            <figcaption>
-              <span><span className="heritage-caption-label">CHỦ TỊCH</span><strong>Hồ Chí Minh</strong></span>
-              <span className="heritage-portrait-years">1890 — 1969</span>
-            </figcaption>
-          </figure>
-        </div>
-      </section>
-
-      <section
-        id="heritage-explore-section"
-        className="w-full max-w-[1360px] mx-auto px-4 sm:px-8 py-8 sm:py-12 scroll-mt-20"
-      >
-        {/* Header cụm Khám phá */}
-        <div className="text-center space-y-2 mb-8 sm:mb-10 scroll-reveal">
-          <div className="inline-flex items-center justify-center gap-2 text-xs font-bold text-[#881337] bg-rose-50 border border-rose-200/80 px-3 py-1 rounded-full uppercase tracking-wider">
-            <span>BẮT ĐẦU HÀNH TRÌNH</span>
-          </div>
-          <h2 className="font-sans text-2xl sm:text-3xl lg:text-[32px] font-extrabold text-slate-900 tracking-tight">
-            Khám phá không gian di sản
-          </h2>
-        </div>
-
-        {/* Lưới 4 Thẻ khám phá (Modern Flat Card System với điểm xuyết sắc Sen) */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-          {/* Thẻ 1: Cuộc đời & sự nghiệp */}
-          <div
-            onClick={() => onSelectTab('BIO')}
-            className="group cursor-pointer bg-white rounded-2xl border border-rose-100/90 hover:border-rose-400 p-5 flex flex-col justify-between shadow-xs hover:shadow-lg hover:shadow-rose-900/5 transition-all duration-200"
-          >
-            <div>
-              <div className="flex items-center justify-between pb-3">
-                <div className="flex items-center gap-2.5">
-                  <div className="w-9 h-9 rounded-xl bg-rose-50/70 border border-rose-200/60 flex items-center justify-center text-[#BE123C] group-hover:bg-[#751D2C] group-hover:text-white transition-all">
-                    <User className="w-4 h-4 stroke-[2]" />
-                  </div>
-                  <h3 className="font-sans font-bold text-[15.5px] text-slate-900 group-hover:text-[#881337] transition-colors">
-                    Cuộc đời &amp; sự nghiệp
-                  </h3>
-                </div>
-                <ArrowRight className="w-4 h-4 text-rose-300 group-hover:text-[#881337] group-hover:translate-x-0.5 transition-all" />
-              </div>
-              <p className="text-xs text-slate-500 leading-relaxed min-h-[38px]">
-                Hành trình cuộc đời, hoạt động cách mạng và những cống hiến lớn lao của Bác.
-              </p>
-            </div>
-            <div className="mt-4 rounded-xl overflow-hidden aspect-[16/9] border border-rose-100/60 bg-rose-50/30">
-              <img
-                src="/assets/hcm-space/card-cuoc-doi.jpg"
-                onError={(e) => {
-                  (e.target as HTMLImageElement).src = '/assets/hcm-space/tieusu1-1911.png';
-                }}
-                alt="Cuộc đời và sự nghiệp Chủ tịch Hồ Chí Minh"
-                className="w-full h-full object-cover group-hover:scale-104 transition-transform duration-300 ease-out"
-              />
-            </div>
-          </div>
-
-          {/* Thẻ 2: Tác phẩm & tư liệu */}
-          <div
-            onClick={() => onSelectTab('BOOKS')}
-            className="group cursor-pointer bg-white rounded-2xl border border-rose-100/90 hover:border-rose-400 p-5 flex flex-col justify-between shadow-xs hover:shadow-lg hover:shadow-rose-900/5 transition-all duration-200"
-          >
-            <div>
-              <div className="flex items-center justify-between pb-3">
-                <div className="flex items-center gap-2.5">
-                  <div className="w-9 h-9 rounded-xl bg-rose-50/70 border border-rose-200/60 flex items-center justify-center text-[#BE123C] group-hover:bg-[#751D2C] group-hover:text-white transition-all">
-                    <BookOpen className="w-4 h-4 stroke-[2]" />
-                  </div>
-                  <h3 className="font-sans font-bold text-[15.5px] text-slate-900 group-hover:text-[#881337] transition-colors">
-                    Tác phẩm &amp; tư liệu
-                  </h3>
-                </div>
-                <ArrowRight className="w-4 h-4 text-rose-300 group-hover:text-[#881337] group-hover:translate-x-0.5 transition-all" />
-              </div>
-              <p className="text-xs text-slate-500 leading-relaxed min-h-[38px]">
-                Khám phá các tác phẩm, bài viết, thư từ và tư liệu quý về Chủ tịch Hồ Chí Minh.
-              </p>
-            </div>
-            <div className="mt-4 rounded-xl overflow-hidden aspect-[16/9] border border-rose-100/60 bg-rose-50/30">
-              <img
-                src="/assets/hcm-space/card-tac-pham.jpg"
-                onError={(e) => {
-                  (e.target as HTMLImageElement).src = '/assets/hcm-space/duong-sach.jpg';
-                }}
-                alt="Tác phẩm Đường Kách Mệnh"
-                className="w-full h-full object-cover group-hover:scale-104 transition-transform duration-300 ease-out"
-              />
-            </div>
-          </div>
-
-          {/* Thẻ 3: Dòng thời gian */}
-          <div
-            onClick={() => onSelectTab('TIMELINE')}
-            className="group cursor-pointer bg-white rounded-2xl border border-rose-100/90 hover:border-rose-400 p-5 flex flex-col justify-between shadow-xs hover:shadow-lg hover:shadow-rose-900/5 transition-all duration-200"
-          >
-            <div>
-              <div className="flex items-center justify-between pb-3">
-                <div className="flex items-center gap-2.5">
-                  <div className="w-9 h-9 rounded-xl bg-rose-50/70 border border-rose-200/60 flex items-center justify-center text-[#BE123C] group-hover:bg-[#751D2C] group-hover:text-white transition-all">
-                    <GitCommit className="w-4 h-4 stroke-[2]" />
-                  </div>
-                  <h3 className="font-sans font-bold text-[15.5px] text-slate-900 group-hover:text-[#881337] transition-colors">
-                    Dòng thời gian &amp; Di tích
-                  </h3>
-                </div>
-                <ArrowRight className="w-4 h-4 text-rose-300 group-hover:text-[#881337] group-hover:translate-x-0.5 transition-all" />
-              </div>
-              <p className="text-xs text-slate-500 leading-relaxed min-h-[38px]">
-                Những mốc son tiêu biểu trong cuộc đời và các địa chỉ đỏ lịch sử của Bác.
-              </p>
-            </div>
-            <div className="mt-4 rounded-xl overflow-hidden aspect-[16/9] border border-rose-100/60 bg-rose-50/30">
-              <img
-                src="/assets/hcm-space/card-dong-thoi-gian.jpg"
-                onError={(e) => {
-                  (e.target as HTMLImageElement).src = '/assets/hcm-space/tieusu4-1928.png';
-                }}
-                alt="Những mốc son lịch sử Hồ Chí Minh"
-                className="w-full h-full object-cover group-hover:scale-104 transition-transform duration-300 ease-out"
-              />
-            </div>
-          </div>
-
-          {/* Thẻ 4: Bảo tàng số 3D & Âm thanh */}
-          <div
-            onClick={() => onSelectTab('EXHIBIT')}
-            className="group cursor-pointer bg-white rounded-2xl border border-rose-100/90 hover:border-rose-400 p-5 flex flex-col justify-between shadow-xs hover:shadow-lg hover:shadow-rose-900/5 transition-all duration-200"
-          >
-            <div>
-              <div className="flex items-center justify-between pb-3">
-                <div className="flex items-center gap-2.5">
-                  <div className="w-9 h-9 rounded-xl bg-rose-50/70 border border-rose-200/60 flex items-center justify-center text-[#BE123C] group-hover:bg-[#751D2C] group-hover:text-white transition-all">
-                    <Box className="w-4 h-4 stroke-[2]" />
-                  </div>
-                  <h3 className="font-sans font-bold text-[15.5px] text-slate-900 group-hover:text-[#881337] transition-colors">
-                    Bảo tàng số 3D &amp; Âm thanh
-                  </h3>
-                </div>
-                <ArrowRight className="w-4 h-4 text-rose-300 group-hover:text-[#881337] group-hover:translate-x-0.5 transition-all" />
-              </div>
-              <p className="text-xs text-slate-500 leading-relaxed min-h-[38px]">
-                Khám phá 06 tổ hợp trưng bày, 12 hiện vật kể chuyện BTHCM và không gian 3D tương tác.
-              </p>
-            </div>
-            <div className="mt-4 rounded-xl overflow-hidden aspect-[16/9] border border-rose-100/60 bg-rose-50/30">
-              <img
-                src="/assets/hcm-space/card-khong-gian-3d.jpg"
-                onError={(e) => {
-                  (e.target as HTMLImageElement).src = '/assets/hcm-space/ueh-3d.jpg';
-                }}
-                alt="Không gian trưng bày 3D thực tế ảo"
-                className="w-full h-full object-cover group-hover:scale-104 transition-transform duration-300 ease-out"
-              />
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* =========================================================================
-          CHUYÊN MỤC ĐẶC BIỆT: 120 MẨU CHUYỆN HỌC TẬP THEO BÁC (ÁP DỤNG CHO MỌI ĐỐI TƯỢNG)
-          ========================================================================= */}
-      <section className="w-full max-w-[1360px] mx-auto px-4 sm:px-8 pb-10 sm:pb-14">
-        <div className="relative rounded-3xl overflow-hidden bg-gradient-to-br from-[#751D2C] via-[#851E32] to-[#4A101A] p-6 sm:p-8 lg:p-10 text-white shadow-xl border border-rose-300/30">
-          <div className="absolute top-0 right-0 w-96 h-96 bg-amber-400/10 rounded-full blur-3xl pointer-events-none" />
-          
-          <div className="relative z-10 flex flex-col lg:flex-row items-center justify-between gap-6 sm:gap-8">
-            <div className="space-y-3 max-w-2xl text-center lg:text-left">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-400/20 border border-amber-300/40 text-amber-200 text-xs font-bold uppercase tracking-wider">
-                <BookOpen className="w-3.5 h-3.5" />
-                <span>CHUYÊN MỤC TRỌNG ĐIỂM · NGUỒN CHÍNH THỐNG</span>
-              </div>
-              <h3 className="font-serif text-2xl sm:text-3xl lg:text-4xl font-black text-amber-100 tracking-tight leading-tight">
-                120 Mẩu Chuyện Kể Về Bác Hồ
-              </h3>
-              <p className="text-sm sm:text-base text-rose-100/90 leading-relaxed font-sans">
-                Kho tư liệu quý giá với các câu chuyện ngắn gọn, xúc động, đúc kết bài học thực hành cụ thể cho <strong>Cán bộ, Đảng viên (Quy định 144-QĐ/TW)</strong>, <strong>Đoàn viên Thanh niên</strong> và <strong>Toàn thể Nhân dân</strong>. Có tích hợp giọng đọc truyền cảm.
-              </p>
-              
-              <div className="flex flex-wrap items-center justify-center lg:justify-start gap-2 pt-2">
-                <span className="text-xs px-3 py-1 rounded-lg bg-black/30 border border-white/10 text-white font-medium">
-                  ⚖️ Cần Kiệm Liêm Chính
-                </span>
-                <span className="text-xs px-3 py-1 rounded-lg bg-black/30 border border-white/10 text-white font-medium">
-                  🤝 Gần Dân, Vì Dân
-                </span>
-                <span className="text-xs px-3 py-1 rounded-lg bg-black/30 border border-white/10 text-white font-medium">
-                  ⏱️ Kỷ Luật &amp; Giữ Chữ Tín
-                </span>
-                <span className="text-xs px-3 py-1 rounded-lg bg-black/30 border border-white/10 text-white font-medium">
-                  ❤️ Tình Đồng Chí Yêu Thương
-                </span>
-              </div>
-            </div>
-
-            <div className="flex flex-col sm:flex-row lg:flex-col gap-3 w-full sm:w-auto shrink-0">
-              <a
-                href="/chuyen-ke-hoc-bac"
-                onClick={(e) => {
-                  e.preventDefault();
-                  hcmSfx.playClick(750);
-                  onSelectTab('STORIES_LEARNING');
-                }}
-                className="inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-2xl bg-gradient-to-r from-amber-400 via-amber-500 to-amber-400 hover:from-amber-300 hover:to-amber-500 text-slate-950 font-black text-sm shadow-lg hover:shadow-amber-500/30 transition-all cursor-pointer group"
-              >
-                <span>Khám Phá 120 Mẩu Chuyện</span>
-                <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
-              </a>
-              <button
-                type="button"
-                onClick={() => {
-                  hcmSfx.playClick(650);
-                  onSelectTab('KIDS');
-                }}
-                className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-bold text-xs transition-all cursor-pointer"
-              >
-                <Smile className="w-4 h-4 text-amber-300" />
-                <span>Không Gian Thiếu Nhi Đất Thủ</span>
-              </button>
-            </div>
-          </div>
-        </div>
-      </section>
-
-<section className="w-full max-w-[1360px] mx-auto px-4 sm:px-8 pb-12 sm:pb-16 space-y-6">
-        {/* Tiêu đề tầng */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-rose-200/80 pb-3">
+      {/* Điểm nhấn Hệ sinh thái Số 2026 — Truy cập 1 chạm tới các phân hệ trọng tâm */}
+      <div className="mt-10 rounded-3xl border border-amber-300/80 bg-gradient-to-br from-[#FFFDF7] via-amber-50/40 to-rose-50/40 p-5 sm:p-7 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <div className="text-[11px] font-bold text-[#881337] tracking-[0.14em] uppercase flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-[#751D2C]" />
-              <span>MỖI NGÀY MỘT LỜI BÁC DẠY · THIỆP DI SẢN TRUYỀN THỐNG</span>
-            </div>
-            <h3 className="font-serif text-xl sm:text-2xl font-black text-slate-900 tracking-tight mt-1">
-              Danh Ngôn Kinh Điển Của Chủ Tịch Hồ Chí Minh
+            <p className="text-[11px] font-black uppercase tracking-widest text-rose-900">
+              HỆ SINH THÁI SỐ MỚI 2026 · PHƯỜNG THỦ DẦU MỘT, TP. HỒ CHÍ MINH
+            </p>
+            <h3 className="font-serif text-xl sm:text-2xl font-black text-rose-950 mt-0.5">
+              6 Điểm Nhấn Chuyên Sâu &amp; Sáng Tạo
             </h3>
           </div>
-
-          {onOpenQuoteCard && (
+          {props.onOpenAiModelAdvisor && (
             <button
               type="button"
-              onClick={() => onOpenQuoteCard('Văn hoá phải soi đường cho quốc dân đi', 'Hồ Chí Minh Toàn tập, Tập 4, tr. 478')}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#751D2C] hover:bg-[#5C1622] text-white font-bold text-xs shadow-xs transition-all cursor-pointer whitespace-nowrap self-start sm:self-auto"
+              onClick={props.onOpenAiModelAdvisor}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-rose-900 hover:bg-rose-800 text-amber-200 font-bold text-xs cursor-pointer shadow-xs transition"
             >
-              <Sparkles className="w-4 h-4 text-amber-300" />
-              <span>Tạo Thiệp Di Sản Cho Chi Bộ / Đoàn Thể</span>
+              <Sparkles size={14} />
+              <span>AI Gợi ý Mô hình học theo Bác</span>
             </button>
           )}
         </div>
 
-        {/* Khối hiển thị: 2 Cột cân đối - Thẻ truyền thống chuẩn mẫu & Bối cảnh lịch sử */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-          {/* Cột trái: Thẻ mẫu Di sản Truyền thống chuẩn xác màu giấy điệp, viền hồi văn & hoa sen */}
-          <div className="lg:col-span-5 flex justify-center">
-            <HcmTraditionalQuoteCard
-              quote="Văn hoá phải soi đường cho quốc dân đi"
-              author="Chủ tịch Hồ Chí Minh"
-              context="Hội nghị Văn hóa toàn quốc lần thứ nhất (24-11-1946)"
-              source="Hồ Chí Minh Toàn tập, Tập 4, tr. 478"
-              unitSignature="Không Gian Văn Hóa Hồ Chí Minh · Phường Thủ Dầu Một"
-              ratio="SQUARE"
-              showActions={true}
-              className="w-full max-w-[420px]"
-              onCustomize={onOpenQuoteCard ? () => onOpenQuoteCard('Văn hoá phải soi đường cho quốc dân đi', 'Hồ Chí Minh Toàn tập, Tập 4, tr. 478') : undefined}
-            />
-          </div>
-
-          {/* Cột phải: Bối cảnh lịch sử, ý nghĩa thời đại & Dải băng Lời Bác dạy */}
-          <div className="lg:col-span-7 space-y-4">
-            <div className="p-6 rounded-2xl bg-white border border-rose-200/80 shadow-xs space-y-3.5">
-              <div className="flex items-center gap-2 text-xs font-bold text-[#881337] uppercase tracking-wide">
-                <Bookmark className="w-4 h-4 text-rose-600" />
-                <span>Hoàn Cảnh Lịch Sử &amp; Ý Nghĩa Thời Đại</span>
-              </div>
-
-              <h4 className="font-serif text-lg font-bold text-slate-900 leading-snug">
-                “Văn hoá phải soi đường cho quốc dân đi” — Kim chỉ nam cho sự nghiệp xây dựng văn hóa Việt Nam
-              </h4>
-
-              <p className="text-xs sm:text-[13px] text-slate-600 leading-relaxed text-justify">
-                Ngày <strong>24/11/1946</strong>, tại Nhà hát Lớn Hà Nội, Hội nghị Văn hóa toàn quốc lần thứ nhất chính thức khai mạc. Trong bài phát biểu lịch sử, Chủ tịch Hồ Chí Minh đã chỉ rõ sứ mệnh vẻ vang của văn hóa trong sự nghiệp giải phóng và chấn hưng đất nước. Văn hóa không đứng ngoài cuộc đấu tranh mà hòa vào đời sống chính trị, xã hội, hướng dẫn và dẫn dắt quốc dân đi tới độc lập, tự do, hạnh phúc.
-              </p>
-
-              <div className="p-3.5 rounded-xl bg-white border border-rose-200/80/60 text-xs text-slate-700 space-y-1.5">
-                <div className="font-bold text-[#881337] flex items-center gap-1.5">
-                  <span>🏛️ Giá trị thực hiện tại Đảng bộ Phường Thủ Dầu Một:</span>
-                </div>
-                <p className="italic text-slate-600 leading-relaxed">
-                  Quán triệt Kết luận số 01-KL/TW của Bộ Chính trị về tiếp tục thực hiện Chỉ thị 05-CT/TW, Nghị quyết Đại hội XIII và Quy định 144-QĐ/TW, xây dựng không gian văn hóa mang đậm bản sắc Nam Bộ và tinh thần Đất Thủ ngàn năm văn hiến.
-                </p>
-              </div>
-            </div>
-
-            {/* Dải băng Lời Bác dạy bổ sung kèm nút nghe Audio */}
-            <div className="relative rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 shadow-xs flex flex-col sm:flex-row items-center justify-between gap-4 overflow-hidden border-l-4 border-l-[#751D2C]">
-              <div className="space-y-1 flex-1 text-left">
-                <div className="text-[10px] font-bold text-[#881337] tracking-[0.14em] uppercase">
-                  LỜI BÁC DẠY VỀ SỰ NGHIỆP TRỒNG NGƯỜI
-                </div>
-                <blockquote className="font-serif text-slate-800 text-sm sm:text-base font-medium italic leading-relaxed">
-                  “ {featuredQuote} ”
-                </blockquote>
-                <p className="text-[11px] text-slate-500 font-medium">
-                  {featuredQuoteSource}
-                </p>
-              </div>
-
-              <div className="flex-shrink-0 flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={handlePlayQuoteAudio}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#751D2C] hover:bg-[#5C1622] text-white transition-all text-xs font-semibold cursor-pointer shadow-xs whitespace-nowrap"
-                >
-                  {isPlayingQuote ? (
-                    <>
-                      <VolumeX className="w-3.5 h-3.5 text-rose-200" />
-                      <span>Dừng đọc</span>
-                    </>
-                  ) : (
-                    <>
-                      <Play className="w-3.5 h-3.5 fill-current" />
-                      <span>Nghe đọc</span>
-                    </>
-                  )}
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-<section className="max-w-7xl mx-auto px-4 sm:px-6 my-6 select-none scroll-reveal" aria-label="Công trình trọng điểm Nhà truyền thống số 3D">
-        <div className="relative rounded-3xl overflow-hidden border-2 border-[#E5C992] bg-gradient-to-br from-[#FFFDF9] via-[#FFF9F2] to-[#FFF1DE] text-slate-900 shadow-xl p-6 sm:p-8">
-          {/* Background Ambient Warm Decorative Lights */}
-          <div className="absolute top-0 right-0 w-96 h-96 bg-amber-400/20 rounded-full blur-3xl pointer-events-none -z-0" />
-          <div className="absolute bottom-0 left-0 w-80 h-80 bg-rose-500/15 rounded-full blur-3xl pointer-events-none -z-0" />
-
-          <div className="relative z-10 flex flex-col lg:flex-row items-center justify-between gap-6">
-            {/* Cột trái: Thông tin công trình */}
-            <div className="space-y-3.5 max-w-2xl">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gradient-to-r from-rose-700 via-rose-800 to-[#881337] border border-rose-600 text-white text-xs font-bold uppercase tracking-wider shadow-sm">
-                  <span className="w-2 h-2 rounded-full bg-amber-300 animate-ping" />
-                  CÔNG TRÌNH SỐ HÓA TRỌNG ĐIỂM 2026
-                </span>
-                <span className="px-3 py-1 rounded-full bg-amber-100/90 border border-amber-300/80 text-amber-950 text-xs font-bold shadow-xs">
-                  ✨ Sắp Triển Khai · Đã Có Bản Thử Nghiệm 3D VR
-                </span>
-              </div>
-
-              <h2 className="font-serif text-2xl sm:text-3xl lg:text-4xl font-black text-[#751D2C] leading-tight">
-                Nhà Truyền Thống Số <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#881337] via-[#BE123C] to-[#B45309]">Phường Thủ Dầu Một</span>
-              </h2>
-
-              <p className="text-sm sm:text-base text-slate-700 leading-relaxed font-sans">
-                Công trình phục dựng số hóa 3D toàn diện không gian <strong className="text-[#881337] font-bold">Di tích Nhà việc Phú Cường lịch sử</strong> ven bờ sông Bạch Đằng. Trải nghiệm tham quan thực tế ảo 360°, chạm tương tác khám phá các hiện vật quý, sa bàn chiến dịch và hệ thống thuyết minh di sản thông minh.
-              </p>
-
-              {/* 5 Gian Trưng Bày 3D */}
-              <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 pt-1 text-xs">
-                {[
-                  { id: '1', title: 'Gian 1: Khuôn viên & Bia Chứng Tích' },
-                  { id: '2', title: 'Gian 2: Khởi Nghĩa Tháng Tám 1945' },
-                  { id: '3', title: 'Gian 3: Sa Bàn Giải Phóng 1975' },
-                  { id: '4', title: 'Gian 4: Bác Hồ & Cụ Phó Bảng' },
-                  { id: '5', title: 'Gian 5: Làng Nghề Gốm Sứ - Mộc' },
-                ].map((g) => (
-                  <div key={g.id} className="p-2.5 rounded-xl bg-white/90 border border-amber-200/90 hover:border-amber-400 hover:shadow-sm transition-all">
-                    <span className="text-[10px] font-mono text-[#881337] font-extrabold block">0{g.id}</span>
-                    <span className="text-[11px] font-bold text-slate-800 line-clamp-2 leading-tight">{g.title.split(': ')[1]}</span>
-                  </div>
-                ))}
-              </div>
-
-              {/* Cụm nút hành động */}
-              <div className="flex flex-wrap items-center gap-3 pt-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    hcmSfx.playClick(900);
-                    if (onOpenHeritage3D) {
-                      onOpenHeritage3D();
-                    } else {
-                      onSelectTab('TDM_HOUSE');
-                    }
-                  }}
-                  className="hcm-btn-flat px-6 py-3 rounded-xl bg-gradient-to-r from-[#881337] via-[#9F1239] to-[#C59A55] hover:brightness-110 text-white font-bold text-sm shadow-md flex items-center gap-2 cursor-pointer ring-1 ring-amber-300/40"
-                >
-                  <Box className="w-4 h-4 text-amber-200 animate-spin-slow" />
-                  <span>Vào Tham Quan Bản 3D VR Ngay</span>
-                  <ArrowRight className="w-4 h-4 text-white" />
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    hcmSfx.playClick(600);
-                    onSelectTab('TDM_HOUSE');
-                  }}
-                  className="px-5 py-3 rounded-xl bg-white hover:bg-rose-50 border border-rose-300 text-[#881337] font-bold text-sm shadow-xs transition-all cursor-pointer flex items-center gap-2"
-                >
-                  <Compass className="w-4 h-4 text-rose-700" />
-                  <span>Xem Bản Đồ 8 Điểm Di Tích Đất Thủ</span>
-                </button>
-              </div>
-            </div>
-
-            {/* Cột phải: Mô hình 3D Nhà Truyền Thống Số (Nhà Việc Phú Cường) TỰ XOAY TRÒN 360° */}
-            <div className="w-full lg:w-[480px] shrink-0 flex flex-col">
-              <HcmPhuCuongHeritage3DModel
-                onOpenHeritage3D={onOpenHeritage3D || (() => onSelectTab('TDM_HOUSE'))}
-                className="w-full aspect-[4/3] sm:aspect-[16/11]"
-              />
-            </div>
-          </div>
-        </div>
-      </section>
-
-<section className="w-full max-w-[1360px] mx-auto px-4 sm:px-8 py-6 sm:py-8">
-        <div className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 relative overflow-hidden shadow-xs">
-          {/* Header */}
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6 pb-4 border-b border-slate-100">
-            <div>
-              <div className="inline-flex items-center gap-2 px-3 py-1 bg-rose-50 text-[#881337] border border-rose-200/80 rounded-full text-xs font-bold uppercase tracking-wider mb-2">
-                <Sparkles className="w-3.5 h-3.5 text-rose-600" />
-                <span>HỌC TẬP & LÀM THEO BÁC</span>
-              </div>
-              <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight font-sans">
-                Học tập và thực hành từ những điều gần gũi
-              </h2>
-              <p className="text-xs sm:text-sm text-slate-500 mt-1">
-                Hiện thực hóa Quy định số 144-QĐ/TW và Chỉ thị số 07-CT/TW vào đời sống sinh hoạt chính trị cơ sở tại phường Thủ Dầu Một.
-              </p>
-            </div>
-
-            <div className="flex items-center gap-2">
-              {onOpenHeritageAnalytics && (
-                <button
-                  type="button"
-                  onClick={onOpenHeritageAnalytics}
-                  className="px-3.5 py-2 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-xl text-xs font-bold text-slate-700 hover:text-[#881337] transition-all flex items-center gap-1.5 cursor-pointer"
-                >
-                  <Award className="w-4 h-4 text-rose-600" />
-                  <span>Báo Cáo Đảng Ủy</span>
-                </button>
-              )}
-            </div>
-          </div>
-
-          {/* Grid 5 thẻ phẳng hiện đại (Modern Flat Cards với điểm xuyết sắc Sen) */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
-            
-            {/* Card 1: 21 Ngày */}
-            <div
-              onClick={onOpenTwentyOneDayChallenge}
-              className="group cursor-pointer bg-white rounded-xl border border-rose-100/90 hover:border-rose-400 p-4 h-full flex flex-col justify-between shadow-2xs hover:shadow-md hover:shadow-rose-950/5 transition-all duration-200"
-            >
-              <div>
-                <div className="flex items-center justify-between mb-2.5">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-rose-700 bg-rose-50 px-2 py-0.5 rounded-md border border-rose-200">
-                    QĐ 144-QĐ/TW
-                  </span>
-                  <span className="text-lg">🎯</span>
-                </div>
-                <h3 className="font-bold text-sm sm:text-[15px] text-slate-900 group-hover:text-rose-700 transition-colors">
-                  Thử Thách 21 Ngày
-                </h3>
-                <p className="text-xs text-slate-500 mt-1 line-clamp-3 leading-relaxed">
-                  21 nhiệm vụ rèn luyện thực tế theo 5 chuẩn mực đạo đức cách mạng, tự soi rọi, tích điểm và nhận Giấy chứng nhận số.
-                </p>
-              </div>
-              <div className="pt-3 mt-3 border-t border-rose-100/60 flex items-center justify-between text-xs font-bold text-rose-700">
-                <span>Tham gia ngay</span>
-                <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
-              </div>
-            </div>
-
-            {/* Card 2: Sổ Tay Chi Bộ */}
-            <div
-              onClick={onOpenChiBoPocket}
-              className="group cursor-pointer bg-white rounded-xl border border-rose-100/90 hover:border-amber-400 p-4 h-full flex flex-col justify-between shadow-2xs hover:shadow-md hover:shadow-amber-950/5 transition-all duration-200"
-            >
-              <div>
-                <div className="flex items-center justify-between mb-2.5">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-amber-800 bg-amber-50 px-2 py-0.5 rounded-md border border-amber-200">
-                    CT 07-CT/TW
-                  </span>
-                  <span className="text-lg">📱</span>
-                </div>
-                <h3 className="font-bold text-sm sm:text-[15px] text-slate-900 group-hover:text-amber-700 transition-colors">
-                  Sổ Tay Chi Bộ 2026
-                </h3>
-                <p className="text-xs text-slate-500 mt-1 line-clamp-3 leading-relaxed">
-                  Kế hoạch sinh hoạt 12 tháng năm 2026, tư tưởng cốt lõi, gợi ý nghị quyết 4 bước, ghi chép đảng viên và xuất bản tin PDF.
-                </p>
-              </div>
-              <div className="pt-3 mt-3 border-t border-rose-100/60 flex items-center justify-between text-xs font-bold text-amber-700">
-                <span>Mở sổ tay</span>
-                <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
-              </div>
-            </div>
-
-            {/* Card 3: Soi Bút Tích */}
-            <div
-              onClick={onOpenHandwritingZoom}
-              className="group cursor-pointer bg-white rounded-xl border border-rose-100/90 hover:border-stone-400 p-4 h-full flex flex-col justify-between shadow-2xs hover:shadow-md hover:shadow-stone-950/5 transition-all duration-200"
-            >
-              <div>
-                <div className="flex items-center justify-between mb-2.5">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-stone-700 bg-stone-100 px-2 py-0.5 rounded-md border border-stone-200">
-                    Bảo vật Quốc gia
-                  </span>
-                  <span className="text-lg">🔍</span>
-                </div>
-                <h3 className="font-bold text-sm sm:text-[15px] text-slate-900 group-hover:text-stone-800 transition-colors">
-                  Soi Bút Tích Di Chúc
-                </h3>
-                <p className="text-xs text-slate-500 mt-1 line-clamp-3 leading-relaxed">
-                  Kính lúp zoom 250% bản thảo Di chúc 1965 và Tuyên ngôn Độc lập, soi từng chỗ Bác gạch xóa, phân tích nghệ thuật ngôn từ.
-                </p>
-              </div>
-              <div className="pt-3 mt-3 border-t border-rose-100/60 flex items-center justify-between text-xs font-bold text-stone-800">
-                <span>Soi bản thảo</span>
-                <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
-              </div>
-            </div>
-
-            {/* Card 4: Tuyến Đỏ Về Nguồn */}
-            <div
-              onClick={onOpenRedTour}
-              className="group cursor-pointer bg-white rounded-xl border border-rose-100/90 hover:border-red-400 p-4 h-full flex flex-col justify-between shadow-2xs hover:shadow-md hover:shadow-red-950/5 transition-all duration-200"
-            >
-              <div>
-                <div className="flex items-center justify-between mb-2.5">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#881337] bg-red-50 px-2 py-0.5 rounded-md border border-red-200">
-                    5 Trạm TĐM
-                  </span>
-                  <span className="text-lg">🚩</span>
-                </div>
-                <h3 className="font-bold text-sm sm:text-[15px] text-slate-900 group-hover:text-[#881337] transition-colors">
-                  Tuyến Du Lịch Đỏ
-                </h3>
-                <p className="text-xs text-slate-500 mt-1 line-clamp-3 leading-relaxed">
-                  Hành trình về nguồn Thủ Dầu Một kết nối Chùa Hội Khánh, Nhà truyền thống, Nhà cổ Trần Văn Vàng kèm thuyết minh AI và chỉ đường.
-                </p>
-              </div>
-              <div className="pt-3 mt-3 border-t border-rose-100/60 flex items-center justify-between text-xs font-bold text-[#881337]">
-                <span>Khám phá tuyến</span>
-                <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
-              </div>
-            </div>
-
-            {/* Card 5: Thống Kê Di Sản */}
-            <div
-              onClick={onOpenHeritageAnalytics}
-              className="group cursor-pointer bg-white rounded-xl border border-rose-100/90 hover:border-blue-400 p-4 h-full flex flex-col justify-between shadow-2xs hover:shadow-md hover:shadow-blue-950/5 transition-all duration-200"
-            >
-              <div>
-                <div className="flex items-center justify-between mb-2.5">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-blue-700 bg-blue-50 px-2 py-0.5 rounded-md border border-blue-200">
-                    Chi Bộ Số
-                  </span>
-                  <span className="text-lg">📊</span>
-                </div>
-                <h3 className="font-bold text-sm sm:text-[15px] text-slate-900 group-hover:text-blue-700 transition-colors">
-                  Thống Kê Học Tập
-                </h3>
-                <p className="text-xs text-slate-500 mt-1 line-clamp-3 leading-relaxed">
-                  Trung tâm theo dõi số liệu học tập của 8 chi bộ khu phố, tỷ lệ hoàn thành 21 ngày và xuất file CSV phục vụ sinh hoạt Đảng ủy.
-                </p>
-              </div>
-              <div className="pt-3 mt-3 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-blue-700">
-                <span>Xem thống kê</span>
-                <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
-              </div>
-            </div>
-
-          </div>
-        </div>
-      </section>
-
-<section className="w-full max-w-[1360px] mx-auto px-4 sm:px-8 pb-14 space-y-6">
-        {/* Tiêu đề tầng & Các nút hành động đồng bộ */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-rose-200/80 pb-4">
-          <div>
-            <div className="text-[11px] font-bold text-[#881337] tracking-[0.14em] uppercase flex items-center gap-2">
-              <span className="w-2.5 h-2.5 rounded-full bg-rose-600 animate-pulse" />
-              <span>KẾT NỐI TRUYỀN THÔNG ĐỊA PHƯƠNG · FANPAGE ĐẤT THỦ QUÊ HƯƠNG TÔI</span>
-            </div>
-            <h3 className="font-serif text-xl sm:text-2xl font-black text-slate-900 tracking-tight mt-1">
-              Gương Sáng Tiêu Biểu &amp; Mô Hình An Sinh Xã Hội Phường Thủ Dầu Một
-            </h3>
-            <p className="text-xs text-slate-600 mt-1 max-w-2xl leading-relaxed">
-              Dòng chảy thông tin thời sự trích xuất tự động từ trang Fanpage chính thống{' '}
-              <strong className="text-rose-900">“Đất Thủ Quê Hương Tôi”</strong> và các mô hình, việc tốt nổi bật
-              từ khi thành lập phường mới (ngày 01/7/2025 đến nay).
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2 self-start lg:self-auto shrink-0">
-            {/* Nút Đồng bộ Fanpage */}
-            <button
-              type="button"
-              onClick={handleSyncFanpage}
-              disabled={fanpageSyncStatus === 'syncing'}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white hover:bg-rose-50 text-rose-900 border border-rose-300 font-bold text-xs shadow-2xs transition-all cursor-pointer"
-              title="Đồng bộ bài viết mới nhất từ Fanpage Đất Thủ Quê Hương Tôi"
-            >
-              <RefreshCw className={`w-3.5 h-3.5 text-rose-700 ${fanpageSyncStatus === 'syncing' ? 'animate-spin' : ''}`} />
-              <span>{fanpageSyncStatus === 'syncing' ? 'Đang đồng bộ...' : 'Đồng Bộ Fanpage'}</span>
-            </button>
-
-            {/* Nút Theo dõi Fanpage trên Facebook */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+          {[
+            {
+              tab: 'MASTER_COMPENDIUM' as SpaceTab,
+              badge: '06 Đại chuyên đề A–Z',
+              title: 'Bách Khoa Chuyên Đề Toàn Khóa',
+              desc: 'Trọn bộ 5 Bảo vật Quốc gia, Bác với Miền Nam, Sắc lệnh 1945 & Nghị quyết UNESCO 1987.',
+            },
+            {
+              tab: 'PRACTICE_07' as SpaceTab,
+              badge: 'Chỉ thị 07 · 6 Rõ',
+              title: 'Thực Hành Theo Bác & Kỷ Yếu 12/2026',
+              desc: 'Phiếu 6 Rõ, 4 Xin–4 Luôn, Kỷ yếu Thành ủy TP.HCM, 6 Tiêu chuẩn CT21 & Thước đo hài lòng.',
+            },
+            {
+              tab: 'CREATIVE_HUB' as SpaceTab,
+              badge: 'Podcast · Bản đồ · Check-in',
+              title: 'Không Gian Trải Nghiệm Số Sáng Tạo',
+              desc: '12 số Radio Podcast nghe liên tục, Bản đồ thực tế 18 Tượng đài Quốc tế & Trạm Check-in PNG.',
+            },
+            {
+              tab: 'LOCAL_REPORTS' as SpaceTab,
+              badge: 'Hoạt động địa phương',
+              title: 'Bài Viết, Tham Luận & Báo Cáo Phường',
+              desc: 'Kho báo cáo sơ kết, kế hoạch, tham luận và tài liệu sinh hoạt Chi bộ Phường Thủ Dầu Một.',
+            },
+            {
+              tab: 'CONTEST' as SpaceTab,
+              badge: '50 câu hỏi chính thống',
+              title: 'Hội Thi Trực Tuyến Lời Bác Dạy',
+              desc: 'Thi trắc nghiệm nhận chứng nhận số, bảng xếp hạng Chi bộ & ngân hàng câu hỏi Chỉ thị 07–21.',
+            },
+            {
+              tab: 'OFFICIAL_PORTALS' as SpaceTab,
+              badge: '20 Cổng Quốc gia & TP.HCM',
+              title: 'Hệ Thống Nguồn Tư Liệu Chính Thống',
+              desc: 'Kết nối Cục Lưu trữ QG, Thư viện QG, Học viện CTQG, Bảo tàng 360° & Đảng bộ TP.HCM.',
+            },
+          ].map((card) => (
             <a
-              href="https://www.facebook.com/datthuquehuongtoi"
+              key={card.tab}
+              href={HCM_DOMAINS[card.tab].path}
+              onClick={(e) => {
+                e.preventDefault();
+                navigate(card.tab);
+              }}
+              className="group rounded-2xl bg-white border border-rose-200/80 hover:border-amber-400 hover:shadow-md p-4 transition-all flex flex-col justify-between gap-2"
+            >
+              <div className="space-y-1.5">
+                <span className="inline-block px-2 py-0.5 rounded-full bg-amber-100 text-amber-950 text-[10.5px] font-black">
+                  {card.badge}
+                </span>
+                <h4 className="font-serif font-bold text-base text-rose-950 group-hover:text-rose-800 leading-snug">
+                  {card.title}
+                </h4>
+                <p className="text-xs text-slate-600 leading-relaxed">{card.desc}</p>
+              </div>
+              <span className="text-[11px] font-bold text-rose-800 group-hover:translate-x-1 transition-transform inline-block">
+                Mở chuyên mục →
+              </span>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section className="hcm-home-story-wrap" aria-labelledby="home-story-title"><div className="hcm-home-shell hcm-home-story-grid">
+      <div className="hcm-home-story-image"><img src={story.imageUrl || `${ASSETS}bac-doc-sach-card.jpg`} alt={`Hình ảnh minh họa câu chuyện: ${story.title}`} loading="lazy" width="650" height="450" className="object-cover w-full h-full" /><span><BookOpen size={17} />MỖI LẦN ĐỌC, MỘT ĐIỀU SUY NGẪM</span></div>
+      <div className="hcm-home-story-copy"><p className="hcm-home-eyebrow">CÂU CHUYỆN GỢI Ý</p><h2 id="home-story-title">{story.title}</h2><p>{story.subtitle}</p><div className="hcm-home-story-meta"><Clock size={15} /><span>{story.readingTime}</span><span>·</span><span>{story.pillarTitle.split('&')[0].trim()}</span></div><p className="hcm-home-story-source">Nguồn ghi trong kho: {story.witnessOrSource}</p><div className="hcm-home-actions"><button className="hcm-home-button primary" onClick={() => navigate('STORIES_LEARNING')}>Đọc câu chuyện</button><button className="hcm-home-button quiet" aria-pressed={saved.includes('STORIES_LEARNING')} onClick={() => toggleSaved('STORIES_LEARNING')}><Bookmark size={17} />{saved.includes('STORIES_LEARNING') ? 'Đã lưu' : 'Đọc sau'}</button></div></div>
+    </div></section>
+
+    <section className="hcm-home-section hcm-home-shell" aria-labelledby="home-experience-title"><div className="hcm-home-section-heading"><div><p className="hcm-home-eyebrow">TRẢI NGHIỆM NỔI BẬT</p><h2 id="home-experience-title">Đến gần hơn với không gian di sản.</h2></div></div>
+      <div className="hcm-home-experience"><div><span className="hcm-home-light-label"><Box size={16} />TRƯNG BÀY SỐ</span><h3>Nhà truyền thống<br />qua một góc nhìn mới.</h3><p>Khám phá mô hình, thay đổi góc nhìn và chọn các điểm tương tác để tìm hiểu nội dung trưng bày.</p><button className="hcm-home-button light" onClick={() => setVrModalOpen(true)}><Box size={18} />Mở trải nghiệm 3D</button><small>Mô hình phục vụ trải nghiệm và tìm hiểu.</small></div><HcmHomeHeritagePreview onOpen={() => setVrModalOpen(true)} /></div>
+    </section>
+
+    <div className="hcm-home-shell my-8">
+      <HcmNationalTreasuresShowcase onOpenToanTap={props.onOpenToanTap} />
+    </div>
+
+    <section className="hcm-home-local-wrap" aria-labelledby="home-local-title"><div className="hcm-home-shell hcm-home-local-grid"><div><p className="hcm-home-eyebrow">DI SẢN ĐẤT THỦ · PHƯỜNG THỦ DẦU MỘT, TP. HỒ CHÍ MINH</p><h2 id="home-local-title">Câu chuyện bắt đầu<br />từ nơi ta sống.</h2><p>Tìm hiểu lịch sử địa phương, những địa chỉ di sản, mạng lưới KGVH tại khu phố và các hành trình về nguồn qua kho tư liệu của website.</p><div className="flex flex-wrap items-center gap-2 mt-2"><button className="hcm-home-text-link" onClick={() => navigate('TDM_HOUSE')}><MapPin size={17} />Khám phá di tích Đất Thủ</button>{props.onOpenAiTourArchitect && <button type="button" onClick={props.onOpenAiTourArchitect} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-amber-300 bg-gradient-to-r from-amber-50 to-amber-100/80 hover:from-amber-100 hover:to-amber-200 text-amber-950 font-bold text-xs shadow-2xs transition-all cursor-pointer"><Sparkles size={14} className="text-amber-700 animate-pulse" /><span>✨ AI Lập Tour Tham Quan</span></button>}</div>
+      {props.onOpenWardHub && (
+        <div className="mt-4 pt-3 border-t border-amber-200/70 flex flex-wrap gap-1.5">
+          {[
+            { tab: 'WARD_SPACES' as const, label: '🏛️ KGVH Khu phố' },
+            { tab: 'CHIBO_LIBRARY' as const, label: '📋 Sinh hoạt Chi bộ' },
+            { tab: 'THEN_AND_NOW' as const, label: '🎞️ Xưa & Nay' },
+            { tab: 'MUSIC_POETRY' as const, label: '🎵 Nhạc & Thơ' },
+            { tab: 'FIELD_QR_POSTER' as const, label: '📱 In Poster QR' },
+          ].map((btn) => (
+            <button
+              key={btn.tab}
+              type="button"
+              onClick={() => props.onOpenWardHub?.(btn.tab)}
+              className="px-2.5 py-1 rounded-lg bg-white hover:bg-rose-50 border border-rose-200 text-rose-950 text-[11px] font-bold shadow-2xs transition cursor-pointer"
+            >
+              {btn.label}
+            </button>
+          ))}
+        </div>
+      )}
+    </div><div className="hcm-home-local-links">{[{ icon: Landmark, title: 'Di tích & nhà truyền thống', description: 'Hình ảnh, tư liệu và không gian trưng bày.', action: () => navigate('TDM_HOUSE') }, { icon: Sparkles, title: '✨ AI Lập Tour Di Sản', description: 'May đo lộ trình tham quan & ẩm thực theo nhu cầu cá nhân.', action: props.onOpenAiTourArchitect }, { icon: Compass, title: 'Hành trình về nguồn', description: 'Các điểm dừng trong tuyến tham quan địa phương.', action: props.onOpenRedTour || (() => navigate('FOOTPRINTS')) }, { icon: FileText, title: 'Lịch sử & ký ức Đất Thủ', description: 'Mở kho lịch sử và biên niên địa phương.', action: () => navigate('PARTY_HISTORY') }].filter(item => !!item.action).map(item => <button key={item.title} onClick={item.action}><item.icon size={23} /><span><strong>{item.title}</strong><small>{item.description}</small></span><ChevronRight size={17} className="text-rose-800" /></button>)}</div></div></section>
+
+    <section className="hcm-home-section hcm-home-shell" aria-labelledby="home-learning-title"><div className="hcm-home-section-heading"><div><p className="hcm-home-eyebrow">HỌC TẬP &amp; THỰC HÀNH THEO BÁC · CHỈ THỊ 07-CT/TW</p><h2 id="home-learning-title">Học tập, thực hành tư tưởng, đạo đức, phương pháp, phong cách Hồ Chí Minh.</h2></div><div className="flex flex-wrap items-center gap-2 shrink-0">{props.onOpenAiModelAdvisor && (<button type="button" onClick={props.onOpenAiModelAdvisor} className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 border border-amber-400 text-rose-950 font-bold text-xs shadow-sm transition cursor-pointer"><span>✨ AI Gợi ý Mô hình theo Bác</span></button>)}<button type="button" onClick={() => navigate('PRACTICE_07')} className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-[#751D2C] to-[#9B283A] text-amber-200 font-bold text-xs shadow-sm hover:brightness-110 transition cursor-pointer"><span>Thực hành Chỉ thị 07 (6 Rõ) →</span></button></div></div><div className="hcm-home-audiences" role="group" aria-label="Chọn đối tượng học tập">{[{ id: 'CITIZEN' as const, label: 'Người dân' }, { id: 'YOUTH' as const, label: 'Học sinh & thanh niên' }, { id: 'CADRE' as const, label: 'Cán bộ & đảng viên' }, { id: 'VISITOR' as const, label: 'Du khách & người yêu lịch sử' }].map(item => <button key={item.id} aria-pressed={audience === item.id} onClick={() => setAudience(item.id)}>{item.label}</button>)}</div><div className="hcm-home-recommendations">{recommendations[audience].map(item => <a key={item.tab} href={HCM_DOMAINS[item.tab].path} onClick={event => { event.preventDefault(); navigate(item.tab); }}><BookOpen size={23} /><h3>{item.title}</h3><p>{item.description}</p><span>Tìm hiểu nội dung →</span></a>)}</div>
+      <div className="my-8">
+        <HcmDemographicsWisdomCompass onOpenQuoteCard={props.onOpenQuoteCard} />
+      </div>
+      <div
+        className="hcm-home-quote"
+        style={{
+          position: 'relative',
+          overflow: 'hidden',
+          backgroundColor: '#FAF5EA',
+          backgroundImage: `radial-gradient(circle at 92% 12%, rgba(217, 191, 151, 0.3) 0%, transparent 60%), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Cpath fill='%238b7355' fill-opacity='0.05' d='M40 0L48 12h16L52 20l8 12-20-8-20 8 8-12-12-8h16z'/%3E%3C/svg%3E")`,
+        }}
+      >
+        <img src={`${ASSETS}lotus-quote-transparent.png`} alt="" aria-hidden="true" loading="lazy" />
+        <div className="space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="hcm-home-eyebrow mb-0!">NHỮNG LỜI DẠY CỦA BÁC · SUY NGẪM &amp; HỌC TẬP</p>
+            <div className="flex items-center gap-1">
+              {ICONIC_QUOTES.map((qItem, idx) => (
+                <button
+                  key={qItem.id}
+                  type="button"
+                  onClick={() => {
+                    if (voiceOwner.current) { hcmVoiceService.stop(); voiceOwner.current = false; setPlaying(false); }
+                    setActiveQuoteIdx(idx);
+                  }}
+                  className={`px-2 py-0.5 rounded-md text-[11px] font-bold cursor-pointer transition-all ${
+                    activeQuoteIdx === idx
+                      ? 'bg-amber-700 text-white shadow-2xs'
+                      : 'bg-amber-100/70 text-amber-900 hover:bg-amber-200/70'
+                  }`}
+                  title={`${qItem.year} - ${qItem.label}`}
+                >
+                  {qItem.year}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <blockquote
+            style={{
+              fontFamily: '"Lora", Georgia, serif',
+              fontSize: 'clamp(18px, 2.3vw, 23px)',
+              fontStyle: 'italic',
+              fontWeight: 500,
+              lineHeight: 1.6,
+              color: '#1a1a1a',
+              margin: '6px 0 10px',
+            }}
+          >
+            “{curQuote.quote}”
+          </blockquote>
+
+          <div className="flex flex-wrap items-center gap-2 text-xs">
+            <span
+              style={{
+                fontFamily: '"DM Sans", sans-serif',
+                fontSize: '13px',
+                fontWeight: 700,
+                letterSpacing: '0.12em',
+                color: '#B8860B',
+              }}
+            >
+              {curQuote.year}
+            </span>
+            <span className="text-slate-400">·</span>
+            <cite style={{ fontStyle: 'normal', color: '#555', fontWeight: 500 }}>
+              {curQuote.cite}
+            </cite>
+            <span className="text-slate-400">·</span>
+            <a
+              href={curQuote.sourceUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-r from-[#1877F2] to-[#0D65D9] hover:brightness-110 text-white font-bold text-xs shadow-sm transition-all"
-              title="Mở Fanpage Đất Thủ Quê Hương Tôi trên Facebook"
+              className="text-amber-800 font-semibold hover:underline"
             >
-              <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
-                <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
-              </svg>
-              <span>Theo Dõi Fanpage</span>
-              <ExternalLink className="w-3 h-3 opacity-80" />
+              Xem nguồn chính thống ↗
             </a>
-
-            {/* Nút Xem tất cả chuyên mục */}
-            <button
-              type="button"
-              onClick={() => onSelectTab('EXEMPLARY_PEOPLE')}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-rose-700 to-[#881337] hover:brightness-110 text-white font-bold text-xs shadow-md transition-all cursor-pointer whitespace-nowrap"
-            >
-              <span>Xem Tất Cả</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </button>
           </div>
         </div>
 
-        {/* Thông báo trạng thái đồng bộ nếu có */}
-        {fanpageSyncNotice && (
-          <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-800 flex items-center justify-between gap-3 animate-in fade-in duration-300">
-            <div className="flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-              <span>{fanpageSyncNotice}</span>
-            </div>
+        <div className="hcm-home-quote-actions">
+          <button className="hcm-home-button quiet" onClick={toggleQuote} aria-pressed={playing}>
+            {playing ? <X size={16} /> : <Volume2 size={16} />}
+            {playing ? 'Dừng đọc' : 'Nghe lời dạy'}
+          </button>
+          <button
+            className="hcm-home-button light"
+            onClick={() => props.onOpenQuoteCard?.(curQuote.quote, curQuote.cite)}
+            title="Tạo thiệp lời dạy của Bác để chia sẻ"
+          >
+            <Share2 size={15} />
+            <span>Tạo thiệp</span>
+          </button>
+          <div className="flex items-center gap-1 mt-1">
             <button
               type="button"
-              onClick={() => setFanpageSyncNotice(null)}
-              className="text-emerald-700 hover:text-emerald-900 cursor-pointer"
+              onClick={() => {
+                if (voiceOwner.current) { hcmVoiceService.stop(); voiceOwner.current = false; setPlaying(false); }
+                setActiveQuoteIdx((activeQuoteIdx - 1 + ICONIC_QUOTES.length) % ICONIC_QUOTES.length);
+              }}
+              className="p-1 rounded-lg border border-amber-300 hover:bg-amber-100 text-amber-900 cursor-pointer"
+              title="Lời dạy trước"
             >
-              <X className="w-3.5 h-3.5" />
+              <ChevronLeft size={14} />
             </button>
-          </div>
-        )}
-
-        {/* =======================================================================
-            KHUNG THẺ TIỆN ÍCH FANPAGE "ĐẤT THỦ QUÊ HƯƠNG TÔI" & BỘ LỌC CHỦ ĐỀ
-            ======================================================================= */}
-        <div className="bg-gradient-to-br from-white via-rose-50/30 to-amber-50/20 rounded-2xl border border-rose-200/90 p-4 sm:p-5 shadow-xs space-y-4">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-            {/* Thẻ định danh Fanpage */}
-            <div className="flex items-center gap-3.5">
-              <div className="relative">
-                <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#1877F2] to-[#0A56C4] flex items-center justify-center text-white font-black text-xl shadow-md border border-white">
-                  f
-                </div>
-                <span className="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-emerald-500 border-2 border-white flex items-center justify-center text-[9px] text-white font-black" title="Đang kết nối trực tuyến">
-                  ✓
-                </span>
-              </div>
-
-              <div>
-                <div className="flex items-center gap-2 flex-wrap">
-                  <h4 className="font-serif font-black text-base sm:text-lg text-slate-900 leading-tight">
-                    Đất Thủ Quê Hương Tôi
-                  </h4>
-                  <span className="px-2 py-0.5 rounded-full bg-blue-100 text-[#1877F2] text-[10px] font-black border border-blue-200 flex items-center gap-1">
-                    <span>Xác thực chính thống</span>
-                    <span>✓</span>
-                  </span>
-                </div>
-                <div className="text-[11.5px] text-slate-500 font-medium flex items-center gap-2 mt-0.5 flex-wrap">
-                  <span className="text-blue-700 font-bold">@datthuquehuongtoi</span>
-                  <span>•</span>
-                  <span>Ban Tuyên giáo &amp; MTTQ Phường Thủ Dầu Một</span>
-                  <span>•</span>
-                  <span className="text-emerald-700 font-semibold">Tự động cập nhật 15 phút/lần</span>
-                </div>
-              </div>
-            </div>
-
-            {/* Thống kê nhanh */}
-            <div className="flex items-center gap-2 self-start md:self-auto">
-              <span className="px-2.5 py-1 rounded-xl bg-white border border-rose-200 text-xs font-bold text-slate-700 shadow-2xs">
-                👥 25.400+ Người theo dõi
-              </span>
-              <span className="px-2.5 py-1 rounded-xl bg-rose-100/70 border border-rose-200 text-xs font-bold text-rose-900 shadow-2xs">
-                ✨ Mốc mới từ 01/7/2025
-              </span>
-            </div>
-          </div>
-
-          {/* Bộ lọc 3 nhóm chủ đề thời sự */}
-          <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-rose-100">
-            <span className="text-xs font-bold text-slate-600 mr-1">Chủ đề trích xuất:</span>
+            <span className="text-[10px] font-bold text-amber-800 px-1">
+              {activeQuoteIdx + 1}/{ICONIC_QUOTES.length}
+            </span>
             <button
               type="button"
-              onClick={() => setSelectedExemplaryTheme('ALL')}
-              className={`px-3 py-1 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                selectedExemplaryTheme === 'ALL'
-                  ? 'bg-gradient-to-r from-rose-700 to-[#881337] text-white shadow-2xs'
-                  : 'bg-white hover:bg-rose-50 text-slate-700 border border-rose-200/80'
-              }`}
+              onClick={() => {
+                if (voiceOwner.current) { hcmVoiceService.stop(); voiceOwner.current = false; setPlaying(false); }
+                setActiveQuoteIdx((activeQuoteIdx + 1) % ICONIC_QUOTES.length);
+              }}
+              className="p-1 rounded-lg border border-amber-300 hover:bg-amber-100 text-amber-900 cursor-pointer"
+              title="Lời dạy kế tiếp"
             >
-              Tất cả ({EXEMPLARY_PEOPLE_LIST.length})
-            </button>
-            <button
-              type="button"
-              onClick={() => setSelectedExemplaryTheme('NGUOI_TOT_VIEC_TOT')}
-              className={`px-3 py-1 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                selectedExemplaryTheme === 'NGUOI_TOT_VIEC_TOT'
-                  ? 'bg-rose-700 text-white shadow-2xs'
-                  : 'bg-white hover:bg-rose-50 text-rose-900 border border-rose-200/80'
-              }`}
-            >
-              ❤️ Người tốt việc tốt
-            </button>
-            <button
-              type="button"
-              onClick={() => setSelectedExemplaryTheme('AN_SINH_XA_HOI')}
-              className={`px-3 py-1 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                selectedExemplaryTheme === 'AN_SINH_XA_HOI'
-                  ? 'bg-emerald-700 text-white shadow-2xs'
-                  : 'bg-white hover:bg-emerald-50 text-emerald-800 border border-emerald-200'
-              }`}
-            >
-              🤝 Mô hình an sinh xã hội
-            </button>
-            <button
-              type="button"
-              onClick={() => setSelectedExemplaryTheme('HOC_TAP_LAM_THEO_BAC')}
-              className={`px-3 py-1 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                selectedExemplaryTheme === 'HOC_TAP_LAM_THEO_BAC'
-                  ? 'bg-amber-700 text-white shadow-2xs'
-                  : 'bg-white hover:bg-amber-50 text-amber-900 border border-amber-200'
-              }`}
-            >
-              🌟 Học tập &amp; làm theo Bác
+              <ChevronRight size={14} />
             </button>
           </div>
         </div>
+      </div>
+    </section>
 
-        {/* Lưới các bài viết / gương sáng tiêu biểu trích xuất từ Fanpage */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {EXEMPLARY_PEOPLE_LIST
-            .filter((p) => selectedExemplaryTheme === 'ALL' || p.theme === selectedExemplaryTheme)
-            .slice(0, 4)
-            .map((person) => {
-              const isFanpage = person.source === 'FANPAGE_DAT_THU';
-              return (
-                <div
-                  key={person.id}
-                  className="bg-white rounded-2xl border border-rose-200/80 hover:border-rose-400 p-4 shadow-xs hover:shadow-md transition-all flex flex-col justify-between group transform hover:-translate-y-1"
-                >
-                  <div className="space-y-2.5">
-                    {/* Tag trích xuất Fanpage hoặc địa phương */}
-                    <div className="flex items-center justify-between gap-1 text-[10.5px]">
-                      {isFanpage ? (
-                        <span className="inline-flex items-center gap-1 font-bold text-[#1877F2] bg-blue-50 px-2 py-0.5 rounded-lg border border-blue-200">
-                          <svg className="w-2.5 h-2.5 fill-[#1877F2]" viewBox="0 0 24 24">
-                            <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
-                          </svg>
-                          <span>Fanpage Đất Thủ</span>
-                        </span>
-                      ) : (
-                        <span className="inline-flex items-center gap-1 font-bold text-amber-800 bg-amber-50 px-2 py-0.5 rounded-lg border border-amber-200">
-                          <span>Ghi nhận cấp Phường</span>
-                        </span>
-                      )}
-
-                      <span className="text-slate-500 font-mono text-[10px]">{person.periodLabel}</span>
-                    </div>
-
-                    {/* Họ tên & Khu phố */}
-                    <div className="flex items-center gap-2.5">
-                      <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-rose-100 to-amber-100 border border-rose-300 flex items-center justify-center font-serif font-black text-rose-800 text-sm shadow-xs shrink-0">
-                        {person.fullName.split(' ').slice(-1)[0][0]}
-                      </div>
-                      <div className="min-w-0">
-                        <h4 className="font-serif font-bold text-sm text-slate-900 group-hover:text-rose-700 transition-colors leading-snug truncate">
-                          {person.fullName}
-                        </h4>
-                        <span className="text-[11px] font-semibold text-rose-800">{person.khuPho}</span>
-                      </div>
-                    </div>
-
-                    {/* Danh hiệu / Mô hình */}
-                    <div className="px-2 py-1 rounded-lg bg-rose-50 text-[10.5px] font-bold text-rose-900 truncate border border-rose-200/60" title={person.honorTitle}>
-                      🏆 {person.honorTitle}
-                    </div>
-
-                    {/* Nội dung việc tốt */}
-                    <p className="text-xs text-slate-600 line-clamp-3 leading-relaxed">
-                      {person.goodDeedSummary}
-                    </p>
-
-                    {/* Câu châm ngôn hoặc hành động */}
-                    <div className="p-2.5 rounded-xl bg-amber-50/70 border-l-2 border-amber-400 text-[11px] italic font-serif text-slate-700 leading-relaxed">
-                      “{person.quoteOrMotto}”
-                    </div>
-                  </div>
-
-                  {/* Nút tác vụ chân thẻ */}
-                  <div className="pt-2.5 mt-2.5 border-t border-rose-100 flex items-center justify-between text-xs font-bold">
-                    {person.sourceUrl ? (
-                      <a
-                        href={person.sourceUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-[#1877F2] hover:text-[#0D65D9] inline-flex items-center gap-1 font-semibold text-[11px]"
-                        title="Xem bài viết gốc trên Fanpage Facebook"
-                      >
-                        <span>Bài gốc Facebook</span>
-                        <ExternalLink className="w-3 h-3" />
-                      </a>
-                    ) : (
-                      <span className="text-slate-400 text-[10.5px] font-normal">Hồ sơ địa phương</span>
-                    )}
-
-                    <button
-                      type="button"
-                      onClick={() => onSelectTab('EXEMPLARY_PEOPLE')}
-                      className="text-rose-800 hover:text-rose-950 inline-flex items-center gap-0.5 group-hover:translate-x-0.5 transition-transform cursor-pointer"
-                    >
-                      <span>Chi tiết</span>
-                      <ChevronRight className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                </div>
-              );
-            })}
+    <section className="hcm-home-shell hcm-discovery-teaser" aria-labelledby="discovery-teaser-title">
+      <div className="hcm-discovery-teaser-left">
+        <p className="hcm-home-eyebrow"><Sparkles size={14} /> KHÔNG GIAN HỌC TẬP TƯƠNG TÁC SỐ</p>
+        <h2 id="discovery-teaser-title">Một điều hiểu thêm · Một việc tốt hôm nay</h2>
+        <p>Hệ thống tự học, trắc nghiệm di sản, kết nối 30 mốc son lịch sử và sổ tay rèn luyện mỗi ngày theo tư tưởng, đạo đức của Bác.</p>
+        <div className="hcm-home-actions">
+          <button className="hcm-home-button primary" onClick={() => navigate('DISCOVERY')}>
+            <Sparkles size={17} /> Vào Góc khám phá
+          </button>
         </div>
-      </section>
-
-<section className="space-y-4 pt-2" aria-labelledby="action-campaigns-heading">
-        <div className="rounded-3xl border-2 border-rose-300 bg-gradient-to-r from-rose-900 via-rose-800 to-[#4C0519] p-6 text-white shadow-xl relative overflow-hidden">
-          {/* Decorative background glows */}
-          <div className="absolute -top-24 -right-24 w-80 h-80 rounded-full bg-amber-400/10 blur-3xl pointer-events-none" />
-          <div className="absolute -bottom-24 -left-24 w-80 h-80 rounded-full bg-rose-500/20 blur-3xl pointer-events-none" />
-
-          <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-rose-700/60 pb-5">
-            <div className="space-y-1.5">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="rounded-full bg-amber-400 text-slate-950 px-2.5 py-0.5 text-[10.5px] font-black uppercase tracking-wider shadow-xs">
-                  ★ Chiến Dịch Cộng Đồng 2026
-                </span>
-                <span className="rounded-full bg-rose-700/80 border border-rose-400/40 text-amber-200 px-2.5 py-0.5 text-[10.5px] font-bold">
-                  Gắn kết 5 khu phố Thủ Dầu Một
-                </span>
-              </div>
-              <h2 id="action-campaigns-heading" className="text-xl sm:text-2xl font-black font-serif text-white tracking-tight">
-                4 Hành Động Lan Tỏa Không Gian Văn Hóa Hồ Chí Minh
-              </h2>
-              <p className="text-xs sm:text-sm text-rose-100/90 max-w-2xl leading-relaxed">
-                Không gian Văn hóa Hồ Chí Minh không chỉ nằm ở sách báo hay phòng trưng bày, mà sống động trong từng việc tử tế mỗi ngày, từng bài học lịch sử của học sinh và từng bước chân về nguồn của nhân dân Đất Thủ.
-              </p>
-            </div>
-
-            <div className="shrink-0 flex items-center gap-2">
-              <span className="text-[11px] font-medium text-amber-200/90 bg-black/30 border border-amber-400/30 rounded-xl px-3 py-2 flex items-center gap-1.5">
-                <Sparkles className="w-4 h-4 text-amber-300 animate-pulse" />
-                <span>Mỗi ngày một việc tốt</span>
-              </span>
-            </div>
+      </div>
+      <div className="hcm-discovery-teaser-cards">
+        <button className="hcm-discovery-mini-card" onClick={() => navigate('STORIES_LEARNING')}>
+          <div className="hcm-mini-card-icon"><BookOpen size={20} /></div>
+          <div>
+            <strong>01 · Chuyện kể học Bác</strong>
+            <span>Đọc và suy ngẫm từ những mẫu chuyện đời thường dung dị</span>
           </div>
-
-          {/* 4 Cards Grid */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-5 relative z-10">
-            {/* Chiến dịch 1: Chuyện Đất Thủ Kể Bác */}
-            <div className="hcm-flat-card p-4 bg-white/95 text-slate-900 rounded-2xl flex flex-col justify-between space-y-3 hover:-translate-y-1 transition-all shadow-md border-2 border-rose-100">
-              <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <span className="w-8 h-8 rounded-xl bg-rose-100 text-rose-800 font-black text-xs flex items-center justify-center">
-                    01
-                  </span>
-                  <span className="text-[10px] font-black uppercase tracking-wide bg-rose-50 text-rose-700 border border-rose-200 px-2 py-0.5 rounded-md">
-                    Toàn Dân Đề Cử
-                  </span>
-                </div>
-                <h3 className="font-extrabold text-sm text-slate-900 leading-snug">
-                  Chuyện Đất Thủ Kể Bác
-                </h3>
-                <p className="text-xs text-slate-600 leading-relaxed">
-                  Đề cử gương người tốt việc tốt, tổ tự quản, mô hình bác ái xã hội tại 5 khu phố để vinh danh trên trang web.
-                </p>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => {
-                  hcmSfx.playClick(600);
-                  setIsNominationModalOpen(true);
-                }}
-                className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-rose-700 hover:bg-rose-800 text-white font-bold py-2 text-xs shadow-xs transition-colors cursor-pointer"
-              >
-                <Heart className="w-3.5 h-3.5 text-rose-200 fill-current" />
-                <span>Gửi Đề Cử Ngay</span>
-              </button>
-            </div>
-
-            {/* Chiến dịch 2: Em Học Sử Đất Thủ */}
-            <div className="hcm-flat-card p-4 bg-white/95 text-slate-900 rounded-2xl flex flex-col justify-between space-y-3 hover:-translate-y-1 transition-all shadow-md border-2 border-amber-200">
-              <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <span className="w-8 h-8 rounded-xl bg-amber-100 text-amber-900 font-black text-xs flex items-center justify-center">
-                    02
-                  </span>
-                  <span className="text-[10px] font-black uppercase tracking-wide bg-amber-50 text-amber-800 border border-amber-300 px-2 py-0.5 rounded-md">
-                    Hội Thi Trực Tuyến
-                  </span>
-                </div>
-                <h3 className="font-extrabold text-sm text-slate-900 leading-snug">
-                  Em Học Sử Đất Thủ
-                </h3>
-                <p className="text-xs text-slate-600 leading-relaxed">
-                  Thi trắc nghiệm 10 câu hỏi tương tác về cụ Phó bảng Nguyễn Sinh Sắc, Bác Hồ và lịch sử Thủ Dầu Một; nhận Giấy khen có QR.
-                </p>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => {
-                  hcmSfx.playClick(750);
-                  setIsMiniQuizOpen(true);
-                }}
-                className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-black py-2 text-xs shadow-xs transition-colors cursor-pointer"
-              >
-                <Award className="w-3.5 h-3.5" />
-                <span>Thi Đố Vui Nhận Giấy Khen</span>
-              </button>
-            </div>
-
-            {/* Chiến dịch 3: Lời Bác Dạy Trong Tim */}
-            <div className="hcm-flat-card p-4 bg-white/95 text-slate-900 rounded-2xl flex flex-col justify-between space-y-3 hover:-translate-y-1 transition-all shadow-md border-2 border-emerald-100">
-              <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <span className="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-800 font-black text-xs flex items-center justify-center">
-                    03
-                  </span>
-                  <span className="text-[10px] font-black uppercase tracking-wide bg-emerald-50 text-emerald-800 border border-emerald-200 px-2 py-0.5 rounded-md">
-                    Truyền Thông Số
-                  </span>
-                </div>
-                <h3 className="font-extrabold text-sm text-slate-900 leading-snug">
-                  Tạo Thiệp Lời Bác Dạy
-                </h3>
-                <p className="text-xs text-slate-600 leading-relaxed">
-                  Thiết kế thiệp danh ngôn chuẩn chữ ký và chân dung Bác Hồ, tải ảnh HD hoặc chia sẻ trực tiếp lên Zalo, Facebook cá nhân.
-                </p>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => {
-                  hcmSfx.playClick(650);
-                  if (onOpenQuoteCard) {
-                    onOpenQuoteCard();
-                  } else {
-                    onSelectTab('BOOKS');
-                  }
-                }}
-                className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-2 text-xs shadow-xs transition-colors cursor-pointer"
-              >
-                <Share2 className="w-3.5 h-3.5" />
-                <span>Tạo Thiệp Chia Sẻ Zalo</span>
-              </button>
-            </div>
-
-            {/* Chiến dịch 4: Tuyến Đỏ Về Nguồn 5 Điểm */}
-            <div className="hcm-flat-card p-4 bg-white/95 text-slate-900 rounded-2xl flex flex-col justify-between space-y-3 hover:-translate-y-1 transition-all shadow-md border-2 border-indigo-100">
-              <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <span className="w-8 h-8 rounded-xl bg-indigo-100 text-indigo-800 font-black text-xs flex items-center justify-center">
-                    04
-                  </span>
-                  <span className="text-[10px] font-black uppercase tracking-wide bg-indigo-50 text-indigo-800 border border-indigo-200 px-2 py-0.5 rounded-md">
-                    Hành Trình Thực Tế
-                  </span>
-                </div>
-                <h3 className="font-extrabold text-sm text-slate-900 leading-snug">
-                  Tuyến Đỏ Về Nguồn 5 Điểm
-                </h3>
-                <p className="text-xs text-slate-600 leading-relaxed">
-                  Hành trình di tích thực tế: Chùa Hội Khánh, Di tích Nhà việc Phú Cường, Chợ Thủ Dầu Một, Sông Sài Gòn và Bia chiến tích.
-                </p>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => {
-                  hcmSfx.playClick(700);
-                  if (onOpenRedTour) {
-                    onOpenRedTour();
-                  } else {
-                    onSelectTab('TDM_HOUSE');
-                  }
-                }}
-                className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white font-bold py-2 text-xs shadow-xs transition-colors cursor-pointer"
-              >
-                <MapPin className="w-3.5 h-3.5" />
-                <span>Xem Tuyến Đỏ Về Nguồn</span>
-              </button>
-            </div>
+          <ChevronRight size={16} className="text-rose-800" />
+        </button>
+        <button className="hcm-discovery-mini-card" onClick={() => setQuizOpen(true)}>
+          <div className="hcm-mini-card-icon"><Sparkles size={20} /></div>
+          <div>
+            <strong>02 · Đố vui Di sản Đất Thủ</strong>
+            <span>Thử thách kiến thức về các địa chỉ đỏ &amp; di tích lịch sử</span>
           </div>
+          <ChevronRight size={16} className="text-rose-800" />
+        </button>
+        <button className="hcm-discovery-mini-card" onClick={() => navigate('DISCOVERY')}>
+          <div className="hcm-mini-card-icon"><Check size={20} /></div>
+          <div>
+            <strong>03 · Sổ tay việc tốt</strong>
+            <span>Ghi nhận rèn luyện và đề cử những tấm gương đẹp tại cơ sở</span>
+          </div>
+          <ChevronRight size={16} className="text-rose-800" />
+        </button>
+      </div>
+    </section>
+
+    <section className="hcm-home-section hcm-home-shell hcm-home-news" aria-labelledby="home-news-title">
+      <div className="hcm-home-section-heading">
+        <div>
+          <div className="flex items-center gap-2 mb-1">
+            <p className="hcm-home-eyebrow mb-0!">TIẾP NỐI NHỮNG GIÁ TRỊ</p>
+            <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-blue-50 border border-blue-200/90 text-blue-900 text-[10.5px] font-bold">
+              <span className="w-1.5 h-1.5 rounded-full bg-blue-600 animate-pulse" />
+              Fanpage Đất Thủ Quê Hương Tôi
+            </span>
+          </div>
+          <h2 id="home-news-title">Tin tức &amp; hoạt động</h2>
+          <p>Tin tức, câu chuyện và hoạt động học tập Bác cập nhật tự động từ Fanpage.</p>
         </div>
-      </section>
+        <button className="hcm-home-text-link" onClick={() => navigate('NEWS')}>
+          Xem tất cả tin tức →
+        </button>
+      </div>
+      <div className="hcm-home-news-grid">
+        {homeNews.map((item) => (
+          <article key={item.id} className="hcm-home-news-card">
+            <button onClick={() => navigate('NEWS')} aria-label={`Xem bài viết: ${item.title}`}>
+              <div className="hcm-news-img-box">
+                <img
+                  src={item.imageUrl}
+                  alt={item.title}
+                  width="500"
+                  height="300"
+                  loading="lazy"
+                  onError={(e) => {
+                    (e.currentTarget as HTMLImageElement).src = '/assets/hcm-space/khu-pho.jpg';
+                  }}
+                />
+                <span className="hcm-home-news-category">{item.category}</span>
+              </div>
+              <div className="hcm-news-card-body">
+                <div className="hcm-news-meta">
+                  <Calendar size={13} />
+                  <span>{item.date}</span>
+                </div>
+                <h3>{item.title}</h3>
+                <p>{item.snippet}</p>
+                <span className="hcm-news-more">Đọc bài viết trên Fanpage →</span>
+              </div>
+            </button>
+          </article>
+        ))}
+      </div>
+    </section>
 
-<section className="heritage-tools" aria-label="Tiện ích và trải nghiệm">
-        <details>
-          <summary><span><Sparkles aria-hidden="true" /><strong>Tiện ích & trải nghiệm</strong><span className="heritage-tools-hint">Học tập, tra cứu và sinh hoạt chi bộ</span></span><span className="heritage-tools-toggle">Xem các tiện ích <ChevronDown aria-hidden="true" /></span></summary>
-            {/* Thanh liên kết tiện ích nhanh */}
-            <div className="heritage-tools-grid">
-              
-              {onOpenGuidedJourney && (
-                <button
-                  type="button"
-                  onClick={onOpenGuidedJourney}
-                  className="px-2.5 py-1 rounded-md bg-amber-500/15 border border-amber-500/40 hover:border-amber-600 text-amber-900 hover:bg-amber-500/25 transition-colors cursor-pointer font-bold flex items-center gap-1"
-                >
-                  <Compass className="w-3.5 h-3.5 text-amber-700 animate-spin-slow" />
-                  <span>🧭 Hướng Dẫn Dấu Chân Bác</span>
-                </button>
-              )}
-              <button
-                type="button"
-                onClick={() => onSelectTab('PARTY_HISTORY')}
-                className="px-2.5 py-1 rounded-md bg-rose-700/10 border border-rose-700/30 hover:border-rose-700 text-[#881337] hover:bg-rose-700/20 transition-colors cursor-pointer font-bold flex items-center gap-1"
-              >
-                <span>🚩 Lịch Sử Đảng Bộ TP (600 Trang)</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => onSelectTab('TDM_HOUSE')}
-                className="px-2.5 py-1 rounded-md bg-[#751D2C]/10 border border-[#751D2C]/30 hover:border-[#751D2C] text-[#881337] hover:bg-[#751D2C]/15 transition-colors cursor-pointer font-semibold flex items-center gap-1"
-              >
-                <span>🗺️ Bản đồ Di tích Thủ Dầu Một (Mới)</span>
-              </button>
-              {onOpenToanTap && (
-                <button
-                  type="button"
-                  onClick={onOpenToanTap}
-                  className="px-2 py-1 rounded-md bg-white border border-rose-200/80 hover:border-rose-400 text-slate-900 hover:text-[#881337] transition-colors cursor-pointer font-medium"
-                >
-                  📖 Toàn tập (15 tập)
-                </button>
-              )}
-              <button
-                type="button"
-                onClick={() => onSelectTab('BOOKS')}
-                className="px-2.5 py-1 rounded-md bg-amber-500/10 border border-amber-300 hover:border-amber-500 text-amber-900 hover:bg-amber-100 transition-colors cursor-pointer font-bold flex items-center gap-1"
-              >
-                <span>🏛️ Thư viện Bảo tàng HCM (16 tài liệu)</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => onSelectTab('MEDIA')}
-                className="px-2.5 py-1 rounded-md bg-rose-500/10 border border-rose-300 hover:border-rose-500 text-[#881337] hover:bg-rose-100 transition-colors cursor-pointer font-bold flex items-center gap-1"
-              >
-                <span>🖼️ Ảnh BTHCM (05 Album)</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => onSelectTab('EXHIBIT')}
-                className="px-2.5 py-1 rounded-md bg-amber-500/15 border border-amber-400 hover:border-amber-600 text-[#881337] hover:bg-amber-100 transition-all cursor-pointer font-black flex items-center gap-1 shadow-2xs"
-                title="Khám phá Trưng bày & Hiện vật chính thức từ Bảo tàng Hồ Chí Minh (baotanghochiminh.vn)"
-              >
-                <span>🏛️ Trưng Bày &amp; Hiện Vật BTHCM</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => onSelectTab('BOOKS')}
-                className="px-2 py-1 rounded-md bg-white border border-rose-200/80 hover:border-rose-400 text-slate-900 hover:text-[#881337] transition-colors cursor-pointer font-medium"
-              >
-                📜 Bảo vật &amp; Bút tích
-              </button>
-              <button
-                type="button"
-                onClick={() => onSelectTab('BOOKS')}
-                className="px-2 py-1 rounded-md bg-white border border-rose-200/80 hover:border-rose-400 text-slate-900 hover:text-[#881337] transition-colors cursor-pointer font-medium"
-              >
-                ⭐ 10 Chuyện kể Bác Hồ
-              </button>
-              {onOpenChiBoWorkspace && (
-                <button
-                  type="button"
-                  onClick={onOpenChiBoWorkspace}
-                  className="px-2 py-1 rounded-md bg-white border border-rose-200/80 hover:border-rose-400 text-slate-900 hover:text-[#881337] transition-colors cursor-pointer font-medium"
-                >
-                  🏛️ Chi bộ số
-                </button>
-              )}
-              {onOpenQuoteCard && (
-                <button
-                  type="button"
-                  onClick={() => onOpenQuoteCard()}
-                  className="px-2 py-1 rounded-md bg-white border border-rose-200/80 hover:border-rose-400 text-slate-900 hover:text-[#881337] transition-colors cursor-pointer font-medium"
-                >
-                  ✨ Thiệp di sản
-                </button>
-              )}
-              {onOpenVoiceStudio && (
-                <button
-                  type="button"
-                  onClick={onOpenVoiceStudio}
-                  className="px-2 py-1 rounded-md bg-white border border-rose-200/80 hover:border-rose-400 text-slate-900 hover:text-[#881337] transition-colors cursor-pointer font-medium"
-                >
-                  🎙️ Giọng đọc số
-                </button>
-              )}
-              {onOpenGoldenBook && (
-                <button
-                  type="button"
-                  onClick={onOpenGoldenBook}
-                  className="px-2 py-1 rounded-md bg-white border border-rose-200/80 hover:border-rose-400 text-slate-900 hover:text-[#881337] transition-colors cursor-pointer font-medium"
-                >
-                  📜 Sổ vàng số
-                </button>
-              )}
-              {onOpenTwentyOneDayChallenge && (
-                <button
-                  type="button"
-                  onClick={onOpenTwentyOneDayChallenge}
-                  className="px-2.5 py-1 rounded-md bg-rose-50 border border-rose-300 hover:border-rose-500 text-rose-900 font-bold transition-all cursor-pointer flex items-center gap-1 shadow-2xs"
-                >
-                  <span>🎯 21 Ngày Học Bác</span>
-                </button>
-              )}
-              {onOpenChiBoPocket && (
-                <button
-                  type="button"
-                  onClick={onOpenChiBoPocket}
-                  className="px-2.5 py-1 rounded-md bg-amber-50 border border-amber-300 hover:border-amber-500 text-amber-900 font-bold transition-all cursor-pointer flex items-center gap-1 shadow-2xs"
-                >
-                  <span>📱 Sổ Tay Chi Bộ 2026</span>
-                </button>
-              )}
-              {onOpenHandwritingZoom && (
-                <button
-                  type="button"
-                  onClick={onOpenHandwritingZoom}
-                  className="px-2.5 py-1 rounded-md bg-stone-100 border border-stone-300 hover:border-stone-500 text-stone-900 font-bold transition-all cursor-pointer flex items-center gap-1 shadow-2xs"
-                >
-                  <span>🔍 Soi Bút Tích Di Chúc</span>
-                </button>
-              )}
-              {onOpenRedTour && (
-                <button
-                  type="button"
-                  onClick={onOpenRedTour}
-                  className="px-2.5 py-1 rounded-md bg-red-50 border border-red-300 hover:border-red-500 text-[#881337] font-bold transition-all cursor-pointer flex items-center gap-1 shadow-2xs"
-                >
-                  <span>🚩 Tuyến Đỏ TĐM</span>
-                </button>
-              )}
-              {onOpenHeritageAnalytics && (
-                <button
-                  type="button"
-                  onClick={onOpenHeritageAnalytics}
-                  className="px-2.5 py-1 rounded-md bg-blue-50 border border-blue-300 hover:border-blue-500 text-blue-900 font-bold transition-all cursor-pointer flex items-center gap-1 shadow-2xs"
-                >
-                  <span>📊 Thống Kê Di Sản</span>
-                </button>
-              )}
-              {onOpenRedMap && (
-                <button
-                  type="button"
-                  onClick={onOpenRedMap}
-                  className="px-2 py-1 rounded-md bg-white border border-rose-200/80 hover:border-rose-400 text-slate-900 hover:text-[#881337] transition-colors cursor-pointer font-medium"
-                >
-                  📍 Địa chỉ đỏ
-                </button>
-              )}
-              {isLoggedIn && onOpenArticleManager && (
-                <button
-                  type="button"
-                  onClick={onOpenArticleManager}
-                  className="px-2 py-1 rounded-md bg-rose-900 text-white hover:bg-rose-950 font-bold shadow-xs transition-colors cursor-pointer flex items-center gap-1"
-                >
-                  <Edit3 className="w-3 h-3 text-amber-300" />
-                  <span>Quản trị bài viết</span>
-                </button>
-              )}
-            </div>
-        </details>
-      </section>
+    <section className="hcm-home-shell hcm-home-bottom" aria-label="Tiện ích và cài đặt đọc">
+      <details className="hcm-home-toolbox">
+        <summary>
+          <Sparkles size={18} />
+          <span>Tiện ích &amp; trải nghiệm</span>
+          <small>Mở các công cụ học tập tương tác</small>
+          <ChevronDown size={17} />
+        </summary>
+        <div>
+          {tools.map(tool => (
+            <button key={tool.title} onClick={tool.action}>
+              <tool.icon size={18} />
+              <span>{tool.title}</span>
+            </button>
+          ))}
+        </div>
+      </details>
+      <div className="hcm-home-bottom-links">
+        <button onClick={() => window.dispatchEvent(new Event('hcm:open-reading-tools'))}>Aa · Cài đặt đọc</button>
+        <button onClick={props.onOpenShare}><Share2 size={15} />Chia sẻ website</button>
+        <button onClick={() => navigate('OFFICIAL_PORTALS')}>Nguồn tư liệu</button>
+        {props.onOpenOverview && <button onClick={props.onOpenOverview}>{props.overviewOpen ? 'Thu gọn tổng quan' : 'Tổng quan kho tư liệu'}</button>}
+        {!canEdit && <button onClick={props.onOpenAdminLogin}><ShieldCheck size={14} />Cổng nội bộ</button>}
+      </div>
+    </section>
 
-      {/* Modal Đề cử Gương sáng toàn dân */}
-      <HcmCitizenNominationModal
-        isOpen={isNominationModalOpen}
-        onClose={() => setIsNominationModalOpen(false)}
-      />
-
-      {/* Modal Hội thi Đố vui Em học sử Đất Thủ */}
-      <HcmDatThuMiniQuizModal
-        isOpen={isMiniQuizOpen}
-        onClose={() => setIsMiniQuizOpen(false)}
-      />
-    </div>
-  );
+    <dialog ref={quickRef} className="hcm-home-quick-dialog" aria-labelledby="home-quick-title" onCancel={() => setQuickStartOpen(false)} onClose={() => { setQuickStartOpen(false); quickOpener.current?.focus(); }}><div className="hcm-home-quick-top"><span><Clock size={16} />BẮT ĐẦU TRONG 5 PHÚT</span><button className="hcm-home-icon" aria-label="Đóng hướng dẫn" onClick={() => setQuickStartOpen(false)}><X size={22} /></button></div><div className="hcm-home-quick-body"><p className="hcm-home-eyebrow">BƯỚC {quickStep + 1} / 3</p><h2 id="home-quick-title" tabIndex={-1}>{['Đọc một lời dạy', 'Kết nối với cuộc sống', 'Chọn hành trình tiếp theo'][quickStep]}</h2>{quickStep === 0 && <><blockquote>“{featuredQuote}”</blockquote><p>{quoteSource}</p><p>Hãy dành một phút suy ngẫm: việc học tập hôm nay giúp ích gì cho bản thân và cộng đồng?</p></>}{quickStep === 1 && <><p>Hành động nào gần với tinh thần học tập lâu dài?</p><div className="hcm-home-quick-options"><button aria-pressed={quickAnswer === true} onClick={() => setQuickAnswer(true)}>Duy trì việc đọc và chia sẻ điều hữu ích mỗi ngày.</button><button aria-pressed={quickAnswer === false} onClick={() => setQuickAnswer(false)}>Chỉ học khi cần hoàn thành một bài kiểm tra.</button></div>{quickAnswer !== null && <p role="status">{quickAnswer ? 'Một gợi ý phù hợp. Bạn có thể bắt đầu từ một việc nhỏ, đều đặn mỗi ngày.' : 'Hãy thử nghĩ đến một thói quen có thể duy trì lâu dài và mang lại ích lợi.'}</p>}</>}{quickStep === 2 && <><p>Tiếp tục với một câu chuyện, tìm hiểu tiểu sử hoặc khám phá thư viện theo nhịp của bạn.</p><div className="hcm-home-quick-options">{[{ title: 'Đọc chuyện kể học Bác', tab: 'STORIES_LEARNING' as SpaceTab }, { title: 'Tìm hiểu cuộc đời của Bác', tab: 'BIO' as SpaceTab }, { title: 'Mở thư viện số', tab: 'BOOKS' as SpaceTab }].map(item => <button key={item.tab} onClick={() => { quickRef.current?.close(); setQuickStartOpen(false); navigate(item.tab); }}>{item.title}</button>)}</div></>}<div className="hcm-home-actions">{quickStep > 0 && <button className="hcm-home-button" onClick={() => setQuickStep(quickStep - 1)}>Quay lại</button>}{quickStep < 2 && <button className="hcm-home-button primary" onClick={() => setQuickStep(quickStep + 1)}>Tiếp tục</button>}</div></div></dialog>
+    <HcmCitizenNominationModal isOpen={nominationOpen} onClose={() => setNominationOpen(false)} />
+    <HcmDatThuMiniQuizModal isOpen={quizOpen} onClose={() => setQuizOpen(false)} />
+    <HcmFlowerTributeModal isOpen={flowerTributeOpen} onClose={() => setFlowerTributeOpen(false)} onOpenGoldenBook={props.onOpenGoldenBook} />
+    <HcmVirtualRealityModal
+      isOpen={vrModalOpen}
+      onClose={() => setVrModalOpen(false)}
+      initialMode={vrInitialMode}
+      onNavigateToTab={(tabKey) => {
+        setVrModalOpen(false);
+        navigate(tabKey as SpaceTab);
+      }}
+    />
+    <div className={`hcm-home-status ${status ? 'visible' : ''}`} role="status" aria-live="polite">{status}</div>
+  </main>;
 };

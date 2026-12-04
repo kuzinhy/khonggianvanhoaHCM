@@ -32,20 +32,44 @@ import {
 } from 'lucide-react';
 import { DongSonDrumIcon, ChimHacIcon, HoaSenIcon, TraditionalBorderPattern } from './components/TraditionalMotifs';
 import { SkillActionWidget } from './components/SkillActionWidget';
-import { NationalHeader } from './components/NationalHeader';
+import { HcmSiteHeader } from './components/HcmSiteHeader';
+import { HcmInteriorHeader } from './components/HcmInteriorHeader';
+import { HcmDatThuMiniQuizModal } from './components/HcmDatThuMiniQuizModal';
+import './components/HcmInterior.css';
+import { HcmDiscoveryView } from './components/HcmDiscoveryView';
+import { HcmPresentationEffects } from './components/HcmPresentationEffects';
+import './components/HcmPresentationMotion.css';
 import { AudioHeritagePlayer } from './components/AudioHeritagePlayer';
 import { QuickSearchModal } from './components/QuickSearchModal';
-import { LucianCommandPalette } from './components/LucianCommandPalette';
+import { HcmSmartCompanion } from './components/HcmSmartCompanion';
+import './components/HcmModernWhite.css';
 import { LucianQrShareModal } from './components/LucianQrShareModal';
 import { LucianSignInModal } from './components/LucianSignInModal';
 import { InstitutionalFooter } from './components/InstitutionalFooter';
-import { ProfessionalNavbar, type SpaceTab } from './components/ProfessionalNavbar';
+import { type SpaceTab } from './components/ProfessionalNavbar';
 import { HcmHomeExhibitionView } from './components/HcmHomeExhibitionView';
 import { HcmSpatial3DMinimap } from './components/HcmSpatial3DMinimap';
 import { HcmPageLoader } from './components/HcmPageLoader';
 import { HcmAdminLoginModal } from './components/HcmAdminLoginModal';
+import { HcmFanpageConfigModal } from './components/HcmFanpageConfigModal';
+import { HcmAiTourArchitectModal } from './components/HcmAiTourArchitectModal';
+import { HcmAiModelAdvisorModal } from './components/HcmAiModelAdvisor';
+import { HcmWardNewFeaturesHubModal, type WardFeatureTab } from './components/HcmWardNewFeaturesHubModal';
+const HcmDirective07PracticeView = React.lazy(() =>
+  import('./components/HcmDirective07PracticeView').then((m) => ({ default: m.HcmDirective07PracticeView }))
+);
+const HcmLocalReportsView = React.lazy(() =>
+  import('./components/HcmLocalReportsView').then((m) => ({ default: m.HcmLocalReportsView }))
+);
+const HcmCreativeExperienceHubView = React.lazy(() =>
+  import('./components/HcmCreativeExperienceHubView').then((m) => ({ default: m.HcmCreativeExperienceHubView }))
+);
+const HcmMasterCompendiumView = React.lazy(() =>
+  import('./components/HcmMasterCompendiumView').then((m) => ({ default: m.HcmMasterCompendiumView }))
+);
 import { HcmArticleManagerModal } from './components/HcmArticleManagerModal';
 import { HcmDigitalGoldenBookModal } from './components/HcmDigitalGoldenBookModal';
+import { HcmFlowerTributeModal } from './components/HcmFlowerTributeModal';
 import { HcmRedHeritageMapModal } from './components/HcmRedHeritageMapModal';
 import { DailyHeritageQuoteRibbon } from './components/DailyHeritageQuoteRibbon';
 import { parseDomainFromUrl, updateBrowserUrl, type HcmDomainKey } from './utils/hcmNavigation';
@@ -101,7 +125,7 @@ import { HcmIdeologyAndQuizView, HcmNewsEventsView } from './components/HcmNewsA
 import { HcmEvaluationAndModelsView } from './components/HcmEvaluationAndModelsView';
 import { HcmDossierExplorerView } from './components/HcmDossierExplorerView';
 import { HcmAdminCmsView } from './components/HcmAdminCmsView';
-import { HcmThuDauMotHeritageHouseView } from './components/HcmThuDauMotHeritageHouseView';
+const HcmThuDauMotHeritageHouseView = React.lazy(() => import('./components/HcmThuDauMotHeritageHouseView').then(module => ({ default: module.HcmThuDauMotHeritageHouseView })));
 import { HcmTwentyOneDayChallengeModal } from './components/HcmTwentyOneDayChallengeModal';
 import { HcmChiBoDigitalPocketModal } from './components/HcmChiBoDigitalPocketModal';
 import { HcmHandwritingDeepZoomModal } from './components/HcmHandwritingDeepZoomModal';
@@ -115,6 +139,9 @@ import { HcmThuDauMotChronologyView } from './components/HcmThuDauMotChronologyV
 import { HcmExemplaryPeopleView } from './components/HcmExemplaryPeopleView';
 import { HcmKidsSpaceView } from './components/HcmKidsSpaceView';
 import { HcmGeneralStoriesView } from './components/HcmGeneralStoriesView';
+import { HcmContestView } from './components/HcmContestView';
+import { HcmLifelongLearningView } from './components/HcmLifelongLearningView';
+import { HcmArtifactArchiveView } from './components/HcmArtifactArchiveView';
 import { HcmFloatingMiniPlayer } from './components/HcmFloatingMiniPlayer';
 import { hcmSfx } from './services/hcmSoundEffects';
 
@@ -195,7 +222,9 @@ export const HcmCulturalSpacePage: React.FC = () => {
   const [audioOpen, setAudioOpen] = useState(false);
   const [isAudioPlaying, setIsAudioPlaying] = useState(false);
   const [fontSizeLevel, setFontSizeLevel] = useState(0);
+  const [datThuQuizOpen, setDatThuQuizOpen] = useState(false);
   const [isResearchMode, setIsResearchMode] = useState(false);
+  const [homeOverviewOpen, setHomeOverviewOpen] = useState(false);
   const [isCloudSyncing, setIsCloudSyncing] = useState(false);
 
   // New Heritage Modals (Hồ Chí Minh Toàn tập, Thiệp Di Sản, Chi Bộ Workspace, Bản Tin)
@@ -208,8 +237,14 @@ export const HcmCulturalSpacePage: React.FC = () => {
   const [isVoiceStudioOpen, setIsVoiceStudioOpen] = useState(false);
 
   // Quản trị & Ý tưởng mới (Admin Login, Article Manager CRUD, Sổ vàng số, Địa chỉ đỏ, Google Drive Cloud Storage)
+  const [isFlowerTributeOpen, setIsFlowerTributeOpen] = useState(false);
   const [isAdminLoginOpen, setIsAdminLoginOpen] = useState(false);
   const [isArticleManagerOpen, setIsArticleManagerOpen] = useState(false);
+  const [isGlobalFanpageModalOpen, setIsGlobalFanpageModalOpen] = useState(false);
+  const [isAiTourOpen, setIsAiTourOpen] = useState(false);
+  const [isAiModelAdvisorOpen, setIsAiModelAdvisorOpen] = useState(false);
+  const [portalGroupFilter, setPortalGroupFilter] = useState<string>('ALL');
+  const [wardHubTab, setWardHubTab] = useState<WardFeatureTab | null>(null);
   const [isGoldenBookOpen, setIsGoldenBookOpen] = useState(() => initialDomain === 'GOLDEN_BOOK');
   const [isRedMapOpen, setIsRedMapOpen] = useState(() => initialDomain === 'RED_MAP');
   const [isDriveStorageOpen, setIsDriveStorageOpen] = useState(false);
@@ -232,6 +267,8 @@ export const HcmCulturalSpacePage: React.FC = () => {
     hcmSfx.playClick();
     setIsPageNavigating(true);
     setActiveTab(tab);
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    requestAnimationFrame(() => document.getElementById(tab === 'FOYER' ? 'home-title' : 'interior-title')?.focus({ preventScroll: true }));
     setTimeout(() => {
       setIsPageNavigating(false);
     }, 380);
@@ -299,7 +336,7 @@ export const HcmCulturalSpacePage: React.FC = () => {
   useEffect(() => {
     if (activeTab && activeTab !== 'FOYER') {
       const tabTitleMap: Record<string, string> = {
-        PARTY_HISTORY: 'Lịch Sử Đảng Bộ TP Thủ Dầu Một (Toàn tập 600 Trang)',
+        PARTY_HISTORY: 'Lịch Sử Đảng Bộ Thủ Dầu Một — Phường Thủ Dầu Một, TP.HCM',
         BIO: 'Tiểu sử & Cuộc đời Bác',
         BOOKS: 'Tủ sách & Tác phẩm Kinh điển',
         TIMELINE: 'Dòng thời gian Lịch sử 1890–1969',
@@ -311,6 +348,9 @@ export const HcmCulturalSpacePage: React.FC = () => {
         MEDIA: 'Đa Phương Tiện: Giọng Nói VOV, Video Trẻ TikTok & Phim Tư Liệu',
         IDEOLOGY: 'Tư tưởng & Trắc nghiệm Di sản',
         EVALUATION: 'Bộ tiêu chí QĐ 144 & Mô hình',
+        LEARNING: 'Học tập suốt đời — Khóa học & ôn thi Hồ Chí Minh',
+        ARCHIVE: 'Hiện vật & lưu trữ số — Bộ sưu tập di sản',
+        PRACTICE_07: 'Thực hành theo Bác — Chỉ thị 07-CT/TW (4 Rõ)',
       };
       updateCitizenProgress(activeTab, undefined, tabTitleMap[activeTab] || activeTab);
     }
@@ -637,12 +677,13 @@ export const HcmCulturalSpacePage: React.FC = () => {
   };
 
   return (
-    <div className={`min-h-screen bg-gradient-to-b from-[#FDF7F8] via-[#FAF5F2] to-[#FCF6F7] flex flex-col font-sans selection:bg-[#751D2C] selection:text-white ${fontSizeClass}`}>
+    <div data-section={activeTab} data-text-level={fontSizeLevel} className={`hcm-app min-h-screen bg-gradient-to-b from-[#FDF7F8] via-[#FAF5F2] to-[#FCF6F7] flex flex-col font-sans selection:bg-[#751D2C] selection:text-white ${fontSizeClass}`}>
+      <HcmPresentationEffects section={activeTab} />
       {/* Nano Loading Bar khi chuyển tab hoặc tải dữ liệu */}
       {isPageNavigating && <div className="hcm-nano-progress" />}
 
       {/* Hiệu ứng Load trang trang trọng & mượt mà */}
-      <HcmPageLoader minDurationMs={600} />
+      {activeTab !== 'FOYER' && <HcmPageLoader minDurationMs={600} />}
 
       {/* Khi ở trang chủ (FOYER): Hiển thị đầy đủ 6 tầng bố cục chuẩn theo thiết kế yêu cầu */}
       {activeTab === 'FOYER' ? (
@@ -661,81 +702,83 @@ export const HcmCulturalSpacePage: React.FC = () => {
           onOpenVoiceStudio={() => setIsVoiceStudioOpen(true)}
           onOpenAdminLogin={() => setIsAdminLoginOpen(true)}
           onOpenArticleManager={() => setIsArticleManagerOpen(true)}
+          onOpenAdminCms={canEdit ? () => handleSelectTab('CMS') : undefined}
+          onOpenFanpageConfig={() => setIsGlobalFanpageModalOpen(true)}
           onOpenGoldenBook={() => setIsGoldenBookOpen(true)}
           onOpenRedMap={() => setIsRedMapOpen(true)}
           onOpenTwentyOneDayChallenge={() => setIsTwentyOneDayOpen(true)}
           onOpenChiBoPocket={() => setIsChiBoPocketOpen(true)}
           onOpenHandwritingZoom={() => setIsHandwritingZoomOpen(true)}
           onOpenRedTour={() => setIsRedTourOpen(true)}
+          onOpenAiTourArchitect={() => setIsAiTourOpen(true)}
+          onOpenAiModelAdvisor={() => setIsAiModelAdvisorOpen(true)}
+          onOpenWardHub={(tab) => setWardHubTab(tab)}
           onOpenHeritageAnalytics={() => setIsHeritageAnalyticsOpen(true)}
           onOpenCitizenAuth={(mode) => {
             setCitizenAuthMode(mode);
             setCitizenAuthOpen(true);
           }}
+          onOpenFlowerTribute={() => setIsFlowerTributeOpen(true)}
           onOpenGuidedJourney={() => setGuidedJourneyOpen(true)}
           onOpenHeritage3D={handleOpenHeritage3D}
+          overviewOpen={homeOverviewOpen}
+          onOpenOverview={() => {
+            setHomeOverviewOpen((open) => !open);
+            setTimeout(() => document.getElementById('home-overview')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 0);
+          }}
         />
       ) : (
-        <>
-          {/* 1. National Ceremonial Header */}
-          <NationalHeader
-            onOpenSearch={() => setSearchOpen(true)}
-            onOpenShare={() => setShareOpen(true)}
-            onToggleAudio={() => {
-              setAudioOpen(true);
-              setIsAudioPlaying((prev) => !prev);
-            }}
-            isAudioPlaying={isAudioPlaying}
-            fontSizeLevel={fontSizeLevel}
-            onCycleFontSize={() => setFontSizeLevel((prev) => (prev + 1) % 3)}
-            isBackendConnected={syncedFromServer}
-            onSelectTab={handleSelectTab}
-            activeTab={activeTab}
-            isResearchMode={isResearchMode}
-            onToggleResearchMode={() => setIsResearchMode((prev) => !prev)}
-            isCloudSyncing={isCloudSyncing}
-            onManualCloudSync={handleManualCloudSync}
-            onOpenToanTap={() => setIsToanTapOpen(true)}
-            onOpenChiBoWorkspace={() => setIsChiBoWorkspaceOpen(true)}
-            onOpenQuoteCard={() => handleOpenQuoteCard()}
-            onOpenVoiceStudio={() => setIsVoiceStudioOpen(true)}
-            onOpenAdminLogin={() => setIsAdminLoginOpen(true)}
-            onOpenArticleManager={() => setIsArticleManagerOpen(true)}
-            onOpenGoldenBook={() => setIsGoldenBookOpen(true)}
-            onOpenRedMap={() => setIsRedMapOpen(true)}
-            onOpenTwentyOneDayChallenge={() => setIsTwentyOneDayOpen(true)}
-            onOpenChiBoPocket={() => setIsChiBoPocketOpen(true)}
-            onOpenHandwritingZoom={() => setIsHandwritingZoomOpen(true)}
-            onOpenRedTour={() => setIsRedTourOpen(true)}
-            onOpenHeritageAnalytics={() => setIsHeritageAnalyticsOpen(true)}
-            onOpenCitizenAuth={(mode) => {
-              setCitizenAuthMode(mode);
-              setCitizenAuthOpen(true);
-            }}
-            onOpenGuidedJourney={() => setGuidedJourneyOpen(true)}
-          />
-
-          {/* 2. Professional Always-Visible Horizontal Pill Navbar */}
-          <ProfessionalNavbar
-            activeTab={activeTab}
-            onSelectTab={(tab) => {
-              handleSelectTab(tab);
-              window.scrollTo({ top: 0, behavior: 'smooth' });
-            }}
-            canEdit={canEdit}
-            totalNewsCount={HCM_NEWS_ARTICLES_6.length + customNews.length}
-            wardModelsCount={wardModels.length}
-            dossierCount={v2Overview?.dossiers.length || 3}
-            cmsPendingCount={
-              v2Overview
-                ? (v2Overview.audit.byPublishStatus.PENDING_REVIEW || 0) + v2Overview.audit.aiDraftCount
-                : undefined
-            }
-          />
-        </>
+        <HcmSiteHeader
+          activeTab={activeTab}
+          onSelectTab={handleSelectTab}
+          onOpenSearch={() => setSearchOpen(true)}
+          onOpenAdminLogin={() => setIsAdminLoginOpen(true)}
+          onOpenCitizenAuth={(mode) => {
+            setCitizenAuthMode(mode);
+            setCitizenAuthOpen(true);
+          }}
+          onOpenFlowerTribute={() => setIsFlowerTributeOpen(true)}
+          onOpenToanTap={() => setIsToanTapOpen(true)}
+          onOpenAdminCms={canEdit ? () => handleSelectTab('CMS') : undefined}
+          onOpenFanpageConfig={() => setIsGlobalFanpageModalOpen(true)}
+          onOpenArticleManager={() => setIsArticleManagerOpen(true)}
+          onOpenAiTourArchitect={() => setIsAiTourOpen(true)}
+          onOpenAiModelAdvisor={() => setIsAiModelAdvisorOpen(true)}
+          onOpenWardHub={(tab) => setWardHubTab(tab)}
+        />
       )}
 
-      <main className="flex-1 mx-auto max-w-7xl w-full px-3 sm:px-6 space-y-6 pt-2 pb-12">
+      {(activeTab !== 'FOYER' || homeOverviewOpen) && (
+        <main id="interior-main" tabIndex={-1} className={`flex-1 mx-auto max-w-7xl w-full px-3 sm:px-6 space-y-6 pt-2 pb-12 ${activeTab !== 'FOYER' ? 'hcm-interior' : ''}`}>
+          {activeTab !== 'FOYER' && <HcmInteriorHeader key={activeTab} activeTab={activeTab} onSelectTab={handleSelectTab} onOpenSearch={() => setSearchOpen(true)} onOpenShare={() => setShareOpen(true)} fontSizeLevel={fontSizeLevel} onCycleFontSize={() => window.dispatchEvent(new Event('hcm:open-reading-tools'))} tools={[
+          { title: 'Dâng hương tưởng nhớ Bác', action: () => setIsFlowerTributeOpen(true) },
+          { title: 'Hành trình học tập', action: () => setGuidedJourneyOpen(true) },
+          { title: 'Hồ Chí Minh Toàn tập', action: () => setIsToanTapOpen(true) },
+          { title: 'Bản đồ địa chỉ đỏ', action: () => setIsRedMapOpen(true) },
+          { title: 'Tham quan di sản 3D', action: handleOpenHeritage3D },
+          { title: 'Tạo thiệp lời Bác dạy', action: () => handleOpenQuoteCard() },
+          { title: 'Giọng đọc thuyết minh', action: () => setIsVoiceStudioOpen(true) },
+          { title: 'Nghe tư liệu giọng đọc', action: () => setAudioOpen(true) },
+          { title: 'Rèn luyện 21 ngày', action: () => setIsTwentyOneDayOpen(true) },
+          { title: 'Đố vui Đất Thủ', action: () => setDatThuQuizOpen(true) },
+          { title: 'Sổ vàng truyền thống', action: () => setIsGoldenBookOpen(true) },
+          { title: 'Sổ tay chi bộ', action: () => setIsChiBoPocketOpen(true) },
+          { title: 'Không gian sinh hoạt chi bộ', action: () => setIsChiBoWorkspaceOpen(true) },
+          { title: 'Bản tin sinh hoạt chi bộ', action: () => setIsChiBoBulletinOpen(true) },
+          { title: 'Soi bản thảo', action: () => setIsHandwritingZoomOpen(true) },
+          { title: 'Tuyến tham quan về nguồn', action: () => setIsRedTourOpen(true) },
+          { title: 'AI Thiết kế Tour Đất Thủ', action: () => setIsAiTourOpen(true) },
+          { title: 'Hệ sinh thái KGVH Phường (5 tiện ích mới)', action: () => setWardHubTab('WARD_SPACES') },
+          { title: 'Tạo & In Poster Mã QR Di sản thực địa', action: () => setWardHubTab('FIELD_QR_POSTER') },
+          { title: isResearchMode ? 'Tắt chế độ nghiên cứu' : 'Bật chế độ nghiên cứu', action: () => setIsResearchMode(value => !value) },
+          ...(canEdit ? [
+            { title: 'Quản lý bài viết', action: () => setIsArticleManagerOpen(true) },
+            { title: 'Quản trị nội dung', action: () => handleSelectTab('CMS') },
+            { title: 'Thống kê học tập', action: () => setIsHeritageAnalyticsOpen(true) },
+            { title: isCloudSyncing ? 'Đang đồng bộ dữ liệu' : 'Đồng bộ dữ liệu', action: () => { if (!isCloudSyncing) handleManualCloudSync(); } },
+          ] : []),
+        ]} />}
+        <div className={activeTab !== 'FOYER' ? 'hcm-interior-content space-y-6' : 'space-y-6'}>
         {notice && (
           <div className="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-bold text-emerald-800 flex items-center justify-between gap-2 shadow-xs">
             <span>{notice}</span>
@@ -746,8 +789,8 @@ export const HcmCulturalSpacePage: React.FC = () => {
         )}
 
         {/* 1. Sảnh Trung Tâm (FOYER) */}
-        {activeTab === 'FOYER' && (
-          <div className="space-y-6">
+        {activeTab === 'FOYER' && homeOverviewOpen && (
+          <div id="home-overview" className="space-y-6 scroll-mt-28">
             {/* Thanh điều hướng nhanh phân hệ khi cuộn xuống trang chủ */}
             <div className="rounded-2xl border border-[#E5D3B2] bg-white p-3.5 shadow-xs scroll-reveal">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
@@ -760,42 +803,42 @@ export const HcmCulturalSpacePage: React.FC = () => {
                 <div className="flex flex-wrap items-center gap-2 text-xs">
                   <button
                     type="button"
-                    onClick={() => setActiveTab('NEWS')}
+                    onClick={() => handleSelectTab('NEWS')}
                     className="px-3 py-1.5 rounded-lg border border-[#E5D3B2] hover:border-[#751D2C] hover:bg-rose-50 text-[#262321] hover:text-[#751D2C] font-semibold transition-all cursor-pointer"
                   >
                     Bản tin &amp; Mô hình
                   </button>
                   <button
                     type="button"
-                    onClick={() => setActiveTab('BIO')}
+                    onClick={() => handleSelectTab('BIO')}
                     className="px-3 py-1.5 rounded-lg border border-[#E5D3B2] hover:border-[#751D2C] hover:bg-rose-50 text-[#262321] hover:text-[#751D2C] font-semibold transition-all cursor-pointer"
                   >
                     Tiểu sử 6 chương
                   </button>
                   <button
                     type="button"
-                    onClick={() => setActiveTab('TIMELINE')}
+                    onClick={() => handleSelectTab('TIMELINE')}
                     className="px-3 py-1.5 rounded-lg border border-[#E5D3B2] hover:border-[#751D2C] hover:bg-rose-50 text-[#262321] hover:text-[#751D2C] font-semibold transition-all cursor-pointer"
                   >
                     8 Thời kỳ &amp; 30 Mốc son
                   </button>
                   <button
                     type="button"
-                    onClick={() => setActiveTab('BOOKS')}
+                    onClick={() => handleSelectTab('BOOKS')}
                     className="px-3 py-1.5 rounded-lg border border-[#E5D3B2] hover:border-[#751D2C] hover:bg-rose-50 text-[#262321] hover:text-[#751D2C] font-semibold transition-all cursor-pointer"
                   >
                     Tủ sách 15 tác phẩm
                   </button>
                   <button
                     type="button"
-                    onClick={() => setActiveTab('QUOTES')}
+                    onClick={() => handleSelectTab('QUOTES')}
                     className="px-3 py-1.5 rounded-lg border border-[#E5D3B2] hover:border-[#751D2C] hover:bg-rose-50 text-[#262321] hover:text-[#751D2C] font-semibold transition-all cursor-pointer"
                   >
                     Tư tưởng &amp; Lời dạy
                   </button>
                   <button
                     type="button"
-                    onClick={() => setActiveTab('EXHIBIT')}
+                    onClick={() => handleSelectTab('EXHIBIT')}
                     className="px-3 py-1.5 rounded-lg bg-[#751D2C] text-white font-semibold transition-all cursor-pointer hover:bg-[#5B1522]"
                   >
                     Bảo tàng 3D
@@ -806,19 +849,19 @@ export const HcmCulturalSpacePage: React.FC = () => {
 
             {/* Sa Bàn 3D Isometric Không Gian Văn Hóa HCM */}
             <div className="scroll-reveal">
-              <HcmSpatial3DMinimap onSelectZone={(_idx) => setActiveTab('EXHIBIT')} />
+              <HcmSpatial3DMinimap onSelectZone={(_idx) => handleSelectTab('EXHIBIT')} />
             </div>
 
             {/* SECTION VII.B: THỐNG KÊ TƯ LIỆU ĐÃ THẨM ĐỊNH - 6 CỘT CÂN ĐỐI */}
             <section
-              aria-label="Thống kê dữ liệu đã thẩm định"
+              aria-label="Tổng quan kho tư liệu"
               className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5 scroll-reveal"
             >
               {[
                 { label: 'Thời kỳ cách mạng', count: HISTORICAL_ERAS.length, sub: 'Từ 1890 đến Di sản', icon: Calendar, tab: 'TIMELINE' as SpaceTab },
-                { label: 'Sự kiện lịch sử', count: HISTORICAL_EVENTS_30.length + customMilestones.length, sub: 'Biên niên chuẩn Cấp A', icon: Sparkles, tab: 'TIMELINE' as SpaceTab },
-                { label: 'Tác phẩm kinh điển', count: CLASSIC_WORKS_15.length + customWorks.length, sub: 'Bảo vật Quốc gia', icon: BookMarked, tab: 'BOOKS' as SpaceTab },
-                { label: 'Lời Bác dặn', count: VERIFIED_QUOTES_12.length + customQuotes.length, sub: 'Nguồn chuẩn Cấp A', icon: Quote, tab: 'QUOTES' as SpaceTab },
+                { label: 'Sự kiện lịch sử', count: HISTORICAL_EVENTS_30.length + customMilestones.length, sub: 'Các mốc trong kho tư liệu', icon: Sparkles, tab: 'TIMELINE' as SpaceTab },
+                { label: 'Tác phẩm kinh điển', count: CLASSIC_WORKS_15.length + customWorks.length, sub: 'Tác phẩm trong thư viện', icon: BookMarked, tab: 'BOOKS' as SpaceTab },
+                { label: 'Lời Bác dặn', count: VERIFIED_QUOTES_12.length + customQuotes.length, sub: 'Trích dẫn trong kho tư liệu', icon: Quote, tab: 'QUOTES' as SpaceTab },
                 { label: 'Dấu chân Bác Hồ', count: FOOTPRINTS_20.length, sub: '20 tọa độ cứu nước', icon: Compass, tab: 'FOOTPRINTS' as SpaceTab },
                 { label: 'Tư liệu Media số', count: AUDIO_ARCHIVE_4.length + VIDEO_DOCUMENTARIES_11.length + HCM_PHOTO_GALLERY.length, sub: 'Ảnh, Giọng Bác & Phim', icon: Film, tab: 'MEDIA' as SpaceTab },
               ].map((st) => {
@@ -827,7 +870,7 @@ export const HcmCulturalSpacePage: React.FC = () => {
                   <div
                     key={st.label}
                     onClick={() => {
-                      setActiveTab(st.tab);
+                      handleSelectTab(st.tab);
                       window.scrollTo({ top: 0, behavior: 'smooth' });
                     }}
                     className="p-4 rounded-2xl bg-gradient-to-br from-white via-rose-50/60 to-amber-50/40 border-2 border-rose-200 hover:border-rose-400 hover:shadow-md transition-all cursor-pointer group"
@@ -849,7 +892,7 @@ export const HcmCulturalSpacePage: React.FC = () => {
             <div className="scroll-reveal">
               <HcmOnThisDayWidget
                 onOpenCardGenerator={handleOpenQuoteCard}
-                onSelectTab={setActiveTab}
+                onSelectTab={handleSelectTab}
               />
             </div>
 
@@ -866,7 +909,7 @@ export const HcmCulturalSpacePage: React.FC = () => {
               </div>
               <button
                 type="button"
-                onClick={() => setActiveTab('MEDIA')}
+                onClick={() => handleSelectTab('MEDIA')}
                 className="rounded-xl bg-[#EFF6FF] border border-blue-200 px-3 py-1.5 text-xs font-bold text-blue-700 hover:bg-blue-100 cursor-pointer"
               >
                 Mở Kho Ảnh &amp; Clip Minh họa →
@@ -877,7 +920,7 @@ export const HcmCulturalSpacePage: React.FC = () => {
               {TDM_HIGHLIGHTS_NEW_POINTS.map((np) => (
                 <article
                   key={np.id}
-                  onClick={() => setActiveTab(np.targetTab)}
+                  onClick={() => handleSelectTab(np.targetTab)}
                   className="rounded-2xl border border-slate-200 bg-[#F8FBFF] hover:border-blue-400 p-4 space-y-2 transition-all cursor-pointer"
                 >
                   <div className="flex items-center justify-between gap-2">
@@ -913,7 +956,7 @@ export const HcmCulturalSpacePage: React.FC = () => {
                 <button
                   key={ph.id}
                   type="button"
-                  onClick={() => setActiveTab('MEDIA')}
+                  onClick={() => handleSelectTab('MEDIA')}
                   className="group overflow-hidden rounded-2xl border border-slate-200 bg-white text-left cursor-pointer"
                 >
                   <div className="h-24 overflow-hidden bg-[#FBF5EA]">
@@ -959,7 +1002,7 @@ export const HcmCulturalSpacePage: React.FC = () => {
               },
               {
                 num: '4',
-                title: 'Thủ Dầu Một Học & Làm theo Bác',
+                title: 'Thủ Dầu Một Học & Thực hành theo Bác',
                 desc: 'Quản lý mô hình chi bộ/khu phố phường Thủ Dầu Một, Checklist 5 tiêu chí & Poster QR.',
                 icon: Award,
                 tab: 'MODELS' as SpaceTab,
@@ -971,7 +1014,7 @@ export const HcmCulturalSpacePage: React.FC = () => {
                 <button
                   key={card.num}
                   type="button"
-                  onClick={() => setActiveTab(card.tab)}
+                  onClick={() => handleSelectTab(card.tab)}
                   className="rounded-2xl border border-slate-200 bg-white hover:border-blue-400 p-4 text-left shadow-2xs space-y-2 transition-all cursor-pointer"
                 >
                   <div className="flex items-center justify-between">
@@ -1019,13 +1062,13 @@ export const HcmCulturalSpacePage: React.FC = () => {
               <div className="space-y-1.5">
                 <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[#751D2C] uppercase tracking-wider bg-rose-50 px-2.5 py-1 rounded-full border border-rose-200/60">
                   <ShieldCheck className="w-4 h-4 text-[#C59A55]" />
-                  <span>Dữ Liệu Được Ban Tuyên Giáo &amp; Các Cơ Quan Trung Ương Thẩm Định</span>
+                  <span>Tra cứu &amp; đối chiếu nguồn tư liệu</span>
                 </div>
                 <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#751D2C]">
-                  Hệ Thống Chuyên Trang Tư Liệu Chính Thống Về Bác Hồ
+                  Hệ Thống 20 Chuyên Trang Tư Liệu Chính Thống Về Bác Hồ
                 </h2>
                 <p className="text-sm text-[#67615B]">
-                  Kết nối trực tiếp đến 08 cổng thông tin di sản, bảo tàng và nhà xuất bản quốc gia phục vụ học tập, tra cứu và nghiên cứu.
+                  Kết nối trực tiếp đến 20 cổng thông tin lưu trữ gốc, thư viện quốc gia, học viện lý luận, bảo tàng 360° và chuyên trang Đảng bộ TP.HCM phục vụ học tập, tra cứu và nghiên cứu.
                 </p>
               </div>
 
@@ -1050,8 +1093,34 @@ export const HcmCulturalSpacePage: React.FC = () => {
               </div>
             </div>
 
+            {/* Bộ lọc phân nhóm 20 cổng tư liệu */}
+            <div className="flex flex-wrap gap-2">
+              {[
+                { id: 'ALL', label: `Tất cả (${OFFICIAL_ATTRIBUTION_SOURCES.length})` },
+                { id: 'DI_TICH_BAO_TANG', label: 'Bảo tàng & Di tích 360°' },
+                { id: 'LUU_TRU_THU_VIEN', label: 'Lưu trữ gốc & Thư viện QG' },
+                { id: 'TU_LIEU_DANG', label: 'Tư liệu Đảng & Lý luận' },
+                { id: 'TPHCM_CO_SO', label: 'TP. Hồ Chí Minh & Cơ sở' },
+              ].map((g) => (
+                <button
+                  key={g.id}
+                  type="button"
+                  onClick={() => setPortalGroupFilter(g.id)}
+                  className={`px-3.5 py-1.5 rounded-xl text-xs font-bold cursor-pointer transition ${
+                    portalGroupFilter === g.id
+                      ? 'bg-[#751D2C] text-amber-200 shadow-xs'
+                      : 'bg-rose-50/70 text-slate-700 hover:bg-rose-100'
+                  }`}
+                >
+                  {g.label}
+                </button>
+              ))}
+            </div>
+
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
-              {OFFICIAL_ATTRIBUTION_SOURCES.map((src) => (
+              {OFFICIAL_ATTRIBUTION_SOURCES.filter(
+                (src) => portalGroupFilter === 'ALL' || src.group === portalGroupFilter
+              ).map((src) => (
                 <a
                   key={src.label}
                   href={src.url}
@@ -1098,10 +1167,11 @@ export const HcmCulturalSpacePage: React.FC = () => {
           onEditEntry={openEditForm}
           onDeleteEntry={handleDeleteEntry}
           onImportToWard={(prefill) => openCreateForm('NEWS', prefill)}
-          onJumpToTab={(t) => setActiveTab(t)}
+          onJumpToTab={(t) => handleSelectTab(t)}
         />
       )}
-      {activeTab === 'EXHIBIT' && <HcmExhibitGalleryView onOpenMedia={() => setActiveTab('MEDIA')} />}
+      {activeTab === 'EXHIBIT' && <HcmExhibitGalleryView onOpenMedia={() => handleSelectTab('MEDIA')} />}
+      {activeTab === 'DISCOVERY' && <HcmDiscoveryView onSelectTab={handleSelectTab} />}
       {activeTab === 'BIO' && <HcmBiographyChaptersView />}
       {activeTab === 'TIMELINE' && (
         <HcmTimeline30View
@@ -1163,13 +1233,13 @@ export const HcmCulturalSpacePage: React.FC = () => {
         <section className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           <SkillActionWidget
             skillId="political-communication-planner"
-            title="Skill #20 · Tham mưu Kế hoạch Không gian Văn hóa HCM (Thủ Dầu Một)"
+            title="Soạn kế hoạch hoạt động"
             actionLabel="Dự thảo kế hoạch tuyên truyền"
             sourceModule="Không gian Văn hóa HCM — Thủ Dầu Một"
             dataClassification="INTERNAL"
             placeholder="Nhập chuyên đề / kế hoạch tại phường Thủ Dầu Một..."
             getParameters={() => ({
-              unitName: 'Ban Xây dựng Đảng – Đảng ủy phường Thủ Dầu Một',
+              unitName: 'Ban Xây dựng Đảng – Đảng bộ phường Thủ Dầu Một',
               eventTitle: 'Xây dựng và lan tỏa Không gian Văn hóa Hồ Chí Minh tại phường Thủ Dầu Một',
             })}
             onResult={(run) => {
@@ -1183,13 +1253,13 @@ export const HcmCulturalSpacePage: React.FC = () => {
           />
           <SkillActionWidget
             skillId="grassroots-model-tracker"
-            title="Skill #32 · Chuẩn hóa Bài viết Mô hình Học tập & Làm theo Bác"
+            title="Soạn bài viết giới thiệu mô hình"
             actionLabel="Chuẩn hóa bài viết mô hình"
             sourceModule="Không gian Văn hóa HCM — Thủ Dầu Một"
             dataClassification="INTERNAL"
             placeholder="Nhập thông tin mô hình tiêu biểu tại khu phố/chi bộ phường Thủ Dầu Một..."
             getParameters={() => ({
-              unitName: 'Đảng ủy phường Thủ Dầu Một',
+              unitName: 'Đảng bộ phường Thủ Dầu Một',
             })}
             onResult={(run) => {
               if (run.output.draftText) {
@@ -1206,29 +1276,33 @@ export const HcmCulturalSpacePage: React.FC = () => {
       {activeTab === 'EXPLORER' && (
         <HcmDossierExplorerView
           overview={v2Overview}
-          onOpenAdminCms={canEdit ? () => setActiveTab('CMS') : undefined}
+          onOpenAdminCms={canEdit ? () => handleSelectTab('CMS') : undefined}
         />
       )}
 
       {activeTab === 'TDM_HOUSE' && (
+        <React.Suspense fallback={<div role="status" className="rounded-2xl bg-white p-10 text-center text-[#751D2C]">Đang mở không gian di sản…</div>}>
         <HcmThuDauMotHeritageHouseView
           initialSubTab={heritageHouseSubTab}
           onBackToFoyer={() => handleSelectTab('FOYER')}
+          onOpenAiTourArchitect={() => setIsAiTourOpen(true)}
+          onOpenWardHub={(tab) => setWardHubTab(tab)}
         />
+        </React.Suspense>
       )}
 
       {activeTab === 'TDM_CHRONOLOGY' && (
-        <HcmThuDauMotChronologyView onBackToFoyer={() => setActiveTab('FOYER')} />
+        <HcmThuDauMotChronologyView onBackToFoyer={() => handleSelectTab('FOYER')} />
       )}
 
       {activeTab === 'EXEMPLARY_PEOPLE' && (
-        <HcmExemplaryPeopleView onBackToFoyer={() => setActiveTab('FOYER')} />
+        <HcmExemplaryPeopleView onBackToFoyer={() => handleSelectTab('FOYER')} />
       )}
 
       {activeTab === 'KIDS' && (
         <HcmKidsSpaceView
           onBackToFoyer={() => handleSelectTab('FOYER')}
-          onOpenMiniQuiz={() => setIsTwentyOneDayOpen(true)}
+          onOpenMiniQuiz={() => setDatThuQuizOpen(true)}
         />
       )}
 
@@ -1239,9 +1313,49 @@ export const HcmCulturalSpacePage: React.FC = () => {
       )}
 
       {activeTab === 'PARTY_HISTORY' && (
-        <HcmPartyHistoryFullView onBackToFoyer={() => setActiveTab('FOYER')} />
+        <HcmPartyHistoryFullView onBackToFoyer={() => handleSelectTab('FOYER')} />
       )}
 
+      {activeTab === 'CONTEST' && (
+        <HcmContestView onBackToFoyer={() => handleSelectTab('FOYER')} />
+      )}
+
+      {activeTab === 'LEARNING' && (
+        <HcmLifelongLearningView onBackToFoyer={() => handleSelectTab('FOYER')} />
+      )}
+
+      {activeTab === 'ARCHIVE' && (
+        <HcmArtifactArchiveView
+          onBackToFoyer={() => handleSelectTab('FOYER')}
+          onNavigateTab={(tab) => handleSelectTab(tab as SpaceTab)}
+        />
+      )}
+
+      <React.Suspense
+        fallback={
+          <div role="status" className="rounded-3xl bg-white border border-rose-200 p-10 text-center text-sm font-bold text-[#751D2C]">
+            Đang mở không gian chuyên đề…
+          </div>
+        }
+      >
+        {activeTab === 'PRACTICE_07' && (
+          <HcmDirective07PracticeView onBackToFoyer={() => handleSelectTab('FOYER')} />
+        )}
+
+        {activeTab === 'LOCAL_REPORTS' && (
+          <HcmLocalReportsView onBackToFoyer={() => handleSelectTab('FOYER')} />
+        )}
+
+        {activeTab === 'CREATIVE_HUB' && (
+          <HcmCreativeExperienceHubView onBackToFoyer={() => handleSelectTab('FOYER')} />
+        )}
+
+        {activeTab === 'MASTER_COMPENDIUM' && (
+          <HcmMasterCompendiumView onBackToFoyer={() => handleSelectTab('FOYER')} />
+        )}
+      </React.Suspense>
+
+      {activeTab === 'CMS' && !canEdit && <section className="hcm-access-state"><ShieldCheck size={32} /><h2>Đăng nhập để quản trị nội dung</h2><p>Khu vực này dành cho tài khoản được phân quyền biên tập và quản trị.</p><button onClick={() => setIsAdminLoginOpen(true)}>Đăng nhập quản trị</button><button onClick={() => handleSelectTab('FOYER')}>Về trang chủ</button></section>}
       {activeTab === 'CMS' && canEdit && (
         <HcmAdminCmsView overview={v2Overview} onRefreshOverview={refreshV2Overview} />
       )}
@@ -1454,15 +1568,19 @@ export const HcmCulturalSpacePage: React.FC = () => {
           </form>
         </div>
       )}
-      </main>
+          </div>
+        </main>
+      )}
 
-      {/* Institutional Footer */}
+      {/* Institutional Footer - Hiển thị footer nhà nước đầy đủ trang trọng */}
       <InstitutionalFooter
-        onSelectTab={(tab) => setActiveTab(tab)}
+        compact={activeTab !== 'FOYER'}
+        onSelectTab={handleSelectTab}
         onOpenShare={() => setShareOpen(true)}
         onOpenAdminLogin={() => setIsAdminLoginOpen(true)}
       />
 
+      <HcmDatThuMiniQuizModal isOpen={datThuQuizOpen} onClose={() => setDatThuQuizOpen(false)} />
       {/* Audio Heritage Recital Player */}
       <AudioHeritagePlayer
         isOpen={audioOpen}
@@ -1472,18 +1590,7 @@ export const HcmCulturalSpacePage: React.FC = () => {
       />
 
       {/* Lucian UX/UI Prompt #046 Command Palette & Quick Search */}
-      <LucianCommandPalette
-        isFloatingModal
-        isOpen={searchOpen}
-        onClose={() => setSearchOpen(false)}
-        onNavigateToTab={(tab) => {
-          setActiveTab(tab as any);
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        }}
-        onOpenVietnamMap={() => setIsRedMapOpen(true)}
-        onOpenQrShare={() => setShareOpen(true)}
-        onOpenAuth={() => setCitizenAuthOpen(true)}
-      />
+      <HcmSmartCompanion activeTab={activeTab} isOpen={searchOpen} onOpen={() => setSearchOpen(true)} onClose={() => setSearchOpen(false)} onNavigate={handleSelectTab} />
 
       {/* Social Heritage Quote Card Generator Modal */}
       <HcmQuoteCardGeneratorModal
@@ -1527,6 +1634,37 @@ export const HcmCulturalSpacePage: React.FC = () => {
         onLoginSuccess={(u) => showNotice(`Đồng chí ${u.name} (${u.unit}) đã đăng nhập hệ thống quản trị thành công.`)}
       />
 
+      {/* Cấu hình kết nối Facebook Fanpage & Đồng bộ Meta Graph API */}
+      <HcmFanpageConfigModal
+        isOpen={isGlobalFanpageModalOpen}
+        onClose={() => setIsGlobalFanpageModalOpen(false)}
+        onSuccess={() => showNotice('Đã cập nhật cấu hình và đồng bộ Fanpage Đất Thủ Quê Hương Tôi thành công.')}
+      />
+
+      {/* Trợ lý AI Lập Tour Du Lịch Tham Quan Phường Thủ Dầu Một */}
+      <HcmAiTourArchitectModal
+        isOpen={isAiTourOpen}
+        onClose={() => setIsAiTourOpen(false)}
+        onOpenHeritageSite={handleOpenHeritage3D}
+      />
+
+      {/* Trợ lý AI Gợi Ý Mô Hình Học Tập & Thực Hành Theo Bác (Tham Khảo) */}
+      <HcmAiModelAdvisorModal
+        isOpen={isAiModelAdvisorOpen}
+        onClose={() => setIsAiModelAdvisorOpen(false)}
+        onApplyToPractice6Ro={() => {
+          setIsAiModelAdvisorOpen(false);
+          handleSelectTab('PRACTICE_07');
+        }}
+      />
+
+      {/* Hệ sinh thái 5 chuyên mục mới Phường Thủ Dầu Một, TP. Hồ Chí Minh */}
+      <HcmWardNewFeaturesHubModal
+        isOpen={wardHubTab !== null}
+        initialTab={wardHubTab || 'WARD_SPACES'}
+        onClose={() => setWardHubTab(null)}
+      />
+
       {/* Quản trị bài viết & nội dung (Thêm, Sửa, Xóa CRUD) */}
       <HcmArticleManagerModal
         isOpen={isArticleManagerOpen}
@@ -1542,6 +1680,13 @@ export const HcmCulturalSpacePage: React.FC = () => {
         onClose={() => setIsGoldenBookOpen(false)}
       />
 
+      {/* Modal Kính Dâng Hoa Sen & Nén Tâm Hương Lên Bác Hồ */}
+      <HcmFlowerTributeModal
+        isOpen={isFlowerTributeOpen}
+        onClose={() => setIsFlowerTributeOpen(false)}
+        onOpenGoldenBook={() => setIsGoldenBookOpen(true)}
+      />
+
       {/* Hệ thống Bản Đồ Số Sinh Động: Bản đồ Thế Giới (Hành trình 30 năm), Bản đồ Việt Nam (Hoàng Sa - Trường Sa) & Bản đồ Phường Thủ Dầu Một (5 Khu phố) */}
       <HcmDynamicHeritageMapModal
         isOpen={isRedMapOpen}
@@ -1549,7 +1694,7 @@ export const HcmCulturalSpacePage: React.FC = () => {
         initialMode="WORLD"
         onNavigateToTab={(tab) => {
           setIsRedMapOpen(false);
-          setActiveTab(tab);
+          handleSelectTab(tab);
           window.scrollTo({ top: 0, behavior: 'smooth' });
         }}
       />
@@ -1565,7 +1710,7 @@ export const HcmCulturalSpacePage: React.FC = () => {
       />
 
       {/* 5 Modal Nâng Cấp Đột Phá 2026 */}
-      {/* 1. Thử Thách 21 Ngày "Học Và Làm Theo Bác" (Quy định 144-QĐ/TW) */}
+      {/* 1. Thử Thách 21 Ngày "Học Và Thực Hành Theo Bác" (Quy định 144-QĐ/TW) */}
       <HcmTwentyOneDayChallengeModal
         isOpen={isTwentyOneDayOpen}
         onClose={() => setIsTwentyOneDayOpen(false)}
@@ -1590,11 +1735,11 @@ export const HcmCulturalSpacePage: React.FC = () => {
         onClose={() => setIsRedTourOpen(false)}
         onOpenHeritageSite={(siteId) => {
           setIsRedTourOpen(false);
-          setActiveTab('TDM_HOUSE');
+          handleSelectTab('TDM_HOUSE');
         }}
       />
 
-      {/* 5. Trung Tâm Thống Kê Học Tập Di Sản (Báo cáo Đảng ủy & Cấp ủy) */}
+      {/* 5. Trung Tâm Thống Kê Học Tập Di Sản (Báo cáo Đảng bộ & Cấp ủy) */}
       <HcmHeritageAnalyticsModal
         isOpen={isHeritageAnalyticsOpen}
         onClose={() => setIsHeritageAnalyticsOpen(false)}

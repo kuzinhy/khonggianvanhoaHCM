@@ -23,6 +23,9 @@ import {
   Menu,
   X,
   Search,
+  Trophy,
+  GraduationCap,
+  Archive,
 } from 'lucide-react';
 import { hcmSfx } from '../services/hcmSoundEffects';
 
@@ -47,6 +50,14 @@ export type SpaceTab =
   | 'AI_STUDIO'
   | 'EXPLORER'
   | 'OFFICIAL_PORTALS'
+  | 'DISCOVERY'
+  | 'CONTEST'
+  | 'LEARNING'
+  | 'ARCHIVE'
+  | 'PRACTICE_07'
+  | 'LOCAL_REPORTS'
+  | 'CREATIVE_HUB'
+  | 'MASTER_COMPENDIUM'
   | 'CMS';
 
 export interface TabConfig {
@@ -116,7 +127,7 @@ export const ProfessionalNavbar: React.FC<ProfessionalNavbarProps> = ({
       tabs: [
         {
           id: 'PARTY_HISTORY',
-          label: 'Lịch Sử Đảng Bộ TP Thủ Dầu Một',
+          label: 'Lịch Sử Đảng Bộ Thủ Dầu Một',
           description: '600 trang tư liệu lịch sử số hóa lật giở tương tác',
           icon: Flag,
           badge: '600 Trang',
@@ -202,6 +213,14 @@ export const ProfessionalNavbar: React.FC<ProfessionalNavbarProps> = ({
           badge: '3D VR',
           badgeCls: 'bg-amber-500 text-slate-950 font-black',
         },
+        {
+          id: 'ARCHIVE',
+          label: 'Hiện Vật & Lưu Trữ Số',
+          description: 'Bộ sưu tập tư liệu, hiện vật số hóa và kênh góp cổ vật',
+          icon: Archive,
+          badge: '18+ Hiện vật',
+          badgeCls: 'bg-amber-100 text-amber-900 font-bold',
+        },
       ],
     },
     {
@@ -221,7 +240,7 @@ export const ProfessionalNavbar: React.FC<ProfessionalNavbarProps> = ({
         {
           id: 'EXEMPLARY_PEOPLE',
           label: 'Gương Sáng Tiêu Biểu Đất Thủ',
-          description: 'Người tốt việc tốt, phong trào học tập và làm theo lời Bác',
+          description: 'Người tốt việc tốt, phong trào học tập và thực hành theo lời Bác',
           icon: Sparkles,
           badge: 'Gương Sáng',
           badgeCls: 'bg-gradient-to-r from-rose-600 to-[#881337] text-white font-bold',
@@ -235,12 +254,28 @@ export const ProfessionalNavbar: React.FC<ProfessionalNavbarProps> = ({
           badgeCls: 'bg-rose-100 text-rose-800 font-bold',
         },
         {
+          id: 'CONTEST',
+          label: 'Hội Thi Trực Tuyến Học Tập Lời Bác',
+          description: 'Thi trắc nghiệm thân thế, sự nghiệp của Bác & Quy định 144 cho các Chi, Đảng bộ',
+          icon: Trophy,
+          badge: 'Hội thi 2026',
+          badgeCls: 'bg-gradient-to-r from-amber-500 to-rose-600 text-white font-black',
+        },
+        {
           id: 'EVALUATION',
           label: 'Bộ Tiêu Chí Đánh Giá QĐ 144',
           description: 'Chuẩn mực đạo đức cách mạng của cán bộ, đảng viên trong giai đoạn mới',
           icon: ShieldCheck,
           badge: 'QĐ 144',
           badgeCls: 'bg-emerald-100 text-emerald-800 font-bold',
+        },
+        {
+          id: 'LEARNING',
+          label: 'Học Tập Suốt Đời',
+          description: 'Khóa học chuyên đề, lộ trình tự học và bộ ôn thi kiến thức Bác',
+          icon: GraduationCap,
+          badge: '8 Khóa học',
+          badgeCls: 'bg-indigo-100 text-indigo-800 font-bold',
         },
       ],
     },
@@ -252,8 +287,8 @@ export const ProfessionalNavbar: React.FC<ProfessionalNavbarProps> = ({
       tabs: [
         {
           id: 'NEWS',
-          label: 'Tin Tức 4 Nguồn Báo Chí',
-          description: 'Báo Bình Dương, Thành ủy, Báo Nhân Dân, Tạp chí Xây dựng Đảng',
+          label: 'Tin Tức & Hoạt Động Phường',
+          description: 'Fanpage Đất Thủ Quê Hương Tôi — Phường Thủ Dầu Một, TP. Hồ Chí Minh',
           icon: FileText,
           badge: String(totalNewsCount),
           badgeCls: 'bg-rose-100 text-rose-800 font-bold',

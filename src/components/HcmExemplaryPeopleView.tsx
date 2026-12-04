@@ -30,6 +30,11 @@ import {
   Radio,
   FileText,
   BadgeAlert,
+  Settings,
+  HelpCircle,
+  KeyRound,
+  Check,
+  Info,
 } from 'lucide-react';
 import {
   EXEMPLARY_PEOPLE_LIST,
@@ -83,6 +88,58 @@ export const HcmExemplaryPeopleView: React.FC<HcmExemplaryPeopleViewProps> = ({
   const [isSyncing, setIsSyncing] = useState(false);
   const [syncFeedback, setSyncFeedback] = useState<string | null>(null);
   const [lastSyncTime, setLastSyncTime] = useState<string>('Vừa cập nhật');
+
+  // Modal Cài đặt & Hướng dẫn kết nối Fanpage
+  const [isFanpageConfigModalOpen, setIsFanpageConfigModalOpen] = useState(false);
+  const [fanpageConfigTab, setFanpageConfigTab] = useState<'MANUAL_GUIDE' | 'API_CONFIG'>('MANUAL_GUIDE');
+  const [fbConfigForm, setFbConfigForm] = useState({ pageId: '', accessToken: '' });
+  const [fbConfigLoading, setFbConfigLoading] = useState(false);
+  const [fbConfigFeedback, setFbConfigFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+
+  useEffect(() => {
+    if (isFanpageConfigModalOpen) {
+      fetch('/api/hcm-space/fanpage-dat-thu/config')
+        .then((r) => r.json())
+        .then((json) => {
+          if (json.success && json.data) {
+            setFbConfigForm({
+              pageId: json.data.pageId || '',
+              accessToken: json.data.accessToken || '',
+            });
+          }
+        })
+        .catch(() => {});
+    }
+  }, [isFanpageConfigModalOpen]);
+
+  const handleSaveFbConfig = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setFbConfigLoading(true);
+    setFbConfigFeedback(null);
+    try {
+      const res = await fetch('/api/hcm-space/fanpage-dat-thu/config', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          pageId: fbConfigForm.pageId.trim(),
+          accessToken: fbConfigForm.accessToken.trim(),
+          pageName: 'Đất Thủ Quê Hương Tôi',
+          pageUrl: 'https://www.facebook.com/datthuquehuongtoi',
+        }),
+      });
+      const data = await res.json();
+      if (data.success) {
+        setFbConfigFeedback({ type: 'success', text: data.message || 'Kết nối Fanpage thành công!' });
+        handleTriggerSync();
+      } else {
+        setFbConfigFeedback({ type: 'error', text: data.message || data.error || 'Không thể xác thực Fanpage Token.' });
+      }
+    } catch (err: any) {
+      setFbConfigFeedback({ type: 'error', text: err?.message || 'Lỗi mạng khi kết nối máy chủ.' });
+    } finally {
+      setFbConfigLoading(false);
+    }
+  };
 
   // Lưu trạng thái bày tỏ tri ân (Likes) vào LocalStorage
   const [likedIds, setLikedIds] = useState<string[]>(() => {
@@ -223,7 +280,7 @@ export const HcmExemplaryPeopleView: React.FC<HcmExemplaryPeopleViewProps> = ({
         manualForm.theme === 'AN_SINH_XA_HOI'
           ? 'Mô hình an sinh xã hội'
           : manualForm.theme === 'HOC_TAP_LAM_THEO_BAC'
-          ? 'Học tập & làm theo Bác'
+          ? 'Học tập & thực hành theo Bác'
           : 'Gương người tốt việc tốt',
       category: manualForm.category,
       categoryLabel:
@@ -347,13 +404,13 @@ export const HcmExemplaryPeopleView: React.FC<HcmExemplaryPeopleViewProps> = ({
               <span>CHUYÊN MỤC GƯƠNG SÁNG TIÊU BIỂU · PHƯỜNG THỦ DẦU MỘT</span>
             </div>
 
-            <h1 className="text-2xl sm:text-3xl lg:text-4xl font-serif font-black tracking-tight text-white leading-tight">
+            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-serif font-black tracking-tight text-white leading-tight">
               Người Tốt Việc Tốt &amp; Mô Hình An Sinh Xã Hội
-            </h1>
+            </h2>
 
             <p className="text-xs sm:text-sm text-rose-100/90 leading-relaxed font-medium">
               Tôn vinh các điển hình tiên tiến, mô hình an sinh xã hội nhân ái và gương sáng học tập, làm theo tư tưởng,
-              đạo đức, phong cách Hồ Chí Minh trên địa bàn 5 Khu phố Phường Thủ Dầu Một từ mốc thành lập phường
+              đạo đức, phương pháp, phong cách Hồ Chí Minh trên địa bàn 5 Khu phố Phường Thủ Dầu Một từ mốc thành lập phường
               01/7/2025 đến nay.
             </p>
 
@@ -450,7 +507,17 @@ export const HcmExemplaryPeopleView: React.FC<HcmExemplaryPeopleViewProps> = ({
             title="Đồng bộ ngay các bài viết mới từ Fanpage Đất Thủ Quê Hương Tôi"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${isSyncing ? 'animate-spin' : ''}`} />
-            <span>{isSyncing ? 'Đang trích xuất...' : 'Đồng Bộ Ngay Từ Fanpage'}</span>
+            <span>{isSyncing ? 'Đang trích xuất...' : 'Đồng Bộ Ngay'}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setIsFanpageConfigModalOpen(true)}
+            className="px-3 py-2 rounded-xl border border-blue-300 bg-white hover:bg-blue-50 text-blue-900 text-xs font-bold flex items-center gap-1.5 transition-colors shadow-2xs cursor-pointer"
+            title="Xem hướng dẫn kết nối hoặc cấu hình Fanpage Đất Thủ Quê Hương Tôi"
+          >
+            <Settings className="w-3.5 h-3.5 text-blue-700" />
+            <span>Hướng Dẫn &amp; Cài Đặt</span>
           </button>
 
           <a
@@ -523,7 +590,7 @@ export const HcmExemplaryPeopleView: React.FC<HcmExemplaryPeopleViewProps> = ({
           </div>
         </div>
 
-        {/* Hàng 2: Lọc theo Chủ đề (Người tốt việc tốt, Mô hình an sinh, Học tập làm theo Bác) */}
+        {/* Hàng 2: Lọc theo Chủ đề (Người tốt việc tốt, Mô hình an sinh, Học tập thực hành theo Bác) */}
         <div className="flex items-center gap-1.5 overflow-x-auto pb-1 border-t border-rose-100 pt-2.5 scrollbar-none">
           <span className="text-xs font-black text-rose-900 whitespace-nowrap flex items-center gap-1 mr-1">
             <Sparkles className="w-3.5 h-3.5 text-amber-500" />
@@ -973,7 +1040,7 @@ export const HcmExemplaryPeopleView: React.FC<HcmExemplaryPeopleViewProps> = ({
                   >
                     <option value="NGUOI_TOT_VIEC_TOT">Gương người tốt việc tốt</option>
                     <option value="AN_SINH_XA_HOI">Mô hình an sinh xã hội</option>
-                    <option value="HOC_TAP_LAM_THEO_BAC">Học tập &amp; làm theo Bác</option>
+                    <option value="HOC_TAP_LAM_THEO_BAC">Học tập &amp; thực hành theo Bác</option>
                   </select>
                 </div>
               </div>
@@ -1251,6 +1318,230 @@ export const HcmExemplaryPeopleView: React.FC<HcmExemplaryPeopleViewProps> = ({
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* Modal Hướng Dẫn & Cài Đặt Kết Nối Fanpage "Đất Thủ Quê Hương Tôi" */}
+      {isFanpageConfigModalOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 cursor-pointer"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setIsFanpageConfigModalOpen(false);
+          }}
+        >
+          <div
+            className="bg-white rounded-3xl border border-blue-200 max-w-2xl w-full p-6 sm:p-7 shadow-2xl space-y-5 animate-in fade-in zoom-in-95 cursor-default max-h-[90vh] overflow-y-auto"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between border-b border-blue-100 pb-3.5">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-2xl bg-[#1877F2] text-white flex items-center justify-center font-black text-lg shadow-sm">
+                  f
+                </div>
+                <div>
+                  <h3 className="font-serif font-black text-lg text-slate-900">
+                    Kết Nối Fanpage &ldquo;Đất Thủ Quê Hương Tôi&rdquo;
+                  </h3>
+                  <p className="text-xs text-blue-900 font-medium">
+                    Kênh truyền thông chính thống Thủ Dầu Một — Kết nối câu chuyện nghĩa tình
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsFanpageConfigModalOpen(false)}
+                className="p-1.5 rounded-full hover:bg-slate-100 text-slate-500 cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {/* Thông tin Fanpage liên kết */}
+            <div className="p-3.5 rounded-2xl bg-gradient-to-r from-blue-50 to-indigo-50/50 border border-blue-200 flex items-center justify-between flex-wrap gap-2 text-xs">
+              <div>
+                <span className="font-bold text-slate-800">Trang: </span>
+                <a
+                  href="https://www.facebook.com/datthuquehuongtoi"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-black text-[#1877F2] hover:underline inline-flex items-center gap-1"
+                >
+                  facebook.com/datthuquehuongtoi
+                  <ExternalLink className="w-3 h-3" />
+                </a>
+              </div>
+              <span className="px-2.5 py-0.5 rounded-full bg-emerald-100 border border-emerald-300 text-emerald-800 font-extrabold text-[11px] inline-flex items-center gap-1">
+                <Check className="w-3 h-3" /> Đã tích hợp sẵn 8 bài tiêu biểu
+              </span>
+            </div>
+
+            {/* Tabs chuyển đổi giữa 2 hình thức kết nối */}
+            <div className="flex border-b border-slate-200">
+              <button
+                type="button"
+                onClick={() => setFanpageConfigTab('MANUAL_GUIDE')}
+                className={`py-2.5 px-4 font-bold text-xs border-b-2 cursor-pointer transition-colors flex items-center gap-2 ${
+                  fanpageConfigTab === 'MANUAL_GUIDE'
+                    ? 'border-[#1877F2] text-[#1877F2]'
+                    : 'border-transparent text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                <BookOpen className="w-4 h-4" />
+                <span>Cách 1: Thêm bài nhanh từ link Facebook (Khuyên dùng)</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setFanpageConfigTab('API_CONFIG')}
+                className={`py-2.5 px-4 font-bold text-xs border-b-2 cursor-pointer transition-colors flex items-center gap-2 ${
+                  fanpageConfigTab === 'API_CONFIG'
+                    ? 'border-[#1877F2] text-[#1877F2]'
+                    : 'border-transparent text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                <KeyRound className="w-4 h-4" />
+                <span>Cách 2: Tự động qua Facebook Graph API</span>
+              </button>
+            </div>
+
+            {/* Nội dung Tab 1: Hướng dẫn nạp thủ công từ link Fanpage */}
+            {fanpageConfigTab === 'MANUAL_GUIDE' && (
+              <div className="space-y-4 text-xs text-slate-700">
+                <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 font-medium">
+                  💡 <strong>Cách làm thuận tiện và nhanh nhất:</strong> Cán bộ Tuyên giáo và Quản trị viên không cần cấu hình kỹ thuật phức tạp hay tạo tài khoản lập trình viên Facebook. Bất cứ khi nào có bài viết hay trên Fanpage, chỉ mất 1 phút để nạp vào trang!
+                </div>
+
+                <div className="space-y-3">
+                  <div className="flex gap-3 items-start">
+                    <span className="w-6 h-6 rounded-full bg-blue-100 text-[#1877F2] font-black flex items-center justify-center shrink-0">
+                      1
+                    </span>
+                    <div>
+                      <strong className="text-slate-900 text-sm block">Sao chép link bài viết trên Facebook:</strong>
+                      <span>Mở ứng dụng hoặc trang Facebook <a href="https://www.facebook.com/datthuquehuongtoi" target="_blank" rel="noopener noreferrer" className="text-blue-700 font-bold underline">Đất Thủ Quê Hương Tôi</a>, tìm bài viết về tấm gương/mô hình an sinh, bấm nút <strong>Chia sẻ</strong> &rarr; chọn <strong>Sao chép liên kết</strong>.</span>
+                    </div>
+                  </div>
+
+                  <div className="flex gap-3 items-start">
+                    <span className="w-6 h-6 rounded-full bg-blue-100 text-[#1877F2] font-black flex items-center justify-center shrink-0">
+                      2
+                    </span>
+                    <div>
+                      <strong className="text-slate-900 text-sm block">Mở cửa sổ Cập nhật Gương sáng:</strong>
+                      <span>Trên trang web này, bấm vào nút màu vàng <strong>&ldquo;Cập Nhật Thủ Công Gương Sáng&rdquo;</strong> ở ngay đầu trang.</span>
+                    </div>
+                  </div>
+
+                  <div className="flex gap-3 items-start">
+                    <span className="w-6 h-6 rounded-full bg-blue-100 text-[#1877F2] font-black flex items-center justify-center shrink-0">
+                      3
+                    </span>
+                    <div>
+                      <strong className="text-slate-900 text-sm block">Dán link &amp; điền thông tin tóm tắt:</strong>
+                      <span>Dán đường link Facebook vào ô <em>&ldquo;Đường link bài viết (Fanpage / Báo chí)&rdquo;</em>, nhập họ tên nhân vật/tên mô hình, tóm tắt việc làm tốt và chọn khu phố tương ứng.</span>
+                    </div>
+                  </div>
+
+                  <div className="flex gap-3 items-start">
+                    <span className="w-6 h-6 rounded-full bg-blue-100 text-[#1877F2] font-black flex items-center justify-center shrink-0">
+                      4
+                    </span>
+                    <div>
+                      <strong className="text-slate-900 text-sm block">Lưu &amp; Xuất bản:</strong>
+                      <span>Bấm nút <strong>Lưu &amp; Xuất Bản</strong>. Bài viết sẽ hiển thị ngay với nhãn nguồn <em>&ldquo;Fanpage Đất Thủ Quê Hương Tôi&rdquo;</em>, gắn kèm nút bấm mở bài viết gốc trên Facebook để nhân dân cùng vào tương tác, bình luận và chia sẻ!</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="pt-2 flex justify-end">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsFanpageConfigModalOpen(false);
+                      setIsManualAddModalOpen(true);
+                    }}
+                    className="px-5 py-2.5 rounded-xl bg-[#1877F2] hover:bg-blue-600 text-white font-bold cursor-pointer inline-flex items-center gap-1.5 shadow-sm"
+                  >
+                    <PlusCircle className="w-4 h-4" />
+                    <span>Mở khung thêm bài viết ngay</span>
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* Nội dung Tab 2: Cấu hình tự động Facebook Graph API */}
+            {fanpageConfigTab === 'API_CONFIG' && (
+              <form onSubmit={handleSaveFbConfig} className="space-y-4 text-xs text-slate-700">
+                <div className="p-3 rounded-xl bg-blue-50 border border-blue-200 text-blue-900 font-medium">
+                  🔑 <strong>Dành cho Quản trị viên kỹ thuật (Meta for Developers):</strong> Khi cung cấp Page ID và Page Access Token hợp lệ, máy chủ Không Gian Văn Hóa sẽ định kỳ 30 phút tự động quét các bài viết mới trên Fanpage có chứa từ khóa <em>&ldquo;Thủ Dầu Một, người tốt việc tốt, an sinh xã hội, Bác Hồ&rdquo;</em> để trích xuất tự động.
+                </div>
+
+                {fbConfigFeedback && (
+                  <div
+                    className={`p-3 rounded-xl font-bold flex items-center gap-2 ${
+                      fbConfigFeedback.type === 'success'
+                        ? 'bg-emerald-50 border border-emerald-300 text-emerald-900'
+                        : 'bg-rose-50 border border-rose-300 text-rose-900'
+                    }`}
+                  >
+                    {fbConfigFeedback.type === 'success' ? (
+                      <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                    ) : (
+                      <BadgeAlert className="w-4 h-4 text-rose-600 shrink-0" />
+                    )}
+                    <span>{fbConfigFeedback.text}</span>
+                  </div>
+                )}
+
+                <div className="space-y-1">
+                  <label className="font-bold text-slate-800">Facebook Page ID (*):</label>
+                  <input
+                    type="text"
+                    required
+                    value={fbConfigForm.pageId}
+                    onChange={(e) => setFbConfigForm((prev) => ({ ...prev, pageId: e.target.value }))}
+                    placeholder="Ví dụ: 100064567891234..."
+                    className="w-full p-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 focus:outline-none focus:border-blue-500 font-mono"
+                  />
+                  <span className="text-[11px] text-slate-500">
+                    Lấy tại phần <em>Giới thiệu &rarr; Tính minh bạch của trang</em> trên Fanpage.
+                  </span>
+                </div>
+
+                <div className="space-y-1">
+                  <label className="font-bold text-slate-800">Page Access Token (*):</label>
+                  <input
+                    type="password"
+                    required
+                    value={fbConfigForm.accessToken}
+                    onChange={(e) => setFbConfigForm((prev) => ({ ...prev, accessToken: e.target.value }))}
+                    placeholder="EAA..."
+                    className="w-full p-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 focus:outline-none focus:border-blue-500 font-mono"
+                  />
+                  <span className="text-[11px] text-slate-500">
+                    Tạo tại Meta for Developers (Graph API Explorer) với quyền <code>pages_read_engagement</code> và <code>pages_read_user_content</code>.
+                  </span>
+                </div>
+
+                <div className="pt-2 flex items-center justify-end gap-2.5 border-t border-slate-200">
+                  <button
+                    type="button"
+                    onClick={() => setIsFanpageConfigModalOpen(false)}
+                    className="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-bold hover:bg-slate-50 cursor-pointer"
+                  >
+                    Đóng
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={fbConfigLoading}
+                    className="px-5 py-2.5 rounded-xl bg-[#1877F2] hover:bg-blue-600 text-white font-bold cursor-pointer inline-flex items-center gap-1.5 shadow-sm"
+                  >
+                    {fbConfigLoading && <RefreshCw className="w-3.5 h-3.5 animate-spin" />}
+                    <span>{fbConfigLoading ? 'Đang kiểm tra...' : 'Xác Thực & Lưu Cấu Hình'}</span>
+                  </button>
+                </div>
+              </form>
+            )}
           </div>
         </div>
       )}

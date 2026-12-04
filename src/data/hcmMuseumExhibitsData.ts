@@ -41,7 +41,7 @@ export interface BthcmHeritageBranch {
   id: string;
   title: string;
   branchType: 'Khu di tích Quốc gia đặc biệt' | 'Bảo tàng Chi nhánh' | 'Di tích Lịch sử Cách mạng' | 'Khu di tích Lịch sử Cách mạng' | 'Quảng trường Tượng đài';
-  region: 'Miền Bắc' | 'Miền Trung' | 'Tây Nguyên' | 'Miền Nam' | 'Đất Thủ - Bình Dương';
+  region: 'Miền Bắc' | 'Miền Trung' | 'Tây Nguyên' | 'Miền Nam' | 'Đất Thủ - TP.HCM';
   location: string;
   historicalEra: string;
   imageUrl: string;
@@ -604,8 +604,8 @@ export const BTHCM_HERITAGE_SYSTEM_SITES: BthcmHeritageBranch[] = [
     id: 'site_tdm',
     title: 'Di Tích Lịch Sử Quốc Gia Chùa Hội Khánh & Nhà Truyền Thống Đất Thủ',
     branchType: 'Di tích Lịch sử Cách mạng',
-    region: 'Đất Thủ - Bình Dương',
-    location: 'Phường Phú Cường & Phường Thủ Dầu Một, Bình Dương',
+    region: 'Đất Thủ - TP.HCM',
+    location: 'Phường Thủ Dầu Một, TP. Hồ Chí Minh',
     historicalEra: '1923 – 1926 & Thời kỳ Đảng bộ',
     imageUrl: '/assets/hcm-space/card-khong-gian-3d.jpg',
     fallbackImageUrl: '/assets/hcm-space/khu-pho.jpg',

@@ -124,9 +124,9 @@ export const HcmThuDauMotChronologyView: React.FC<HcmThuDauMotChronologyViewProp
 
           {/* Tiêu đề chính */}
           <div className="space-y-2">
-            <h1 className="font-serif text-2xl sm:text-4xl font-black text-white tracking-tight leading-tight">
+            <h2 className="font-serif text-2xl sm:text-4xl font-black text-white tracking-tight leading-tight">
               Biên Niên Sử Phường Thủ Dầu Một
-            </h1>
+            </h2>
             <p className="text-sm sm:text-base text-amber-100/90 leading-relaxed max-w-3xl font-sans">
               Ghi dấu toàn diện quá trình thành lập, xây dựng và phát triển của Đảng bộ và chính quyền Phường Thủ Dầu Một mới theo Nghị quyết của Ủy ban Thường vụ Quốc hội — Từ mốc son ngày <strong>01/07/2025</strong> đến nay.
             </p>

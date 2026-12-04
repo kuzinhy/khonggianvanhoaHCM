@@ -262,7 +262,7 @@ export const THU_DAU_MOT_HERITAGE_SITES: ThuDauMotHeritageSite[] = [
   },
   {
     id: 'site-chuaba',
-    name: 'Miếu Bà Thiên Hậu (Chùa Bà Bình Dương — Cơ Sở 1)',
+    name: 'Miếu Bà Thiên Hậu (Chùa Bà Thủ Dầu Một — Cơ Sở 1)',
     category: 'VĂN HÓA TÂM LINH',
     rank: 'Công trình Di sản Đô thị',
     address: 'Số 04 Đường Nguyễn Du, P. Thủ Dầu Một',
@@ -316,14 +316,14 @@ export const THU_DAU_MOT_HERITAGE_SITES: ThuDauMotHeritageSite[] = [
       'Thích hợp cho các buổi sinh hoạt chuyên đề Chi bộ, Lễ kết nạp Đảng viên và Đoàn viên mới',
     ],
     audioGuideText:
-      'Di tích Chi bộ Lò Chén Tân Khánh Phú Cường là cội nguồn của Đảng bộ thành phố Thủ Dầu Một ngày nay, nơi ngọn cờ Đảng soi sáng cho giai cấp công nhân gốm sứ vươn lên đấu tranh giành độc lập.',
+      'Di tích Chi bộ Lò Chén Tân Khánh Phú Cường là cội nguồn của Đảng bộ phường Thủ Dầu Một — TP. Hồ Chí Minh ngày nay, nơi ngọn cờ Đảng soi sáng cho giai cấp công nhân gốm sứ vươn lên đấu tranh giành độc lập.',
   },
   {
     id: 'site-nhatuphuloi',
     name: 'Di Tích Lịch Sử Quốc Gia Nhà Tù Phú Lợi',
     category: 'LỊCH SỬ CÁCH MẠNG',
     rank: 'Di tích Quốc gia',
-    address: 'Đường 1 Tháng 12, P. Phú Lợi, TP. Thủ Dầu Một',
+    address: 'Đường 1 Tháng 12, Phường Phú Lợi, TP. Hồ Chí Minh',
     coords: { lat: 10.982222, lng: 106.680556 },
     coordsText: '10°58\'56"N 106°40\'50"E',
     googleMapsUrl: 'https://maps.app.goo.gl/354u4vTzJ4eJbX4J8',
@@ -354,7 +354,7 @@ export const THU_DAU_MOT_HERITAGE_SITES: ThuDauMotHeritageSite[] = [
     name: 'Di Tích Lịch Sử — Văn Hóa Cấp Tỉnh Lò Lu Đại Hưng',
     category: 'DI SẢN ĐÔ THỊ',
     rank: 'Di tích Cấp Tỉnh',
-    address: 'Ấp 1, Xã Tương Bình Hiệp, TP. Thủ Dầu Một',
+    address: 'Ấp 1, Phường Chánh Hiệp, TP. Hồ Chí Minh',
     coords: { lat: 11.011667, lng: 106.650833 },
     coordsText: '11°00\'42"N 106°39\'03"E',
     googleMapsUrl: 'https://maps.app.goo.gl/Ucm1qU8h7v9Vf2Lp7',
@@ -414,7 +414,7 @@ export const THU_DAU_MOT_HERITAGE_SITES: ThuDauMotHeritageSite[] = [
     name: 'Đình Thần Phú Văn',
     category: 'VĂN HÓA TÂM LINH',
     rank: 'Di tích Cấp Tỉnh',
-    address: 'Khu phố 3, P. Phú Cường (nay thuộc P. Thủ Dầu Một)',
+    address: 'Khu phố 3, Phường Thủ Dầu Một, TP. Hồ Chí Minh',
     coords: { lat: 10.9855, lng: 106.6572 },
     coordsText: '10°59\'08"N 106°39\'26"E',
     googleMapsUrl: 'https://maps.app.goo.gl/d8Xv5M4zF8L1a3Kp8',
@@ -438,6 +438,155 @@ export const THU_DAU_MOT_HERITAGE_SITES: ThuDauMotHeritageSite[] = [
     ],
     audioGuideText:
       'Đình thần Phú Văn là một góc bình yên giữa lòng đô thị, gìn giữ cội nguồn tâm linh và đạo lý uống nước nhớ nguồn của người dân Đất Thủ qua nhiều thế hệ.',
+  },
+  {
+    id: 'site-chuate-tang',
+    name: 'Chùa Tây Tạng — Kỷ Lục Tượng Đạt Ma Bằng Tóc',
+    category: 'VĂN HÓA TÂM LINH',
+    rank: 'Di tích Cấp Tỉnh',
+    address: 'Số 46 Đường Thích Quảng Đức, Phường Thủ Dầu Một, TP. Hồ Chí Minh',
+    coords: { lat: 10.974167, lng: 106.663611 },
+    coordsText: '10°58\'27"N 106°39\'49"E',
+    googleMapsUrl: 'https://maps.app.goo.gl/9Qd8Y2X6w4p1z3Kj8',
+    establishedYear: 'Xây dựng năm 1928 (ban đầu là Bửu Hương Tự)',
+    visitDuration: '45 – 60 phút',
+    openingHours: '06:00 – 18:30 hàng ngày',
+    ticketPrice: 'Miễn phí 100%',
+    thumbnail: '/assets/hcm-space/card-dong-thoi-gian.jpg',
+    summary:
+      'Ngôi chùa Mật tông độc nhất vô nhị tại Đông Nam Bộ, sở hữu bức tượng Bồ Đề Đạt Ma kết bằng hàng vạn sợi tóc của Phật tử xác lập kỷ lục lớn nhất thế giới.',
+    historicalSignificance:
+      'Được Thiền sư Nhẫn Tế (sau chuyến Tây du học Phật tại Tây Tạng và Ấn Độ từ năm 1935 đến 1937) trùng tu theo phong cách Mật tông Tây Tạng. Bức tượng Tổ Bồ Đề Đạt Ma cao 2.83m được hoàn thành năm 1982 với chất liệu bằng tóc của hàng ngàn phật tử, xác lập kỷ lục Việt Nam và Châu Á.',
+    architecturalHighlights: [
+      'Bảo tháp tứ giác đồ sộ cao 15m mô phỏng phong cách Phật giáo Kim Cương Thừa Tây Tạng',
+      'Đại tượng Bồ Đề Đạt Ma bằng tóc cao gần 3 mét mang nón lá và đòn gánh một chiếc giày',
+      'Khuôn viên tĩnh mịch rợp bóng bồ đề cổ thụ và hàng trăm pho tượng Mật tông kỳ vĩ',
+    ],
+    visitorTips: [
+      'Tham quan bảo tháp theo chiều kim đồng hồ theo nghi thức Kora truyền thống của Mật tông',
+      'Khu vực thờ tượng Tổ bằng tóc giữ thanh tịnh trang nghiêm tuyệt đối',
+    ],
+    audioGuideText:
+      'Chùa Tây Tạng Thủ Dầu Một mang kiến trúc Mật tông độc đáo giữa lòng phương Nam, nổi tiếng với bức tượng Bồ Đề Đạt Ma bằng tóc đạt kỷ lục thế giới và câu chuyện Tây du học đạo đầy huyền tích của Thiền sư Nhẫn Tế.',
+  },
+  {
+    id: 'site-nhathophucuong',
+    name: 'Nhà Thờ Chánh Tòa Phú Cường',
+    category: 'KIẾN TRÚC CỔ',
+    rank: 'Công trình Di sản Đô thị',
+    address: 'Số 104 Đường Lạc Long Quân, Phường Thủ Dầu Một, TP. Hồ Chí Minh',
+    coords: { lat: 10.980833, lng: 106.653889 },
+    coordsText: '10°58\'51"N 106°39\'14"E',
+    googleMapsUrl: 'https://maps.app.goo.gl/5r8V7xY2q4m9p1Jn9',
+    establishedYear: 'Khởi dựng năm 1864, trùng tu phong cách Gothic năm 2014',
+    visitDuration: '30 – 45 phút',
+    openingHours: '06:00 – 19:30 hàng ngày (các khung giờ lễ mở cửa tự do đón khách viếng)',
+    ticketPrice: 'Miễn phí 100%',
+    thumbnail: '/assets/hcm-space/khu-pho.jpg',
+    summary:
+      'Tuyệt tác kiến trúc Gothic hiện đại ngự trên ngọn đồi trung tâm ngã sáu Đất Thủ, một trong những thánh đường Công giáo tráng lệ bậc nhất miền Đông.',
+    historicalSignificance:
+      'Là giáo xứ có lịch sử hơn 160 năm gắn liền với cộng đồng giáo dân bản địa hiền hòa, yêu nước. Nhà thờ tọa lạc tại vị trí đắc địa nhất của phường Thủ Dầu Một, là biểu tượng kiến trúc hòa bình, bác ái và điểm nhấn cảnh quan đô thị tươi đẹp.',
+    architecturalHighlights: [
+      'Tháp chuông đôi vút cao thanh thoát với chóp nhọn phong cách Gothic Trung cổ',
+      'Hệ thống cửa sổ vòm kính màu (stained glass) rực rỡ sắc màu kể các điển tích thánh thiện',
+      'Quảng trường thánh đường rộng lớn nhìn bao quát phố cổ và dòng sông Sài Gòn',
+    ],
+    visitorTips: [
+      'Thời điểm chụp ảnh đẹp nhất là hoàng hôn khi ánh nắng rọi qua các ô kính màu lung linh',
+      'Trang phục lịch sự khi vào viếng gian thánh đường chính',
+    ],
+    audioGuideText:
+      'Nhà thờ Chánh tòa Phú Cường tọa lạc uy nghiêm trên ngọn đồi ngã sáu trung tâm, là biểu tượng kiến trúc Gothic tráng lệ hòa quyện vào không gian văn hóa đa dạng, đoàn kết lương giáo của quê hương Đất Thủ.',
+  },
+  {
+    id: 'site-sonmaituongbinhhiep',
+    name: 'Làng Nghề Sơn Mài Tương Bình Hiệp — Di Sản Quốc Gia',
+    category: 'DI SẢN ĐÔ THỊ',
+    rank: 'Di tích Cấp Tỉnh',
+    address: 'Làng nghề Tương Bình Hiệp, Đường Hồ Văn Cống, Phường Chánh Hiệp, TP. Hồ Chí Minh',
+    coords: { lat: 11.002778, lng: 106.643611 },
+    coordsText: '11°00\'10"N 106°38\'37"E',
+    googleMapsUrl: 'https://maps.app.goo.gl/3w8V1mK9z7p2x4Ln6',
+    establishedYear: 'Từ thế kỷ 18 (Hơn 300 năm hình thành)',
+    visitDuration: '1.5 – 2.0 giờ',
+    openingHours: '08:00 – 17:30 hàng ngày',
+    ticketPrice: 'Miễn phí tham quan trải nghiệm',
+    thumbnail: '/assets/hcm-space/card-khong-gian-3d.jpg',
+    summary:
+      'Cái nôi của nghệ thuật sơn mài truyền thống Nam Bộ, Di sản Văn hóa Phi vật thể Quốc gia với kỹ thuật cẩn ốc xà cừ, cẩn trứng và mài bóng tinh xảo trứ danh thế giới.',
+    historicalSignificance:
+      'Được Bộ Văn hóa, Thể thao và Du lịch vinh danh là Di sản Văn hóa Phi vật thể Quốc gia. Các bậc thầy sơn mài Tương Bình Hiệp từng sáng tạo nên những tác phẩm bất hủ phục vụ trang trí dinh thự, bảo tàng và xuất khẩu sang hàng chục quốc gia châu Âu, châu Á.',
+    architecturalHighlights: [
+      'Xưởng thủ công truyền thống lưu giữ quy trình 25 công đoạn sơn ta mài nước kỳ công',
+      'Không gian trưng bày tranh sơn mài chân dung Bác Hồ, phong cảnh quê hương và Tứ quý',
+      'Khu trải nghiệm tự tay dát vàng, cẩn trứng và mài tranh cùng các nghệ nhân ưu tú',
+    ],
+    visitorTips: [
+      'Nên tham gia workshop trải nghiệm tự tay làm một món quà lưu niệm sơn mài nhỏ xinh',
+      'Tìm hiểu các bức tranh sơn mài về Chủ tịch Hồ Chí Minh sống động của nghệ nhân địa phương',
+    ],
+    audioGuideText:
+      'Làng nghề sơn mài Tương Bình Hiệp là niềm tự hào của văn hóa thủ công mỹ nghệ Việt Nam, nơi mỗi lớp sơn ta, vỏ trứng, lá vàng lá bạc được mài giũa tỉ mỉ để tạo nên ánh sắc kỳ ảo trường tồn cùng thời gian.',
+  },
+  {
+    id: 'site-khuluuniem-nguyensinhsac',
+    name: 'Không Gian Lưu Niệm Cụ Nguyễn Sinh Sắc & Hội Danh Dự Yêu Nước',
+    category: 'LỊCH SỬ CÁCH MẠNG',
+    rank: 'Di tích Quốc gia',
+    address: 'Khuôn viên Chùa Hội Khánh, Số 35 Yersin, P. Thủ Dầu Một',
+    coords: { lat: 10.9778, lng: 106.6599 },
+    coordsText: '10°58\'40.1"N 106°39\'35.6"E',
+    googleMapsUrl: 'https://maps.app.goo.gl/4XWjhJ7a8c5Q3Pcf8',
+    establishedYear: 'Gắn với giai đoạn 1923 – 1926',
+    visitDuration: '45 – 60 phút',
+    openingHours: '07:00 – 18:00 hàng ngày',
+    ticketPrice: 'Miễn phí 100%',
+    thumbnail: '/assets/hcm-space/card-cuoc-doi.jpg',
+    summary:
+      'Nơi lưu giữ các hiện vật, tài liệu và mộc bản gắn với hoạt động dạy học, bốc thuốc chữa bệnh và thành lập Hội Danh dự yêu nước của cụ Phó bảng Nguyễn Sinh Sắc tại Đất Thủ.',
+    historicalSignificance:
+      'Cụ Phó bảng Nguyễn Sinh Sắc cùng hòa thượng Từ Văn, cụ tú Cúc và các sĩ phu Thủ Dầu Một lập ra Hội Danh dự yêu nước năm 1923, lấy tôn chỉ "giúp đỡ người nghèo, giữ gìn danh dự người Việt, thức tỉnh lòng yêu nước". Đây là tiền đề tư tưởng cách mạng quan trọng trực tiếp kết nối với phong trào đấu tranh của thanh niên và nhân dân địa phương.',
+    architecturalHighlights: [
+      'Gian thờ trang trọng cụ Phó bảng Nguyễn Sinh Sắc và Hòa thượng Từ Văn',
+      'Tủ trưng bày bản sao các bài thuốc Nam, mộc bản kinh Phật và thư tịch cổ',
+      'Bia đá tưởng niệm phong trào Hội Danh dự yêu nước (1923 - 1926)',
+    ],
+    visitorTips: [
+      'Có thể thắp hương tưởng niệm người cha mẫu mực đã sinh thành và dưỡng dục Chủ tịch Hồ Chí Minh vĩ đại',
+      'Đọc kỹ các tư liệu lịch sử về phong trào yêu nước Đất Thủ thời kỳ tiền bối',
+    ],
+    audioGuideText:
+      'Không gian lưu niệm cụ Phó bảng Nguyễn Sinh Sắc tại chùa Hội Khánh là nhịp cầu thiêng liêng kết nối tấm lòng người cha già ái quốc với sự nghiệp giải phóng dân tộc của Chủ tịch Hồ Chí Minh kính yêu.',
+  },
+  {
+    id: 'site-dinhthan-tanan',
+    name: 'Đình Thần Tân An — Dấu Xưa Bờ Sông Sài Gòn',
+    category: 'VĂN HÓA TÂM LINH',
+    rank: 'Di tích Cấp Tỉnh',
+    address: 'Đường Nguyễn Chí Thanh, P. Tân An (vùng Đất Thủ mở rộng)',
+    coords: { lat: 11.025, lng: 106.638 },
+    coordsText: '11°01\'30"N 106°38\'17"E',
+    googleMapsUrl: 'https://maps.app.goo.gl/3w8V1mK9z7p2x4Ln6',
+    establishedYear: 'Xây dựng năm 1820 (Đời vua Minh Mạng)',
+    visitDuration: '30 – 45 phút',
+    openingHours: '07:30 – 17:00 hàng ngày',
+    ticketPrice: 'Miễn phí 100%',
+    thumbnail: '/assets/hcm-space/card-dong-thoi-gian.jpg',
+    summary:
+      'Ngôi đình cổ hơn 200 năm ven sông Sài Gòn, nơi gìn giữ sắc phong triều Nguyễn và truyền thống cách mạng kiên cường của quân dân vùng ven Đất Thủ.',
+    historicalSignificance:
+      'Được vua Tự Đức phong sắc Thành hoàng năm 1852. Trong kháng chiến chống Mỹ, đình là căn cứ bàn đạp an toàn bí mật của lực lượng trinh sát, biệt động thị xã Thủ Dầu Một vượt sông Sài Gòn đánh vào các cơ quan đầu não địch.',
+    architecturalHighlights: [
+      'Bộ khung gỗ căm xe chịu lực đồ sộ với các vì kèo trảm đao thanh thoát',
+      'Hoành phi cổ "Vạn Cổ Anh Linh" và hệ thống lưỡng long tranh châu men gốm rực rỡ',
+      'Sân đình rộng rợp bóng cây da cổ thụ bên triền đồi ngắm sông',
+    ],
+    visitorTips: [
+      'Khuôn viên râm mát thích hợp cho các buổi học lịch sử địa phương ngoài trời',
+    ],
+    audioGuideText:
+      'Đình thần Tân An là chứng nhân lịch sử hơn hai thế kỷ, nơi chở che cho những bước chân bí mật của các chiến sĩ cách mạng Đất Thủ làm nên ngày toàn thắng vẻ vang.',
   },
 ];
 
@@ -490,8 +639,32 @@ export const THU_DAU_MOT_TOUR_ROUTES: HeritageTourRoute[] = [
     recommendedTransport: 'Xe ô tô du lịch hoặc đoàn xe máy',
     description:
       'Tuyến hành trình về nguồn đặc biệt kết nối Di tích Nhà việc Phú Cường, Chi bộ Lò Chén 1936, Di tích Quốc gia Nhà tù Phú Lợi và Chùa Hội Khánh — dấu ấn lịch sử hào hùng của quân và dân Thủ Dầu Một.',
-    siteIds: ['site-nhatruyenthong', 'site-lochen', 'site-nhatuphuloi', 'site-chuahoikhanh'],
+    siteIds: ['site-nhotruyenthong', 'site-lochen', 'site-nhatuphuloi', 'site-chuahoikhanh'],
     badgeColor: 'from-[#881337] to-[#991B1B]',
+  },
+  {
+    id: 'tour-lang-nghe-tram-nam',
+    title: 'Tour 5: Hồn Gốm Sắc Sơn Mài — Tinh Hoa Làng Nghề Đất Thủ',
+    theme: 'Di sản văn hóa phi vật thể & Tinh hoa thủ công mỹ nghệ',
+    duration: '4.0 giờ',
+    distance: '5.2 km',
+    recommendedTransport: 'Xe ô tô du lịch hoặc xe máy',
+    description:
+      'Chiêm ngưỡng lò nung củi cổ Lò Lu Đại Hưng hơn 160 năm, trải nghiệm 25 công đoạn sơn ta mài bóng tại Làng nghề Sơn mài Quốc gia Tương Bình Hiệp và thăm lò gốm sứ lịch sử.',
+    siteIds: ['site-loludaihung', 'site-sonmaituongbinhhiep', 'site-lochen'],
+    badgeColor: 'from-[#D97706] to-[#78350F]',
+  },
+  {
+    id: 'tour-do-thi-tam-linh',
+    title: 'Tour 6: Dấu Ấn Kiến Trúc & Cổ Tự Trứ Danh Đất Thủ',
+    theme: 'Đô thị ven sông, nghệ thuật tôn giáo & kỷ lục châu Á',
+    duration: '3.5 giờ',
+    distance: '3.8 km',
+    recommendedTransport: 'Xe đạp, xe điện hoặc xe máy',
+    description:
+      'Check-in Nhà thờ Chánh tòa Phú Cường Gothic uy nghiêm, chiêm bái đại tượng Đạt Ma bằng tóc tại Chùa Tây Tạng, dạo bến Bạch Đằng và ngắm hoàng hôn ngã ba sông.',
+    siteIds: ['site-nhathophucuong', 'site-chuate-tang', 'site-bendo-bachdang', 'site-chothudaumot'],
+    badgeColor: 'from-[#0D9488] to-[#115E59]',
   },
 ];
 
@@ -667,8 +840,8 @@ export const TDM_WARD_PARTY_CHRONOLOGY: WardChronologyEntry[] = [
     summary:
       'Thực hiện Nghị quyết của Ủy ban Thường vụ Quốc hội về sắp xếp các đơn vị hành chính cấp xã, chính thức thành lập Đảng bộ và Phường Thủ Dầu Một mới từ ngày 01/07/2025.',
     details:
-      'Ban Thường vụ Tỉnh ủy/Thành ủy long trọng tổ chức Lễ công bố Quyết định thành lập Đảng bộ phường Thủ Dầu Một; chỉ định Ban Chấp hành Đảng bộ, Ban Thường vụ, Bí thư và các Phó Bí thư Đảng ủy phường khóa mới. Đây là bước ngoặt mang tính lịch sử, mở ra kỷ nguyên phát triển tập trung, tinh gọn, hiệu lực và hiệu quả.',
-    leadingUnit: 'Ban Thường vụ Đảng ủy Phường',
+      'Ban Thường vụ Tỉnh ủy/Thành ủy long trọng tổ chức Lễ công bố Quyết định thành lập Đảng bộ phường Thủ Dầu Một; chỉ định Ban Chấp hành Đảng bộ, Ban Thường vụ, Bí thư và các Phó Bí thư Đảng bộ phường khóa mới. Đây là bước ngoặt mang tính lịch sử, mở ra kỷ nguyên phát triển tập trung, tinh gọn, hiệu lực và hiệu quả.',
+    leadingUnit: 'Ban Thường vụ Đảng bộ phường',
     documentRef: 'Nghị quyết UBTVQH & Quyết định Ban Thường vụ Thành ủy',
     isHighlight: true,
   },
@@ -681,8 +854,8 @@ export const TDM_WARD_PARTY_CHRONOLOGY: WardChronologyEntry[] = [
     summary:
       'Trung tâm Phục vụ Hành chính công phường Thủ Dầu Một đi vào hoạt động với phương châm "Hết việc chứ không hết giờ", giải quyết 100% hồ sơ giấy tờ chuyển đổi địa chỉ cư trú thông suốt.',
     details:
-      'Đảng ủy chỉ đạo UBND phường phối hợp Công an phường cấp đổi giấy tờ, hỗ trợ người dân và doanh nghiệp cập nhật thông tin đơn vị hành chính mới hoàn toàn miễn phí, nhanh chóng trên cổng dịch vụ công trực tuyến và ứng dụng VNeID.',
-    leadingUnit: 'Đảng ủy - UBND Phường',
+      'Đảng bộ chỉ đạo UBND phường phối hợp Công an phường cấp đổi giấy tờ, hỗ trợ người dân và doanh nghiệp cập nhật thông tin đơn vị hành chính mới hoàn toàn miễn phí, nhanh chóng trên cổng dịch vụ công trực tuyến và ứng dụng VNeID.',
+    leadingUnit: 'Đảng bộ - UBND Phường',
     documentRef: 'Kế hoạch số 02-KH/UBND',
   },
   {
@@ -695,7 +868,7 @@ export const TDM_WARD_PARTY_CHRONOLOGY: WardChronologyEntry[] = [
       '100% chi bộ trực thuộc (chi bộ khu phố, trường học, cơ quan, quân sự, công an) ứng dụng phần mềm Chi bộ số vào sinh hoạt định kỳ và học tập nghị quyết.',
     details:
       'Thực hiện chuyển đổi số mạnh mẽ trong công tác Đảng: điểm danh số hóa, gửi tài liệu sinh hoạt trước 03 ngày, biểu quyết trực tuyến, tra cứu tài liệu nghiệp vụ Đảng và hệ thống hóa văn kiện chính trị cấp A.',
-    leadingUnit: 'Ban Tổ chức Đảng ủy Phường',
+    leadingUnit: 'Ban Tổ chức Đảng bộ phường',
     documentRef: 'Chuyên đề số 01-CĐ/ĐU',
     isHighlight: true,
   },
@@ -706,9 +879,9 @@ export const TDM_WARD_PARTY_CHRONOLOGY: WardChronologyEntry[] = [
     category: 'AN SINH XÃ HỘI',
     title: 'Đền ơn đáp nghĩa: Thăm hỏi, chăm lo Mẹ Việt Nam Anh hùng và gia đình chính sách tại 5 phân khu',
     summary:
-      'Đảng ủy - HĐND - UBND - UBMTTQ Việt Nam phường tổ chức thăm, tặng quà cho hơn 250 gia đình liệt sĩ, thương bệnh binh và phụng dưỡng suốt đời các Mẹ VNAH.',
+      'Đảng bộ - HĐND - UBND - UBMTTQ Việt Nam phường tổ chức thăm, tặng quà cho hơn 250 gia đình liệt sĩ, thương bệnh binh và phụng dưỡng suốt đời các Mẹ VNAH.',
     details:
-      'Đoàn công tác do Bí thư Đảng ủy và Chủ tịch UBND phường dẫn đầu đã đến dâng hương tại Nghĩa trang Liệt sĩ và thăm từng hộ gia đình chính sách khó khăn, khẳng định truyền thống "Uống nước nhớ nguồn" của Đảng bộ và nhân dân Đất Thủ.',
+      'Đoàn công tác do Bí thư Đảng bộ và Chủ tịch UBND phường dẫn đầu đã đến dâng hương tại Nghĩa trang Liệt sĩ và thăm từng hộ gia đình chính sách khó khăn, khẳng định truyền thống "Uống nước nhớ nguồn" của Đảng bộ và nhân dân Đất Thủ.',
     leadingUnit: 'Khối Dân vận & Phòng LĐ-TB&XH Phường',
     documentRef: 'Kế hoạch số 08-KH/ĐU-UBND',
   },
@@ -721,8 +894,8 @@ export const TDM_WARD_PARTY_CHRONOLOGY: WardChronologyEntry[] = [
     summary:
       'Tổ chức Lễ dâng hương Chủ tịch Hồ Chí Minh tại Nhà truyền thống Thủ Dầu Một; phát động đợt thi đua đặc biệt "Học Bác mỗi ngày — Làm việc gương mẫu".',
     details:
-      'Đảng ủy phường tổ chức buổi gặp mặt các thế hệ lão thành cách mạng, trao huy hiệu Đảng cho các đảng viên 40, 50, 60 năm tuổi Đảng; kết nạp 15 quần chúng ưu tú là đoàn viên thanh niên vào Đảng Cộng sản Việt Nam ngay tại Gian tưởng niệm Bác.',
-    leadingUnit: 'Đảng ủy Phường & Đoàn Thanh niên',
+      'Đảng bộ phường tổ chức buổi gặp mặt các thế hệ lão thành cách mạng, trao huy hiệu Đảng cho các đảng viên 40, 50, 60 năm tuổi Đảng; kết nạp 15 quần chúng ưu tú là đoàn viên thanh niên vào Đảng Cộng sản Việt Nam ngay tại Gian tưởng niệm Bác.',
+    leadingUnit: 'Đảng bộ phường & Đoàn Thanh niên',
     documentRef: 'Thông tri số 03-TT/ĐU',
   },
   {
@@ -773,7 +946,7 @@ export const TDM_WARD_PARTY_CHRONOLOGY: WardChronologyEntry[] = [
     summary:
       'Đảng bộ phường Thủ Dầu Một được đánh giá Hoàn thành xuất sắc nhiệm vụ; 100% chỉ tiêu kinh tế, văn hóa, xã hội và quốc phòng - an ninh đều đạt và vượt kế hoạch.',
     details:
-      'Đảng ủy khen thưởng 8 tập thể chi bộ trong sạch vững mạnh tiêu biểu và 45 đảng viên xuất sắc; biểu dương các mô hình điển hình dân vận khéo trong việc vận động nhân dân chỉnh trang đô thị và bảo tồn di tích.',
+      'Đảng bộ khen thưởng 8 tập thể chi bộ trong sạch vững mạnh tiêu biểu và 45 đảng viên xuất sắc; biểu dương các mô hình điển hình dân vận khéo trong việc vận động nhân dân chỉnh trang đô thị và bảo tồn di tích.',
     leadingUnit: 'Ban Chấp hành Đảng bộ Phường',
     documentRef: 'Nghị quyết Hội nghị Ban Chấp hành',
     isHighlight: true,
@@ -788,7 +961,7 @@ export const TDM_WARD_PARTY_CHRONOLOGY: WardChronologyEntry[] = [
       'Lễ kỷ niệm trang trọng tổ chức tại Di tích Lò Chén Tân Khánh — Phú Cường và Nhà truyền thống Thủ Dầu Một; phát động đợt sinh hoạt chính trị sâu rộng trong toàn Đảng bộ.',
     details:
       'Báo cáo chuyên đề lịch sử: "Từ Chi bộ Lò Chén Phú Cường 1936 đến Đảng bộ Phường Thủ Dầu Một đổi mới và hội nhập 2026". Tuyên dương các công nhân, thợ thủ công tiêu biểu tiếp nối tinh thần cách mạng của cha anh.',
-    leadingUnit: 'Đảng ủy Phường & Ban Tuyên giáo',
+    leadingUnit: 'Đảng bộ phường & Ban Tuyên giáo',
     documentRef: 'Kế hoạch số 12-KH/ĐU',
   },
   {
@@ -796,12 +969,12 @@ export const TDM_WARD_PARTY_CHRONOLOGY: WardChronologyEntry[] = [
     dateStr: '19/05/2026',
     timestamp: '2026-05-19',
     category: 'KHÔNG GIAN VĂN HÓA HCM',
-    title: 'Kỷ niệm 136 năm Ngày sinh Bác Hồ & Tuyên dương các Chi bộ kiểu mẫu làm theo lời Bác',
+    title: 'Kỷ niệm 136 năm Ngày sinh Bác Hồ & Tuyên dương các Chi bộ kiểu mẫu thực hành theo lời Bác',
     summary:
       'Lễ kỷ niệm 136 năm Ngày sinh Chủ tịch Hồ Chí Minh (19/5/1890 – 19/5/2026); sơ kết 05 năm thực hiện Kết luận 01-KL/TW của Bộ Chính trị.',
     details:
-      'Tuyên dương 12 tập thể chi bộ và 35 cá nhân cán bộ, đảng viên tiêu biểu có mô hình học tập và làm theo Bác hiệu quả, có sức lan tỏa sâu rộng trong cộng đồng dân cư 5 phân khu.',
-    leadingUnit: 'Ban Thường vụ Đảng ủy Phường',
+      'Tuyên dương 12 tập thể chi bộ và 35 cá nhân cán bộ, đảng viên tiêu biểu có mô hình học tập và thực hành theo Bác hiệu quả, có sức lan tỏa sâu rộng trong cộng đồng dân cư 5 phân khu.',
+    leadingUnit: 'Ban Thường vụ Đảng bộ phường',
     documentRef: 'Quyết định Khen thưởng số 45-QĐ/ĐU',
     isHighlight: true,
   },
@@ -829,7 +1002,7 @@ export const TDM_WARD_PARTY_CHRONOLOGY: WardChronologyEntry[] = [
       'Hoàn thành số hóa 3D toàn diện Nhà truyền thống Thủ Dầu Một, Chùa Hội Khánh, Nhà cổ Trần Văn Hổ, Trần Công Vàng và Bộ Biên niên sử Đảng bộ phục vụ nhân dân từ xa.',
     details:
       'Hệ thống tích hợp công nghệ thực tế ảo 360°, thuyết minh âm thanh đa phương tiện, kho dữ liệu Hồ Chí Minh Toàn tập 15 tập, phục vụ cán bộ, đảng viên, thế hệ trẻ và nhân dân cả nước tham quan, học tập mọi lúc mọi nơi.',
-    leadingUnit: 'Đảng ủy Phường Thủ Dầu Một',
+    leadingUnit: 'Đảng bộ phường Thủ Dầu Một',
     documentRef: 'Quyết định vận hành chính thức',
     isHighlight: true,
   },
@@ -912,7 +1085,7 @@ export const THU_DAU_MOT_HISTORICAL_ARTICLES: HistoricalArticleItem[] = [
     category: 'LỊCH SỬ CÁCH MẠNG',
     summary:
       'Sự ra đời của Chi bộ Lò Chén tháng 02/1936 đánh dấu bước ngoặt quyết định phong trào công nhân gốm sứ và nhân dân lao động Thủ Dầu Một bước vào quỹ đạo đấu tranh cách mạng có tổ chức dưới sự lãnh đạo của Đảng.',
-    author: 'Ban Tuyên giáo Đảng ủy Phường Thủ Dầu Một',
+    author: 'Ban Tuyên giáo Đảng bộ phường Thủ Dầu Một',
     publishedDate: '03/02/2026',
     readTime: '7 phút đọc',
     coverImage: '/assets/hcm-space/card-cuoc-doi.jpg',
@@ -1021,7 +1194,7 @@ export const THU_DAU_MOT_HISTORICAL_ARTICLES: HistoricalArticleItem[] = [
       {
         heading: '2. Những kết quả nổi bật sau ngày sáp nhập phường mới (01/07/2025)',
         paragraphs: [
-          'Sau khi thực hiện sắp xếp đơn vị hành chính mới, Đảng ủy Phường Thủ Dầu Một đã phát động phong trào thi đua "Mỗi chi bộ một công trình văn hóa Hồ Chí Minh". Đến nay, 100% chi bộ khu phố, trường học, trạm y tế đã hoàn thành tủ sách Bác Hồ, vách gỗ 5 Điều Bác dạy cho thiếu nhi.',
+          'Sau khi thực hiện sắp xếp đơn vị hành chính mới, Đảng bộ phường Thủ Dầu Một đã phát động phong trào thi đua "Mỗi chi bộ một công trình văn hóa Hồ Chí Minh". Đến nay, 100% chi bộ khu phố, trường học, trạm y tế đã hoàn thành tủ sách Bác Hồ, vách gỗ 5 Điều Bác dạy cho thiếu nhi.',
           'Đặc biệt, Cổng thông tin Không gian Văn hóa Hồ Chí Minh trực tuyến tích hợp mô hình 3D VR Nhà việc Phú Cường, 600 trang lịch sử Đảng bộ số hóa, kho 120 mẩu chuyện kể có giọng đọc AI truyền cảm đã thu hút hàng trăm ngàn lượt người truy cập học tập.',
         ],
         calloutText: 'Mô hình "Bếp cơm nghĩa tình 0 đồng", "Tủ sách trao tay", "Hòm thư báo công dâng Bác" đã biến việc học Bác thành hành động cụ thể, giản dị mà chan chứa tình người.',
@@ -1029,7 +1202,7 @@ export const THU_DAU_MOT_HISTORICAL_ARTICLES: HistoricalArticleItem[] = [
       {
         heading: '3. Phương hướng tiếp tục lan tỏa trong kỷ nguyên mới',
         paragraphs: [
-          'Thời gian tới, phường tiếp tục đầu tư số hóa toàn diện 12 địa chỉ đỏ, tổ chức các hội thi "Chúng em kể chuyện Bác Hồ", giải thưởng "Công dân trẻ tiêu biểu làm theo lời Bác", quyết tâm xây dựng Thủ Dầu Một thành đô thị văn minh, thông minh, giàu đẹp và nghĩa tình.',
+          'Thời gian tới, phường tiếp tục đầu tư số hóa toàn diện 12 địa chỉ đỏ, tổ chức các hội thi "Chúng em kể chuyện Bác Hồ", giải thưởng "Công dân trẻ tiêu biểu thực hành theo lời Bác", quyết tâm xây dựng Thủ Dầu Một thành đô thị văn minh, thông minh, giàu đẹp và nghĩa tình.',
         ],
       },
     ],
@@ -1046,7 +1219,7 @@ export const THU_DAU_MOT_HISTORICAL_ARTICLES: HistoricalArticleItem[] = [
     category: 'XÂY DỰNG ĐẢNG',
     summary:
       'Phân tích sâu 5 chuẩn mực đạo đức cách mạng của cán bộ, đảng viên trong giai đoạn mới theo Quy định số 144-QĐ/TW của Bộ Chính trị, soi chiếu qua tấm gương mẫu mực cần, kiệm, liêm, chính của Chủ tịch Hồ Chí Minh.',
-    author: 'Ủy ban Kiểm tra & Ban Tổ chức Đảng ủy Phường',
+    author: 'Ủy ban Kiểm tra & Ban Tổ chức Đảng bộ phường',
     publishedDate: '10/06/2026',
     readTime: '7 phút đọc',
     coverImage: '/assets/hcm-space/card-tac-pham.jpg',
@@ -1081,11 +1254,137 @@ export const THU_DAU_MOT_HISTORICAL_ARTICLES: HistoricalArticleItem[] = [
         ],
       },
     ],
-    relatedSiteIds: ['site-nhatruyenthong', 'site-lochen'],
+    relatedSiteIds: ['site-nhotruyenthong', 'site-lochen'],
     referenceSources: [
       'Quy định số 144-QĐ/TW ngày 09/05/2024 của Bộ Chính trị',
       'Hồ Chí Minh Toàn tập, Tập 5, Tập 15, NXB Chính trị Quốc gia Sự thật',
       'Hướng dẫn số 159-HD/BTGTW của Ban Tuyên giáo Trung ương thực hiện Quy định 144-QĐ/TW',
+    ],
+  },
+  {
+    id: 'art-fanpage-dat-thu-nguoi-tot',
+    title: 'Những đóa hoa đời thường: Nét đẹp "Nghĩa tình Đất Thủ" từ trang Fanpage Đất Thủ Quê Hương Tôi',
+    category: 'BÁC HỒ VỚI ĐẤT THỦ',
+    summary:
+      'Ghi nhận từ hàng trăm câu chuyện nhân văn được chia sẻ trên Fanpage "Đất Thủ Quê Hương Tôi" — Từ bếp cơm nghĩa tình 0 đồng ven sông Bạch Đằng, mô hình nhà trọ văn minh đến những người đảng viên tiên phong hiến đất mở đường.',
+    author: 'Trang thông tin Fanpage Đất Thủ Quê Hương Tôi',
+    publishedDate: '20/07/2026',
+    readTime: '6 phút đọc',
+    coverImage: '/assets/hcm-space/khu-pho.jpg',
+    tags: ['Đất Thủ Quê Hương Tôi', 'Người tốt việc tốt', 'Học Bác', 'An sinh xã hội', 'Bạch Đằng'],
+    keyQuotes: [
+      'Làm việc thiện không cần đợi lúc giàu sang, chỉ cần một trái tim biết rung cảm và sẻ chia với nỗi nhọc nhằn của đồng bào.',
+      'Học Bác từ những việc giản dị hàng ngày: sống tử tế, thật thà, biết nhường nhịn và đồng lòng xây dựng khu phố văn minh.',
+    ],
+    contentSections: [
+      {
+        heading: '1. Sức lan tỏa kỳ diệu từ những câu chuyện tử tế trên mạng xã hội',
+        paragraphs: [
+          'Trang mạng xã hội "Đất Thủ Quê Hương Tôi" từ nhiều năm nay đã trở thành mái nhà chung kết nối hàng chục ngàn người con Thủ Dầu Một trong và ngoài nước. Nơi đây không chỉ cập nhật thông tin thời sự địa phương mà còn là diễn đàn lan tỏa những hành động đẹp, những mô hình học tập và làm theo tư tưởng, đạo đức, phương pháp, phong cách Hồ Chí Minh.',
+          'Mỗi tuần, hàng chục câu chuyện về những người bình dị làm việc tốt được bạn đọc gửi về: từ bác cựu chiến binh nhặt ve chai gây quỹ khuyến học, anh tài xế xe ôm trả lại tiền rơi cho người nghèo, đến các bạn trẻ nhóm thiện nguyện chở bình oxy cứu người lúc gian khó.',
+        ],
+      },
+      {
+        heading: '2. Bếp cơm 0 đồng ven sông Bạch Đằng và những tấm lòng thơm thảo',
+        paragraphs: [
+          'Hình ảnh Bếp cơm nghĩa tình do bà Lê Thị Mai cùng các dì Chi hội Phụ nữ Khu phố 3 đỏ lửa mỗi sáng tinh sương bên bờ rạch Bạch Đằng đã làm ấm lòng hàng ngàn mảnh đời. Hơn 350 suất cơm chay nóng sốt được trao tận tay các cụ già neo đơn, người bán vé số dạo, người khuyết tật với nụ cười thân thiện và lời động viên ân cần.',
+          'Nguồn kinh phí duy trì bếp ăn chính là sự chung tay tự nguyện của các tiểu thương chợ Thủ Dầu Một, người ủng hộ bó rau, người gửi bao gạo, chai dầu ăn. Đó chính là minh chứng sống động cho tinh thần đại đoàn kết và tình yêu thương con người mà Chủ tịch Hồ Chí Minh hằng mong mỏi.',
+        ],
+        calloutText: 'Nét đẹp văn hóa người Đất Thủ là: "Khách đến thì thương, khách về thì nhớ". Tinh thần ấy hôm nay tiếp tục bừng nở trong các mô hình thiện nguyện vì cộng đồng.',
+      },
+      {
+        heading: '3. Tuổi trẻ Thủ Dầu Một: Khát vọng cống hiến và số hóa di sản',
+        paragraphs: [
+          'Đoàn viên thanh niên thành phố đã chủ động xây dựng các mã QR di tích, tổ chức các buổi thuyết minh trực tuyến bằng tiếng Anh và tiếng Việt tại Nhà truyền thống Thủ Dầu Một, đồng thời triển khai "Tủ sách số Hồ Chí Minh" tại hơn 40 khu nhà trọ công nhân.',
+          'Việc học Bác trong giới trẻ Đất Thủ không còn là những khẩu hiệu khô khan, mà được thể hiện bằng công trình cụ thể, tinh thần xung kích chuyển đổi số, bảo vệ môi trường dòng sông quê hương.',
+        ],
+      },
+    ],
+    relatedSiteIds: ['site-nhotruyenthong', 'site-bendo-bachdang', 'site-chothudaumot'],
+    referenceSources: [
+      'Chuyên mục Người tốt Việc tốt — Fanpage Đất Thủ Quê Hương Tôi',
+      'Báo cáo tổng kết công tác Dân vận và An sinh xã hội Phường Thủ Dầu Một',
+    ],
+  },
+  {
+    id: 'art-am-thuc-van-hoa-dat-thu',
+    title: 'Nét duyên văn hóa và ẩm thực Đất Thủ: Ký ức trăm năm bên bến sông Sài Gòn',
+    category: 'DI SẢN VĂN HÓA',
+    summary:
+      'Khám phá chiều sâu văn hóa ẩm thực và lối sống thuần hậu của người dân Thủ Dầu Một — Từ món bánh bèo bì trứ danh hơn một thế kỷ, chén chè ngọt thanh thắm đượm nghĩa tình đến nếp sống văn minh đô thị hiện đại.',
+    author: 'Nhà nghiên cứu Văn hóa Dân gian & Hội Sử học Địa phương',
+    publishedDate: '05/08/2026',
+    readTime: '5 phút đọc',
+    coverImage: '/assets/hcm-space/card-dong-thoi-gian.jpg',
+    tags: ['Ẩm thực Đất Thủ', 'Bánh bèo bì', 'Chợ Thủ Dầu Một', 'Văn hóa Nam Bộ', 'Nếp sống nghĩa tình'],
+    keyQuotes: [
+      'Văn hóa Đất Thủ như phù sa sông Sài Gòn, dung dị mà màu mỡ, nuôi dưỡng những con người hiền hòa, nghĩa hiệp, mến khách.',
+    ],
+    contentSections: [
+      {
+        heading: '1. Bánh bèo bì Mỹ Liên: Hương vị di sản ẩm thực hơn một thế kỷ',
+        paragraphs: [
+          'Nhắc đến ẩm thực Thủ Dầu Một, không ai không nhớ món bánh bèo bì Mỹ Liên tại ngã ba Chợ Đình (nay là phường Phú Cường). Món ăn dân dã có từ đầu thế kỷ 20, kết hợp tinh tế giữa bột gạo mềm mịn, đậu xanh bùi béo, thịt nạc ram thái sợi trộn bì thơm lừng thính gạo, ăn kèm rau sống vườn nhà và chén nước mắm chua ngọt đậm đà phong vị phương Nam.',
+          'Món ăn đã được vinh danh trong Top các món ăn ẩm thực đặc sản tiêu biểu của Việt Nam, gắn liền với ký ức tuổi thơ của bao thế hệ người Đất Thủ.',
+        ],
+      },
+      {
+        heading: '2. Nếp sống thuần hậu và văn hóa ứng xử bên dòng sông Sài Gòn',
+        paragraphs: [
+          'Chợ Thủ Dầu Một với tháp đồng hồ 1935 soi bóng nước là nơi thể hiện rõ nhất tính cách người dân nơi đây: thật thà trong mua bán, niềm nở đón khách thập phương, không chèo kéo, không nói thách.',
+          'Mỗi buổi chiều tà, tuyến phố đi bộ Bạch Đằng đón hàng ngàn người dân và du khách tản bộ ngắm hoàng hôn, thưởng thức những món ăn đường phố đậm đà và tận hưởng nhịp sống thanh bình, tươi đẹp của đô thị bên sông.',
+        ],
+      },
+    ],
+    relatedSiteIds: ['site-chothudaumot', 'site-bendo-bachdang'],
+    referenceSources: [
+      'Địa chí Bình Dương — Tập Văn hóa Xã hội, NXB Chính trị Quốc gia',
+      'Kỷ yếu Văn hóa Dân gian Đông Nam Bộ',
+    ],
+  },
+  {
+    id: 'art-dau-an-nguyen-sinh-sac-chua-hoi-khanh',
+    title: 'Cụ Phó bảng Nguyễn Sinh Sắc và Hội Danh dự yêu nước tại Chùa Hội Khánh: Chiếc nôi cách mạng Đất Thủ',
+    category: 'BÁC HỒ VỚI ĐẤT THỦ',
+    summary:
+      'Nghiên cứu lịch sử chuyên sâu về giai đoạn 1923 - 1926 khi cụ Phó bảng Nguyễn Sinh Sắc (thân sinh Chủ tịch Hồ Chí Minh) nương náu tại Chùa Hội Khánh, thành lập Hội Danh dự yêu nước, gieo mầm cách mạng và đạo lý làm người cho các thế hệ sĩ phu Đất Thủ.',
+    author: 'Ban Tuyên giáo Đảng bộ & Hội Khoa học Lịch sử',
+    publishedDate: '19/05/2026',
+    readTime: '9 phút đọc',
+    coverImage: '/assets/hcm-space/card-cuoc-doi.jpg',
+    tags: ['Cụ Nguyễn Sinh Sắc', 'Chùa Hội Khánh', 'Hội Danh dự yêu nước', 'Thân sinh Bác Hồ', 'Thủ Dầu Một'],
+    keyQuotes: [
+      'Quan trường thị tiêu trường, ngô bất nguyện nhập. (Chốn quan trường là nơi tiêu hủy nhân cách, ta không hề muốn vào).',
+      'Đại nhân bất đắc dĩ dĩ thành nhân. Phải giữ lấy phẩm giá của con người, hết lòng vì nước, vì dân, không tham bả vinh hoa phú quý.',
+    ],
+    contentSections: [
+      {
+        heading: '1. Bối cảnh lịch sử và cuộc dừng chân của cụ Phó bảng tại Thủ Dầu Một',
+        paragraphs: [
+          'Sau khi rời quan trường vì bất hợp tác với thực dân Pháp, cụ Phó bảng Nguyễn Sinh Sắc bôn ba khắp các tỉnh Nam Bộ bốc thuốc chữa bệnh cho dân nghèo và liên lạc với các nhà nho yêu nước. Mùa đông năm 1923, cụ về nương náu tại Chùa Hội Khánh dưới sự chở che của Hòa thượng Từ Văn — một bậc cao tăng tinh thông Phật pháp và nặng lòng với non sông đất nước.',
+          'Tại đây, trong căn phòng thanh tịnh phía sau chánh điện, cụ Sắc mở lớp dạy chữ Nho, truyền dạy y thuật thuốc Nam và đàm đạo thời cuộc cùng các chí sĩ tiến bộ Đất Thủ như Phan Đình Viện (cụ tú Cúc), hòa thượng Từ Văn, cụ Trương Gia Mô.',
+        ],
+      },
+      {
+        heading: '2. Sáng lập Hội Danh dự yêu nước (1923 - 1926) — Mầm xanh độc lập',
+        paragraphs: [
+          'Hội Danh dự yêu nước được thành lập với mục đích công khai là tương tế, giúp đỡ người nghèo khó khi ốm đau tang ma, nhưng nội dung bí mật là tuyên truyền thức tỉnh lòng yêu nước, giữ gìn liêm sỉ và khí phách dân tộc trước ách thống trị thực dân.',
+          'Những lời dạy của cụ Sắc về lòng yêu nước thương dân, về nhân cách làm người liêm chính đã thấm sâu vào tâm khảm thanh niên và thợ thuyền Thủ Dầu Một, tạo nên cái nôi tư tưởng vững chắc dẫn tới sự ra đời của Chi bộ Lò Chén năm 1936 và cuộc khởi nghĩa thắng lợi năm 1945.',
+        ],
+        calloutText: 'Tấm lòng yêu nước sắt son và phong cách sống thanh bạch của Cụ Phó bảng Nguyễn Sinh Sắc tại Đất Thủ là cội nguồn hun đúc nên nhân cách vĩ đại của Chủ tịch Hồ Chí Minh.',
+      },
+      {
+        heading: '3. Di sản thiêng liêng còn mãi tại Chùa Hội Khánh',
+        paragraphs: [
+          'Hôm nay, Chùa Hội Khánh đã được công nhận Di tích Lịch sử - Văn hóa cấp Quốc gia. Gian phòng xưa nơi cụ Phó bảng từng làm việc, chiếc bàn bốc thuốc và các bản mộc bản in chữ của cụ vẫn được nhà chùa và chính quyền bảo quản nguyên vẹn, đón hàng ngàn lượt cán bộ, nhân dân và du khách về nguồn chiêm bái mỗi năm.',
+        ],
+      },
+    ],
+    relatedSiteIds: ['site-chuahoikhanh', 'site-khuluuniem-nguyensinhsac', 'site-nhotruyenthong'],
+    referenceSources: [
+      'Nguyễn Sinh Sắc — Tiểu sử và Sự nghiệp, NXB Trẻ, 2010',
+      'Lịch sử Đảng bộ tỉnh Bình Dương (1930 - 2020)',
+      'Hồ sơ Di tích Quốc gia Chùa Hội Khánh, Sở Văn hóa, Thể thao và Du lịch',
     ],
   },
 ];

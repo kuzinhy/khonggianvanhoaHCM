@@ -92,10 +92,10 @@ export interface HcmCulturalEntry {
 
 export const DEFAULT_HCM_SPACE_SETTINGS: HcmSpaceSettings = {
   title: 'Không Gian Văn Hóa Hồ Chí Minh — Phường Thủ Dầu Một',
-  badgeText: 'Đảng ủy Phường Thủ Dầu Một · Kết luận 01-KL/TW & Quy định 144-QĐ/TW',
-  unitText: 'Ban Tuyên giáo & Dân vận Đảng ủy phường Thủ Dầu Một',
+  badgeText: 'Đảng bộ phường Thủ Dầu Một · Kết luận 01-KL/TW & Quy định 144-QĐ/TW',
+  unitText: 'Ban Tuyên giáo & Dân vận Đảng bộ phường Thủ Dầu Một',
   description:
-    'Không gian số trưng bày di sản tư tưởng, đạo đức, phong cách Hồ Chí Minh và các mô hình tiêu biểu do Đảng ủy phường Thủ Dầu Một trực tiếp biên tập, quản trị.',
+    'Không gian số trưng bày di sản tư tưởng, đạo đức, phương pháp, phong cách Hồ Chí Minh và các mô hình tiêu biểu do Đảng bộ phường Thủ Dầu Một trực tiếp biên tập, quản trị.',
 };
 
 export const DEFAULT_HCM_ENTRIES: Array<Omit<HcmCulturalEntry, 'updatedAt'>> = [
@@ -382,7 +382,7 @@ export const DEFAULT_HCM_ENTRIES: Array<Omit<HcmCulturalEntry, 'updatedAt'>> = [
     id: 'model_tdm_tu_sach_qr',
     section: 'MODEL',
     title: 'Mô hình Tủ sách Bác Hồ số & Bản tin sinh hoạt chi bộ qua mã QR',
-    subtitle: 'Ban Tuyên giáo Đảng ủy & 26 Chi bộ cơ sở',
+    subtitle: 'Ban Tuyên giáo Đảng bộ & 26 Chi bộ cơ sở',
     location: '26 Chi bộ trực thuộc Phường Thủ Dầu Một',
     summary:
       'Triển khai bảng mã QR tra cứu 15 tập Hồ Chí Minh Toàn tập, tài liệu học tập, thực hành Chỉ thị 07-CT/TW (thay thế Chỉ thị 05-CT/TW) và Quy định 144-QĐ/TW tại văn phòng 26 chi bộ, điểm sinh hoạt khu phố và trường học trên địa bàn.',
@@ -459,9 +459,9 @@ export const DEFAULT_HCM_ENTRIES: Array<Omit<HcmCulturalEntry, 'updatedAt'>> = [
   {
     id: 'news_tdm_quy_dinh_144',
     section: 'NEWS',
-    title: 'Đảng ủy phường tổ chức Hội nghị quán triệt Quy định 144-QĐ/TW gắn với xây dựng Không gian Văn hóa HCM',
+    title: 'Đảng bộ phường tổ chức Hội nghị quán triệt Quy định 144-QĐ/TW gắn với xây dựng Không gian Văn hóa HCM',
     subtitle: '23/11/2026',
-    location: 'Hội trường Đảng ủy Phường Thủ Dầu Một',
+    location: 'Hội trường Đảng bộ phường Thủ Dầu Một',
     summary:
       'Hơn 250 cán bộ, đảng viên tham dự hội nghị trực tiếp kết hợp trực tuyến, thảo luận sâu về 5 chuẩn mực đạo đức cách mạng của cán bộ cơ sở và ký cam kết hành động năm 2026.',
     quote: '100% chi bộ hoàn thành việc đưa chuẩn mực Quy định 144 vào tiêu chí đánh giá đảng viên định kỳ hằng tháng.',
@@ -778,7 +778,7 @@ export function createHcmSpaceRouter(dbPath?: string): Router {
     try {
       ensureHcmSeeded(dbPath);
       const db = getSqliteDb(dbPath);
-      const unitName = String(req.body?.unitName || 'Đảng ủy phường Thủ Dầu Một').trim().slice(0, 120);
+      const unitName = String(req.body?.unitName || 'Đảng bộ phường Thủ Dầu Một').trim().slice(0, 120);
       const checkedMap = req.body?.checked && typeof req.body.checked === 'object' ? req.body.checked : {};
       const current = getHcmSpaceState(dbPath).checklist;
       const nextChecklist: HcmChecklistMap = {

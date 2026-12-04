@@ -1,12 +1,16 @@
 import React, { useState, useEffect } from 'react';
 import {
   Award,
+  Check,
   ChevronLeft,
   ChevronRight,
   Compass,
+  Copy,
+  ExternalLink,
   Eye,
   EyeOff,
   Film,
+  Globe,
   Landmark,
   Layers,
   MapPin,
@@ -21,7 +25,19 @@ import {
   ZoomIn,
   ZoomOut,
 } from 'lucide-react';
-import { FOOTPRINTS_20, MUSEUM_EXHIBITS_8, type MuseumExhibit } from '../hcmCoreDataset';
+import {
+  FOOTPRINTS_20,
+  MUSEUM_EXHIBITS_8,
+  NATIONAL_3D_MUSEUMS,
+  type MuseumExhibit,
+  type National3DMuseum,
+} from '../hcmCoreDataset';
+import {
+  EXHIBITION_PHASES_9,
+  EXHIBITION_117_PHOTOS,
+  type ExhibitionPhotoItem,
+  type ExhibitionPhaseInfo,
+} from '../data/hcmExhibitionData';
 import { HcmVirtualMuseum3DStage } from './HcmVirtualMuseum3DStage';
 import { HcmSpatial3DMinimap } from './HcmSpatial3DMinimap';
 import { HcmArtifact3DViewer } from './HcmArtifact3DViewer';
@@ -39,8 +55,344 @@ function speakVietnamese(text: string, onEnd?: () => void) {
   return true;
 }
 
+export const HcmNational3DMuseumsView: React.FC = () => {
+  const [selectedRegion, setSelectedRegion] = useState<string>('ALL');
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+
+  const regions = [
+    { id: 'ALL', label: `Tất cả (${NATIONAL_3D_MUSEUMS.length})` },
+    { id: 'Hà Nội', label: 'Hà Nội' },
+    { id: 'TP.HCM', label: 'TP. Hồ Chí Minh' },
+    { id: 'Cao Bằng', label: 'Cao Bằng' },
+    { id: 'Nghệ An', label: 'Nghệ An' },
+    { id: 'Tuyên Quang', label: 'Tuyên Quang' },
+    { id: 'Thừa Thiên Huế', label: 'Thừa Thiên Huế' },
+    { id: 'Cần Thơ', label: 'Cần Thơ' },
+    { id: 'Bà Rịa - Vũng Tàu', label: 'Côn Đảo' },
+  ];
+
+  const filtered = selectedRegion === 'ALL'
+    ? NATIONAL_3D_MUSEUMS
+    : NATIONAL_3D_MUSEUMS.filter((m) => m.region.includes(selectedRegion));
+
+  const handleCopy = (m: National3DMuseum) => {
+    navigator.clipboard?.writeText(m.url);
+    setCopiedId(m.id);
+    setTimeout(() => setCopiedId(null), 1800);
+  };
+
+  return (
+    <div className="space-y-4">
+      {/* Banner giới thiệu */}
+      <div className="rounded-2xl border-2 border-amber-300 bg-gradient-to-r from-[#FBF5EA] via-white to-amber-50 p-4 sm:p-5 shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="flex items-start gap-3">
+          <span className="rounded-xl bg-amber-700 p-2.5 text-white shadow-xs shrink-0 mt-0.5">
+            <Globe className="h-5 w-5" />
+          </span>
+          <div>
+            <div className="flex items-center gap-2">
+              <span className="rounded-md bg-amber-100 border border-amber-200 px-2 py-0.5 text-[10px] font-bold text-amber-800">
+                CHUYỂN ĐỔI SỐ DI SẢN QUỐC GIA
+              </span>
+              <span className="text-xs font-semibold text-slate-500">hochiminh.vn/bao-tang-3d</span>
+            </div>
+            <h3 className="text-base sm:text-lg font-bold text-slate-900 mt-1">
+              Hệ Thống 9 Bảo Tàng &amp; Khu Di Tích 3D Trực Tuyến Toàn Quốc
+            </h3>
+            <p className="text-xs text-slate-600 mt-1 max-w-3xl leading-relaxed">
+              Mạng lưới di tích lịch sử và bảo tàng Bác Hồ trên khắp mọi miền Tổ quốc được số hóa 3D/360° thực tế ảo. Cán bộ, đảng viên và nhân dân Phường Thủ Dầu Một có thể tham quan, tìm hiểu và học tập trực tuyến mọi lúc, mọi nơi.
+            </p>
+          </div>
+        </div>
+        <a
+          href="https://hochiminh.vn/bao-tang-3d"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#751D2C] hover:bg-[#8A2335] text-amber-300 px-4 py-2 text-xs font-bold shadow-2xs shrink-0 transition-colors cursor-pointer"
+        >
+          <ExternalLink className="h-3.5 w-3.5" />
+          <span>Cổng Bảo Tàng 3D Trung Ương</span>
+        </a>
+      </div>
+
+      {/* Region Filter Chips */}
+      <div className="flex flex-wrap items-center gap-1.5 rounded-2xl border border-slate-200 bg-white p-2.5 shadow-2xs">
+        <span className="text-xs font-bold text-slate-500 mr-1.5 hidden sm:inline">Khu vực:</span>
+        {regions.map((r) => (
+          <button
+            key={r.id}
+            type="button"
+            onClick={() => setSelectedRegion(r.id)}
+            className={`rounded-xl px-3 py-1.5 text-xs font-bold cursor-pointer transition-all ${
+              selectedRegion === r.id
+                ? 'bg-amber-700 text-white shadow-2xs ring-2 ring-amber-400/40'
+                : 'bg-slate-100 text-slate-700 hover:bg-amber-50 hover:text-amber-900'
+            }`}
+          >
+            {r.label}
+          </button>
+        ))}
+      </div>
+
+      {/* Museum Grid */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        {filtered.map((item) => (
+          <article
+            key={item.id}
+            className="rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-2xs hover:border-amber-400 hover:shadow-md transition-all flex flex-col justify-between group"
+          >
+            <div className="relative h-48 overflow-hidden bg-slate-100">
+              <img
+                src={item.image}
+                alt={item.name}
+                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                loading="lazy"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
+              <div className="absolute top-2.5 left-2.5 flex items-center gap-1.5">
+                <span className="rounded-md bg-amber-600/90 backdrop-blur-xs px-2 py-0.5 text-[10px] font-bold text-white shadow-2xs">
+                  {item.type}
+                </span>
+                <span className="rounded-md bg-black/50 backdrop-blur-xs px-2 py-0.5 text-[10px] font-semibold text-amber-200">
+                  {item.region}
+                </span>
+              </div>
+              <div className="absolute bottom-2.5 left-2.5 right-2.5">
+                <h4 className="text-sm font-bold text-white leading-snug drop-shadow-xs">
+                  {item.name}
+                </h4>
+                <p className="text-[11px] text-amber-200/90 flex items-center gap-1 mt-0.5">
+                  <MapPin className="h-3 w-3 shrink-0" />
+                  <span className="truncate">{item.location}</span>
+                </p>
+              </div>
+            </div>
+
+            <div className="p-4 space-y-3 flex-1 flex flex-col justify-between">
+              <div className="space-y-2">
+                <p className="text-xs text-slate-600 line-clamp-3 leading-relaxed">
+                  {item.description}
+                </p>
+                <div className="rounded-xl bg-amber-50/70 border border-amber-200/80 p-2 text-[11px] text-amber-950 space-y-0.5">
+                  <span className="font-bold text-amber-800">Điểm nhấn di sản:</span>
+                  <p className="text-slate-700 leading-snug">{item.highlight}</p>
+                </div>
+              </div>
+
+              <div className="pt-2 border-t border-slate-100 flex items-center gap-2">
+                <a
+                  href={item.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#751D2C] hover:bg-[#8A2335] px-3.5 py-2 text-xs font-bold text-amber-300 shadow-2xs transition-colors cursor-pointer"
+                >
+                  <Compass className="h-3.5 w-3.5" />
+                  <span>{item.action} ↗</span>
+                </a>
+                <button
+                  type="button"
+                  onClick={() => handleCopy(item)}
+                  className="p-2 rounded-xl border border-slate-200 hover:bg-slate-100 text-slate-600 transition-colors cursor-pointer"
+                  title="Sao chép liên kết tham quan 3D"
+                >
+                  {copiedId === item.id ? <Check className="h-4 w-4 text-emerald-600" /> : <Copy className="h-4 w-4" />}
+                </button>
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+export const HcmExhibition117PhotosView: React.FC = () => {
+  const [activePhaseId, setActivePhaseId] = useState<number>(1);
+  const [selectedPhoto, setSelectedPhoto] = useState<ExhibitionPhotoItem | null>(null);
+  const [copiedCode, setCopiedCode] = useState<string | null>(null);
+
+  const currentPhase = EXHIBITION_PHASES_9.find((p) => p.phaseId === activePhaseId) || EXHIBITION_PHASES_9[0];
+  const photos = EXHIBITION_117_PHOTOS.filter((p) => p.phaseId === activePhaseId);
+
+  const handleCopyCaption = (p: ExhibitionPhotoItem) => {
+    navigator.clipboard?.writeText(`${p.code}: ${p.title}`);
+    setCopiedCode(p.code);
+    setTimeout(() => setCopiedCode(null), 1800);
+  };
+
+  return (
+    <div className="space-y-4">
+      {/* Banner */}
+      <div className="rounded-2xl border-2 border-red-200 bg-gradient-to-r from-red-50 via-white to-amber-50 p-4 sm:p-5 shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="flex items-start gap-3">
+          <span className="rounded-xl bg-[#751D2C] p-2.5 text-white shadow-xs shrink-0 mt-0.5">
+            <Film className="h-5 w-5" />
+          </span>
+          <div>
+            <div className="flex items-center gap-2">
+              <span className="rounded-md bg-red-100 border border-red-200 px-2 py-0.5 text-[10px] font-bold text-red-800">
+                BỘ TƯ LIỆU 117 ẢNH LỊCH SỬ
+              </span>
+              <span className="text-xs font-semibold text-slate-500">9 Giai đoạn cuộc đời Bác (1890–Nay)</span>
+            </div>
+            <h3 className="text-base sm:text-lg font-bold text-slate-900 mt-1">
+              Triển Lãm Ảnh "Việt Nam Đẹp Nhất Có Tên Bác Hồ"
+            </h3>
+            <p className="text-xs text-slate-600 mt-1 max-w-3xl leading-relaxed">
+              Trọn bộ 117 tư liệu ảnh lịch sử quý giá tái hiện sống động hành trình cứu nước, giải phóng dân tộc và tấm gương đạo đức cách mạng sáng ngời của Chủ tịch Hồ Chí Minh.
+            </p>
+          </div>
+        </div>
+        <div className="flex items-center gap-2 text-xs font-bold text-amber-900 bg-amber-100/70 border border-amber-200 px-3.5 py-2 rounded-xl shrink-0">
+          <Sparkles className="h-4 w-4 text-amber-700" />
+          <span>Tổng số: 117 tư liệu ảnh</span>
+        </div>
+      </div>
+
+      {/* 9 Phase Selector Pills */}
+      <div className="flex flex-wrap items-center gap-1.5 rounded-2xl border border-slate-200 bg-white p-2.5 shadow-2xs">
+        <span className="text-xs font-bold text-slate-500 mr-1.5 hidden sm:inline">Giai đoạn:</span>
+        {EXHIBITION_PHASES_9.map((phase) => (
+          <button
+            key={phase.phaseId}
+            type="button"
+            onClick={() => setActivePhaseId(phase.phaseId)}
+            className={`rounded-xl px-3 py-1.5 text-xs font-bold cursor-pointer transition-all ${
+              activePhaseId === phase.phaseId
+                ? 'bg-[#751D2C] text-amber-300 shadow-2xs ring-2 ring-amber-400/50'
+                : 'bg-slate-100 text-slate-700 hover:bg-amber-50 hover:text-amber-900'
+            }`}
+          >
+            GĐ {phase.phaseId} ({phase.period})
+          </button>
+        ))}
+      </div>
+
+      {/* Phase Overview Card */}
+      <div className="rounded-2xl border border-amber-200 bg-amber-50/60 p-4 space-y-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h4 className="text-sm font-bold text-[#751D2C]">
+            Giai đoạn {currentPhase.phaseId}: {currentPhase.title} ({currentPhase.period})
+          </h4>
+          <span className="text-xs font-semibold text-amber-800">
+            {photos.length} ảnh tư liệu
+          </span>
+        </div>
+        <p className="text-xs text-slate-700 leading-relaxed">{currentPhase.description}</p>
+        {currentPhase.highlights && currentPhase.highlights.length > 0 && (
+          <div className="pt-2 border-t border-amber-200/60 grid grid-cols-1 md:grid-cols-3 gap-2">
+            {currentPhase.highlights.map((h, i) => (
+              <div key={i} className="text-[11px] text-slate-600 bg-white/70 p-2 rounded-xl border border-amber-200/50 flex items-start gap-1.5">
+                <span className="text-amber-700 font-bold shrink-0">✦</span>
+                <span>{h}</span>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* Photos Grid */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+        {photos.map((p) => (
+          <article
+            key={p.id}
+            className="rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-2xs hover:border-amber-400 hover:shadow-md transition-all flex flex-col justify-between group"
+          >
+            <div
+              className="relative h-48 bg-slate-100 overflow-hidden cursor-pointer"
+              onClick={() => setSelectedPhoto(p)}
+            >
+              <img
+                src={p.imageUrl}
+                alt={p.title}
+                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                loading="lazy"
+                onError={(e) => {
+                  (e.target as HTMLImageElement).src = '/assets/hcm-space/ueh-3d.jpg';
+                }}
+              />
+              <div className="absolute top-2 left-2 rounded-md bg-black/60 backdrop-blur-xs px-2 py-0.5 text-[10px] font-black text-amber-300">
+                {p.code}
+              </div>
+              <div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                <span className="rounded-xl bg-white/90 text-slate-900 px-2.5 py-1 text-xs font-bold shadow-md flex items-center gap-1">
+                  <Maximize2 className="h-3.5 w-3.5" />
+                  Xem ảnh lớn
+                </span>
+              </div>
+            </div>
+
+            <div className="p-3.5 space-y-2 flex-1 flex flex-col justify-between">
+              <p className="text-xs text-slate-700 leading-relaxed line-clamp-3">
+                {p.title}
+              </p>
+              <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px]">
+                <button
+                  type="button"
+                  onClick={() => setSelectedPhoto(p)}
+                  className="font-bold text-rose-800 hover:underline cursor-pointer"
+                >
+                  Phóng to ↗
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleCopyCaption(p)}
+                  className="text-slate-500 hover:text-slate-800 cursor-pointer flex items-center gap-1"
+                  title="Sao chép chú thích"
+                >
+                  {copiedCode === p.code ? <Check className="h-3 w-3 text-emerald-600" /> : <Copy className="h-3 w-3" />}
+                  <span>{copiedCode === p.code ? 'Đã chép' : 'Sao chép'}</span>
+                </button>
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+
+      {/* Lightbox Modal */}
+      {selectedPhoto && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-xs p-4 animate-in fade-in duration-200"
+          onClick={() => setSelectedPhoto(null)}
+        >
+          <div
+            className="max-w-3xl w-full bg-white rounded-2xl overflow-hidden shadow-2xl space-y-3"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="relative max-h-[70vh] bg-black flex items-center justify-center">
+              <img
+                src={selectedPhoto.imageUrl}
+                alt={selectedPhoto.title}
+                className="max-h-[70vh] w-auto object-contain"
+              />
+              <button
+                type="button"
+                onClick={() => setSelectedPhoto(null)}
+                className="absolute top-3 right-3 rounded-full bg-black/60 p-1.5 text-white hover:bg-black/90 cursor-pointer"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            <div className="p-4 space-y-2">
+              <div className="flex items-center gap-2">
+                <span className="rounded-md bg-amber-100 text-amber-900 border border-amber-200 px-2 py-0.5 text-xs font-bold">
+                  {selectedPhoto.code}
+                </span>
+                <span className="text-xs text-slate-500">{selectedPhoto.phaseName}</span>
+              </div>
+              <p className="text-sm text-slate-800 leading-relaxed font-medium">
+                {selectedPhoto.title}
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
 export const HcmExhibitGalleryView: React.FC<{ onOpenMedia?: () => void }> = ({ onOpenMedia }) => {
-  const [stageMode, setStageMode] = useState<'BTHCM_CORE' | 'VIRTUAL_3D' | 'MINIMAP_3D' | 'ARTIFACTS_3D' | 'CLASSIC'>('BTHCM_CORE');
+  const [stageMode, setStageMode] = useState<'BTHCM_CORE' | 'NATIONAL_3D' | 'PHOTO_EXHIBITION_117' | 'VIRTUAL_3D' | 'MINIMAP_3D' | 'ARTIFACTS_3D' | 'CLASSIC'>('BTHCM_CORE');
   const [selectedZoneIndex, setSelectedZoneIndex] = useState(0);
   const categories = ['Tất cả (8)', 'Hiện vật & Di tích', 'Tư liệu lịch sử', 'Tủ sách Bác Hồ', 'Ảnh tư liệu', 'Mô hình 3D'] as const;
   const [catFilter, setCatFilter] = useState<string>('Tất cả (8)');
@@ -79,7 +431,7 @@ export const HcmExhibitGalleryView: React.FC<{ onOpenMedia?: () => void }> = ({ 
         <div className="flex items-center gap-2 text-xs">
           <Landmark className="h-4 w-4 text-[#751D2C] shrink-0" />
           <span className="font-extrabold text-slate-900">
-            Hệ Thống Trưng Bày &amp; Bảo Tàng Số Cấp Quốc Gia (BTHCM &amp; 3D)
+            Không gian trưng bày &amp; bảo tàng số
           </span>
         </div>
         <div className="flex flex-wrap items-center gap-1.5">
@@ -94,6 +446,32 @@ export const HcmExhibitGalleryView: React.FC<{ onOpenMedia?: () => void }> = ({ 
           >
             <Landmark className="h-3.5 w-3.5 text-amber-500" />
             <span>🏛️ Bảo Tàng BTHCM (Trưng Bày &amp; Hiện Vật)</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setStageMode('NATIONAL_3D')}
+            className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-black cursor-pointer transition-all shadow-2xs border ${
+              stageMode === 'NATIONAL_3D'
+                ? 'bg-amber-700 text-white border-amber-800 ring-2 ring-amber-400/50'
+                : 'bg-white border-amber-300 text-amber-900 hover:bg-amber-50'
+            }`}
+          >
+            <Globe className="h-3.5 w-3.5 text-amber-500" />
+            <span>🌐 9 Di Tích 3D Toàn Quốc</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setStageMode('PHOTO_EXHIBITION_117')}
+            className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-black cursor-pointer transition-all shadow-2xs border ${
+              stageMode === 'PHOTO_EXHIBITION_117'
+                ? 'bg-rose-800 text-amber-200 border-rose-900 ring-2 ring-rose-400/50'
+                : 'bg-white border-rose-300 text-rose-900 hover:bg-rose-50'
+            }`}
+          >
+            <Film className="h-3.5 w-3.5 text-rose-500" />
+            <span>🖼️ 117 Tư Liệu Ảnh (9 Giai Đoạn)</span>
           </button>
 
           <button
@@ -152,6 +530,10 @@ export const HcmExhibitGalleryView: React.FC<{ onOpenMedia?: () => void }> = ({ 
 
       {stageMode === 'BTHCM_CORE' ? (
         <HcmMuseumExhibitsFullView />
+      ) : stageMode === 'NATIONAL_3D' ? (
+        <HcmNational3DMuseumsView />
+      ) : stageMode === 'PHOTO_EXHIBITION_117' ? (
+        <HcmExhibition117PhotosView />
       ) : stageMode === 'VIRTUAL_3D' ? (
         <HcmVirtualMuseum3DStage
           initialZoneIndex={selectedZoneIndex}

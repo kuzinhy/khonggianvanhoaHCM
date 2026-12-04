@@ -65,6 +65,7 @@ const STOP_GPS_MAP: Record<string, [number, number]> = {
 };
 
 export interface HcmWorldLeafletMapProps {
+  compactControls?: boolean;
   activePointId: string;
   onSelectPoint: (id: string) => void;
   selectedStageNumber?: number;
@@ -77,6 +78,7 @@ export const HcmWorldLeafletMap: React.FC<HcmWorldLeafletMapProps> = ({
   activePointId,
   onSelectPoint,
   selectedStageNumber = 0,
+  compactControls = false,
   pointDataset = 'CORE_15',
   activeUsshPointId = 1,
   onSelectUsshPoint,
@@ -85,10 +87,19 @@ export const HcmWorldLeafletMap: React.FC<HcmWorldLeafletMapProps> = ({
   const mapInstanceRef = useRef<L.Map | null>(null);
   const geojsonLandLayerRef = useRef<L.GeoJSON | null>(null);
   const geojsonVnLayerRef = useRef<L.GeoJSON | null>(null);
+  const initialFocusRef = useRef(true);
   const markersRef = useRef<Record<string, L.Marker>>({});
   const polylineRef = useRef<L.Polyline | null>(null);
   const labelsLayerGroupRef = useRef<L.LayerGroup | null>(null);
   const islandsLayerGroupRef = useRef<L.LayerGroup | null>(null);
+
+  useEffect(() => {
+    const element = mapContainerRef.current;
+    if (!element || !('ResizeObserver' in window)) return;
+    const observer = new ResizeObserver(() => mapInstanceRef.current?.invalidateSize({ animate: false }));
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
 
   const [mapTheme, setMapTheme] = useState<'HERITAGE' | 'FOCUS'>('HERITAGE');
   const [isPlayingAutoTour, setIsPlayingAutoTour] = useState(false);
@@ -526,7 +537,7 @@ export const HcmWorldLeafletMap: React.FC<HcmWorldLeafletMapProps> = ({
           </div>
         `;
 
-        marker.bindPopup(popupHtml, {
+        if (!compactControls) marker.bindPopup(popupHtml, {
           maxWidth: 260,
           autoPanPaddingTopLeft: L.point(20, 75),
           autoPanPaddingBottomRight: L.point(20, 50),
@@ -645,7 +656,7 @@ export const HcmWorldLeafletMap: React.FC<HcmWorldLeafletMapProps> = ({
           </div>
         `;
 
-        marker.bindPopup(popupHtml, {
+        if (!compactControls) marker.bindPopup(popupHtml, {
           maxWidth: 260,
           autoPanPaddingTopLeft: L.point(20, 75),
           autoPanPaddingBottomRight: L.point(20, 50),
@@ -659,28 +670,29 @@ export const HcmWorldLeafletMap: React.FC<HcmWorldLeafletMapProps> = ({
     }
   }, [selectedStageNumber, pointDataset, activePointId, activeUsshPointId]);
 
-  // 6. Fly to active milestone when changed
+  // 6. Fly to active milestone when changed; begin with the overall route.
   useEffect(() => {
     const map = mapInstanceRef.current;
     if (!map) return;
+    if (compactControls && initialFocusRef.current) { initialFocusRef.current = false; return; }
 
     if (pointDataset === 'USSH_61') {
       const activePt = USSH_61_GPS_POINTS.find((p) => p.id === activeUsshPointId);
       if (activePt) {
         map.flyTo([activePt.coords.lat, activePt.coords.lng], Math.max(map.getZoom(), 4.5), {
-          duration: 1.2,
+          duration: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1.2,
         });
         const marker = markersRef.current[String(activePt.id)];
-        if (marker) marker.openPopup();
+        if (marker && !compactControls) marker.openPopup();
       }
     } else {
       const coords = STOP_GPS_MAP[activePointId];
       if (coords) {
         map.flyTo(coords, Math.max(map.getZoom(), 4.5), {
-          duration: 1.2,
+          duration: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1.2,
         });
         const marker = markersRef.current[activePointId];
-        if (marker) marker.openPopup();
+        if (marker && !compactControls) marker.openPopup();
       }
     }
   }, [activePointId, activeUsshPointId, pointDataset]);
@@ -708,7 +720,7 @@ export const HcmWorldLeafletMap: React.FC<HcmWorldLeafletMapProps> = ({
   const handleViewWorld = () => {
     const map = mapInstanceRef.current;
     if (map) {
-      map.flyTo(CENTER_WORLD, 2.5, { duration: 1.2 });
+      map.flyTo(CENTER_WORLD, 2.5, { duration: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1.2 });
     }
   };
 
@@ -727,14 +739,14 @@ export const HcmWorldLeafletMap: React.FC<HcmWorldLeafletMapProps> = ({
   const handleViewHoangSa = () => {
     const map = mapInstanceRef.current;
     if (map) {
-      map.flyTo([16.5, 112.0], 6.5, { duration: 1.2 });
+      map.flyTo([16.5, 112.0], 6.5, { duration: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1.2 });
     }
   };
 
   const handleViewTruongSa = () => {
     const map = mapInstanceRef.current;
     if (map) {
-      map.flyTo([9.8, 114.5], 6.5, { duration: 1.2 });
+      map.flyTo([9.8, 114.5], 6.5, { duration: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1.2 });
     }
   };
 
@@ -756,14 +768,14 @@ export const HcmWorldLeafletMap: React.FC<HcmWorldLeafletMapProps> = ({
 
   return (
     <div
-      className="relative w-full h-full rounded-2xl overflow-hidden border border-rose-200/80 shadow-inner flex flex-col"
+      className={`hcm-world-map ${compactControls ? 'is-compact' : ''} relative w-full h-full rounded-2xl overflow-hidden border border-rose-200/80 shadow-inner flex flex-col`}
       style={{ background: '#DCEEFB' }} // Ocean water color: Natural Soft Heritage Sea
     >
       {/* Map DOM Container */}
-      <div ref={mapContainerRef} className="w-full h-full z-0" style={{ background: '#DCEEFB' }} />
+      <div ref={mapContainerRef} className="hcm-world-map-container w-full h-full z-0" style={{ background: '#DCEEFB' }} />
 
       {/* Responsive Unified Top Bar: Auto wrap, zero overlap on any screen width */}
-      <div className="absolute top-2 left-2 right-2 z-[400] flex flex-wrap items-center justify-between gap-1.5 pointer-events-none">
+      <div className="hcm-world-toolbar absolute top-2 left-2 right-2 z-[400] flex flex-wrap items-center justify-between gap-1.5 pointer-events-none">
         {/* Left: Viewport Navigation Buttons */}
         <div className="flex flex-wrap items-center gap-1 bg-white/95 backdrop-blur-md p-1 rounded-xl border border-rose-200/80 shadow-md text-[10.5px] pointer-events-auto">
           {/* Nút 1: Toàn thế giới */}
@@ -825,7 +837,7 @@ export const HcmWorldLeafletMap: React.FC<HcmWorldLeafletMapProps> = ({
           <button
             type="button"
             onClick={() => setIsPlayingAutoTour(!isPlayingAutoTour)}
-            className={`px-2 py-1 rounded-lg font-bold transition-all cursor-pointer flex items-center gap-1 border-l border-slate-200 ${
+            className={`fp-map-auto px-2 py-1 rounded-lg font-bold transition-all cursor-pointer flex items-center gap-1 border-l border-slate-200 ${
               isPlayingAutoTour
                 ? 'bg-rose-700 text-white animate-pulse shadow-2xs'
                 : 'bg-white text-rose-800 hover:bg-rose-50'
@@ -873,7 +885,7 @@ export const HcmWorldLeafletMap: React.FC<HcmWorldLeafletMapProps> = ({
       </div>
 
       {/* Floating Badge Bottom-Right: Chủ quyền & Di sản */}
-      <div className="absolute bottom-2.5 right-2.5 z-[400] bg-white/95 backdrop-blur-md px-3 py-1.5 rounded-xl border border-rose-200/80 shadow-md flex items-center gap-2 text-xs text-slate-700">
+      <div className="hcm-world-sovereignty absolute bottom-2.5 right-2.5 z-[400] bg-white/95 backdrop-blur-md px-3 py-1.5 rounded-xl border border-rose-200/80 shadow-md flex items-center gap-2 text-xs text-slate-700">
         <span className="flex h-2 w-2 relative">
           <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75"></span>
           <span className="relative inline-flex rounded-full h-2 w-2 bg-rose-600"></span>
@@ -884,7 +896,7 @@ export const HcmWorldLeafletMap: React.FC<HcmWorldLeafletMapProps> = ({
       </div>
 
       {/* Floating Source Tag Bottom-Left (hidden on smaller widths to prevent overlap) */}
-      <div className="hidden lg:flex absolute bottom-2.5 left-14 z-[400] bg-white/90 backdrop-blur-xs px-2.5 py-1 rounded-lg border border-slate-200/80 text-[10px] text-slate-600 items-center gap-1.5 select-none">
+      <div className="hcm-world-source hidden lg:flex absolute bottom-2.5 left-14 z-[400] bg-white/90 backdrop-blur-xs px-2.5 py-1 rounded-lg border border-slate-200/80 text-[10px] text-slate-600 items-center gap-1.5 select-none">
         <ShieldCheck className="w-3 h-3 text-rose-600 shrink-0" />
         <span className="truncate max-w-[280px]">Bản đồ Di sản · Dữ liệu tự nhiên Natural Earth · UNCLOS 1982</span>
       </div>

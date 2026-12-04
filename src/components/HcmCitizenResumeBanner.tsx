@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { useApp } from '../AppContext';
 import { HO_CHI_MINH_LIFE_STAGES, getNextLifeStage } from '../data/hcmGuidedJourneyData';
+import { HCM_DOMAINS } from '../utils/hcmNavigation';
 import type { SpaceTab } from './ProfessionalNavbar';
 
 interface HcmCitizenResumeBannerProps {

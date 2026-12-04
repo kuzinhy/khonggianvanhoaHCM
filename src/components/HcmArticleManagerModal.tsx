@@ -338,7 +338,7 @@ export const HcmArticleManagerModal: React.FC<HcmArticleManagerModalProps> = ({
                     className="w-full px-3 py-2 rounded-xl border border-[#E5D3B2] bg-[#FAF7F0] text-xs font-semibold"
                   >
                     <option value="NEWS">Tin tức &amp; Hoạt động Không gian VH HCM</option>
-                    <option value="MODEL">Mô hình học tập &amp; làm theo Bác (Chi bộ/Khu phố)</option>
+                    <option value="MODEL">Mô hình học tập &amp; thực hành theo Bác (Chi bộ/Khu phố)</option>
                     <option value="WORK">Tác phẩm kinh điển &amp; Tư liệu học tập</option>
                     <option value="QUOTE">Lời Bác dạy &amp; Chuẩn mực QĐ 144</option>
                     <option value="MILESTONE">Mốc lịch sử &amp; Biên niên tiểu sử</option>
@@ -383,7 +383,7 @@ export const HcmArticleManagerModal: React.FC<HcmArticleManagerModalProps> = ({
                     type="text"
                     value={editingEntry.subtitle || ''}
                     onChange={(e) => setEditingEntry((p) => p && { ...p, subtitle: e.target.value })}
-                    placeholder="VD: Chi bộ Khu phố 1 / Đảng ủy Phường..."
+                    placeholder="VD: Chi bộ Khu phố 1 / Đảng bộ phường..."
                     className="w-full px-3 py-2 rounded-xl border border-[#E5D3B2] text-xs"
                   />
                 </div>

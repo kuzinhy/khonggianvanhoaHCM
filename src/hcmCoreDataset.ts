@@ -58,6 +58,8 @@ export interface VerifiedQuote {
   quote: string;
   context: string;
   source: string;
+  year?: string;
+  cite?: string;
 }
 
 export interface FootprintLocation {
@@ -156,12 +158,19 @@ export interface EvaluationCriterion {
   items: { id: string; text: string }[];
 }
 
+export type OfficialPortalGroup =
+  | 'DI_TICH_BAO_TANG'
+  | 'LUU_TRU_THU_VIEN'
+  | 'TU_LIEU_DANG'
+  | 'TPHCM_CO_SO';
+
 export interface OfficialAttributionSource {
   label: string;
   agency: string;
   url: string;
   description: string;
   badge: string;
+  group?: OfficialPortalGroup;
 }
 
 export const OFFICIAL_ATTRIBUTION_SOURCES: OfficialAttributionSource[] = [
@@ -171,6 +180,7 @@ export const OFFICIAL_ATTRIBUTION_SOURCES: OfficialAttributionSource[] = [
     url: 'https://ditichhochiminhphuchutich.gov.vn',
     description: 'Di tích quốc gia đặc biệt: Nhà sàn, Nhà 54, Nhà 67, Vườn cây, Ao cá Bác Hồ và tư liệu hiện vật bảo tồn nguyên vẹn.',
     badge: 'Di tích Quốc gia đặc biệt',
+    group: 'DI_TICH_BAO_TANG',
   },
   {
     label: 'Bảo tàng Hồ Chí Minh — Trung ương',
@@ -178,6 +188,7 @@ export const OFFICIAL_ATTRIBUTION_SOURCES: OfficialAttributionSource[] = [
     url: 'https://baotanghochiminh.vn',
     description: 'Bảo tàng đầu hệ lưu giữ hơn 170.000 tài liệu, hiện vật và 8 gian trưng bày theo dòng tiểu sử Chủ tịch Hồ Chí Minh.',
     badge: 'Bảo tàng Quốc gia Cấp A',
+    group: 'DI_TICH_BAO_TANG',
   },
   {
     label: 'Ban Quản lý Lăng Chủ tịch Hồ Chí Minh',
@@ -185,6 +196,7 @@ export const OFFICIAL_ATTRIBUTION_SOURCES: OfficialAttributionSource[] = [
     url: 'https://bqllang.gov.vn',
     description: 'Công trình Lăng Bác, Đài tưởng niệm các Anh hùng liệt sỹ, Quảng trường Ba Đình và hoạt động học tập tư tưởng Hồ Chí Minh.',
     badge: 'Cơ quan Chính phủ',
+    group: 'DI_TICH_BAO_TANG',
   },
   {
     label: 'Trang Thông tin Điện tử Hồ Chí Minh',
@@ -192,6 +204,7 @@ export const OFFICIAL_ATTRIBUTION_SOURCES: OfficialAttributionSource[] = [
     url: 'https://hochiminh.vn',
     description: 'Hệ thống văn kiện toàn diện: Hồ Chí Minh Toàn tập, Biên niên tiểu sử và các chuyên đề toàn khóa, hàng năm.',
     badge: 'Tư liệu Đảng Cấp A',
+    group: 'TU_LIEU_DANG',
   },
   {
     label: 'Nhà xuất bản Chính trị Quốc gia Sự thật',
@@ -199,6 +212,7 @@ export const OFFICIAL_ATTRIBUTION_SOURCES: OfficialAttributionSource[] = [
     url: 'https://nxbctqg.vn',
     description: 'Đơn vị xuất bản chính thức bộ Hồ Chí Minh Toàn tập (15 tập), Di chúc của Bác và các tác phẩm kinh điển của Đảng.',
     badge: 'NXB Quốc gia',
+    group: 'LUU_TRU_THU_VIEN',
   },
   {
     label: 'Bảo tàng Hồ Chí Minh — Chi nhánh TP. Hồ Chí Minh (Bến Nhà Rồng)',
@@ -206,6 +220,7 @@ export const OFFICIAL_ATTRIBUTION_SOURCES: OfficialAttributionSource[] = [
     url: 'https://baotanghochiminh.vn',
     description: 'Nơi Bác Hồ ra đi tìm đường cứu nước ngày 05/06/1911 và cụm trưng bày "Bác Hồ với miền Nam, miền Nam với Bác Hồ".',
     badge: 'Di tích Lịch sử TP.HCM',
+    group: 'TPHCM_CO_SO',
   },
   {
     label: 'Cổng Thông tin Điện tử TP. Hồ Chí Minh — Chuyên trang Không Gian Văn Hóa HCM',
@@ -213,6 +228,7 @@ export const OFFICIAL_ATTRIBUTION_SOURCES: OfficialAttributionSource[] = [
     url: 'https://hochiminhcity.gov.vn/landing-khong-gian-van-hoa-ho-chi-minh',
     description: 'Triển khai Chỉ thị 07-CT/TW của Bộ Chính trị về xây dựng Không gian văn hóa Hồ Chí Minh trong hệ thống chính trị và nhân dân.',
     badge: 'Chỉ thị 07-CT/TW',
+    group: 'TPHCM_CO_SO',
   },
   {
     label: 'Thư viện Khoa học Tổng hợp TP.HCM — Tủ Sách Di Sản Số Hóa Hồ Chí Minh',
@@ -220,6 +236,103 @@ export const OFFICIAL_ATTRIBUTION_SOURCES: OfficialAttributionSource[] = [
     url: 'https://khonggianvanhoahochiminh.thuvientphcm.gov.vn/',
     description: 'Số hóa hàng nghìn tác phẩm, tư liệu, sách báo và bài nghiên cứu về Chủ tịch Hồ Chí Minh phục vụ tra cứu cộng đồng.',
     badge: 'Thư viện Số Hóa',
+    group: 'TPHCM_CO_SO',
+  },
+  {
+    label: 'Đề án Trang bị Sách Xã, Phường, Thị trấn — ThuVienCoSo.vn',
+    agency: 'Ban Tuyên giáo Trung ương & NXB CTQG Sự thật',
+    url: 'https://thuviencoso.vn/BookStore.aspx?colid=26',
+    description: 'Tủ sách số chuyên đề Chủ tịch Hồ Chí Minh dành riêng cho cán bộ, đảng viên và nhân dân cơ sở, có liên kết đọc trực tiếp toàn văn.',
+    badge: 'Sách Cơ Sở Phường Xã',
+    group: 'TPHCM_CO_SO',
+  },
+  {
+    label: 'Cổng Sách Điện Tử NXB Chính Trị Quốc Gia Sự Thật — Stbook.vn',
+    agency: 'NXB Chính trị quốc gia Sự thật',
+    url: 'https://stbook.vn/',
+    description: 'Nền tảng xuất bản sách điện tử lý luận chính trị chính thống hàng đầu quốc gia với hàng trăm ấn phẩm kinh điển về Bác Hồ.',
+    badge: 'Nền tảng Sách Điện tử',
+    group: 'LUU_TRU_THU_VIEN',
+  },
+  {
+    label: 'Hệ Sinh Thái Bảo Tàng & Di Tích 3D Toàn Quốc — Hochiminh.vn',
+    agency: 'Ban Tuyên giáo Trung ương & Cổng hochiminh.vn',
+    url: 'https://hochiminh.vn/bao-tang-3d',
+    description: 'Mạng lưới 9 bảo tàng và khu di tích lịch sử quốc gia ứng dụng công nghệ thực tế ảo 3D/360 độ phục vụ tham quan trực tuyến.',
+    badge: 'Bảo tàng Di tích 3D',
+    group: 'DI_TICH_BAO_TANG',
+  },
+  {
+    label: 'Trang Tin Điện Tử Đảng Bộ TP. Hồ Chí Minh — Chuyên mục KGVH Hồ Chí Minh',
+    agency: 'Ban Tuyên giáo và Dân vận Thành ủy TP. Hồ Chí Minh',
+    url: 'https://www.hcmcpv.org.vn/',
+    description: 'Kênh thông tin chính thống của Đảng bộ TP.HCM cập nhật Chỉ thị 07-CT/TW, Chỉ thị 21-CT/TU, Kế hoạch 138-KH/TU và các mô hình KGVH tiêu biểu toàn Thành phố.',
+    badge: 'Đảng bộ TP.HCM',
+    group: 'TPHCM_CO_SO',
+  },
+  {
+    label: 'Cục Văn thư và Lưu trữ Nhà nước — Kho Bút Tích & Sắc Lệnh Gốc',
+    agency: 'Bộ Nội vụ · Trung tâm Lưu trữ Quốc gia III',
+    url: 'https://luutru.gov.vn/',
+    description: 'Lưu giữ và công bố trực tuyến bộ sưu tập gốc sắc lệnh, chữ ký, bút tích, thư từ và chỉ thị của Chủ tịch Hồ Chí Minh (1945–1969).',
+    badge: 'Lưu trữ Gốc Quốc gia',
+    group: 'LUU_TRU_THU_VIEN',
+  },
+  {
+    label: 'Thư viện Quốc gia Việt Nam — Tư Liệu Chủ Tịch Hồ Chí Minh',
+    agency: 'Bộ Văn hóa, Thể thao và Du lịch',
+    url: 'https://www.nlv.gov.vn/',
+    description: 'Hệ thống tra cứu OPAC chuyên mục "Tư liệu Chủ tịch Hồ Chí Minh", kho Báo chí cách mạng số hóa và Sách Đông Dương nguyên bản.',
+    badge: 'Thư viện Quốc gia',
+    group: 'LUU_TRU_THU_VIEN',
+  },
+  {
+    label: 'Học viện Chính trị Quốc gia Hồ Chí Minh',
+    agency: 'Ban Chấp hành Trung ương Đảng',
+    url: 'https://hcma.vn/',
+    description: 'Trung tâm nghiên cứu khoa học lý luận chính trị hàng đầu về Tư tưởng, Đạo đức, Phương pháp, Phong cách Hồ Chí Minh phục vụ tham luận và giảng dạy.',
+    badge: 'Nghiên cứu Lý luận',
+    group: 'TU_LIEU_DANG',
+  },
+  {
+    label: 'Bảo tàng Lịch sử Quốc gia Việt Nam',
+    agency: 'Bộ Văn hóa, Thể thao và Du lịch',
+    url: 'https://baotanglichsu.vn/',
+    description: 'Kho hiện vật gốc và chuyên đề trực tuyến về Cách mạng Tháng Tám, Quốc khánh 02/9 và lịch sử cận – hiện đại gắn với sự nghiệp của Bác.',
+    badge: 'Bảo tàng Lịch sử QG',
+    group: 'DI_TICH_BAO_TANG',
+  },
+  {
+    label: 'Tạp chí Cộng sản — Chuyên mục Học Tập & Làm Theo Bác',
+    agency: 'Ban Chấp hành Trung ương Đảng',
+    url: 'https://www.tapchicongsan.org.vn/',
+    description: 'Cơ quan lý luận chính trị của Trung ương Đảng, đăng tải các công trình chuyên sâu về xây dựng Đảng, Chỉ thị 07-CT/TW và Quy định 144-QĐ/TW.',
+    badge: 'Lý luận Trung ương',
+    group: 'TU_LIEU_DANG',
+  },
+  {
+    label: 'Khu Di tích Quốc gia đặc biệt Kim Liên — Nghệ An (360°)',
+    agency: 'Hệ thống Di sản Hồ Chí Minh · Tỉnh Nghệ An',
+    url: 'https://langsenkimlien.hochiminh.vn/',
+    description: 'Không gian tham quan thực tế ảo 360° Làng Sen quê nội, Hoàng Trù quê ngoại và mộ bà Hoàng Thị Loan gắn với thời niên thiếu của Bác.',
+    badge: 'Di tích 360° Quê Bác',
+    group: 'DI_TICH_BAO_TANG',
+  },
+  {
+    label: 'Bảo tàng Hồ Chí Minh — Thừa Thiên Huế (360°)',
+    agency: 'Hệ thống Bảo tàng Hồ Chí Minh · TP. Huế',
+    url: 'https://baotanghcmtthue.hochiminh.vn/',
+    description: 'Lưu giữ tư liệu và hiện vật 10 năm Chủ tịch Hồ Chí Minh cùng gia đình sống, học tập tại Huế (Trường Quốc Học, Dương Nỗ, Mai Thúc Loan).',
+    badge: 'Di tích 360° Cố đô Huế',
+    group: 'DI_TICH_BAO_TANG',
+  },
+  {
+    label: 'Khu Di tích Quốc gia đặc biệt Pác Bó — Cao Bằng (360°)',
+    agency: 'Hệ thống Di sản Hồ Chí Minh · Tỉnh Cao Bằng',
+    url: 'https://pacbo.hochiminh.vn/',
+    description: 'Không gian thực tế ảo 360° nơi Bác trở về Tổ quốc trực tiếp lãnh đạo cách mạng (1941–1945): hang Cốc Bó, suối Lê-nin, núi Các Mác, lán Khuổi Nặm.',
+    badge: 'Di tích 360° Pác Bó',
+    group: 'DI_TICH_BAO_TANG',
   },
 ];
 
@@ -314,7 +427,7 @@ export const BIO_CHAPTERS: BioChapter[] = [
     period: '1954 – 1969',
     title: 'Xây dựng CNXH ở miền Bắc, đấu tranh thống nhất & Di chúc',
     imageUrl: '/assets/hcm-space/anh-bac.png',
-    imageCaption: 'Chân dung Chủ tịch Hồ Chí Minh — Ngọn đuốc soi đường tư tưởng, đạo đức, phong cách.',
+    imageCaption: 'Chân dung Chủ tịch Hồ Chí Minh — Ngọn đuốc soi đường tư tưởng, đạo đức, phương pháp, phong cách.',
     summary: 'Lãnh đạo cách mạng hai miền Nam – Bắc, nêu gương đạo đức cần kiệm liêm chính tại Nhà sàn và để lại bản Di chúc thiêng liêng.',
     keyPoints: [
       '05/1958: Chuyển về sống và làm việc giản dị tại Nhà sàn trong Phủ Chủ tịch.',
@@ -368,7 +481,7 @@ export const HISTORICAL_EVENTS_30: HistoricalEvent30[] = [
   { id: 'ev27', eraId: 7, date: '05/1958', title: 'Sống và làm việc tại Nhà sàn Phủ Chủ tịch', location: 'Hà Nội', summary: 'Thể hiện phong cách giản dị, thanh cao, gần gũi thiên nhiên và tiết kiệm vì nước vì dân.', context: 'Xây dựng miền Bắc trở thành hậu phương lớn.', significance: 'Biểu tượng sống động về đạo đức cần kiệm liêm chính của người lãnh đạo.' },
   { id: 'ev28', eraId: 7, date: '17/07/1966', title: 'Ra Lời kêu gọi chống Mỹ cứu nước', location: 'Hà Nội', summary: 'Khẳng định chân lý bất hủ: "Không có gì quý hơn độc lập, tự do".', context: 'Đế quốc Mỹ leo thang chiến tranh phá hoại miền Bắc.', significance: 'Củng cố ý chí quyết tâm thống nhất Tổ quốc.' },
   { id: 'ev29', eraId: 7, date: '03/02/1969', title: 'Bài viết Nâng cao đạo đức cách mạng, quét sạch chủ nghĩa cá nhân', location: 'Hà Nội', summary: 'Cảnh báo nguy cơ thoái hóa của chủ nghĩa cá nhân khi Đảng cầm quyền.', context: 'Kỷ niệm 39 năm ngày thành lập Đảng.', significance: 'Cẩm nang cốt lõi trong công tác xây dựng, chỉnh đốn Đảng hiện nay.' },
-  { id: 'ev30', eraId: 7, date: '02/09/1969', title: 'Chủ tịch Hồ Chí Minh qua đời, để lại bản Di chúc bất hủ', location: 'Nhà số 67, Phủ Chủ tịch, Hà Nội', imageUrl: '/assets/hcm-space/anh-bac.png', summary: 'Người đi xa đúng dịp Quốc khánh 02/9, để lại Di chúc căn dặn toàn Đảng giữ gìn sự đoàn kết và chăm lo đời sống Nhân dân.', context: 'Hoàn chỉnh Di chúc qua nhiều năm từ 1965 đến tháng 5/1969.', significance: 'Tư tưởng, đạo đức và phong cách Hồ Chí Minh mãi là tài sản tinh thần vô giá của dân tộc.' },
+  { id: 'ev30', eraId: 7, date: '02/09/1969', title: 'Chủ tịch Hồ Chí Minh qua đời, để lại bản Di chúc bất hủ', location: 'Nhà số 67, Phủ Chủ tịch, Hà Nội', imageUrl: '/assets/hcm-space/anh-bac.png', summary: 'Người đi xa đúng dịp Quốc khánh 02/9, để lại Di chúc căn dặn toàn Đảng giữ gìn sự đoàn kết và chăm lo đời sống Nhân dân.', context: 'Hoàn chỉnh Di chúc qua nhiều năm từ 1965 đến tháng 5/1969.', significance: 'Tư tưởng, đạo đức, phương pháp, phong cách Hồ Chí Minh mãi là tài sản tinh thần vô giá của dân tộc.' },
 ];
 
 export const TOAN_TAP_VOLUMES: ToanTapVolume[] = [
@@ -528,19 +641,26 @@ export const CLASSIC_WORKS_15: ClassicWorkItem[] = [
 ];
 
 export const VERIFIED_QUOTES_12: VerifiedQuote[] = [
-  { id: 'q00_van_hoa', theme: 'Văn hóa & Con người', quote: 'Văn hóa phải soi đường cho quốc dân đi.', context: 'Hội nghị Văn hóa toàn quốc lần thứ nhất (24/11/1946)', source: 'Hồ Chí Minh Toàn tập, Tập 4, tr. 478' },
-  { id: 'q01', theme: 'Đại đoàn kết', quote: 'Đoàn kết, đoàn kết, đại đoàn kết. Thành công, thành công, đại thành công.', context: 'Nói chuyện tại Hội nghị mở rộng Ủy ban Trung ương MTTQ Việt Nam (1962)', source: 'Hồ Chí Minh Toàn tập, Tập 13, tr. 119' },
-  { id: 'q02', theme: 'Đại đoàn kết', quote: 'Dân tộc ta là một, nước Việt Nam là một. Sông có thể cạn, núi có thể mòn, song chân lý ấy không bao giờ thay đổi.', context: 'Thư gửi đồng bào Nam Bộ trước khi sang Pháp (31/5/1946)', source: 'Hồ Chí Minh Toàn tập, Tập 4, tr. 280' },
-  { id: 'q03', theme: 'Đại đoàn kết', quote: 'Trong bầu trời không gì quý bằng nhân dân. Trong thế giới không gì mạnh bằng lực lượng đoàn kết của nhân dân.', context: 'Bài giảng Lớp chỉnh huấn trung, cao cấp Bộ Quốc phòng (1956)', source: 'Hồ Chí Minh Toàn tập, Tập 10, tr. 453' },
-  { id: 'q04', theme: 'Đại đoàn kết', quote: 'Giữ gìn sự đoàn kết nhất trí của Đảng như giữ gìn con ngươi của mắt mình.', context: 'Di chúc của Chủ tịch Hồ Chí Minh (1969)', source: 'Hồ Chí Minh Toàn tập, Tập 15, tr. 622' },
-  { id: 'q05', theme: 'Dân vận', quote: 'Việc gì lợi cho dân, ta phải hết sức làm. Việc gì hại đến dân, ta phải hết sức tránh.', context: 'Thư gửi Ủy ban nhân dân các kỳ, tỉnh, huyện và làng (17/10/1945)', source: 'Hồ Chí Minh Toàn tập, Tập 4, tr. 65' },
-  { id: 'q06', theme: 'Dân vận', quote: 'Dễ trăm lần không dân cũng chịu, khó vạn lần dân liệu cũng xong.', context: 'Ca dao vận động quần chúng Bác Hồ trích trong công tác dân vận', source: 'Hồ Chí Minh Toàn tập, Tập 6, tr. 232–234' },
-  { id: 'q07', theme: 'Dân vận', quote: 'Lực lượng của dân vận rất to lớn. Việc dân vận rất quan trọng. Dân vận kém thì việc gì cũng kém. Dân vận khéo thì việc gì cũng thành công.', context: 'Bài báo Dân vận trên báo Sự thật (15/10/1949)', source: 'Hồ Chí Minh Toàn tập, Tập 6, tr. 234' },
-  { id: 'q08', theme: 'Cán bộ & Đạo đức', quote: 'Một tấm gương sống còn có giá trị hơn một trăm bài diễn văn tuyên truyền.', context: 'Báo cáo về Bắc Kỳ, Trung Kỳ và Nam Kỳ gửi Quốc tế Cộng sản (1924)', source: 'Hồ Chí Minh Toàn tập, Tập 1, tr. 284' },
-  { id: 'q09', theme: 'Cán bộ & Đạo đức', quote: 'Cán bộ là cái gốc của mọi công việc. Muôn việc thành công hoặc thất bại, đều do cán bộ tốt hoặc kém.', context: 'Tác phẩm Sửa đổi lối làm việc (10/1947)', source: 'Hồ Chí Minh Toàn tập, Tập 5, tr. 309–313' },
-  { id: 'q10', theme: 'Độc lập tự do', quote: 'Không có gì quý hơn độc lập, tự do.', context: 'Lời kêu gọi đồng bào và chiến sĩ cả nước (17/7/1966)', source: 'Hồ Chí Minh Toàn tập, Tập 15, tr. 131' },
-  { id: 'q11', theme: 'Thi đua ái quốc', quote: 'Thi đua là yêu nước, yêu nước thì phải thi đua. Và những người thi đua là những người yêu nước nhất.', context: 'Phát biểu tại Đại hội Chiến sĩ thi đua toàn quốc lần thứ I (01/5/1952)', source: 'Hồ Chí Minh Toàn tập, Tập 7, tr. 407' },
-  { id: 'q12', theme: 'Thanh niên & Giáo dục', quote: 'Vì lợi ích mười năm thì phải trồng cây, vì lợi ích trăm năm thì phải trồng người.', context: 'Nói chuyện tại Lớp học chính trị giáo viên cấp II, III miền Bắc (13/9/1958)', source: 'Hồ Chí Minh Toàn tập, Tập 11, tr. 528' },
+  { id: 'q00_van_hoa', theme: 'Văn hóa & Con người', quote: 'Văn hóa phải soi đường cho quốc dân đi.', context: 'Hội nghị Văn hóa toàn quốc lần thứ nhất (24/11/1946)', source: 'Hồ Chí Minh Toàn tập, Tập 4, tr. 478', year: '1946', cite: 'Hội nghị Văn hóa toàn quốc lần thứ nhất · 24/11/1946' },
+  { id: 'q01', theme: 'Đại đoàn kết', quote: 'Đoàn kết, đoàn kết, đại đoàn kết. Thành công, thành công, đại thành công.', context: 'Nói chuyện tại Đại hội đại biểu Mặt trận Tổ quốc Việt Nam (1962/1963)', source: 'Hồ Chí Minh Toàn tập, Tập 13, tr. 119', year: '1963', cite: 'Diễn văn bế mạc Đại hội đại biểu toàn quốc MTTQ Việt Nam' },
+  { id: 'q02', theme: 'Đại đoàn kết', quote: 'Dân tộc ta là một, nước Việt Nam là một. Sông có thể cạn, núi có thể mòn, song chân lý ấy không bao giờ thay đổi.', context: 'Thư gửi đồng bào Nam Bộ trước khi sang Pháp (31/5/1946)', source: 'Hồ Chí Minh Toàn tập, Tập 4, tr. 280', year: '1946', cite: 'Thư gửi đồng bào Nam Bộ · 31/5/1946' },
+  { id: 'q03', theme: 'Đại đoàn kết', quote: 'Trong bầu trời không gì quý bằng nhân dân. Trong thế giới không gì mạnh bằng lực lượng đoàn kết của nhân dân.', context: 'Bài giảng Lớp chỉnh huấn trung, cao cấp Bộ Quốc phòng (1956)', source: 'Hồ Chí Minh Toàn tập, Tập 10, tr. 453', year: '1956', cite: 'Lớp chỉnh huấn cán bộ · 1956' },
+  { id: 'q04', theme: 'Đại đoàn kết', quote: 'Giữ gìn sự đoàn kết nhất trí của Đảng như giữ gìn con ngươi của mắt mình.', context: 'Di chúc của Chủ tịch Hồ Chí Minh (1969)', source: 'Hồ Chí Minh Toàn tập, Tập 15, tr. 622', year: '1969', cite: 'Di chúc của Chủ tịch Hồ Chí Minh · 1969' },
+  { id: 'q05', theme: 'Dân vận', quote: 'Việc gì lợi cho dân, ta phải hết sức làm. Việc gì hại đến dân, ta phải hết sức tránh.', context: 'Thư gửi Ủy ban nhân dân các kỳ, tỉnh, huyện và làng (17/10/1945)', source: 'Hồ Chí Minh Toàn tập, Tập 4, tr. 65', year: '1945', cite: 'Thư gửi UBND các kỳ, tỉnh, huyện và làng · 17/10/1945' },
+  { id: 'q06', theme: 'Dân vận', quote: 'Dễ trăm lần không dân cũng chịu, khó vạn lần dân liệu cũng xong.', context: 'Ca dao vận động quần chúng Bác Hồ trích trong công tác dân vận', source: 'Hồ Chí Minh Toàn tập, Tập 6, tr. 232–234', year: '1949', cite: 'Bài viết về công tác dân vận · 1949' },
+  { id: 'q07', theme: 'Dân vận', quote: 'Lực lượng của dân vận rất to lớn. Việc dân vận rất quan trọng. Dân vận kém thì việc gì cũng kém. Dân vận khéo thì việc gì cũng thành công.', context: 'Bài báo Dân vận trên báo Sự thật (15/10/1949)', source: 'Hồ Chí Minh Toàn tập, Tập 6, tr. 234', year: '1949', cite: 'Bài báo Dân vận trên báo Sự thật · 15/10/1949' },
+  { id: 'q08', theme: 'Cán bộ & Đạo đức', quote: 'Một tấm gương sống còn có giá trị hơn một trăm bài diễn văn tuyên truyền.', context: 'Báo cáo về Bắc Kỳ, Trung Kỳ và Nam Kỳ gửi Quốc tế Cộng sản (1924)', source: 'Hồ Chí Minh Toàn tập, Tập 1, tr. 284', year: '1924', cite: 'Báo cáo gửi Quốc tế Cộng sản · 1924' },
+  { id: 'q09', theme: 'Cán bộ & Đạo đức', quote: 'Cán bộ là cái gốc của mọi công việc. Muôn việc thành công hoặc thất bại, đều do cán bộ tốt hoặc kém.', context: 'Tác phẩm Sửa đổi lối làm việc (10/1947)', source: 'Hồ Chí Minh Toàn tập, Tập 5, tr. 309–313', year: '1947', cite: 'Tác phẩm Sửa đổi lối làm việc · 10/1947' },
+  { id: 'q10', theme: 'Độc lập tự do', quote: 'Không có gì quý hơn độc lập, tự do.', context: 'Lời kêu gọi đồng bào và chiến sĩ cả nước (17/7/1966)', source: 'Hồ Chí Minh Toàn tập, Tập 15, tr. 131', year: '1966', cite: 'Lời kêu gọi toàn quốc · 17/7/1966' },
+  { id: 'q11', theme: 'Thi đua ái quốc', quote: 'Thi đua là yêu nước, yêu nước thì phải thi đua. Và những người thi đua là những người yêu nước nhất.', context: 'Phát biểu tại Đại hội Chiến sĩ thi đua toàn quốc lần thứ I (01/5/1952)', source: 'Hồ Chí Minh Toàn tập, Tập 7, tr. 407', year: '1952', cite: 'Đại hội Chiến sĩ thi đua toàn quốc lần thứ I · 01/5/1952' },
+  { id: 'q12', theme: 'Thanh niên & Giáo dục', quote: 'Vì lợi ích mười năm thì phải trồng cây, vì lợi ích trăm năm thì phải trồng người.', context: 'Nói chuyện tại Lớp học chính trị giáo viên cấp II, III miền Bắc (13/9/1958)', source: 'Hồ Chí Minh Toàn tập, Tập 11, tr. 528', year: '1958', cite: 'Bài nói chuyện với ngành giáo dục · 13/9/1958' },
+  { id: 'q17', theme: 'Thanh niên & Giáo dục', quote: 'Non sông Việt Nam có trở nên tươi đẹp hay không, dân tộc Việt Nam có bước tới đài vinh quang để sánh vai với các cường quốc năm châu được hay không, chính là nhờ một phần lớn ở công học tập của các em.', context: 'Thư gửi các học sinh nhân ngày khai trường đầu tiên của nước Việt Nam Dân chủ Cộng hòa (tháng 9/1945)', source: 'Hồ Chí Minh Toàn tập, Tập 4, tr. 32–34', year: '1945', cite: 'Thư gửi học sinh nhân ngày khai trường đầu tiên · 9/1945' },
+  { id: 'q18', theme: 'Đại đoàn kết', quote: 'Miền Nam luôn luôn ở trong trái tim tôi.', context: 'Phát biểu của Chủ tịch Hồ Chí Minh khi tiếp đoàn đại biểu Mặt trận Dân tộc Giải phóng miền Nam Việt Nam (1962)', source: 'Hồ Chí Minh Toàn tập, Tập 13', year: '1962', cite: 'Tình cảm của Bác Hồ với đồng bào miền Nam · 1962' },
+  { id: 'q19', theme: 'Cán bộ & Đạo đức', quote: 'Không điều tra, không có quyền nói.', context: 'Phương pháp làm việc khoa học, bám sát thực tiễn cơ sở (Sửa đổi lối làm việc, 1947)', source: 'Hồ Chí Minh Toàn tập, Tập 5', year: '1947', cite: 'Phương pháp Hồ Chí Minh · Sửa đổi lối làm việc 1947' },
+  { id: 'q20', theme: 'Cán bộ & Đạo đức', quote: 'Lãng phí tuy không lấy của công đút túi, song kết quả cũng rất tai hại cho nhân dân, cho Chính phủ. Có khi tai hại hơn nạn tham ô.', context: 'Tác phẩm Thực hành tiết kiệm, chống tham ô, lãng phí, chống bệnh quan liêu (1952)', source: 'Hồ Chí Minh Toàn tập, Tập 7, tr. 357', year: '1952', cite: 'Thực hành tiết kiệm, chống lãng phí · 1952' },
+  { id: 'q21', theme: 'Văn hóa & Con người', quote: 'Tôn chỉ mục đích của đạo Phật nhằm xây dựng cuộc đời thuần mỹ, chí thiện, bình đẳng, yên vui và no ấm.', context: 'Lời dạy của Chủ tịch Hồ Chí Minh về đạo Phật, được trưng bày trang trọng tại Tổ đình Chùa Hội Khánh (Phường Thủ Dầu Một, TP.HCM)', source: 'Tư liệu Sở Dân tộc & Tôn giáo TP.HCM · Kỷ yếu Hội thảo 12/2026', year: '1960', cite: 'Tổ đình Chùa Hội Khánh · Phường Thủ Dầu Một, TP.HCM' },
+  { id: 'q22', theme: 'Thanh niên & Giáo dục', quote: 'Một dân tộc dốt là một dân tộc yếu.', context: 'Phiên họp đầu tiên Hội đồng Chính phủ lâm thời (03/9/1945) — khởi xướng phong trào Bình dân học vụ', source: 'Hồ Chí Minh Toàn tập, Tập 4, tr. 7', year: '1945', cite: 'Phiên họp đầu tiên Hội đồng Chính phủ · 03/9/1945' },
+  { id: 'q23', theme: 'Cán bộ & Đạo đức', quote: 'Nói miệng, ai cũng nói được. Ta cần phải thực hành. Kháng chiến, kiến quốc, ta phải làm gương trước.', context: 'Tinh thần nói đi đôi với làm, nêu gương thực chất — nền tảng Chỉ thị 07-CT/TW', source: 'Hồ Chí Minh Toàn tập, Tập 5', year: '1947', cite: 'Nêu gương thực hành · Hồ Chí Minh Toàn tập' },
 ];
 
 export const ADDITIONAL_COMMENDED_QUOTES_4: VerifiedQuote[] = [
@@ -680,7 +800,7 @@ export const VIDEO_DOCUMENTARIES_11: VideoDocumentaryItem[] = [
     summary: 'Lan tỏa tư tưởng đại đoàn kết toàn dân tộc từ Di sản Hồ Chí Minh đến không gian cộng đồng khu phố.',
     scenes: [
       { imageUrl: '/assets/hcm-space/anh-bac.png', caption: 'Chân dung giản dị, gần dân', narration: 'Cả cuộc đời Người chỉ có một ham muốn tột bậc là làm sao cho nước ta hoàn toàn độc lập, dân ta hoàn toàn tự do.' },
-      { imageUrl: '/assets/hcm-space/khu-pho.jpg', caption: 'Không gian Văn hóa HCM tại Khu phố', narration: 'Đảng ủy và Nhân dân phường Thủ Dầu Một hiện thực hóa lời Bác dạy ngay từ từng tuyến phố, chi bộ.' },
+      { imageUrl: '/assets/hcm-space/khu-pho.jpg', caption: 'Không gian Văn hóa HCM tại Khu phố', narration: 'Đảng bộ và Nhân dân phường Thủ Dầu Một hiện thực hóa lời Bác dạy ngay từ từng tuyến phố, chi bộ.' },
     ],
   },
   {
@@ -777,7 +897,7 @@ export const VIDEO_DOCUMENTARIES_11: VideoDocumentaryItem[] = [
     thumbnailUrl: '/assets/hcm-space/chandungbac.png',
     summary: 'Những căn dặn thiêng liêng về công tác xây dựng Đảng, đạo đức cán bộ và chăm lo đời sống Nhân dân.',
     scenes: [
-      { imageUrl: '/assets/hcm-space/chandungbac.png', caption: 'Bản Di chúc thiêng liêng (1965–1969)', narration: 'Toàn Đảng, toàn dân phường Thủ Dầu Một nguyện tiếp tục học tập và làm theo tư tưởng, đạo đức, phong cách Hồ Chí Minh.' },
+      { imageUrl: '/assets/hcm-space/chandungbac.png', caption: 'Bản Di chúc thiêng liêng (1965–1969)', narration: 'Toàn Đảng, toàn dân phường Thủ Dầu Một nguyện tiếp tục học tập và làm theo tư tưởng, đạo đức, phương pháp, phong cách Hồ Chí Minh.' },
     ],
   },
 ];
@@ -885,7 +1005,7 @@ export const MUSEUM_EXHIBITS_8: MuseumExhibit[] = [
     imageCaption: 'Mô hình Không gian Văn hóa Hồ Chí Minh ngoài trời tại công viên khu phố gắn với bảng mốc thời gian & cảnh quan xanh sạch đẹp.',
     quote: '"Lấy dân làm gốc — Xây dựng phường Thủ Dầu Một văn minh, nghĩa tình, hiện đại."',
     summary: 'Không gian trưng bày truyền thống cách mạng phường Thủ Dầu Một (Di tích Nhà tù Phú Lợi, Hoa viên Bạch Đằng, Chùa Bà Thiên Hậu) kết hợp pano lịch sử và mã QR tại các khu phố.',
-    values: ['Giáo dục truyền thống lịch sử Đảng bộ tại địa phương', 'Gắn Di sản Hồ Chí Minh với thực tiễn xây dựng phường Thủ Dầu Một', 'Nhân rộng mô hình Chi bộ & Khu phố làm theo Bác'],
+    values: ['Giáo dục truyền thống lịch sử Đảng bộ tại địa phương', 'Gắn Di sản Hồ Chí Minh với thực tiễn xây dựng phường Thủ Dầu Một', 'Nhân rộng mô hình Chi bộ & Khu phố thực hành theo Bác'],
     hotspots: [
       { pin: 1, label: 'Di tích lịch sử Nhà tù Phú Lợi & Hoa viên Bạch Đằng', detail: 'Minh chứng tinh thần bất khuất và không gian sinh hoạt văn hóa cộng đồng Thủ Dầu Một.', xPercent: 38, yPercent: 36 },
       { pin: 2, label: 'Công viên & Nhà văn hóa Khu phố Thủ Dầu Một', detail: 'Bố trí bảng ảnh theo mốc thời gian để người dân dễ tiếp cận hằng ngày.', xPercent: 64, yPercent: 46 },
@@ -896,11 +1016,11 @@ export const MUSEUM_EXHIBITS_8: MuseumExhibit[] = [
     id: 'ex07',
     code: '07',
     category: 'Hiện vật & Di tích',
-    title: 'Biểu Trưng Học Tập Làm Theo Bác & Phong Trào Dân Vận Khéo',
+    title: 'Biểu Trưng Học Tập Thực Hành Theo Bác & Phong Trào Dân Vận Khéo',
     period: '1960–Nay',
     location: 'Lưu trữ truyền thống & Cơ sở',
     imageUrl: '/assets/hcm-space/banner-hoctap.png',
-    imageCaption: 'Ấn phẩm tuyên truyền Học tập và làm theo tư tưởng, đạo đức, phong cách Hồ Chí Minh từ Cổng TTĐT TP.HCM.',
+    imageCaption: 'Ấn phẩm tuyên truyền Học tập và làm theo tư tưởng, đạo đức, phương pháp, phong cách Hồ Chí Minh từ Cổng TTĐT TP.HCM.',
     quote: '"Đoàn kết chặt chẽ, nêu gương sáng, hoàn thành xuất sắc mọi nhiệm vụ."',
     summary: 'Giới thiệu ý nghĩa Huy hiệu Bác Hồ, ấn phẩm tuyên truyền chuẩn mực và các kỷ vật sinh hoạt, công tác giản dị của cán bộ, đảng viên qua các thời kỳ.',
     values: ['Tôn vinh tinh thần cống hiến tận tụy vì dân', 'Rèn luyện nếp sống giản dị, liêm khiết', 'Truyền cảm hứng cống hiến cho cán bộ trẻ'],
@@ -930,6 +1050,130 @@ export const MUSEUM_EXHIBITS_8: MuseumExhibit[] = [
   },
 ];
 
+export interface National3DMuseum {
+  id: string;
+  name: string;
+  region: string;
+  location: string;
+  url: string;
+  image: string;
+  type: string;
+  action: string;
+  description: string;
+  highlight: string;
+}
+
+export const NATIONAL_3D_MUSEUMS: National3DMuseum[] = [
+  {
+    id: 'bthcm_central',
+    name: 'Bảo tàng Hồ Chí Minh (Trung ương)',
+    region: 'Hà Nội (Toàn quốc)',
+    location: '19 Ngọc Hà, Ba Đình, Hà Nội',
+    url: 'https://baotang.hochiminh.vn/',
+    image: '/assets/museums/baotanghochiminh.jpg',
+    type: 'Bảo tàng 3D',
+    action: 'Tham quan 3D',
+    description: 'Bảo tàng đầu hệ lưu giữ toàn diện di sản cuộc đời và sự nghiệp Chủ tịch Hồ Chí Minh qua không gian thực tế ảo 360 độ hiện đại.',
+    highlight: 'Toàn cảnh 8 gian trưng bày tiểu sử & các chuyên đề thời đại.',
+  },
+  {
+    id: 'ben_nha_rong',
+    name: 'Khu di tích Bến Nhà Rồng',
+    region: 'TP. Hồ Chí Minh',
+    location: 'Số 1 Nguyễn Tất Thành, Phường 12, Quận 4, TP.HCM',
+    url: 'https://bennharong.hochiminh.vn/',
+    image: '/assets/museums/khuditichbennharong.jpg',
+    type: 'Di tích 3D',
+    action: 'Tham quan 3D',
+    description: 'Nơi người thanh niên yêu nước Nguyễn Tất Thành ra đi tìm đường cứu nước ngày 05/6/1911, biểu tượng son sắt của tình cảm Bác Hồ với miền Nam.',
+    highlight: 'Không gian bến cảng Sài Gòn xưa và các hiện vật hành trình cứu nước.',
+  },
+  {
+    id: 'pac_bo',
+    name: 'Khu di tích Pác Bó',
+    region: 'Cao Bằng',
+    location: 'Bản Pác Bó, xã Trường Hà, huyện Hà Quảng, Cao Bằng',
+    url: 'https://pacbo.hochiminh.vn/',
+    image: '/assets/museums/khuditichpacbo.jpg',
+    type: 'Di tích 3D',
+    action: 'Tham quan 3D',
+    description: 'Nơi Bác Hồ trở về Tổ quốc mùa xuân 1941 sau 30 năm bôn ba tìm đường cứu nước, trực tiếp lãnh đạo phong trào cách mạng giải phóng dân tộc.',
+    highlight: 'Hang Cốc Bó, suối Lê-nin, núi Các Mác, bàn đá chông chênh dịch sử Đảng.',
+  },
+  {
+    id: 'lang_sen_kim_lien',
+    name: 'Khu di tích Làng Sen Kim Liên',
+    region: 'Nghệ An',
+    location: 'Xã Kim Liên, huyện Nam Đàn, tỉnh Nghệ An',
+    url: 'https://langsenkimlien.hochiminh.vn/',
+    image: '/assets/museums/khuditichlangsenkimlien.jpg',
+    type: 'Di tích 3D',
+    action: 'Tham quan 3D',
+    description: 'Mảnh đất quê hương Kim Liên — Hoàng Trù, nơi Bác Hồ cất tiếng khóc chào đời và trải qua những năm tháng ấu thơ ấm áp tình mẫu tử.',
+    highlight: 'Ngôi nhà lá 5 gian quê nội Làng Sen, quê ngoại Hoàng Trù và giếng Cốc.',
+  },
+  {
+    id: 'k9_da_chong',
+    name: 'Khu di tích Đá Chông (K9)',
+    region: 'Hà Nội',
+    location: 'Xã Minh Quang, huyện Ba Vì, TP. Hà Nội',
+    url: 'https://k9dachong.hochiminh.vn/',
+    image: '/assets/museums/khuditichdachong.jpg',
+    type: 'Di tích 3D',
+    action: 'Tham quan 3D',
+    description: 'Căn cứ bí mật của Trung ương Đảng và Bác Hồ thời kỳ chống Mỹ, nơi gìn giữ và bảo vệ tuyệt đối an toàn thi hài Bác từ năm 1969 đến 1975.',
+    highlight: 'Nhà sàn làm việc của Bác, phòng họp Bộ Chính trị, đồi thông K9.',
+  },
+  {
+    id: 'tan_trao',
+    name: 'Khu di tích Tân Trào — Tuyên Quang',
+    region: 'Tuyên Quang',
+    location: 'Xã Tân Trào, huyện Sơn Dương, tỉnh Tuyên Quang',
+    url: 'https://tantrao.hochiminh.vn/',
+    image: '/assets/museums/khuditichtantraotuyenquan.jpg',
+    type: 'Di tích 3D',
+    action: 'Tham quan 3D',
+    description: 'Thủ đô Khu giải phóng, Thủ đô Kháng chiến — nơi Trung ương Đảng và Bác Hồ phát lệnh Tổng khởi nghĩa Tháng Tám năm 1945 giành chính quyền.',
+    highlight: 'Lán Nà Nưa, Cây đa Tân Trào, Đình Tân Trào nơi họp Quốc dân Đại hội.',
+  },
+  {
+    id: 'bthcm_thua_thien_hue',
+    name: 'Bảo tàng Hồ Chí Minh — Thừa Thiên Huế',
+    region: 'Thừa Thiên Huế',
+    location: 'Số 7 Lê Lợi, TP. Huế, tỉnh Thừa Thiên Huế',
+    url: 'https://baotanghcmtthue.hochiminh.vn/',
+    image: '/assets/museums/baotanghochiminhthuathienhue.jpg',
+    type: 'Bảo tàng 3D',
+    action: 'Tham quan 3D',
+    description: 'Không gian ghi dấu gần 10 năm Bác Hồ cùng cha và anh sinh sống, học tập tại Cố đô Huế, tiếp nhận tư tưởng tiến bộ và khởi đầu tinh thần đấu tranh.',
+    highlight: 'Trường Quốc học Huế, nhà lưu niệm cụ Phó bảng Nguyễn Sinh Sắc.',
+  },
+  {
+    id: 'bthcm_can_tho',
+    name: 'Bảo tàng Hồ Chí Minh — Chi nhánh Cần Thơ',
+    region: 'Cần Thơ',
+    location: 'Đại lộ Hòa Bình, Ninh Kiều, TP. Cần Thơ',
+    url: 'https://cantho.hochiminh.vn/',
+    image: '/assets/museums/baotanghochiminhchinhanhcantho.jpg',
+    type: 'Bảo tàng 3D',
+    action: 'Tham quan 3D',
+    description: 'Bảo tàng khắc họa sâu sắc tình cảm sắt son của đồng bào, chiến sĩ Tây Nam Bộ đối với Bác Hồ và lòng biết ơn của miền sông nước Cửu Long.',
+    highlight: 'Các hiện vật Bác Hồ với đồng bào miền Nam "Thành đồng Tổ quốc".',
+  },
+  {
+    id: 'nghia_trang_hang_duong',
+    name: 'Nghĩa trang Hàng Dương — Côn Đảo',
+    region: 'Bà Rịa - Vũng Tàu',
+    location: 'Huyện Côn Đảo, tỉnh Bà Rịa - Vũng Tàu',
+    url: 'https://nghiatranghangduong.tphcm.gov.vn/vi/maps',
+    image: '/assets/museums/nghiatranghangduong.jpg',
+    type: 'Bản đồ 3D',
+    action: 'Xem bản đồ 3D',
+    description: 'Bản đồ số tham quan trực tuyến nơi yên nghỉ của hàng vạn chiến sĩ cách mạng kiên trung, biểu tượng bất diệt của chủ nghĩa anh hùng cách mạng.',
+    highlight: 'Mộ Tổng Bí thư Lê Hồng Phong, Nhà chí sĩ Nguyễn An Ninh, Liệt sĩ Võ Thị Sáu.',
+  },
+];
+
 export const HCM_PHOTO_GALLERY: HcmPhotoGalleryItem[] = [
   {
     id: 'pg01',
@@ -947,7 +1191,7 @@ export const HCM_PHOTO_GALLERY: HcmPhotoGalleryItem[] = [
     imageUrl: '/assets/hcm-space/ueh-3d.jpg',
     sourceRef: 'hochiminhcity.gov.vn / Mô hình tiêu biểu',
     caption: 'Không gian trưng bày ứng dụng mô hình 3D, infographic, video trực quan và hệ thống mã QR tra cứu mở.',
-    tdmTakeaway: 'Triển khai ngay trên Cổng Không gian Văn hóa HCM số của Đảng ủy Phường Thủ Dầu Một.',
+    tdmTakeaway: 'Triển khai ngay trên Cổng Không gian Văn hóa HCM số của Đảng bộ phường Thủ Dầu Một.',
   },
   {
     id: 'pg03',
@@ -1029,7 +1273,7 @@ export const TDM_HIGHLIGHTS_NEW_POINTS: TdmNewPointHighlight[] = [
     code: 'ĐIỂM MỚI 03',
     badge: 'Gắn kết Địa bàn Thủ Dầu Một',
     title: 'Số hóa Mô hình Khu phố & Di tích Nhà tù Phú Lợi – Hoa viên Bạch Đằng – 26 Chi bộ',
-    description: 'Quản trị độc lập 100% nội dung cho Đảng ủy Phường Thủ Dầu Một: thêm/sửa/xóa mô hình Dân vận khéo kèm ảnh chụp thực tế tại khu phố và lưu bền vững trên SQLite.',
+    description: 'Quản trị độc lập 100% nội dung cho Đảng bộ phường Thủ Dầu Một: thêm/sửa/xóa mô hình Dân vận khéo kèm ảnh chụp thực tế tại khu phố và lưu bền vững trên SQLite.',
     tdmImpact: 'Hoàn toàn chủ động cập nhật tin bài địa phương, tách biệt khỏi dữ liệu của đơn vị khác.',
     targetTab: 'MODELS',
   },
@@ -1103,7 +1347,19 @@ export interface HcmEbookItem {
   year: string;
   pages?: number;
   publisher: string;
-  category: 'Kinh điển' | 'Tiểu sử & Hồi ký' | 'Nghiên cứu tư tưởng' | 'Chuyện kể Bác Hồ' | 'Chuyên đề';
+  category:
+    | 'Kinh điển'
+    | 'Tiểu sử & Hồi ký'
+    | 'Nghiên cứu tư tưởng'
+    | 'Chuyện kể Bác Hồ'
+    | 'Chuyên đề'
+    | 'Sách xã phường'
+    | 'Văn hóa & Đời sống'
+    | 'Thiếu nhi & Giáo dục'
+    | 'Nền tảng sách số'
+    | 'Gương sáng học Bác'
+    | 'Tiểu thuyết lịch sử'
+    | 'Truyện ký lịch sử';
   description: string;
   readOnlineUrl: string;
   source: string;
@@ -1131,11 +1387,11 @@ export const HCM_NEWS_ARTICLES_6: HcmNewsArticle[] = [
     id: 'news_tdm_01',
     category: 'Hoạt động Thủ Dầu Một',
     date: '23/11/2026',
-    title: 'Đảng ủy Phường Thủ Dầu Một lan tỏa Không gian Văn hóa Hồ Chí Minh gắn với chuyển đổi số cơ sở',
+    title: 'Đảng bộ phường Thủ Dầu Một lan tỏa Không gian Văn hóa Hồ Chí Minh gắn với chuyển đổi số cơ sở',
     snippet: 'Triển khai hệ thống Không gian Văn hóa Hồ Chí Minh số tại 26 chi bộ, kết hợp tủ sách mã QR, phòng trưng bày ảnh – clip tư liệu và mô hình Dân vận khéo tại khu dân cư.',
     content:
-      'Thực hiện Chỉ thị 07-CT/TW ngày 13/7/2026 của Bộ Chính trị (về đẩy mạnh học tập, thực hành tư tưởng, đạo đức, phương pháp, phong cách Hồ Chí Minh trong giai đoạn phát triển mới, thay thế Chỉ thị 05-CT/TW) và Quy định 144-QĐ/TW, Ban Tuyên giáo & Dân vận Đảng ủy phường Thủ Dầu Một đã đưa vào vận hành Không gian Văn hóa Hồ Chí Minh trực tuyến tích hợp 16 ảnh tư liệu bảo tàng, bản đồ 20 dấu chân Người, 15 tập Hồ Chí Minh Toàn tập và kho phim tài liệu VTV24 phục vụ sinh hoạt chi bộ định kỳ. Mỗi chi bộ, khu phố xây dựng góc trưng bày trang trọng kèm mã QR A4 để cán bộ, đảng viên và Nhân dân thuận tiện tra cứu.',
-    source: 'Ban Tuyên giáo & Dân vận Đảng ủy Phường Thủ Dầu Một',
+      'Thực hiện Chỉ thị 07-CT/TW ngày 13/7/2026 của Bộ Chính trị (về đẩy mạnh học tập, thực hành tư tưởng, đạo đức, phương pháp, phong cách Hồ Chí Minh trong giai đoạn phát triển mới, thay thế Chỉ thị 05-CT/TW) và Quy định 144-QĐ/TW, Ban Tuyên giáo & Dân vận Đảng bộ phường Thủ Dầu Một đã đưa vào vận hành Không gian Văn hóa Hồ Chí Minh trực tuyến tích hợp 16 ảnh tư liệu bảo tàng, bản đồ 20 dấu chân Người, 15 tập Hồ Chí Minh Toàn tập và kho phim tài liệu VTV24 phục vụ sinh hoạt chi bộ định kỳ. Mỗi chi bộ, khu phố xây dựng góc trưng bày trang trọng kèm mã QR A4 để cán bộ, đảng viên và Nhân dân thuận tiện tra cứu.',
+    source: 'Ban Tuyên giáo & Dân vận Đảng bộ phường Thủ Dầu Một',
     imageUrl: '/assets/hcm-space/khu-pho.jpg',
     views: 342,
   },
@@ -1143,12 +1399,12 @@ export const HCM_NEWS_ARTICLES_6: HcmNewsArticle[] = [
     id: 'news_tdm_02',
     category: 'Dân vận khéo',
     date: '23/10/2026',
-    title: 'Tuyên dương các gương điển hình "Dân vận khéo" & Công trình làm theo lời Bác tại cơ sở',
+    title: 'Tuyên dương các gương điển hình "Dân vận khéo" & Công trình thực hành theo lời Bác tại cơ sở',
     snippet: 'Tôn vinh các tập thể, cá nhân tiêu biểu với những phần việc thiết thực: tuyến hẻm văn minh, tủ sách khu phố, hỗ trợ an sinh và cải cách thủ tục hành chính vì dân.',
     content:
-      'Phong trào thi đua "Dân vận khéo" gắn với Học tập và làm theo tư tưởng, đạo đức, phong cách Hồ Chí Minh tiếp tục tạo sức lan tỏa sâu rộng tại các khu phố và đoàn thể. Nhiều mô hình mới chú trọng tính thiết thực, lấy sự hài lòng của người dân làm thước đo hiệu quả phục vụ, đúng tinh thần "Việc gì lợi cho dân, ta phải hết sức làm".',
+      'Phong trào thi đua "Dân vận khéo" gắn với Học tập và làm theo tư tưởng, đạo đức, phương pháp, phong cách Hồ Chí Minh tiếp tục tạo sức lan tỏa sâu rộng tại các khu phố và đoàn thể. Nhiều mô hình mới chú trọng tính thiết thực, lấy sự hài lòng của người dân làm thước đo hiệu quả phục vụ, đúng tinh thần "Việc gì lợi cho dân, ta phải hết sức làm".',
     source: 'Tổng hợp Cổng TTĐT & Tuyên giáo Thủ Dầu Một',
-    imageUrl: '/assets/hcm-space/banner-hoctap.png',
+    imageUrl: '/assets/hcm-space/duong-sach.jpg',
     views: 289,
   },
   {
@@ -1170,7 +1426,7 @@ export const HCM_NEWS_ARTICLES_6: HcmNewsArticle[] = [
     title: 'Quán triệt Quy định 144-QĐ/TW và chuẩn mực đạo đức cách mạng của cán bộ, đảng viên giai đoạn mới',
     snippet: 'Cụ thể hóa 5 điều chuẩn mực "Yêu nước – Bản lĩnh – Cần kiệm liêm chính – Đoàn kết – Nêu gương" vào đánh giá chi bộ hằng tháng tại Thủ Dầu Một.',
     content:
-      'Quy định số 144-QĐ/TW ngày 09/5/2024 của Bộ Chính trị xác định rõ 5 chuẩn mực đạo đức cách mạng cốt lõi của cán bộ, đảng viên. Tại Đảng ủy phường Thủ Dầu Một, từng chi bộ lồng ghép đánh giá mức độ chuyển biến nhận thức và thái độ phục vụ Nhân dân vào phiếu sinh hoạt chi bộ và bộ 5 tiêu chí Không gian Văn hóa HCM.',
+      'Quy định số 144-QĐ/TW ngày 09/5/2024 của Bộ Chính trị xác định rõ 5 chuẩn mực đạo đức cách mạng cốt lõi của cán bộ, đảng viên. Tại Đảng bộ phường Thủ Dầu Một, từng chi bộ lồng ghép đánh giá mức độ chuyển biến nhận thức và thái độ phục vụ Nhân dân vào phiếu sinh hoạt chi bộ và bộ 5 tiêu chí Không gian Văn hóa HCM.',
     source: 'Văn kiện Đảng & Ban Xây dựng Đảng',
     imageUrl: '/assets/hcm-space/ueh-3d.jpg',
     views: 241,
@@ -1208,7 +1464,7 @@ export const HCM_NEWS_ARTICLES_6: HcmNewsArticle[] = [
     title: 'Chỉ thị số 07-CT/TW của Bộ Chính trị: Đẩy mạnh học tập, thực hành tư tưởng, đạo đức, phương pháp, phong cách Hồ Chí Minh trong giai đoạn phát triển mới',
     snippet: 'Bước chuyển căn bản từ nhận thức sang thực hành, bổ sung nội hàm "phương pháp" làm việc khoa học, dân chủ, gắn liền với chuẩn mực đạo đức cách mạng theo Quy định 144-QĐ/TW.',
     content:
-      'Ngày 13/7/2026, thay mặt Bộ Chính trị, Tổng Bí thư đã ký ban hành Chỉ thị số 07-CT/TW về "Đẩy mạnh học tập, thực hành tư tưởng, đạo đức, phương pháp, phong cách Hồ Chí Minh trong giai đoạn phát triển mới" (thay thế Chỉ thị 05-CT/TW). Điểm mới đột phá của Chỉ thị 07-CT/TW là bổ sung yếu tố "PHƯƠNG PHÁP" làm việc của Bác, nhấn mạnh phương pháp khoa học, biện chứng, tôn trọng thực tiễn, lắng nghe dân; đồng thời yêu cầu chuyển mạnh từ "học tập" sang "THỰC HÀNH" hằng ngày. Việc học tập và làm theo Bác gắn chặt với 5 chuẩn mực đạo đức cách mạng theo Quy định số 144-QĐ/TW: Yêu nước, tôn trọng Nhân dân - Bản lĩnh, đổi mới, sáng tạo - Cần, kiệm, liêm, chính, chí công vô tư - Đoàn kết, kỷ cương, tình thương, trách nhiệm - Gương mẫu, khiêm tốn, tu dưỡng suốt đời.',
+      'Ngày 13/7/2026, thay mặt Bộ Chính trị, Tổng Bí thư đã ký ban hành Chỉ thị số 07-CT/TW về "Đẩy mạnh học tập, thực hành tư tưởng, đạo đức, phương pháp, phong cách Hồ Chí Minh trong giai đoạn phát triển mới" (thay thế Chỉ thị 05-CT/TW). Điểm mới đột phá của Chỉ thị 07-CT/TW là bổ sung yếu tố "PHƯƠNG PHÁP" làm việc của Bác, nhấn mạnh phương pháp khoa học, biện chứng, tôn trọng thực tiễn, lắng nghe dân; đồng thời yêu cầu chuyển mạnh từ "học tập" sang "THỰC HÀNH" hằng ngày. Việc học tập và thực hành theo Bác gắn chặt với 5 chuẩn mực đạo đức cách mạng theo Quy định số 144-QĐ/TW: Yêu nước, tôn trọng Nhân dân - Bản lĩnh, đổi mới, sáng tạo - Cần, kiệm, liêm, chính, chí công vô tư - Đoàn kết, kỷ cương, tình thương, trách nhiệm - Gương mẫu, khiêm tốn, tu dưỡng suốt đời.',
     source: 'Cổng TTĐT TP.HCM (hochiminhcity.gov.vn) & Ban Tuyên giáo TW',
     imageUrl: '/assets/hcm-space/banner-hoctap.png',
     views: 1250,
@@ -1484,9 +1740,9 @@ export const HCM_EBOOKS_SELECT_8: HcmEbookItem[] = [
     publisher: 'NXB Văn học',
     category: 'Kinh điển',
     description: 'Tập thơ 133 bài bằng chữ Hán viết trong nhà lao Quảng Tây, thể hiện tinh thần lạc quan cách mạng và phong thái ung dung phi thường.',
-    readOnlineUrl: 'https://khonggianvanhoahochiminh.thuvientphcm.gov.vn/',
+    readOnlineUrl: '/Flipbook/Nhat%20Ky%20Trong%20Tu.pdf',
     pages: 168,
-    source: 'Thư viện KHTH TP.HCM',
+    source: 'Ấn phẩm số hóa Flipbook PDF & NXB Văn học',
   },
   {
     id: 'eb_05',
@@ -1535,6 +1791,114 @@ export const HCM_EBOOKS_SELECT_8: HcmEbookItem[] = [
     readOnlineUrl: 'https://hochiminhcity.gov.vn/trang-chu-khong-gian-van-hoa',
     pages: 240,
     source: 'Thành ủy TP.HCM & NXB Tổng hợp',
+  },
+  {
+    id: 'eb_dx_01',
+    title: 'Bác Hồ trong trái tim những người bạn quốc tế',
+    author: 'Bùi Phúc Hải (Sưu tầm, tổ chức biên soạn)',
+    year: '2020',
+    publisher: 'NXB Chính trị quốc gia Sự thật',
+    category: 'Sách xã phường',
+    description: 'Tập hợp những hồi ức, đánh giá sâu sắc và lòng khâm phục của các nguyên thủ quốc gia, bạn bè quốc tế đối với Chủ tịch Hồ Chí Minh.',
+    readOnlineUrl: 'https://thuviencoso.vn/ViewBook.aspx?eid=702',
+    pages: 356,
+    source: 'Đề án trang bị sách xã, phường, thị trấn (thuviencoso.vn)',
+  },
+  {
+    id: 'eb_dx_02',
+    title: 'Hồ Chí Minh về chống quan liêu, tham nhũng, tiêu cực',
+    author: 'PGS.TS. Phạm Minh Tuấn (Chủ biên)',
+    year: '2023',
+    publisher: 'NXB Chính trị quốc gia Sự thật',
+    category: 'Nghiên cứu tư tưởng',
+    description: 'Hệ thống hóa quan điểm của Bác về bản chất, tác hại của "giặc nội xâm" quan liêu, tham nhũng và các giải pháp phòng chống đồng bộ.',
+    readOnlineUrl: 'https://thuviencoso.vn/ViewBook.aspx?eid=676',
+    pages: 284,
+    source: 'Đề án trang bị sách cơ sở & NXB CTQG Sự thật',
+  },
+  {
+    id: 'eb_dx_03',
+    title: 'Tư tưởng Hồ Chí Minh về văn hóa',
+    author: 'Hội đồng chỉ đạo xuất bản sách xã, phường, thị trấn',
+    year: '2021',
+    publisher: 'NXB Chính trị quốc gia Sự thật',
+    category: 'Văn hóa & Đời sống',
+    description: 'Khắc họa luận điểm cốt lõi "Văn hóa soi đường cho quốc dân đi", văn hóa nghệ thuật là một mặt trận, xây dựng đời sống văn hóa cơ sở.',
+    readOnlineUrl: 'https://thuviencoso.vn/ViewBook.aspx?eid=664',
+    pages: 312,
+    source: 'Thư viện cơ sở xã phường (thuviencoso.vn)',
+  },
+  {
+    id: 'eb_dx_04',
+    title: 'Bác Hồ của chúng em',
+    author: 'Hội đồng chỉ đạo xuất bản sách xã, phường, thị trấn',
+    year: '2021',
+    publisher: 'NXB Chính trị quốc gia Sự thật',
+    category: 'Thiếu nhi & Giáo dục',
+    description: 'Tài liệu giáo dục truyền thống với những mẩu chuyện mộc mạc, hình ảnh ấm áp về tình cảm bao la của Bác đối với thiếu niên, nhi đồng.',
+    readOnlineUrl: 'https://thuviencoso.vn/ViewBook.aspx?eid=667',
+    pages: 180,
+    source: 'Thư viện cơ sở xã phường (thuviencoso.vn)',
+  },
+  {
+    id: 'eb_dx_05',
+    title: 'Kho sách điện tử NXB Chính trị quốc gia Sự thật',
+    author: 'Nhiều tác giả — NXB CTQG Sự thật',
+    year: '2024',
+    publisher: 'NXB Chính trị quốc gia Sự thật',
+    category: 'Nền tảng sách số',
+    description: 'Hệ thống sách điện tử lý luận chính trị chính thống với hàng ngàn đầu sách về Chủ tịch Hồ Chí Minh, lịch sử Đảng và công tác xây dựng Đảng.',
+    readOnlineUrl: 'https://stbook.vn/',
+    pages: 15000,
+    source: 'Hệ thống Stbook.vn',
+  },
+  {
+    id: 'eb_dx_06',
+    title: 'Những tấm gương bình dị mà cao quý',
+    author: 'Ấn phẩm sách trực tuyến',
+    year: '2022',
+    publisher: 'NXB Tổng hợp TP.HCM',
+    category: 'Gương sáng học Bác',
+    description: 'Tập hợp các gương tập thể và cá nhân điển hình trong học tập, thực hành theo Bác bằng hình thức lật trang số trực quan, sinh động.',
+    readOnlineUrl: 'https://sachweb.com/publish/nhungtamguongbinhdi_t5_id3430/nhungtamguongbinhdi_t5_id3430.aspx',
+    pages: 260,
+    source: 'Cổng sách số Sachweb.com',
+  },
+  {
+    id: 'eb_dx_07',
+    title: 'Búp Sen Xanh (Ấn phẩm Flipbook PDF)',
+    author: 'Nhà văn Sơn Tùng',
+    year: '1982 / 2021',
+    publisher: 'NXB Kim Đồng',
+    category: 'Tiểu thuyết lịch sử',
+    description: 'Tiểu thuyết lịch sử kinh điển tái hiện trọn vẹn tuổi thơ êm đềm tại Làng Sen và tuổi thanh xuân dấn thân cứu nước của Bác. Bản PDF đầy đủ phục vụ bạn đọc.',
+    readOnlineUrl: '/Flipbook/42.-Bup-Sen-xanh.pdf',
+    pages: 364,
+    source: 'Ấn phẩm số hóa Flipbook PDF & NXB Kim Đồng',
+  },
+  {
+    id: 'eb_dx_08',
+    title: 'Từ Làng Sen đến Bến Nhà Rồng (Ấn phẩm Flipbook PDF)',
+    author: 'Trình Quang Phú',
+    year: '2020',
+    publisher: 'NXB Văn học',
+    category: 'Truyện ký lịch sử',
+    description: 'Truyện ký lịch sử xúc động khắc họa bước chân người thanh niên Nguyễn Tất Thành từ quê hương Nghệ An đến bến cảng ra đi cứu nước.',
+    readOnlineUrl: '/Flipbook/Ebook-Tu-lang-Sen-den-ben-Nha-Rong--Phan-1---Trinh-Quang-Phu-971874-e3595335-4787-4585-ad61-b1e17bf712b1.pdf',
+    pages: 298,
+    source: 'Ấn phẩm số hóa Flipbook PDF & NXB Văn học',
+  },
+  {
+    id: 'eb_dx_09',
+    title: 'Thơ Hồ Chí Minh (Toàn tập thơ tuyển chọn)',
+    author: 'Chủ tịch Hồ Chí Minh',
+    year: '2019',
+    publisher: 'NXB Văn học',
+    category: 'Kinh điển',
+    description: 'Tuyển tập trọn vẹn các bài thơ tiếng Việt và chữ Hán của Bác Hồ, từ thơ tuyên truyền cách mạng, thơ chúc Tết đến các kiệt tác thơ trữ tình chiến khu Việt Bắc.',
+    readOnlineUrl: '/Flipbook/Tho_HoChiMinh.pdf',
+    pages: 350,
+    source: 'Ấn phẩm số hóa Flipbook PDF & NXB Văn học',
   },
 ];
 
@@ -1695,7 +2059,7 @@ export const HCM_INTERACTIVE_QUIZ_8: HcmQuizQuestion[] = [
     ],
     correctIndex: 1,
     explanation: 'Thấm nhuần lời Bác "Cán bộ là công bộc của dân", mọi mô hình và không gian văn hóa HCM đều hướng tới phục vụ Nhân dân thiết thực, hiệu quả.',
-    citation: 'Quy định 144-QĐ/TW & Bộ Tiêu chí Đảng ủy Phường Thủ Dầu Một',
+    citation: 'Quy định 144-QĐ/TW & Bộ Tiêu chí Đảng bộ phường Thủ Dầu Một',
   },
 ];
 
@@ -1759,7 +2123,7 @@ export const EVALUATION_CRITERIA_5: EvaluationCriterion[] = [
     id: 'crit1',
     title: 'Tiêu chí 1: Thiết chế vật lý & Không gian trưng bày tại cơ sở',
     weightPercent: 20,
-    description: 'Xây dựng góc trưng bày trang trọng, mỹ quan, dễ tiếp cận tại trụ sở Đảng ủy – UBND, nhà văn hóa khu phố và cơ quan thuộc phường Thủ Dầu Một.',
+    description: 'Xây dựng góc trưng bày trang trọng, mỹ quan, dễ tiếp cận tại trụ sở Đảng bộ – UBND, nhà văn hóa khu phố và cơ quan thuộc phường Thủ Dầu Một.',
     items: [
       { id: 'c1_1', text: 'Có góc Không gian Văn hóa Hồ Chí Minh bố trí trang trọng, đúng nghi thức' },
       { id: 'c1_2', text: 'Trưng bày đầy đủ ảnh chân dung, mốc lịch sử và Tủ sách học tập Bác Hồ' },
@@ -1771,7 +2135,7 @@ export const EVALUATION_CRITERIA_5: EvaluationCriterion[] = [
     id: 'crit2',
     title: 'Tiêu chí 2: Không gian văn hóa phi vật thể & Sinh hoạt chuyên đề',
     weightPercent: 25,
-    description: 'Đưa việc học tập và làm theo tư tưởng, đạo đức, phong cách Hồ Chí Minh vào sinh hoạt thường xuyên của chi bộ và đoàn thể.',
+    description: 'Đưa việc học tập và làm theo tư tưởng, đạo đức, phương pháp, phong cách Hồ Chí Minh vào sinh hoạt thường xuyên của chi bộ và đoàn thể.',
     items: [
       { id: 'c2_1', text: 'Lồng ghép kể chuyện hoặc đọc lời dạy của Bác vào sinh hoạt chi bộ hàng tháng' },
       { id: 'c2_2', text: 'Tổ chức sinh hoạt chuyên đề Chỉ thị 07-CT/TW (thay thế Chỉ thị 05-CT/TW) và Quy định 144-QĐ/TW đúng tiến độ' },
@@ -1805,11 +2169,11 @@ export const EVALUATION_CRITERIA_5: EvaluationCriterion[] = [
   },
   {
     id: 'crit5',
-    title: 'Tiêu chí 5: Mô hình "Dân vận khéo" & Công trình làm theo Bác',
+    title: 'Tiêu chí 5: Mô hình "Dân vận khéo" & Công trình thực hành theo Bác',
     weightPercent: 15,
     description: 'Gắn học tập Bác với giải quyết việc cụ thể, thiết thực phục vụ đời sống người dân phường Thủ Dầu Một.',
     items: [
-      { id: 'c5_1', text: 'Mỗi chi bộ/khu phố duy trì ít nhất 01 mô hình hoặc phần việc thiết thực làm theo Bác' },
+      { id: 'c5_1', text: 'Mỗi chi bộ/khu phố duy trì ít nhất 01 mô hình hoặc phần việc thiết thực thực hành theo Bác' },
       { id: 'c5_2', text: 'Có hồ sơ theo dõi hiệu quả, minh chứng hình ảnh và đánh giá định kỳ' },
       { id: 'c5_3', text: 'Phát hiện, biểu dương kịp thời gương Người tốt – Việc tốt tại địa phương' },
       { id: 'c5_4', text: 'Tổ chức nhân rộng các mô hình tiêu biểu trong toàn Đảng bộ phường Thủ Dầu Một' },
@@ -1842,7 +2206,7 @@ export const HCM_METHODOLOGY_6: HcmMethodologyItem[] = [
     hcmQuote: '"Thực hành sinh ra hiểu biết; hiểu biết tiến lên lý luận; lý luận lãnh đạo thực hành... Nói thì phải làm, làm cho bằng được."',
     quoteSource: 'Hồ Chí Minh Toàn tập, Tập 5, tr. 274–276',
     actionGuideline: 'Đảng viên và cán bộ khi xây dựng kế hoạch phải xác định rõ sản phẩm đầu ra, thời hạn hoàn thành và kết quả đo lường được.',
-    tdmApplication: 'Đảng ủy và 26 chi bộ Phường Thủ Dầu Một gắn việc quán triệt nghị quyết với từng phần việc cụ thể tại khu phố, không ban hành văn bản chung chung.',
+    tdmApplication: 'Đảng bộ và 26 chi bộ Phường Thủ Dầu Một gắn việc quán triệt nghị quyết với từng phần việc cụ thể tại khu phố, không ban hành văn bản chung chung.',
   },
   {
     id: 'method_02',
@@ -1925,7 +2289,7 @@ export interface HcmCommitmentTemplate {
 export const HCM_COMMITMENT_TEMPLATES: HcmCommitmentTemplate[] = [
   {
     roleId: 'LANH_DAO',
-    roleName: 'Cán bộ Lãnh đạo, Cấp ủy viên Chi bộ / Đảng ủy',
+    roleName: 'Cán bộ Lãnh đạo, Cấp ủy viên Chi bộ / Đảng bộ',
     badge: 'Mẫu 01 · Lãnh đạo & Cấp ủy',
     description: 'Bản cam kết tu dưỡng, rèn luyện dành cho Bí thư, Phó Bí thư, Cấp ủy viên chi bộ và lãnh đạo phường theo Chỉ thị 07-CT/TW & Quy định 144-QĐ/TW.',
     commitments: [
@@ -1964,7 +2328,7 @@ export const HCM_COMMITMENT_TEMPLATES: HcmCommitmentTemplate[] = [
       {
         standardTitle: '5. Về Gương mẫu, khiêm tốn, tu dưỡng rèn luyện, học tập suốt đời',
         actionItems: [
-          'Nêu gương sáng về đạo đức, phong cách sống giản dị, khiêm tốn, gần gũi.',
+          'Nêu gương sáng về đạo đức, phương pháp, phong cách sống giản dị, khiêm tốn, gần gũi.',
           'Thường xuyên tự phê bình và phê bình với tinh thần cầu thị, chân thành.',
           'Tích cực học tập nâng cao trình độ lý luận chính trị và kỹ năng chuyển đổi số.',
         ],
@@ -2074,6 +2438,91 @@ export interface ClassicWorkDeepRead {
 
 export const CLASSIC_WORK_DEEP_READS: ClassicWorkDeepRead[] = [
   {
+    id: 'deep_yeu_sach_1919',
+    title: 'Yêu sách của nhân dân An Nam (18/6/1919)',
+    timeAndPlace: 'Ngày 18/6/1919, gửi tới Hội nghị Hòa bình Versailles (Pháp)',
+    historicalContext:
+      'Sau Chiến tranh thế giới thứ nhất, thay mặt Hội những người An Nam yêu nước tại Pháp, người thanh niên yêu nước Nguyễn Ái Quốc đã gửi bản Yêu sách 8 điểm tới Hội nghị Versailles, đòi quyền tự do dân chủ tối thiểu cho nhân dân Việt Nam, làm rúng động dư luận quốc tế.',
+    keyThemes: [
+      'Đòi quyền bình đẳng về pháp quyền giữa người bản xứ và người Pháp.',
+      'Đòi tự do ngôn luận, tự do báo chí, tự do hội họp và lập hội.',
+      'Ân xá các tù nhân chính trị và bãi bỏ các luật lệ hà khắc của chế độ thực dân.',
+    ],
+    fullTextOrCoreExcerpt:
+      '“Nhân dân An Nam thiết tha đòi hỏi Chính phủ Pháp thừa nhận các quyền tự do tối thiểu:\n1. Tổng ân xá cho tất cả những người bản xứ bị án tù chính trị;\n2. Cải cách nền pháp lý ở Đông Dương bằng cách ban hành những đạo luật như nhau cho cả người Âu lẫn người bản xứ;\n3. Tự do báo chí và tự do ngôn luận;\n4. Tự do lập hội và hội họp;\n5. Tự do cư trú và xuất ngoại;\n6. Tự do học tập, thành lập các trường kỹ thuật và chuyên nghiệp ở tất cả các tỉnh cho người bản xứ;\n7. Thay chế độ ra các sắc lệnh bằng chế độ ra các đạo luật;\n8. Có một đoàn đại biểu thường trực của người bản xứ do người bản xứ bầu ra tại Nghị viện Pháp để bày tỏ nguyện vọng của người bản xứ.”',
+    audioVoiceHint: 'Giọng đọc điềm tĩnh, khẳng khái, đầy chất pháp lý và khí phách dân tộc',
+    tdmTakeaway:
+      'Bài học kinh điển về đấu tranh pháp lý, văn hóa bang giao quốc tế và khẳng định quyền con người, quyền tự quyết thiêng liêng.',
+  },
+  {
+    id: 'deep_ban_an_1925',
+    title: 'Bản án chế độ thực dân Pháp (Le Procès de la colonisation française, 1925)',
+    timeAndPlace: 'Xuất bản lần đầu năm 1925 tại Paris, Pháp (viết bằng tiếng Pháp)',
+    historicalContext:
+      'Tác phẩm lý luận chính trị và tố cáo tội ác thực dân xuất sắc của Nguyễn Ái Quốc được xuất bản bí mật tại Paris, vạch trần bộ mặt đạo đức giả của chủ nghĩa thực dân và thức tỉnh các dân tộc thuộc địa trên toàn thế giới đứng lên tự giải phóng.',
+    keyThemes: [
+      'Vạch trần tội ác thuế máu, cưỡng bức lao động và chính sách ngu dân.',
+      'Tố cáo nạn đầu độc rượu cồn, thuốc phiện để làm suy nhược nòi giống.',
+      'Khẳng định chủ nghĩa thực dân là kẻ thù chung của nhân dân lao động chính quốc và thuộc địa.',
+    ],
+    fullTextOrCoreExcerpt:
+      '“Chủ nghĩa thực dân là một con đỉa hai vòi: một vòi bám vào giai cấp vô sản ở chính quốc, một vòi bám vào nhân dân lao động ở các xứ thuộc địa. Muốn giết chết con vật ấy, người ta phải đồng thời cắt đứt cả hai vòi...\n\nNhân dân Đông Dương có quyền đòi hỏi phải được đối xử như con người, chứ không phải như súc vật. Độc lập cho dân tộc, tự do cho con người - đó là tiếng gọi của thời đại!”',
+    audioVoiceHint: 'Giọng đọc đanh thép, phê phán sâu sắc, phơi bày sự thật lịch sử',
+    tdmTakeaway:
+      'Giá trị cảnh tỉnh về tinh thần đấu tranh giai cấp, bảo vệ phẩm giá con người và giữ vững độc lập tự chủ.',
+  },
+  {
+    id: 'deep_duong_kach_menh_1927',
+    title: 'Đường Kách mệnh (1927)',
+    timeAndPlace: 'Đầu năm 1927 tại Quảng Châu, Trung Quốc',
+    historicalContext:
+      'Tác phẩm tập hợp các bài giảng của đồng chí Nguyễn Ái Quốc tại các lớp huấn luyện cán bộ của Hội Việt Nam Cách mạng Thanh niên. Đây là cuốn sách gối đầu giường của các thế hệ cách mạng tiền bối, chuẩn bị trực tiếp về mặt chính trị, tư tưởng và tổ chức cho việc thành lập Đảng.',
+    keyThemes: [
+      'Định nghĩa cách mạng là việc chung của cả dân chúng, không phải việc riêng của một hai người.',
+      'Khẳng định Đảng muốn vững phải có chủ nghĩa Mác - Lênin làm cốt.',
+      'Xác lập 23 chuẩn mực về tư cách của người cách mạng (tự mình, đối với người, đối với việc).',
+    ],
+    fullTextOrCoreExcerpt:
+      '“Cách mệnh là việc chung cả dân chúng chứ không phải việc một hai người... Đảng muốn vững thì phải có chủ nghĩa làm cốt, trong đảng ai cũng phải hiểu, ai cũng phải theo chủ nghĩa ấy. Đảng mà không có chủ nghĩa cũng như người không có trí khôn, tàu không có bàn chỉ nam...\n\nTư cách một người cách mệnh:\n- Tự mình phải: Cần kiệm. Hòa mà không thỏa hiệp. Cả quyết sửa lỗi mình. Cẩn thận mà không nhút nhát. Hay nghiên cứu, xem xét. Vị công vong tư...\n- Đối người phải: Với từng người thì khoan thứ. Với đoàn thể thì nghiêm. Có lòng bày vẽ cho người. Trực mà không táo bạo...\n- Làm việc phải: Xem xét hoàn cảnh kỹ càng. Quyết đoán. Dũng cảm. Phục tùng đoàn thể.”',
+    audioVoiceHint: 'Giọng đọc mộc mạc, cô đọng, giàu sức truyền cảm lý luận',
+    tdmTakeaway:
+      'Tiêu chuẩn đạo đức tối thượng để cán bộ, đảng viên cơ sở đối chiếu tự rèn luyện hằng ngày theo tinh thần Quy định 144-QĐ/TW.',
+  },
+  {
+    id: 'deep_chanh_cuong_1930',
+    title: 'Chánh cương vắn tắt & Sách lược vắn tắt (03/02/1930)',
+    timeAndPlace: 'Hội nghị hợp nhất thành lập Đảng tại Hương Cảng (Hồng Kông)',
+    historicalContext:
+      'Cương lĩnh chính trị đầu tiên của Đảng do Nguyễn Ái Quốc khởi thảo, được thông qua tại Hội nghị thành lập Đảng. Văn kiện vạch ra đường lối chiến lược cơ bản của cách mạng Việt Nam: làm tư sản dân quyền cách mạng và thổ địa cách mạng để đi tới xã hội cộng sản.',
+    keyThemes: [
+      'Độc lập dân tộc gắn liền với định hướng tiến lên chủ nghĩa xã hội.',
+      'Lực lượng nòng cốt là liên minh công - nông, đồng thời đoàn kết rộng rãi mọi tầng lớp yêu nước.',
+      'Đảng Cộng sản Việt Nam là đội tiên phong của giai cấp vô sản, lãnh đạo cách mạng.',
+    ],
+    fullTextOrCoreExcerpt:
+      '“Chủ trương làm tư sản dân quyền cách mạng và thổ địa cách mạng để đi tới xã hội cộng sản.\n- Về chính trị: Đánh đổ đế quốc chủ nghĩa Pháp và bọn phong kiến. Làm cho nước Việt Nam hoàn toàn độc lập...\n- Về kinh tế: Tịch thu toàn bộ các sản nghiệp lớn của tư bản đế quốc; tịch thu ruộng đất chia cho dân cày nghèo; mở mang công nông nghiệp; thi hành luật ngày làm tám giờ...\n- Về lực lượng: Thu phục cho được đại bộ phận giai cấp công nhân, nông dân; liên lạc với tiểu tư sản, trí thức, trung nông... Đảng là đội tiên phong của vô sản giai cấp.”',
+    audioVoiceHint: 'Giọng đọc trang trọng, súc tích, mang tầm vóc cương lĩnh lập Đảng',
+    tdmTakeaway:
+      'Nền tảng kiên định mục tiêu lý tưởng của Đảng bộ và nhân dân thành phố trong công cuộc đổi mới hiện nay.',
+  },
+  {
+    id: 'deep_nhat_ky_trong_tu_1942',
+    title: 'Ngục trung nhật ký (Nhật ký trong tù, 1942–1943)',
+    timeAndPlace: 'Tháng 8/1942 – 9/1943 tại các nhà tù tỉnh Quảng Tây, Trung Quốc',
+    historicalContext:
+      'Tập thơ chữ Hán gồm 133 bài thơ được Bác viết trong sổ tay nhỏ khi bị chính quyền Tưởng Giới Thạch bắt giữ vô cớ và giải qua gần 30 nhà lao của 13 huyện thuộc tỉnh Quảng Tây. Tác phẩm là bức chân dung tự họa tinh thần của một vĩ nhân kiên cường, lạc quan và giàu lòng nhân ái.',
+    keyThemes: [
+      'Chất thép cách mạng kết hợp hài hòa với chất tình thi ca nhân đạo.',
+      'Ý chí kiên cường: Thân thể ở trong lao nhưng tinh thần luôn tự do hướng về Tổ quốc.',
+      'Lòng yêu thiên nhiên, thương cảm sâu sắc với kiếp người cùng khổ.',
+    ],
+    fullTextOrCoreExcerpt:
+      '“Thân thể ở trong lao,\nTinh thần ở ngoài lao;\nMuốn nên sự nghiệp lớn,\nTinh thần càng phải cao.”\n\n“Kiên trì và nhẫn nại,\nKhông chịu lùi một phân;\nVật chất tuy đau khổ,\nDũng khí vẫn ngàn cân.”\n\n“Ví không có cảnh đông tàn,\nThì đâu có cảnh huy hoàng ngày xuân;\nNghĩ mình trong bước gian truân,\nTai ương rèn luyện tinh thần thêm hăng.”',
+    audioVoiceHint: 'Giọng ngâm thơ truyền cảm, trầm ấm, ngân vang tinh thần bất khuất',
+    tdmTakeaway:
+      'Bồi dưỡng ý chí kiên định, bản lĩnh vượt khó và thái độ lạc quan trong công tác và cuộc sống hằng ngày của cán bộ, thế hệ trẻ.',
+  },
+  {
     id: 'deep_tuyen_ngon',
     title: 'Tuyên ngôn Độc lập (02/9/1945)',
     timeAndPlace: 'Ngày 02/9/1945 tại Quảng trường Ba Đình, Hà Nội',
@@ -2091,40 +2540,38 @@ export const CLASSIC_WORK_DEEP_READS: ClassicWorkDeepRead[] = [
       'Bài học về kiên định độc lập dân tộc, phát huy tinh thần tự cường và trách nhiệm bảo vệ thành quả cách mạng tại địa phương.',
   },
   {
-    id: 'deep_di_chuc',
-    title: 'Bản Di chúc thiêng liêng của Chủ tịch Hồ Chí Minh (1965–1969)',
-    timeAndPlace: 'Khởi thảo tháng 5/1965, hoàn chỉnh tháng 5/1969 tại Nhà sàn Phủ Chủ tịch, Hà Nội',
+    id: 'deep_loi_keu_goi_1946',
+    title: 'Lời kêu gọi toàn quốc kháng chiến (19/12/1946)',
+    timeAndPlace: 'Đêm ngày 19/12/1946 tại làng Vạn Phúc, Hà Đông (nay là Hà Nội)',
     historicalContext:
-      'Trong những năm tháng kháng chiến chống Mỹ cứu nước ác liệt nhất, Chủ tịch Hồ Chí Minh đã dành trọn tâm huyết suốt 5 năm để suy ngẫm, viết và sửa bản Di chúc để lại cho toàn Đảng, toàn quân và toàn dân ta trước lúc đi xa.',
+      'Trước dã tâm quay lại xâm lược nước ta của thực dân Pháp, sau mọi nỗ lực đàm phán hòa bình không thành, Chủ tịch Hồ Chí Minh đã ra Lời kêu gọi thiêng liêng thúc giục toàn dân tộc đứng lên bảo vệ độc lập.',
     keyThemes: [
-      'Giữ gìn sự đoàn kết thống nhất trong Đảng như giữ gìn con ngươi của mắt mình.',
-      'Đầu tiên là công việc đối với con người; chăm lo đời sống vật chất, tinh thần của Nhân dân.',
-      'Bồi dưỡng thế hệ cách mạng cho đời sau vừa hồng vừa chuyên.',
-      'Xây dựng lại đất nước đàng hoàng hơn, to đẹp hơn sau chiến tranh.',
+      'Tinh thần yêu chuộng hòa bình nhưng kiên quyết không chịu mất nước, không chịu làm nô lệ.',
+      'Đường lối kháng chiến toàn dân, toàn diện: Hễ là người Việt Nam thì phải đứng lên đánh thực dân cứu nước.',
+      'Niềm tin tất thắng vào cuộc kháng chiến trường kỳ gian khổ.',
     ],
     fullTextOrCoreExcerpt:
-      '“Trước hết nói về Đảng: Nhờ đoàn kết chặt chẽ, một lòng một dạ phục vụ giai cấp, phục vụ nhân dân, phục vụ Tổ quốc, cho nên từ ngày thành lập đến nay, Đảng ta đã đoàn kết, lãnh đạo nhân dân ta hăng hái đấu tranh tiến từ thắng lợi này đến thắng lợi khác. Đoàn kết là một truyền thống cực kỳ quý báu của Đảng và của dân ta. Các đồng chí từ Trung ương đến các chi bộ cần phải giữ gìn sự đoàn kết nhất trí của Đảng như giữ gìn con ngươi của mắt mình...\n\nĐầu tiên là công việc đối với con người... Bồi dưỡng thế hệ cách mạng cho đời sau là một việc rất quan trọng và rất cần thiết... Điều mong muốn cuối cùng của tôi là: Toàn Đảng, toàn dân ta đoàn kết phấn đấu, xây dựng một nước Việt Nam hòa bình, thống nhất, độc lập, dân chủ và giàu mạnh, và góp phần xứng đáng vào sự nghiệp cách mạng thế giới.”',
-    audioVoiceHint: 'Giọng đọc ấm áp, xúc động, sâu lắng tình người',
+      '“Chúng ta muốn hòa bình, chúng ta phải nhân nhượng. Nhưng chúng ta càng nhân nhượng, thực dân Pháp càng lấn tới, vì chúng quyết tâm cướp nước ta một lần nữa!\n\nKhông! Chúng ta thà hy sinh tất cả, chứ nhất định không chịu mất nước, nhất định không chịu làm nô lệ.\n\nHỡi đồng bào! Chúng ta phải đứng lên! Bất kỳ đàn ông, đàn bà, bất kỳ người già, người trẻ, không chia tôn giáo, đảng phái, dân tộc. Hễ là người Việt Nam thì phải đứng lên đánh thực dân Pháp để cứu Tổ quốc...\n\nKháng chiến thắng lợi muôn năm! Việt Nam độc lập và thống nhất muôn năm!”',
+    audioVoiceHint: 'Giọng đọc đanh thép, lay động hàng triệu trái tim yêu nước',
     tdmTakeaway:
-      'Kim chỉ nam cho công tác xây dựng, chỉnh đốn Đảng tại chi bộ và chăm lo an sinh xã hội cho người dân khu phố.',
+      'Bài học về ý chí quật cường, tinh thần đại đoàn kết toàn dân tộc và lòng yêu nước nồng nàn.',
   },
   {
-    id: 'deep_dan_van',
-    title: 'Tác phẩm "Dân vận" (15/10/1949)',
-    timeAndPlace: 'Đăng trên Báo Sự Thật, số 120, ngày 15/10/1949',
+    id: 'deep_doi_song_moi_1947',
+    title: 'Đời sống mới (20/3/1947)',
+    timeAndPlace: 'Tháng 3/1947 tại Chiến khu Việt Bắc, ký bút danh Tân Sinh',
     historicalContext:
-      'Trong giai đoạn cuộc kháng chiến chống Pháp bước vào thời kỳ phản công, Bác Hồ viết tác phẩm với bút danh X.Y.Z nhằm chấn chỉnh những lệch lạc trong công tác vận động quần chúng, xác lập cơ sở khoa học cho công tác Dân vận của Đảng.',
+      'Giữa lúc toàn quốc bước vào cuộc kháng chiến trường kỳ, Chủ tịch Hồ Chí Minh viết tác phẩm nhằm hướng dẫn nhân dân xây dựng nếp sống văn minh, lành mạnh, bài trừ các tệ nạn, tập tục lạc hậu để bồi dưỡng sức dân phục vụ kháng chiến và kiến quốc.',
     keyThemes: [
-      'Bản chất chế độ dân chủ: Nước ta là nước dân chủ, bao nhiêu lợi ích đều vì dân, bao nhiêu quyền hạn đều của dân.',
-      'Ai phụ trách dân vận: Tất cả cán bộ chính quyền, đoàn thể và đảng viên đều phải làm dân vận.',
-      'Phương pháp dân vận khéo: Óc nghĩ, mắt trông, tai nghe, chân đi, miệng nói, tay làm.',
-      'Chân lý: Dân vận kém thì việc gì cũng kém. Dân vận khéo thì việc gì cũng thành công.',
+      'Xác định cốt lõi của đời sống mới là thực hành Cần, Kiệm, Liêm, Chính.',
+      'Hướng dẫn cụ thể nếp sống mới cho từng đối tượng: một người, một nhà, một làng, một cơ quan, một trường học.',
+      'Kết hợp hài hòa giữa truyền thống đạo lý dân tộc với tinh thần tiến bộ của thời đại.',
     ],
     fullTextOrCoreExcerpt:
-      '“Vấn đề Dân vận một tấc lòng son vì nước vì dân:\nNước ta là nước dân chủ.\nBao nhiêu lợi ích đều vì dân.\nBao nhiêu quyền hạn đều của dân.\nCông cuộc đổi mới, xây dựng là trách nhiệm của dân.\nSự nghiệp kháng chiến, kiến quốc là công việc của dân.\nChính quyền từ xã đến Chính phủ trung ương do dân cử ra.\nĐoàn thể từ Trung ương đến xã do dân tổ chức nên.\nNói tóm lại, quyền hành và lực lượng đều ở nơi dân...\n\nLực lượng của dân vận rất to lớn. Việc dân vận rất quan trọng. Dân vận kém thì việc gì cũng kém. Dân vận khéo thì việc gì cũng thành công.”',
-    audioVoiceHint: 'Giọng đọc rành mạch, gần gũi, thuyết phục',
+      '“Thực hành đời sống mới là Cần, Kiệm, Liêm, Chính...\n- Cần là siêng năng, chăm chỉ, cố gắng dẻo dai. Làm việc có kế hoạch, có tổ chức, không phí thời giờ.\n- Kiệm là tiết kiệm thì giờ, tiền của, công sức. Tiết kiệm không phải là bủn xỉn, mà là việc gì đáng tiêu thì nhiều mấy cũng tiêu, việc gì không đáng tiêu thì một xu cũng không bừa bãi.\n- Liêm là trong sạch, không tham lam, không tham tiền của, địa vị, danh vọng.\n- Chính là thẳng thắn, đứng đắn. Đối với mình không tự cao, tự đại. Đối với người không nịnh hót, khinh người. Đối với việc thì để công lên trên tư.\n\nCó Cần, Kiệm, Liêm, Chính thì việc gì khó khăn mấy cũng làm được, kháng chiến nhất định thắng lợi, kiến quốc nhất định thành công!”',
+    audioVoiceHint: 'Giọng đọc ấm áp, gần gũi, như lời dặn dò của người cha, người thầy',
     tdmTakeaway:
-      'Mô hình chuẩn để Khối Dân vận và các chi bộ phường Thủ Dầu Một đổi mới phương thức tiếp xúc, lắng nghe Nhân dân.',
+      'Kim chỉ nam xây dựng tuyến phố văn minh, gia đình văn hóa, bài trừ mê tín dị đoan và lối sống lãng phí tại địa bàn phường.',
   },
   {
     id: 'deep_sua_doi',
@@ -2145,20 +2592,107 @@ export const CLASSIC_WORK_DEEP_READS: ClassicWorkDeepRead[] = [
       'Tài liệu sinh hoạt cốt lõi để chi bộ tiến hành tự phê bình và phê bình, rèn luyện tác phong công vụ văn minh.',
   },
   {
-    id: 'deep_loi_keu_goi_1946',
-    title: 'Lời kêu gọi toàn quốc kháng chiến (19/12/1946)',
-    timeAndPlace: 'Đêm ngày 19/12/1946 tại làng Vạn Phúc, Hà Đông (nay là Hà Nội)',
+    id: 'deep_thi_dua_ai_quoc_1948',
+    title: 'Lời kêu gọi thi đua ái quốc (11/6/1948)',
+    timeAndPlace: 'Ngày 11/6/1948 tại Bản Gia Sưu, xã Chu Trinh, Cao Bằng (Việt Bắc)',
     historicalContext:
-      'Trước dã tâm quay lại xâm lược nước ta của thực dân Pháp, sau mọi nỗ lực đàm phán hòa bình không thành, Chủ tịch Hồ Chí Minh đã ra Lời kêu gọi thiêng liêng thúc giục toàn dân tộc đứng lên bảo vệ độc lập.',
+      'Nhân kỷ niệm 1.000 ngày toàn quốc kháng chiến, Chủ tịch Hồ Chí Minh đã ra Lời kêu gọi thi đua ái quốc, khởi xướng một phong trào cách mạng rộng lớn, khơi dậy mạnh mẽ lòng yêu nước, ý chí tự lực tự cường của toàn dân tộc.',
     keyThemes: [
-      'Tinh thần yêu chuộng hòa bình nhưng kiên quyết không chịu mất nước, không chịu làm nô lệ.',
-      'Đường lối kháng chiến toàn dân, toàn diện: Hễ là người Việt Nam thì phải đứng lên đánh thực dân cứu nước.',
-      'Niềm tin tất thắng vào cuộc kháng chiến trường kỳ gian khổ.',
+      'Khẳng định chân lý sâu sắc: Thi đua là yêu nước, yêu nước thì phải thi đua.',
+      'Mục tiêu thi đua: Diệt giặc đói, diệt giặc dốt, diệt giặc ngoại xâm.',
+      'Phương châm thi đua: Dựa vào lực lượng của dân, tinh thần của dân để gây hạnh phúc cho dân.',
     ],
     fullTextOrCoreExcerpt:
-      '“Chúng ta muốn hòa bình, chúng ta phải nhân nhượng. Nhưng chúng ta càng nhân nhượng, thực dân Pháp càng lấn tới, vì chúng quyết tâm cướp nước ta một lần nữa!\n\nKhông! Chúng ta thà hy sinh tất cả, chứ nhất định không chịu mất nước, nhất định không chịu làm nô lệ.\n\nHỡi đồng bào! Chúng ta phải đứng lên! Bất kỳ đàn ông, đàn bà, bất kỳ người già, người trẻ, không chia tôn giáo, đảng phái, dân tộc. Hễ là người Việt Nam thì phải đứng lên đánh thực dân Pháp để cứu Tổ quốc...\n\nKháng chiến thắng lợi muôn năm! Việt Nam độc lập và thống nhất muôn năm!”',
-    audioVoiceHint: 'Giọng đọc đanh thép, lay động hàng triệu trái tim yêu nước',
+      '“Mục đích thi đua ái quốc là gì? Diệt giặc đói, diệt giặc dốt, diệt giặc ngoại xâm.\nCách làm là: Dựa vào: Lực lượng của dân, tinh thần của dân, để gây: Hạnh phúc cho dân.\n\nBổn phận của người Việt Nam, bất kỳ sĩ, nông, công, thương, binh; không phân biệt phụ nữ, thanh niên, già, trẻ; mọi người đều cần phải thi đua: Làm cho mau, làm cho tốt, làm cho nhiều.\n\nThi đua là yêu nước, yêu nước thì phải thi đua. Và những người thi đua là những người yêu nước nhất!”',
+    audioVoiceHint: 'Giọng đọc sôi nổi, hối hả, khích lệ và truyền cảm hứng hành động',
     tdmTakeaway:
-      'Bài học về ý chí quật cường, tinh thần đại đoàn kết toàn dân tộc và lòng yêu nước nồng nàn.',
+      'Động lực thúc đẩy các phong trào thi đua hoàn thành thắng lợi nhiệm vụ phát triển kinh tế - xã hội, xây dựng chính quyền số tại địa phương.',
+  },
+  {
+    id: 'deep_dan_van',
+    title: 'Tác phẩm "Dân vận" (15/10/1949)',
+    timeAndPlace: 'Đăng trên Báo Sự Thật, số 120, ngày 15/10/1949',
+    historicalContext:
+      'Trong giai đoạn cuộc kháng chiến chống Pháp bước vào thời kỳ phản công, Bác Hồ viết tác phẩm với bút danh X.Y.Z nhằm chấn chỉnh những lệch lạc trong công tác vận động quần chúng, xác lập cơ sở khoa học cho công tác Dân vận của Đảng.',
+    keyThemes: [
+      'Bản chất chế độ dân chủ: Nước ta là nước dân chủ, bao nhiêu lợi ích đều vì dân, bao nhiêu quyền hạn đều của dân.',
+      'Ai phụ trách dân vận: Tất cả cán bộ chính quyền, đoàn thể và đảng viên đều phải làm dân vận.',
+      'Phương pháp dân vận khéo: Óc nghĩ, mắt trông, tai nghe, chân đi, miệng nói, tay làm.',
+      'Chân lý: Dân vận kém thì việc gì cũng kém. Dân vận khéo thì việc gì cũng thành công.',
+    ],
+    fullTextOrCoreExcerpt:
+      '“Vấn đề Dân vận một tấc lòng son vì nước vì dân:\nNước ta là nước dân chủ.\nBao nhiêu lợi ích đều vì dân.\nBao nhiêu quyền hạn đều của dân.\nCông cuộc đổi mới, xây dựng là trách nhiệm của dân.\nSự nghiệp kháng chiến, kiến quốc là công việc của dân.\nChính quyền từ xã đến Chính phủ trung ương do dân cử ra.\nĐoàn thể từ Trung ương đến xã do dân tổ chức nên.\nNói tóm lại, quyền hành và lực lượng đều ở nơi dân...\n\nLực lượng của dân vận rất to lớn. Việc dân vận rất quan trọng. Dân vận kém thì việc gì cũng kém. Dân vận khéo thì việc gì cũng thành công.”',
+    audioVoiceHint: 'Giọng đọc rành mạch, gần gũi, thuyết phục',
+    tdmTakeaway:
+      'Mô hình chuẩn để Khối Dân vận và các chi bộ phường Thủ Dầu Một đổi mới phương thức tiếp xúc, lắng nghe Nhân dân.',
+  },
+  {
+    id: 'deep_dao_duc_cach_mang_1958',
+    title: 'Tác phẩm "Đạo đức cách mạng" (Tháng 12/1958)',
+    timeAndPlace: 'Đăng trên Tạp chí Học tập, số 12/1958, ký bút danh Trần Lực',
+    historicalContext:
+      'Sau thắng lợi kháng chiến chống Pháp, miền Bắc bước vào giai đoạn khôi phục kinh tế và cải tạo xã hội chủ nghĩa. Bác viết tác phẩm nhằm giáo dục cán bộ, đảng viên giữ vững bản chất cách mạng, không sa ngã trước cám dỗ tiền tài, danh lợi trong hòa bình.',
+    keyThemes: [
+      'Đạo đức cách mạng là gốc của người cán bộ: có tài mà không có đức là người vô dụng.',
+      'Cuộc đấu tranh quyết liệt, lâu dài giữa đạo đức cách mạng và chủ nghĩa cá nhân.',
+      'Đạo đức cách mạng không phải từ trên trời rơi xuống, mà do rèn luyện bền bỉ suốt đời.',
+    ],
+    fullTextOrCoreExcerpt:
+      '“Làm cách mạng để cải tạo xã hội cũ thành xã hội mới là một sự nghiệp rất vẻ vang, nhưng nó cũng là một nhiệm vụ rất nặng nề, một cuộc đấu tranh rất phức tạp, lâu dài, gian khổ. Sức có mạnh mới gánh được nặng và đi được xa. Người cách mạng phải có đạo đức cách mạng làm nền tảng, mới hoàn thành được nhiệm vụ cách mạng vẻ vang...\n\nĐạo đức cách mạng không phải trên trời sa xuống. Nó do đấu tranh, rèn luyện bền bỉ hằng ngày mà phát triển và củng cố. Cũng như ngọc càng mài càng sáng, vàng càng luyện càng trong.”',
+    audioVoiceHint: 'Giọng đọc thâm trầm, sâu sắc, giàu tính triết lý và sức thuyết phục',
+    tdmTakeaway:
+      'Chuẩn mực rèn luyện đạo đức công vụ, ngăn chặn các biểu hiện suy thoái về tư tưởng chính trị, đạo đức, lối sống trong cán bộ cơ sở.',
+  },
+  {
+    id: 'deep_loi_keu_goi_1966',
+    title: 'Lời kêu gọi đồng bào và chiến sĩ cả nước (17/7/1966)',
+    timeAndPlace: 'Phát trên Đài Tiếng nói Việt Nam sáng ngày 17/7/1966 tại Hà Nội',
+    historicalContext:
+      'Khi đế quốc Mỹ ồ ạt đưa quân viễn chinh vào miền Nam và leo thang bắn phá dữ dội thủ đô Hà Nội cùng các thành phố miền Bắc, Chủ tịch Hồ Chí Minh đã ra Lời kêu gọi lịch sử, đúc kết chân lý sáng ngời của mọi thời đại.',
+    keyThemes: [
+      'Khẳng định ý chí sắt đá không sợ gian khổ, hy sinh của toàn dân tộc.',
+      'Tuyên ngôn chân lý bất hủ: "Không có gì quý hơn độc lập, tự do".',
+      'Niềm tin son sắt vào ngày toàn thắng và tương lai xây dựng lại đất nước to đẹp hơn, đàng hoàng hơn.',
+    ],
+    fullTextOrCoreExcerpt:
+      '“Chiến tranh có thể kéo dài 5 năm, 10 năm, 20 năm hoặc lâu hơn nữa. Hà Nội, Hải Phòng và một số thành phố, xí nghiệp có thể bị tàn phá, song nhân dân Việt Nam quyết không sợ!\n\nKhông có gì quý hơn độc lập, tự do!\n\nĐến ngày thắng lợi, nhân dân ta sẽ xây dựng lại đất nước ta đàng hoàng hơn, to đẹp hơn!\n\nHỡi đồng bào và chiến sĩ cả nước! Chúng ta có chính nghĩa, có sức mạnh đoàn kết của toàn dân từ Bắc đến Nam, lại có sự ủng hộ rộng lớn của nhân dân tiến bộ trên toàn thế giới, chúng ta nhất định thắng!”',
+    audioVoiceHint: 'Giọng Bác sang sảng, đanh thép, mang hào khí non sông',
+    tdmTakeaway:
+      'Khơi dậy tinh thần yêu nước, khát vọng cống hiến xây dựng quê hương Đất Thủ phồn vinh và bảo vệ vững chắc chủ quyền quốc gia.',
+  },
+  {
+    id: 'deep_quet_sach_ca_nhan_1969',
+    title: 'Nâng cao đạo đức cách mạng, quét sạch chủ nghĩa cá nhân (03/02/1969)',
+    timeAndPlace: 'Đăng trên Báo Nhân Dân, số 5409, ngày 03/02/1969, ký bút danh T.L',
+    historicalContext:
+      'Nhân dịp kỷ niệm 39 năm Ngày thành lập Đảng, Chủ tịch Hồ Chí Minh đã viết bài báo đặc biệt quan trọng này. Đây là văn kiện lý luận cuối cùng của Bác về công tác xây dựng, chỉnh đốn Đảng, trực tiếp chỉ mặt đặt tên kẻ thù nguy hiểm nhất từ bên trong.',
+    keyThemes: [
+      'Chỉ rõ chủ nghĩa cá nhân là bạn đồng hành của giặc ngoại xâm, là căn nguyên đẻ ra trăm thứ tật xấu.',
+      'Quy định rõ phương châm: Đặt lợi ích của cách mạng, của Đảng, của nhân dân lên trên hết, trước hết.',
+      'Các biện pháp phòng chống: Giữ nghiêm kỷ luật, tăng cường kiểm tra giám sát, phát huy dân chủ nội bộ.',
+    ],
+    fullTextOrCoreExcerpt:
+      '“Chủ nghĩa cá nhân là một thứ rất gian giảo, xảo quyệt; nó khéo dỗ dành người ta đi xuống dốc. Mà ai cũng biết rằng đi xuống dốc thì dễ hơn đi lên dốc... Do cá nhân chủ nghĩa mà ngại gian khổ, cầu an lạc, tham tiền tài, danh vọng, kèn cựa địa vị...\n\nĐể làm cho tất cả cán bộ, đảng viên xứng đáng là những chiến sĩ tiên phong của cách mạng, Đảng ta phải ra sức tăng cường giáo dục toàn Đảng về lý tưởng cộng sản chủ nghĩa, về đường lối, chính sách của Đảng, về nhiệm vụ và đạo đức của người đảng viên. Phải thực hành phê bình và tự phê bình nghiêm chỉnh trong Đảng. Phải hoan nghênh và khuyến khích quần chúng thật thà phê bình cán bộ, đảng viên. Chế độ sinh hoạt của chi bộ phải giữ thật nghiêm mật.”',
+    audioVoiceHint: 'Giọng đọc nghiêm cẩn, sắc sảo, tính chiến đấu và tính xây dựng cao',
+    tdmTakeaway:
+      'Tài liệu sinh hoạt chuyên đề quý báu giúp Đảng bộ phường quán triệt và thực hiện nghiêm Quy định số 144-QĐ/TW của Bộ Chính trị về chuẩn mực đạo đức cách mạng của cán bộ, đảng viên trong giai đoạn mới.',
+  },
+  {
+    id: 'deep_di_chuc',
+    title: 'Bản Di chúc thiêng liêng của Chủ tịch Hồ Chí Minh (1965–1969)',
+    timeAndPlace: 'Khởi thảo tháng 5/1965, hoàn chỉnh tháng 5/1969 tại Nhà sàn Phủ Chủ tịch, Hà Nội',
+    historicalContext:
+      'Trong những năm tháng kháng chiến chống Mỹ cứu nước ác liệt nhất, Chủ tịch Hồ Chí Minh đã dành trọn tâm huyết suốt 5 năm để suy ngẫm, viết và sửa bản Di chúc để lại cho toàn Đảng, toàn quân và toàn dân ta trước lúc đi xa.',
+    keyThemes: [
+      'Giữ gìn sự đoàn kết thống nhất trong Đảng như giữ gìn con ngươi của mắt mình.',
+      'Đầu tiên là công việc đối với con người; chăm lo đời sống vật chất, tinh thần của Nhân dân.',
+      'Bồi dưỡng thế hệ cách mạng cho đời sau vừa hồng vừa chuyên.',
+      'Xây dựng lại đất nước đàng hoàng hơn, to đẹp hơn sau chiến tranh.',
+    ],
+    fullTextOrCoreExcerpt:
+      '“Trước hết nói về Đảng: Nhờ đoàn kết chặt chẽ, một lòng một dạ phục vụ giai cấp, phục vụ nhân dân, phục vụ Tổ quốc, cho nên từ ngày thành lập đến nay, Đảng ta đã đoàn kết, lãnh đạo nhân dân ta hăng hái đấu tranh tiến từ thắng lợi này đến thắng lợi khác. Đoàn kết là một truyền thống cực kỳ quý báu của Đảng và của dân ta. Các đồng chí từ Trung ương đến các chi bộ cần phải giữ gìn sự đoàn kết nhất trí của Đảng như giữ gìn con ngươi của mắt mình...\n\nĐầu tiên là công việc đối với con người... Bồi dưỡng thế hệ cách mạng cho đời sau là một việc rất quan trọng và rất cần thiết... Điều mong muốn cuối cùng của tôi là: Toàn Đảng, toàn dân ta đoàn kết phấn đấu, xây dựng một nước Việt Nam hòa bình, thống nhất, độc lập, dân chủ và giàu mạnh, và góp phần xứng đáng vào sự nghiệp cách mạng thế giới.”',
+    audioVoiceHint: 'Giọng đọc ấm áp, xúc động, sâu lắng tình người',
+    tdmTakeaway:
+      'Kim chỉ nam cho công tác xây dựng, chỉnh đốn Đảng tại chi bộ và chăm lo an sinh xã hội cho người dân khu phố.',
   },
 ];

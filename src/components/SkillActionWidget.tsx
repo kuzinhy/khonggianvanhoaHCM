@@ -50,7 +50,7 @@ export const SkillActionWidget: React.FC<SkillActionWidgetProps> = ({
   const handleGenerate = () => {
     setLoading(true);
     const extraParams = getParameters ? getParameters() : {};
-    const unitName = extraParams.unitName || 'Đảng ủy phường Thủ Dầu Một';
+    const unitName = extraParams.unitName || 'Đảng bộ phường Thủ Dầu Một';
 
     setTimeout(() => {
       let draftBody = '';
@@ -61,7 +61,7 @@ export const SkillActionWidget: React.FC<SkillActionWidgetProps> = ({
 Chuyên đề: ${selectedTopic}
 
 I. MỤC ĐÍCH, YÊU CẦU
-1. Tuyên truyền sâu rộng tư tưởng, đạo đức, phong cách Hồ Chí Minh gắn với thực hiện Chỉ thị số 07-CT/TW ngày 13/7/2026 của Bộ Chính trị và Quy định số 144-QĐ/TW về chuẩn mực đạo đức cách mạng của cán bộ, đảng viên trong giai đoạn mới.
+1. Tuyên truyền sâu rộng tư tưởng, đạo đức, phương pháp, phong cách Hồ Chí Minh gắn với thực hiện Chỉ thị số 07-CT/TW ngày 13/7/2026 của Bộ Chính trị và Quy định số 144-QĐ/TW về chuẩn mực đạo đức cách mạng của cán bộ, đảng viên trong giai đoạn mới.
 2. Xây dựng Không gian Văn hóa Hồ Chí Minh vừa có tính vật thể (tủ sách, pano, phòng truyền thống), vừa có tính phi vật thể (lối sống, văn hóa công vụ, gần dân, lắng nghe nhân dân).
 3. 100% cán bộ, đảng viên hoàn thành bản cam kết tu dưỡng, rèn luyện; nhân rộng tối thiểu 02 mô hình "Dân vận khéo" tại địa bàn.
 
@@ -75,11 +75,11 @@ II. NỘI DUNG VÀ NHIỆM VỤ TRỌNG TÂM
 
 III. TỔ CHỨC THỰC HIỆN
 1. Ban Tuyên giáo & Dân vận: Thường trực theo dõi, biên tập nội dung số hóa, kiểm tra đánh giá theo Bộ 5 Tiêu chuẩn.
-2. Các Chi bộ cơ sở: Đưa nội dung học tập và làm theo Bác vào Nghị quyết sinh hoạt chi bộ hàng tháng; tổ chức tự đánh giá định kỳ 6 tháng.`;
+2. Các Chi bộ cơ sở: Đưa nội dung học tập và thực hành theo Bác vào Nghị quyết sinh hoạt chi bộ hàng tháng; tổ chức tự đánh giá định kỳ 6 tháng.`;
       } else if (skillId.includes('model')) {
         draftBody = `BÀI VIẾT TUYÊN TRUYỀN MÔ HÌNH TIÊU BIỂU HỌC TẬP & LÀM THEO LỜI BÁC
 Đơn vị: ${unitName}
-Chủ đề: Gương sáng cơ sở trong học tập và làm theo Bác
+Chủ đề: Gương sáng cơ sở trong học tập và thực hành theo Bác
 
 1. Bối cảnh và ý nghĩa mô hình:
 Thực hiện lời dạy của Bác: "Dân vận kém thì việc gì cũng kém, Dân vận khéo thì việc gì cũng thành công", cấp ủy và nhân dân đã chủ động ứng dụng công nghệ số và phương pháp làm việc khoa học để giải quyết những vấn đề bức xúc từ cơ sở.
@@ -173,7 +173,7 @@ Yêu cầu: ${prompt || 'Tham mưu nâng cao hiệu quả Không gian Văn hóa 
           {loading ? (
             <>
               <div className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
-              <span>AI đang phân tích văn kiện &amp; soạn thảo...</span>
+              <span>Đang tạo bản nháp theo mẫu…</span>
             </>
           ) : (
             <>
@@ -190,7 +190,7 @@ Yêu cầu: ${prompt || 'Tham mưu nâng cao hiệu quả Không gian Văn hóa 
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-emerald-800 flex items-center gap-1.5">
               <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
-              Bản dự thảo tham mưu chính thức
+              Bản nháp tham khảo
             </span>
             <div className="flex items-center gap-2">
               <button

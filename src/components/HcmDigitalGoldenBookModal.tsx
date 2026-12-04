@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { syncGuestbookSubmission } from '../services/communitySyncService';
 import {
   BookMarked,
   Award,
@@ -31,7 +32,7 @@ const INITIAL_ENTRIES: GoldenEntry[] = [
   {
     id: 'gld-1',
     authorName: 'Đ/c Nguyễn Văn An',
-    roleOrUnit: 'Đảng ủy Phường Thủ Dầu Một',
+    roleOrUnit: 'Đảng bộ phường Thủ Dầu Một',
     pledgeCategory: 'Cán bộ & Đảng viên',
     quotePledge: 'Tuyệt đối trung thực, gương mẫu, tận tụy phục vụ nhân dân; tiên phong đi đầu trong chuyển đổi số và xây dựng nếp sống văn minh đô thị theo lời Bác dạy.',
     date: '23/11/2026',
@@ -110,6 +111,12 @@ export const HcmDigitalGoldenBookModal: React.FC<{
 
     setEntries([newEntry, ...entries]);
     setSubmittedCert(newEntry);
+    void syncGuestbookSubmission({
+      fullName: newEntry.authorName,
+      unit: newEntry.roleOrUnit,
+      type: 'SO_VANG',
+      message: newEntry.quotePledge,
+    });
     setAuthorName('');
     setRoleOrUnit('');
     setQuotePledge('');
@@ -145,7 +152,7 @@ export const HcmDigitalGoldenBookModal: React.FC<{
                 SỔ VÀNG TRUYỀN THỐNG SỐ
               </div>
               <h2 className="font-serif text-lg sm:text-2xl font-bold text-white tracking-wide">
-                Lời Hứa Danh Dự Học Tập &amp; Làm Theo Bác
+                Lời Hứa Danh Dự Học Tập &amp; Thực Hành Theo Bác
               </h2>
             </div>
           </div>

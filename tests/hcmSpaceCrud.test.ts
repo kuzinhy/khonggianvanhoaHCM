@@ -316,7 +316,7 @@ test('HCM V2 REST enforces Maker-Checker RBAC, verification gate, versioning and
         topicId: 'top_tdm_models',
         summary: 'Tóm tắt hoạt động xây dựng tủ sách cộng đồng phục vụ nhân dân.',
         content: 'Nội dung chi tiết mô hình tủ sách phục vụ sinh hoạt chi bộ và người dân.',
-        sourceName: 'Đảng ủy phường Thủ Dầu Một',
+        sourceName: 'Đảng bộ phường Thủ Dầu Một',
         sourceUrl: 'https://hochiminhcity.gov.vn/tin-tuc-khong-gian-van-hoa',
         licenseInfo: 'Tài liệu nội bộ phường Thủ Dầu Một',
       }),

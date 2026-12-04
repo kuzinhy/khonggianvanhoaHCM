@@ -1,0 +1,53 @@
+import express from 'express';
+import cors from 'cors';
+import path from 'node:path';
+import { createHcmSpaceRouter } from './hcmSpaceRouter';
+import { createVoiceStudioProxyRouter } from './voiceStudioRouter';
+import { createCommunitySyncRouter } from './communitySyncRouter';
+import { ensureRemoteDbReady, isVercelServerless, persistRemoteDb } from './db/remoteDb';
+
+const app = express();
+
+// Vercel Serverless: filesystem is ephemeral, so restore the SQLite snapshot
+// before handling requests and upload it back after mutations.
+if (isVercelServerless()) {
+  let dbReady: Promise<void> | null = null;
+  app.use((req, res, next) => {
+    dbReady ??= ensureRemoteDbReady();
+    dbReady.then(() => next(), next);
+  });
+  app.use((req, res, next) => {
+    if (req.method === 'GET' || req.method === 'HEAD' || req.method === 'OPTIONS') {
+      return next();
+    }
+    res.on('finish', () => persistRemoteDb());
+    next();
+  });
+}
+
+app.use(cors());
+app.use(express.json({ limit: '25mb' }));
+
+// Health check endpoint
+app.get('/api/health', (_req, res) => {
+  res.json({
+    status: 'ok',
+    service: 'Không Gian Văn Hóa Hồ Chí Minh API',
+    database: 'data/hcm_space.db',
+    timestamp: new Date().toISOString(),
+  });
+});
+
+// Mount HCM Cultural Space API
+app.use('/api/hcm-space', createHcmSpaceRouter());
+
+// Mount CIT Voice Studio Proxy (VieNeu-TTS & Kokoro)
+app.use('/api/voice-studio', createVoiceStudioProxyRouter());
+
+// Mount Centralized Community Sync & Admin CSV Export API
+app.use('/api/community', createCommunitySyncRouter());
+
+// Serve public assets
+app.use(express.static(path.resolve('public')));
+
+export default app;

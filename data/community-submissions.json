@@ -1,0 +1,69 @@
+{
+  "contest": [
+    {
+      "id": "ct-seed-1",
+      "fullName": "Nguyễn Minh Quân",
+      "unit": "Chi bộ Khu phố 1 · Phường Thủ Dầu Một, TP.HCM",
+      "score": 19,
+      "totalQuestions": 20,
+      "durationSeconds": 312,
+      "submittedAt": "2026-11-28T08:15:00.000Z"
+    },
+    {
+      "id": "ct-seed-2",
+      "fullName": "Trần Thị Hồng Nhung",
+      "unit": "Chi bộ Trường THCS Nguyễn Viết Xuân · Phường Thủ Dầu Một",
+      "score": 20,
+      "totalQuestions": 20,
+      "durationSeconds": 284,
+      "submittedAt": "2026-11-29T09:40:00.000Z"
+    },
+    {
+      "id": "ct-seed-3",
+      "fullName": "Lê Hoàng Phúc",
+      "unit": "Đoàn Thanh niên Phường Thủ Dầu Một, TP.HCM",
+      "score": 18,
+      "totalQuestions": 20,
+      "durationSeconds": 345,
+      "submittedAt": "2026-11-30T14:20:00.000Z"
+    }
+  ],
+  "qd144": [
+    {
+      "id": "qd-seed-1",
+      "fullName": "Phạm Văn Thành",
+      "unit": "Chi bộ Khu phố 3 · Phường Thủ Dầu Một, TP.HCM",
+      "totalScore": 94,
+      "maxScore": 100,
+      "rankLabel": "Gương mẫu tiêu biểu (Xuất sắc)",
+      "submittedAt": "2026-11-27T10:10:00.000Z"
+    },
+    {
+      "id": "qd-seed-2",
+      "fullName": "Nguyễn Thị Kim Loan",
+      "unit": "Chi bộ Cơ quan UBND Phường Thủ Dầu Một",
+      "totalScore": 92,
+      "maxScore": 100,
+      "rankLabel": "Gương mẫu tiêu biểu (Xuất sắc)",
+      "submittedAt": "2026-11-29T15:05:00.000Z"
+    }
+  ],
+  "guestbook": [
+    {
+      "id": "gb-seed-1",
+      "fullName": "Võ Thành Tâm",
+      "unit": "Hội Cựu chiến binh Phường Thủ Dầu Một, TP.HCM",
+      "type": "SO_VANG",
+      "message": "Không gian Văn hóa Hồ Chí Minh trực tuyến rất trang trọng, giúp thế hệ trẻ Đất Thủ hiểu sâu sắc hơn về Bác và truyền thống quê hương.",
+      "submittedAt": "2026-11-28T07:50:00.000Z"
+    },
+    {
+      "id": "gb-seed-2",
+      "fullName": "Bùi Ngọc Hân",
+      "unit": "Chi bộ Khu phố 5 · Phường Thủ Dầu Một, TP.HCM",
+      "type": "DE_CU_GUONG_SANG",
+      "message": "Đề cử nhóm Bếp cơm 0 đồng thiện nguyện Khu phố 5 duy trì hơn 3 năm chăm lo bữa ăn sáng cho lao động nghèo.",
+      "submittedAt": "2026-11-30T11:30:00.000Z"
+    }
+  ]
+}

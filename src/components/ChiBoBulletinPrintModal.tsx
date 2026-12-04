@@ -32,7 +32,7 @@ const DEFAULT_BULLETIN_DATA: BulletinData = {
   source: 'Tài liệu hướng dẫn sinh hoạt Chi bộ Đảng bộ Phường Thủ Dầu Một',
   unitName: 'CHI BỘ KHU PHỐ / CƠ QUAN TRỰC THUỘC',
   summary: 'Tập trung quán triệt và thực hiện nghiêm túc 5 chuẩn mực đạo đức cách mạng của cán bộ, đảng viên trong giai đoạn mới; gắn chặt với việc xây dựng Không gian văn hóa Hồ Chí Minh cơ sở thiết thực, gần gũi.',
-  content: 'Việc học tập và làm theo tư tưởng, đạo đức, phong cách Hồ Chí Minh theo Chỉ thị 07-CT/TW của Ban Thường vụ Thành ủy và Quy định số 144-QĐ/TW của Bộ Chính trị là nhiệm vụ thường xuyên, nền tảng của mỗi tổ chức Đảng và từng cán bộ, đảng viên.\n\nChi bộ yêu cầu mỗi đảng viên tự giác soi rọi theo 5 chuẩn mực: Yêu nước, tôn trọng Nhân dân, tuyệt đối trung thành với Đảng; Bản lĩnh, đổi mới, sáng tạo, hội nhập; Cần, kiệm, liêm, chính, chí công vô tư; Đoàn kết, kỷ cương, tình thương, trách nhiệm; Gương mẫu, khiêm tốn, tu dưỡng rèn luyện, học tập suốt đời.\n\nThông qua sinh hoạt chuyên đề, Chi bộ thảo luận giải pháp khắc phục các hạn chế, biểu dương các gương điển hình và xây dựng bản cam kết hành động cụ thể phục vụ đời sống nhân dân tại địa bàn.',
+  content: 'Việc học tập và làm theo tư tưởng, đạo đức, phương pháp, phong cách Hồ Chí Minh theo Chỉ thị 07-CT/TW của Ban Thường vụ Thành ủy và Quy định số 144-QĐ/TW của Bộ Chính trị là nhiệm vụ thường xuyên, nền tảng của mỗi tổ chức Đảng và từng cán bộ, đảng viên.\n\nChi bộ yêu cầu mỗi đảng viên tự giác soi rọi theo 5 chuẩn mực: Yêu nước, tôn trọng Nhân dân, tuyệt đối trung thành với Đảng; Bản lĩnh, đổi mới, sáng tạo, hội nhập; Cần, kiệm, liêm, chính, chí công vô tư; Đoàn kết, kỷ cương, tình thương, trách nhiệm; Gương mẫu, khiêm tốn, tu dưỡng rèn luyện, học tập suốt đời.\n\nThông qua sinh hoạt chuyên đề, Chi bộ thảo luận giải pháp khắc phục các hạn chế, biểu dương các gương điển hình và xây dựng bản cam kết hành động cụ thể phục vụ đời sống nhân dân tại địa bàn.',
 };
 
 export const ChiBoBulletinPrintModal: React.FC<ChiBoBulletinPrintModalProps> = ({
@@ -163,7 +163,7 @@ export const ChiBoBulletinPrintModal: React.FC<ChiBoBulletinPrintModalProps> = (
             <div className="grid grid-cols-2 gap-4 pt-6 text-center font-sans">
               <div>
                 <p className="text-xs font-bold uppercase text-slate-700">NƠI NHẬN:</p>
-                <p className="text-[11px] text-slate-600 italic">- Đảng ủy phường (b/c);</p>
+                <p className="text-[11px] text-slate-600 italic">- Đảng bộ phường (b/c);</p>
                 <p className="text-[11px] text-slate-600 italic">- Toàn thể Đảng viên chi bộ;</p>
                 <p className="text-[11px] text-slate-600 italic">- Lưu hồ sơ chi bộ.</p>
               </div>

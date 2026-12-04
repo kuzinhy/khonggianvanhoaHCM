@@ -81,19 +81,23 @@ export const LucianSignInModal: React.FC<LucianSignInModalProps> = ({
 
       // Success
       setFormOk(true);
-      const username = email.split('@')[0];
+      const cleanEmail = email.trim();
+      const isAdmin = cleanEmail.toLowerCase() === 'nguyenhuy.thudaumot@gmail.com';
+      const username = cleanEmail.split('@')[0];
       const displayName =
-        username.charAt(0).toUpperCase() + username.slice(1).replace(/[._]/g, ' ');
+        isAdmin
+          ? 'Huy Nguyễn Minh'
+          : username.charAt(0).toUpperCase() + username.slice(1).replace(/[._]/g, ' ');
 
       const user: CurrentUser = {
         id: `email-${username.toLowerCase().replace(/[^a-z0-9]/g, '')}`,
         name: displayName,
-        email: email,
-        role: 'CITIZEN',
-        unit: 'Công dân Không gian Văn hóa HCM',
+        email: cleanEmail,
+        role: isAdmin ? 'ADMIN' : 'CITIZEN',
+        unit: isAdmin ? 'Ban Quản trị Không gian Văn hóa HCM · Phường Thủ Dầu Một' : 'Công dân Không gian Văn hóa HCM',
         phone: '',
         khuPho: 'Khu phố 1',
-        affiliation: 'Nhân dân',
+        affiliation: isAdmin ? 'Quản trị viên' : 'Nhân dân',
         studyTimeMinutes: 15,
         quizScores: [95],
         memorizedQuotes: ['Không có gì quý hơn độc lập, tự do!'],

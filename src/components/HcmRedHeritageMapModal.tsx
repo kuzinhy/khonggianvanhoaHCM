@@ -127,7 +127,7 @@ const RED_HERITAGE_SITES: RedHeritageSite[] = [
   {
     id: 'site-9',
     name: 'Không Gian Văn Hóa Hồ Chí Minh Phường Thủ Dầu Một',
-    location: 'Thủ Dầu Một, Bình Dương',
+    location: 'Phường Thủ Dầu Một, TP. Hồ Chí Minh',
     region: 'Thủ Dầu Một',
     period: 'Hiện đại (Chỉ thị 07-CT/TW)',
     role: 'Không gian văn hóa số và chuỗi mô hình học tập theo Bác tại cơ sở',
@@ -139,7 +139,7 @@ const RED_HERITAGE_SITES: RedHeritageSite[] = [
   {
     id: 'site-10',
     name: 'Nhà Truyền Thống Thủ Dầu Một (Di tích Nhà việc Phú Cường)',
-    location: 'Đường Ngô Quyền & Bạch Đằng, P. Phú Cường, TP. Thủ Dầu Một',
+    location: 'Đường Ngô Quyền & Bạch Đằng, Phường Thủ Dầu Một, TP. Hồ Chí Minh',
     region: 'Thủ Dầu Một',
     period: '1945 – 1975 – Nay',
     role: 'Địa chỉ đỏ cướp chính quyền Cách mạng Tháng 8/1945 và giải phóng Đất Thủ 30/4/1975',
@@ -151,7 +151,7 @@ const RED_HERITAGE_SITES: RedHeritageSite[] = [
   {
     id: 'site-11',
     name: 'Chùa Hội Khánh — Nơi Cụ Phó bảng Nguyễn Sinh Sắc hoạt động yêu nước',
-    location: 'Đường Yersin, P. Phú Cường, TP. Thủ Dầu Một',
+    location: 'Đường Yersin, Phường Thủ Dầu Một, TP. Hồ Chí Minh',
     region: 'Thủ Dầu Một',
     period: '1923 – 1926',
     role: 'Thành lập Hội Danh dự yêu nước, ươm mầm tinh thần cách mạng',

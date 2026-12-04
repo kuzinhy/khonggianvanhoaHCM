@@ -111,7 +111,7 @@
         "period": "1954 – 1969",
         "title": "Xây dựng CNXH ở miền Bắc, đấu tranh thống nhất & Di chúc",
         "imageUrl": "/assets/hcm-space/anh-bac.png",
-        "imageCaption": "Chân dung Chủ tịch Hồ Chí Minh — Ngọn đuốc soi đường tư tưởng, đạo đức, phong cách.",
+        "imageCaption": "Chân dung Chủ tịch Hồ Chí Minh — Ngọn đuốc soi đường tư tưởng, đạo đức, phương pháp, phong cách.",
         "summary": "Lãnh đạo cách mạng hai miền Nam – Bắc, nêu gương đạo đức cần kiệm liêm chính tại Nhà sàn và để lại bản Di chúc thiêng liêng.",
         "keyPoints": [
           "05/1958: Chuyển về sống và làm việc giản dị tại Nhà sàn trong Phủ Chủ tịch.",
@@ -485,7 +485,7 @@
         "imageUrl": "/assets/hcm-space/anh-bac.png",
         "summary": "Người đi xa đúng dịp Quốc khánh 02/9, để lại Di chúc căn dặn toàn Đảng giữ gìn sự đoàn kết và chăm lo đời sống Nhân dân.",
         "context": "Hoàn chỉnh Di chúc qua nhiều năm từ 1965 đến tháng 5/1969.",
-        "significance": "Tư tưởng, đạo đức và phong cách Hồ Chí Minh mãi là tài sản tinh thần vô giá của dân tộc."
+        "significance": "Tư tưởng, đạo đức, phương pháp, phong cách Hồ Chí Minh mãi là tài sản tinh thần vô giá của dân tộc."
       }
     ],
     "toanTapVolumes": [
@@ -1357,7 +1357,7 @@
           {
             "imageUrl": "/assets/hcm-space/khu-pho.jpg",
             "caption": "Không gian Văn hóa HCM tại Khu phố",
-            "narration": "Đảng ủy và Nhân dân phường Thủ Dầu Một hiện thực hóa lời Bác dạy ngay từ từng tuyến phố, chi bộ."
+            "narration": "Đảng bộ và Nhân dân phường Thủ Dầu Một hiện thực hóa lời Bác dạy ngay từ từng tuyến phố, chi bộ."
           }
         ]
       },
@@ -1498,7 +1498,7 @@
           {
             "imageUrl": "/assets/hcm-space/chandungbac.png",
             "caption": "Bản Di chúc thiêng liêng (1965–1969)",
-            "narration": "Toàn Đảng, toàn dân phường Thủ Dầu Một nguyện tiếp tục học tập và làm theo tư tưởng, đạo đức, phong cách Hồ Chí Minh."
+            "narration": "Toàn Đảng, toàn dân phường Thủ Dầu Một nguyện tiếp tục học tập và làm theo tư tưởng, đạo đức, phương pháp, phong cách Hồ Chí Minh."
           }
         ]
       }
@@ -1725,7 +1725,7 @@
         "values": [
           "Giáo dục truyền thống lịch sử Đảng bộ tại địa phương",
           "Gắn Di sản Hồ Chí Minh với thực tiễn xây dựng phường Thủ Dầu Một",
-          "Nhân rộng mô hình Chi bộ & Khu phố làm theo Bác"
+          "Nhân rộng mô hình Chi bộ & Khu phố thực hành theo Bác"
         ],
         "hotspots": [
           {
@@ -1755,11 +1755,11 @@
         "id": "ex07",
         "code": "07",
         "category": "Hiện vật & Di tích",
-        "title": "Biểu Trưng Học Tập Làm Theo Bác & Phong Trào Dân Vận Khéo",
+        "title": "Biểu Trưng Học Tập Thực Hành Theo Bác & Phong Trào Dân Vận Khéo",
         "period": "1960–Nay",
         "location": "Lưu trữ truyền thống & Cơ sở",
         "imageUrl": "/assets/hcm-space/banner-hoctap.png",
-        "imageCaption": "Ấn phẩm tuyên truyền Học tập và làm theo tư tưởng, đạo đức, phong cách Hồ Chí Minh từ Cổng TTĐT TP.HCM.",
+        "imageCaption": "Ấn phẩm tuyên truyền Học tập và làm theo tư tưởng, đạo đức, phương pháp, phong cách Hồ Chí Minh từ Cổng TTĐT TP.HCM.",
         "quote": "\"Đoàn kết chặt chẽ, nêu gương sáng, hoàn thành xuất sắc mọi nhiệm vụ.\"",
         "summary": "Giới thiệu ý nghĩa Huy hiệu Bác Hồ, ấn phẩm tuyên truyền chuẩn mực và các kỷ vật sinh hoạt, công tác giản dị của cán bộ, đảng viên qua các thời kỳ.",
         "values": [
@@ -1849,7 +1849,7 @@
         "imageUrl": "/assets/hcm-space/ueh-3d.jpg",
         "sourceRef": "hochiminhcity.gov.vn / Mô hình tiêu biểu",
         "caption": "Không gian trưng bày ứng dụng mô hình 3D, infographic, video trực quan và hệ thống mã QR tra cứu mở.",
-        "tdmTakeaway": "Triển khai ngay trên Cổng Không gian Văn hóa HCM số của Đảng ủy Phường Thủ Dầu Một."
+        "tdmTakeaway": "Triển khai ngay trên Cổng Không gian Văn hóa HCM số của Đảng bộ phường Thủ Dầu Một."
       },
       {
         "id": "pg03",
@@ -1911,10 +1911,10 @@
         "id": "news_tdm_01",
         "category": "Hoạt động Thủ Dầu Một",
         "date": "23/11/2026",
-        "title": "Đảng ủy Phường Thủ Dầu Một lan tỏa Không gian Văn hóa Hồ Chí Minh gắn với chuyển đổi số cơ sở",
+        "title": "Đảng bộ phường Thủ Dầu Một lan tỏa Không gian Văn hóa Hồ Chí Minh gắn với chuyển đổi số cơ sở",
         "snippet": "Triển khai hệ thống Không gian Văn hóa Hồ Chí Minh số tại 26 chi bộ, kết hợp tủ sách mã QR, phòng trưng bày ảnh – clip tư liệu và mô hình Dân vận khéo tại khu dân cư.",
-        "content": "Thực hiện Chỉ thị 07-CT/TW ngày 13/7/2026 của Bộ Chính trị (về đẩy mạnh học tập, thực hành tư tưởng, đạo đức, phương pháp, phong cách Hồ Chí Minh trong giai đoạn phát triển mới, thay thế Chỉ thị 05-CT/TW) và Quy định 144-QĐ/TW, Ban Tuyên giáo & Dân vận Đảng ủy phường Thủ Dầu Một đã đưa vào vận hành Không gian Văn hóa Hồ Chí Minh trực tuyến tích hợp 16 ảnh tư liệu bảo tàng, bản đồ 20 dấu chân Người, 15 tập Hồ Chí Minh Toàn tập và kho phim tài liệu VTV24 phục vụ sinh hoạt chi bộ định kỳ. Mỗi chi bộ, khu phố xây dựng góc trưng bày trang trọng kèm mã QR A4 để cán bộ, đảng viên và Nhân dân thuận tiện tra cứu.",
-        "source": "Ban Tuyên giáo & Dân vận Đảng ủy Phường Thủ Dầu Một",
+        "content": "Thực hiện Chỉ thị 07-CT/TW ngày 13/7/2026 của Bộ Chính trị (về đẩy mạnh học tập, thực hành tư tưởng, đạo đức, phương pháp, phong cách Hồ Chí Minh trong giai đoạn phát triển mới, thay thế Chỉ thị 05-CT/TW) và Quy định 144-QĐ/TW, Ban Tuyên giáo & Dân vận Đảng bộ phường Thủ Dầu Một đã đưa vào vận hành Không gian Văn hóa Hồ Chí Minh trực tuyến tích hợp 16 ảnh tư liệu bảo tàng, bản đồ 20 dấu chân Người, 15 tập Hồ Chí Minh Toàn tập và kho phim tài liệu VTV24 phục vụ sinh hoạt chi bộ định kỳ. Mỗi chi bộ, khu phố xây dựng góc trưng bày trang trọng kèm mã QR A4 để cán bộ, đảng viên và Nhân dân thuận tiện tra cứu.",
+        "source": "Ban Tuyên giáo & Dân vận Đảng bộ phường Thủ Dầu Một",
         "imageUrl": "/assets/hcm-space/khu-pho.jpg",
         "views": 342
       },
@@ -1922,9 +1922,9 @@
         "id": "news_tdm_02",
         "category": "Dân vận khéo",
         "date": "23/10/2026",
-        "title": "Tuyên dương các gương điển hình \"Dân vận khéo\" & Công trình làm theo lời Bác tại cơ sở",
+        "title": "Tuyên dương các gương điển hình \"Dân vận khéo\" & Công trình thực hành theo lời Bác tại cơ sở",
         "snippet": "Tôn vinh các tập thể, cá nhân tiêu biểu với những phần việc thiết thực: tuyến hẻm văn minh, tủ sách khu phố, hỗ trợ an sinh và cải cách thủ tục hành chính vì dân.",
-        "content": "Phong trào thi đua \"Dân vận khéo\" gắn với Học tập và làm theo tư tưởng, đạo đức, phong cách Hồ Chí Minh tiếp tục tạo sức lan tỏa sâu rộng tại các khu phố và đoàn thể. Nhiều mô hình mới chú trọng tính thiết thực, lấy sự hài lòng của người dân làm thước đo hiệu quả phục vụ, đúng tinh thần \"Việc gì lợi cho dân, ta phải hết sức làm\".",
+        "content": "Phong trào thi đua \"Dân vận khéo\" gắn với Học tập và làm theo tư tưởng, đạo đức, phương pháp, phong cách Hồ Chí Minh tiếp tục tạo sức lan tỏa sâu rộng tại các khu phố và đoàn thể. Nhiều mô hình mới chú trọng tính thiết thực, lấy sự hài lòng của người dân làm thước đo hiệu quả phục vụ, đúng tinh thần \"Việc gì lợi cho dân, ta phải hết sức làm\".",
         "source": "Tổng hợp Cổng TTĐT & Tuyên giáo Thủ Dầu Một",
         "imageUrl": "/assets/hcm-space/banner-hoctap.png",
         "views": 289
@@ -1946,7 +1946,7 @@
         "date": "03/09/2026",
         "title": "Quán triệt Quy định 144-QĐ/TW và chuẩn mực đạo đức cách mạng của cán bộ, đảng viên giai đoạn mới",
         "snippet": "Cụ thể hóa 5 điều chuẩn mực \"Yêu nước – Bản lĩnh – Cần kiệm liêm chính – Đoàn kết – Nêu gương\" vào đánh giá chi bộ hằng tháng tại Thủ Dầu Một.",
-        "content": "Quy định số 144-QĐ/TW ngày 09/5/2024 của Bộ Chính trị xác định rõ 5 chuẩn mực đạo đức cách mạng cốt lõi của cán bộ, đảng viên. Tại Đảng ủy phường Thủ Dầu Một, từng chi bộ lồng ghép đánh giá mức độ chuyển biến nhận thức và thái độ phục vụ Nhân dân vào phiếu sinh hoạt chi bộ và bộ 5 tiêu chí Không gian Văn hóa HCM.",
+        "content": "Quy định số 144-QĐ/TW ngày 09/5/2024 của Bộ Chính trị xác định rõ 5 chuẩn mực đạo đức cách mạng cốt lõi của cán bộ, đảng viên. Tại Đảng bộ phường Thủ Dầu Một, từng chi bộ lồng ghép đánh giá mức độ chuyển biến nhận thức và thái độ phục vụ Nhân dân vào phiếu sinh hoạt chi bộ và bộ 5 tiêu chí Không gian Văn hóa HCM.",
         "source": "Văn kiện Đảng & Ban Xây dựng Đảng",
         "imageUrl": "/assets/hcm-space/ueh-3d.jpg",
         "views": 241
@@ -2134,7 +2134,7 @@
         ],
         "correctIndex": 1,
         "explanation": "Thấm nhuần lời Bác \"Cán bộ là công bộc của dân\", mọi mô hình và không gian văn hóa HCM đều hướng tới phục vụ Nhân dân thiết thực, hiệu quả.",
-        "citation": "Quy định 144-QĐ/TW & Bộ Tiêu chí Đảng ủy Phường Thủ Dầu Một"
+        "citation": "Quy định 144-QĐ/TW & Bộ Tiêu chí Đảng bộ phường Thủ Dầu Một"
       }
     ],
     "advancedQuiz4": [
@@ -2294,7 +2294,7 @@
         ],
         "correctIndex": 1,
         "explanation": "Thấm nhuần lời Bác \"Cán bộ là công bộc của dân\", mọi mô hình và không gian văn hóa HCM đều hướng tới phục vụ Nhân dân thiết thực, hiệu quả.",
-        "citation": "Quy định 144-QĐ/TW & Bộ Tiêu chí Đảng ủy Phường Thủ Dầu Một"
+        "citation": "Quy định 144-QĐ/TW & Bộ Tiêu chí Đảng bộ phường Thủ Dầu Một"
       },
       {
         "id": "qz09",
@@ -2354,7 +2354,7 @@
         "id": "crit1",
         "title": "Tiêu chí 1: Thiết chế vật lý & Không gian trưng bày tại cơ sở",
         "weightPercent": 20,
-        "description": "Xây dựng góc trưng bày trang trọng, mỹ quan, dễ tiếp cận tại trụ sở Đảng ủy – UBND, nhà văn hóa khu phố và cơ quan thuộc phường Thủ Dầu Một.",
+        "description": "Xây dựng góc trưng bày trang trọng, mỹ quan, dễ tiếp cận tại trụ sở Đảng bộ – UBND, nhà văn hóa khu phố và cơ quan thuộc phường Thủ Dầu Một.",
         "items": [
           {
             "id": "c1_1",
@@ -2378,7 +2378,7 @@
         "id": "crit2",
         "title": "Tiêu chí 2: Không gian văn hóa phi vật thể & Sinh hoạt chuyên đề",
         "weightPercent": 25,
-        "description": "Đưa việc học tập và làm theo tư tưởng, đạo đức, phong cách Hồ Chí Minh vào sinh hoạt thường xuyên của chi bộ và đoàn thể.",
+        "description": "Đưa việc học tập và làm theo tư tưởng, đạo đức, phương pháp, phong cách Hồ Chí Minh vào sinh hoạt thường xuyên của chi bộ và đoàn thể.",
         "items": [
           {
             "id": "c2_1",
@@ -2448,13 +2448,13 @@
       },
       {
         "id": "crit5",
-        "title": "Tiêu chí 5: Mô hình \"Dân vận khéo\" & Công trình làm theo Bác",
+        "title": "Tiêu chí 5: Mô hình \"Dân vận khéo\" & Công trình thực hành theo Bác",
         "weightPercent": 15,
         "description": "Gắn học tập Bác với giải quyết việc cụ thể, thiết thực phục vụ đời sống người dân phường Thủ Dầu Một.",
         "items": [
           {
             "id": "c5_1",
-            "text": "Mỗi chi bộ/khu phố duy trì ít nhất 01 mô hình hoặc phần việc thiết thực làm theo Bác"
+            "text": "Mỗi chi bộ/khu phố duy trì ít nhất 01 mô hình hoặc phần việc thiết thực thực hành theo Bác"
           },
           {
             "id": "c5_2",
@@ -2482,7 +2482,7 @@
         "hcmQuote": "\"Thực hành sinh ra hiểu biết; hiểu biết tiến lên lý luận; lý luận lãnh đạo thực hành... Nói thì phải làm, làm cho bằng được.\"",
         "quoteSource": "Hồ Chí Minh Toàn tập, Tập 5, tr. 274–276",
         "actionGuideline": "Đảng viên và cán bộ khi xây dựng kế hoạch phải xác định rõ sản phẩm đầu ra, thời hạn hoàn thành và kết quả đo lường được.",
-        "tdmApplication": "Đảng ủy và 26 chi bộ Phường Thủ Dầu Một gắn việc quán triệt nghị quyết với từng phần việc cụ thể tại khu phố, không ban hành văn bản chung chung."
+        "tdmApplication": "Đảng bộ và 26 chi bộ Phường Thủ Dầu Một gắn việc quán triệt nghị quyết với từng phần việc cụ thể tại khu phố, không ban hành văn bản chung chung."
       },
       {
         "id": "method_02",
@@ -2548,7 +2548,7 @@
     "commitmentTemplates": [
       {
         "roleId": "LANH_DAO",
-        "roleName": "Cán bộ Lãnh đạo, Cấp ủy viên Chi bộ / Đảng ủy",
+        "roleName": "Cán bộ Lãnh đạo, Cấp ủy viên Chi bộ / Đảng bộ",
         "badge": "Mẫu 01 · Lãnh đạo & Cấp ủy",
         "description": "Bản cam kết tu dưỡng, rèn luyện dành cho Bí thư, Phó Bí thư, Cấp ủy viên chi bộ và lãnh đạo phường theo Chỉ thị 07-CT/TW & Quy định 144-QĐ/TW.",
         "commitments": [
@@ -2587,7 +2587,7 @@
           {
             "standardTitle": "5. Về Gương mẫu, khiêm tốn, tu dưỡng rèn luyện, học tập suốt đời",
             "actionItems": [
-              "Nêu gương sáng về đạo đức, phong cách sống giản dị, khiêm tốn, gần gũi.",
+              "Nêu gương sáng về đạo đức, phương pháp, phong cách sống giản dị, khiêm tốn, gần gũi.",
               "Thường xuyên tự phê bình và phê bình với tinh thần cầu thị, chân thành.",
               "Tích cực học tập nâng cao trình độ lý luận chính trị và kỹ năng chuyển đổi số."
             ]

@@ -67,22 +67,23 @@ export const LucianCommandPalette: React.FC<LucianCommandPaletteProps> = ({
         sub: 'Trang chủ Không gian Văn hóa Hồ Chí Minh',
         ic: 'landmark',
         c: 'linear-gradient(140deg, #DC2626, #B91C1C)',
-        k: 'Tab 1',
+
         action: () => onNavigateToTab?.('FOYER'),
       },
+      { g: 'Khám phá', n: 'Góc khám phá & thực hành', sub: 'Chuyên đề · Đố vui · Sổ tay việc tốt', ic: 'sparkles', action: () => onNavigateToTab?.('DISCOVERY') },
       {
         g: 'Không Gian Chuyên Đề',
         n: 'Hành Trình 30 Năm Cứu Nước (Bản Đồ 10 Chặng)',
-        sub: 'Song hành Bản đồ thế giới & Dòng thời gian Lucian #370',
+        sub: 'Khám phá hành trình qua bản đồ và dòng thời gian',
         ic: 'compass',
         c: 'linear-gradient(140deg, #D97706, #B45309)',
-        k: 'Tab 9',
+
         action: () => onNavigateToTab?.('FOOTPRINTS'),
       },
       {
         g: 'Không Gian Chuyên Đề',
         n: 'Bảo Tàng Số Ảo 3D & Hiện Vật Di Sản',
-        sub: 'Phòng trưng bày 8 hiện vật & mô hình 3D',
+        sub: 'Khám phá hiện vật và mô hình trưng bày số',
         ic: 'sparkles',
         c: 'linear-gradient(140deg, #7C3AED, #6D28D9)',
         action: () => onNavigateToTab?.('EXHIBIT'),
@@ -90,7 +91,7 @@ export const LucianCommandPalette: React.FC<LucianCommandPaletteProps> = ({
       {
         g: 'Không Gian Chuyên Đề',
         n: 'Tủ Sách Kinh Điển & Kho Ebook Bác Hồ',
-        sub: 'Hồ Chí Minh Toàn tập, 15 tác phẩm bảo vật & Ebook',
+        sub: 'Hồ Chí Minh Toàn tập, tác phẩm kinh điển và sách điện tử',
         ic: 'book',
         c: 'linear-gradient(140deg, #0284C7, #0369A1)',
         action: () => onNavigateToTab?.('BOOKS'),
@@ -98,7 +99,7 @@ export const LucianCommandPalette: React.FC<LucianCommandPaletteProps> = ({
       {
         g: 'Không Gian Chuyên Đề',
         n: 'Âm Vang Lời Bác & Đa Phương Tiện (VOV Gốc)',
-        sub: '6 bản ghi âm lịch sử giọng nói nguyên bản của Bác',
+        sub: 'Bản ghi âm lịch sử và tư liệu đa phương tiện',
         ic: 'radio',
         c: 'linear-gradient(140deg, #E11D48, #BE123C)',
         action: () => onNavigateToTab?.('MEDIA'),
@@ -106,7 +107,7 @@ export const LucianCommandPalette: React.FC<LucianCommandPaletteProps> = ({
       {
         g: 'Không Gian Chuyên Đề',
         n: 'Địa Chỉ Đỏ & Nhà Truyền Thống Đất Thủ',
-        sub: 'Di tích lịch sử và hệ thống điểm đỏ tại TP.HCM & Bình Dương',
+        sub: 'Di tích lịch sử và hệ thống điểm đỏ tại TP.HCM (gồm Phường Thủ Dầu Một)',
         ic: 'building',
         c: 'linear-gradient(140deg, #0D9488, #0F766E)',
         action: () => onNavigateToTab?.('TDM_HOUSE'),
@@ -168,7 +169,7 @@ export const LucianCommandPalette: React.FC<LucianCommandPaletteProps> = ({
       {
         g: 'Lệnh Nhanh Hệ Thống',
         n: 'Đăng Nhập Cổng Công Dân & Đảng Viên',
-        sub: 'Ghi nhận lộ trình học tập và làm theo Bác',
+        sub: 'Ghi nhận lộ trình học tập và thực hành theo Bác',
         ic: 'user',
         c: 'linear-gradient(140deg, #2563EB, #1D4ED8)',
         k: 'Đăng nhập',
@@ -179,13 +180,12 @@ export const LucianCommandPalette: React.FC<LucianCommandPaletteProps> = ({
 
   // Filter commands by search query
   const filteredCommands = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    if (!q) return allCommands;
+    const normalize = (text: string) => text.toLocaleLowerCase('vi').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
+    const terms = normalize(query.trim()).split(/\s+/).filter(Boolean);
+    if (!terms.length) return allCommands;
     return allCommands.filter(
       (c) =>
-        c.n.toLowerCase().includes(q) ||
-        (c.sub && c.sub.toLowerCase().includes(q)) ||
-        c.g.toLowerCase().includes(q)
+        terms.every(term => normalize(`${c.n} ${c.sub || ''} ${c.g}`).includes(term))
     );
   }, [allCommands, query]);
 

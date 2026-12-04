@@ -90,7 +90,7 @@ export const CHI_BO_12_MONTHLY_THEMES: MonthlyThemeGuide[] = [
   {
     month: 5,
     themeTitle: 'Kỷ niệm 136 năm Ngày sinh Chủ tịch Hồ Chí Minh (19/05/1890 – 19/05/2026)',
-    focusCore: 'Sơ kết 6 tháng học tập và làm theo tư tưởng, đạo đức, phong cách Hồ Chí Minh',
+    focusCore: 'Sơ kết 6 tháng học tập và làm theo tư tưởng, đạo đức, phương pháp, phong cách Hồ Chí Minh',
     keyQuote: 'Học Bác không phải là học những điều cao xa, mà là học từ những việc làm giản dị hằng ngày: cần, kiệm, liêm, chính, nói đi đôi với làm.',
     quoteSource: 'Nói chuyện với cán bộ đảng viên (1960) · Toàn tập, Tập 12, tr. 517',
     studyDocuments: ['Hồ Chí Minh Biên niên tiểu sử', 'Bản cam kết tu dưỡng rèn luyện của đảng viên'],
@@ -176,7 +176,7 @@ export const CHI_BO_12_MONTHLY_THEMES: MonthlyThemeGuide[] = [
       'Đánh giá hiệu quả hoạt động của Không Gian Văn Hóa Hồ Chí Minh tại cơ sở trong năm qua.',
       'Làm thế nào để tư tưởng, đạo đức của Bác thấm sâu vào nếp nghĩ, cách làm của từng người dân?'
     ],
-    actionModel: 'Bình chọn và biểu dương "Gia đình văn hóa tiêu biểu học tập và làm theo Bác".'
+    actionModel: 'Bình chọn và biểu dương "Gia đình văn hóa tiêu biểu học tập và thực hành theo Bác".'
   },
   {
     month: 12,
@@ -628,7 +628,7 @@ export const HcmChiBoWorkspaceModal: React.FC<HcmChiBoWorkspaceModalProps> = ({
 
               <div className="space-y-2">
                 <p>
-                  <strong>Kính gửi:</strong> Chi ủy Chi bộ {partyCellName || 'Khu phố 1'} — Đảng ủy Phường Thủ Dầu Một
+                  <strong>Kính gửi:</strong> Chi ủy Chi bộ {partyCellName || 'Khu phố 1'} — Đảng bộ phường Thủ Dầu Một
                 </p>
                 <p>
                   Tôi tên là: <strong>{partyMemberName || '...................................................'}</strong>. Sinh hoạt tại Chi bộ: <strong>{partyCellName}</strong>.

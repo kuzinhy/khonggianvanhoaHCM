@@ -24,12 +24,14 @@ import { useApp } from '../AppContext';
 import { hcmVisitorService } from '../services/hcmVisitorService';
 
 interface InstitutionalFooterProps {
+  compact?: boolean;
   onSelectTab: (tab: any) => void;
   onOpenShare: () => void;
   onOpenAdminLogin?: () => void;
 }
 
 export const InstitutionalFooter: React.FC<InstitutionalFooterProps> = ({
+  compact = false,
   onSelectTab,
   onOpenShare,
   onOpenAdminLogin,
@@ -42,9 +44,45 @@ export const InstitutionalFooter: React.FC<InstitutionalFooterProps> = ({
     await hcmVisitorService.refreshStats();
     setTimeout(() => setIsRefreshing(false), 600);
   };
+  if (compact) return (
+    <footer className="hcm-compact-footer">
+      <div className="hcm-compact-footer-inner">
+        <div className="hcm-compact-footer-brand"><img src="/assets/hcm-space/logo-phuong-thu-dau-mot.png" alt="Biểu trưng Phường Thủ Dầu Một" width="44" height="44" /><div><strong>Không gian văn hóa Hồ Chí Minh</strong><p>Phường Thủ Dầu Một</p></div></div>
+        <nav aria-label="Liên kết cuối trang"><button onClick={() => onSelectTab('OFFICIAL_PORTALS')}>Nguồn tư liệu</button><button onClick={() => onSelectTab('NEWS')}>Tin tức & hoạt động</button><button onClick={onOpenShare}>Chia sẻ mã QR</button>{onOpenAdminLogin && <button onClick={onOpenAdminLogin}>Đăng nhập quản trị</button>}</nav>
+        <div className="hcm-compact-footer-bottom"><p>Gìn giữ di sản · Kết nối thế hệ · Lan tỏa giá trị</p><p>{visitorStats.totalVisits.toLocaleString('vi-VN')} lượt xem · {visitorStats.onlineCount} đang truy cập</p></div>
+      </div>
+    </footer>
+  );
   return (
-    <footer className="w-full bg-[#1A0305] text-slate-300 border-t-2 border-gold-star/60 pt-8 pb-6 mt-10 select-none scroll-reveal">
+    <footer
+      className="w-full bg-[#1A0305] text-slate-300 border-t-2 border-gold-star/60 pt-8 pb-6 mt-10 select-none scroll-reveal"
+      style={{
+        backgroundImage: `radial-gradient(circle at 50% 0%, rgba(200, 160, 90, 0.08) 0%, transparent 70%), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Cpath fill='%23C5A880' fill-opacity='0.035' d='M40 0L48 12h16L52 20l8 12-20-8-20 8 8-12-12-8h16z'/%3E%3C/svg%3E")`,
+      }}
+    >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 space-y-6">
+        {/* Solemn Motto & Lotus Badge */}
+        <div className="text-center pb-6 border-b border-white/10 space-y-2">
+          <div className="flex items-center justify-center gap-2">
+            <span className="w-12 h-px bg-gradient-to-r from-transparent to-amber-400/60" />
+            <img
+              src="/assets/hcm-space/logo-sen-gold-transparent.png"
+              alt="Biểu trưng Hoa Sen"
+              className="w-7 h-7 object-contain opacity-90"
+            />
+            <span className="w-12 h-px bg-gradient-to-l from-transparent to-amber-400/60" />
+          </div>
+          <p className="font-serif italic text-lg sm:text-2xl text-amber-100 font-semibold tracking-wide">
+            “Không có gì quý hơn độc lập, tự do”
+          </p>
+          <p className="text-xs uppercase tracking-widest text-amber-300/80 font-semibold">
+            — Chủ tịch Hồ Chí Minh —
+          </p>
+          <p className="text-[11px] text-slate-400 font-medium">
+            Gìn giữ di sản · Lan tỏa giá trị · Học tập và làm theo tấm gương đạo đức Bác Hồ
+          </p>
+        </div>
+
         {/* Top Section: Organization Header */}
         <div className="grid grid-cols-1 md:grid-cols-12 gap-4 pb-5 border-b border-white/10 items-center">
           <div className="md:col-span-8 flex items-center gap-3">
@@ -89,12 +127,12 @@ export const InstitutionalFooter: React.FC<InstitutionalFooterProps> = ({
               Tôn chỉ &amp; Mục đích
             </h3>
             <p className="text-slate-400 leading-relaxed text-justify text-[11.5px]">
-              Không gian số lưu giữ, trưng bày và lan tỏa giá trị bất diệt của tư tưởng, đạo đức, phong cách Hồ Chí Minh; phục vụ sinh hoạt chi bộ và giáo dục truyền thống.
+              Không gian số lưu giữ, trưng bày và lan tỏa giá trị bất diệt của tư tưởng, đạo đức, phương pháp, phong cách Hồ Chí Minh; phục vụ sinh hoạt chi bộ và giáo dục truyền thống.
             </p>
             <div className="pt-1 text-[11px] space-y-0.5 text-amber-200/80">
               <p className="flex items-center gap-1">
                 <MapPin className="w-3 h-3 text-gold-star shrink-0" />
-                Địa bàn: Đảng bộ TP. Thủ Dầu Một
+                Địa bàn: Đảng bộ phường Thủ Dầu Một — TP. Hồ Chí Minh
               </p>
               <p className="flex items-center gap-1">
                 <ShieldCheck className="w-3 h-3 text-emerald-400 shrink-0" />
@@ -223,7 +261,7 @@ export const InstitutionalFooter: React.FC<InstitutionalFooterProps> = ({
                   </button>
                 </div>
                 <p className="text-[11px] text-slate-400">
-                  Không Gian Văn Hóa Hồ Chí Minh · Đảng bộ TP. Thủ Dầu Một
+                  Không Gian Văn Hóa Hồ Chí Minh · Đảng bộ phường Thủ Dầu Một — TP.HCM
                 </p>
               </div>
             </div>
@@ -296,8 +334,8 @@ export const InstitutionalFooter: React.FC<InstitutionalFooterProps> = ({
         {/* Bottom Section: Copyright */}
         <div className="pt-4 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between text-[11px] text-slate-500 gap-2">
           <p className="text-center sm:text-left">
-            © 2026 Đảng bộ TP. Thủ Dầu Một · Không Gian Văn Hóa Hồ Chí Minh Trực Tuyến.
-            <br className="sm:hidden" /> Bản quyền nội dung và dữ liệu số hóa thuộc Ban Tuyên giáo &amp; Dân vận.
+            © 2026 Đảng bộ phường Thủ Dầu Một — TP. Hồ Chí Minh · Không Gian Văn Hóa Hồ Chí Minh Trực Tuyến.
+            <br className="sm:hidden" /> Bản quyền nội dung và dữ liệu số hóa thuộc Đảng bộ Phường Thủ Dầu Một — TP. Hồ Chí Minh.
           </p>
           <div className="flex items-center gap-3 text-[10.5px]">
             <span className="text-amber-200/70">Phiên bản 2.5 (Chuẩn hóa Chỉ thị 07 &amp; QĐ 144)</span>

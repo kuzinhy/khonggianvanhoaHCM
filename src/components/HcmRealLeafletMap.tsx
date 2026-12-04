@@ -171,7 +171,7 @@ export const HcmRealLeafletMap: React.FC<HcmRealLeafletMapProps> = ({
     return name
       .replace('Không Gian Văn Hóa Hồ Chí Minh — ', 'KGVH HCM ')
       .replace('Không Gian Văn Hóa Hồ Chí Minh & ', 'KGVH HCM & ')
-      .replace('Trụ Sở Đảng Ủy – HĐND – UBND Phường Thủ Dầu Một', 'Trụ sở UBND Phường')
+      .replace('Trụ Sở Đảng bộ – HĐND – UBND Phường Thủ Dầu Một', 'Trụ sở UBND Phường')
       .replace('Hoa Viên Bạch Đằng & Tượng Đài Chủ Tịch Hồ Chí Minh', 'Hoa viên Bạch Đằng')
       .replace('Chợ Thủ Dầu Một & Nhà Truyền Thống Đất Thủ (Nhà Việc Phú Cường)', 'Chợ Thủ Dầu Một')
       .replace('Đình Phú Cường & Nhà Cổ Đốc Phủ Sử', 'Đình Phú Cường')

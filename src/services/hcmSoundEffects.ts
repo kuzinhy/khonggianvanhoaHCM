@@ -173,6 +173,67 @@ class HcmSoundEffectsService {
       osc.stop(now + 0.07);
     } catch {}
   }
+
+  /**
+   * Âm thanh bắt đầu hào hùng (Fanfare)
+   */
+  public playFanfare(): void {
+    if (this.muted) return;
+    const ctx = this.getContext();
+    if (!ctx) return;
+    try {
+      const now = ctx.currentTime;
+      const notes = [523.25, 659.25, 783.99, 1046.5]; // C5, E5, G5, C6
+      notes.forEach((freq, idx) => {
+        const start = now + idx * 0.08;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, start);
+        gain.gain.setValueAtTime(0.06, start);
+        gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.22);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(start);
+        osc.stop(start + 0.22);
+      });
+    } catch {}
+  }
+
+  /**
+   * Tiếng chuông vinh danh / Cúp chiến thắng (Trophy / Award)
+   */
+  public playTrophy(): void {
+    this.playSuccess();
+  }
+
+  /**
+   * Tiếng cảnh báo nhẹ (Alert)
+   */
+  public playAlert(): void {
+    this.playClick(900, 0.06);
+  }
+
+  /**
+   * Tiếng thông báo nhẹ (Notice)
+   */
+  public playNotice(): void {
+    this.playClick(650, 0.04);
+  }
+
+  /**
+   * Tiếng lưu thành công (Save)
+   */
+  public playSave(): void {
+    this.playSuccess();
+  }
+
+  /**
+   * Tiếng xóa (Trash)
+   */
+  public playTrash(): void {
+    this.playClick(320, 0.05);
+  }
 }
 
 export const hcmSfx = new HcmSoundEffectsService();

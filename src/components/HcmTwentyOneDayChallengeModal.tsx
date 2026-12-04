@@ -137,7 +137,7 @@ export const HcmTwentyOneDayChallengeModal: React.FC<HcmTwentyOneDayChallengeMod
               <span>Chương Trình Rèn Luyện Thực Hành 2026</span>
             </div>
             <h3 className="text-lg sm:text-xl font-bold font-serif leading-snug">
-              Thử Thách 21 Ngày "Học Và Làm Theo Bác"
+              Thử Thách 21 Ngày "Học Và Thực Hành Theo Bác"
             </h3>
             <p className="text-xs text-amber-200">
               Chuyển hóa 5 Chuẩn Mực Đạo Đức (Quy định 144-QĐ/TW) thành thói quen phụng sự hàng ngày

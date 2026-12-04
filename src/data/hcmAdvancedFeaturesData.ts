@@ -1,5 +1,5 @@
 // Cơ sở dữ liệu chính thức cho các tính năng nâng cấp đột phá:
-// 1. Thử thách 21 ngày "Học và Làm theo Bác" (Chuẩn mực Quy định 144-QĐ/TW & Chỉ thị 07-CT/TW)
+// 1. Thử thách 21 ngày "Học và Thực hành theo Bác" (Chuẩn mực Quy định 144-QĐ/TW & Chỉ thị 07-CT/TW)
 // 2. Sổ tay Sinh hoạt Chi bộ Thông minh 2026 (12 kỳ sinh hoạt định kỳ & 4 chuyên đề)
 // 3. Kính lúp soi Bản thảo Bút tích Bác Hồ (Handwriting Deep-Zoom)
 // 4. Tuyến Du lịch Đỏ Về nguồn Thủ Dầu Một (5 điểm di tích liên hoàn)
@@ -360,7 +360,7 @@ export const CHI_BO_ANNUAL_PLANS: ChiBoMonthlyPlan[] = [
   {
     month: 5,
     themeTitle: 'Tháng 5: Kỷ Niệm 136 Năm Ngày Sinh Bác Hồ (19/5/1890)',
-    centralDirective: 'Sinh hoạt chuyên đề cao điểm Học tập và làm theo tư tưởng, đạo đức, phong cách Hồ Chí Minh',
+    centralDirective: 'Sinh hoạt chuyên đề cao điểm Học tập và làm theo tư tưởng, đạo đức, phương pháp, phong cách Hồ Chí Minh',
     coreQuote: 'Người cách mạng phải có đạo đức cách mạng làm nền tảng, mới hoàn thành được nhiệm vụ cách mạng vẻ vang.',
     quoteSource: 'Đạo đức cách mạng (1958), Toàn tập, Tập 11, tr. 611',
     suggestedAgenda: [
@@ -635,7 +635,7 @@ export const RED_TOUR_THU_DAU_MOT: RedTourStop[] = [
     stopOrder: 1,
     name: 'Di Tích Lịch Sử Quốc Gia Chùa Hội Khánh',
     category: 'Di tích Quốc gia',
-    address: 'Số 35 đường Yersin, Phường Phú Cường, Thủ Dầu Một, Bình Dương',
+    address: 'Số 35 đường Yersin, Phường Thủ Dầu Một, TP. Hồ Chí Minh',
     distanceFromStart: '0 km (Điểm xuất phát)',
     estimatedDuration: '45 phút',
     imageUrl: '/assets/hcm-space/card-khong-gian-3d.jpg',
@@ -647,9 +647,9 @@ export const RED_TOUR_THU_DAU_MOT: RedTourStop[] = [
   },
   {
     stopOrder: 2,
-    name: 'Nhà Truyền Thống Phường & Thành Phố Thủ Dầu Một',
+    name: 'Nhà Truyền Thống Phường Thủ Dầu Một',
     category: 'Nhà truyền thống',
-    address: 'Trung tâm Phường Thủ Dầu Một, Bình Dương',
+    address: 'Trung tâm Phường Thủ Dầu Một, TP. Hồ Chí Minh',
     distanceFromStart: '1.2 km',
     estimatedDuration: '40 phút',
     imageUrl: '/assets/hcm-space/card-cuoc-doi.jpg',
@@ -663,7 +663,7 @@ export const RED_TOUR_THU_DAU_MOT: RedTourStop[] = [
     stopOrder: 3,
     name: 'Di Tích Kiến Trúc Nghệ Thuật Nhà Cổ Trần Văn Vàng',
     category: 'Nhà cổ trăm năm',
-    address: 'Đường 30/4, Phường Phú Cường, Thủ Dầu Một, Bình Dương',
+    address: 'Đường 30/4, Phường Thủ Dầu Một, TP. Hồ Chí Minh',
     distanceFromStart: '2.1 km',
     estimatedDuration: '30 phút',
     imageUrl: '/assets/hcm-space/hero-arch-full.jpg',
@@ -677,7 +677,7 @@ export const RED_TOUR_THU_DAU_MOT: RedTourStop[] = [
     stopOrder: 4,
     name: 'Di Tích Lò Chén Đại Hưng (Lò Gốm Cổ Thủ Dầu Một)',
     category: 'Làng nghề truyền thống',
-    address: 'Phường Tương Bình Hiệp, Thủ Dầu Một, Bình Dương',
+    address: 'Phường Chánh Hiệp, TP. Hồ Chí Minh',
     distanceFromStart: '4.5 km',
     estimatedDuration: '45 phút',
     imageUrl: '/assets/hcm-space/banner-hoctap.png',
@@ -691,13 +691,13 @@ export const RED_TOUR_THU_DAU_MOT: RedTourStop[] = [
     stopOrder: 5,
     name: 'Không Gian Văn Hóa Hồ Chí Minh 3D & Phòng Tưởng Niệm Trung Tâm',
     category: 'Nhà truyền thống',
-    address: 'Trụ sở Đảng ủy - HĐND - UBND Phường Thủ Dầu Một',
+    address: 'Trụ sở Đảng bộ - HĐND - UBND Phường Thủ Dầu Một',
     distanceFromStart: '6.0 km (Điểm tổng kết)',
     estimatedDuration: '60 phút',
     imageUrl: '/assets/hcm-space/nha-rong.jpg',
     fallbackImageUrl: '/assets/hcm-space/chandungbac.png',
     historicSignificance: 'Không gian văn hóa Hồ Chí Minh cơ sở kiểu mẫu, tích hợp công nghệ số hóa 3D thực tế ảo, thư viện Toàn tập và trạm học tập Quy định 144-QĐ/TW.',
-    heritageConnection: 'Điểm hội tụ tâm huyết của toàn thể cán bộ, đảng viên và nhân dân Phường trong việc đưa tư tưởng, đạo đức, phong cách Hồ Chí Minh thấm sâu vào đời sống hàng ngày.',
+    heritageConnection: 'Điểm hội tụ tâm huyết của toàn thể cán bộ, đảng viên và nhân dân Phường trong việc đưa tư tưởng, đạo đức, phương pháp, phong cách Hồ Chí Minh thấm sâu vào đời sống hàng ngày.',
     audioTourGuide: 'Điểm dừng chân cuối cùng của Tour Du Lịch Đỏ là Không Gian Văn Hóa Hồ Chí Minh số hóa, nơi mỗi chúng ta tự soi rọi và tiếp thêm sức mạnh cống hiến cho quê hương...',
     coordinates: { lat: 10.9801, lng: 106.6633 },
   },

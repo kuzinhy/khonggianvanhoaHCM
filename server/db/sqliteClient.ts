@@ -1,12 +1,14 @@
 import { DatabaseSync } from 'node:sqlite';
 import fs from 'node:fs';
 import path from 'node:path';
+import { isVercelServerless, remoteDbFilePath } from './remoteDb';
 
 const dbCache = new Map<string, DatabaseSync>();
 
 export function resolveDbFilePath(customPath?: string): string {
   if (customPath) return path.resolve(customPath);
   if (process.env.HCM_DB_FILE) return path.resolve(process.env.HCM_DB_FILE);
+  if (isVercelServerless()) return remoteDbFilePath();
   return path.join(process.cwd(), 'data', 'hcm_space.db');
 }
 
@@ -21,8 +23,11 @@ export function getSqliteDb(customPath?: string): DatabaseSync {
   }
 
   const db = new DatabaseSync(filePath);
+  // WAL creates -wal/-shm sidecar files that would be lost when we snapshot
+  // only the main .db file on serverless, so use DELETE journal there.
+  const journalMode = isVercelServerless() ? 'DELETE' : 'WAL';
   db.exec(`
-    PRAGMA journal_mode = WAL;
+    PRAGMA journal_mode = ${journalMode};
     PRAGMA synchronous = NORMAL;
     PRAGMA foreign_keys = ON;
     PRAGMA busy_timeout = 5000;

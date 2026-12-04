@@ -417,13 +417,13 @@ export const HcmKidsSpaceView: React.FC<HcmKidsSpaceViewProps> = ({
                 Dành Riêng Cho Thiếu Nhi &amp; Học Sinh
               </span>
               <span className="rounded-full bg-black/30 border border-white/20 text-white px-2.5 py-0.5 text-xs font-semibold">
-                Mô hình Liên đội trường học TP. Thủ Dầu Một
+                Mô hình Liên đội trường học phường Thủ Dầu Một, TP.HCM
               </span>
             </div>
 
-            <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold font-serif tracking-tight drop-shadow-xs">
+            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold font-serif tracking-tight drop-shadow-xs">
               Không Gian Văn Hóa Hồ Chí Minh — Thiếu Nhi Vâng Lời Bác
-            </h1>
+            </h2>
 
             <p className="text-xs sm:text-sm text-rose-100 leading-relaxed font-sans">
               "Vì lợi ích mười năm thì phải trồng cây, vì lợi ích trăm năm thì phải trồng người." Không gian học tập, rèn luyện 5 Điều Bác dạy, lắng nghe truyện kể đạo đức, ghi nhận nghìn việc tốt và sinh hoạt Đội của học sinh Tiểu học &amp; THCS Đất Thủ.
@@ -500,7 +500,7 @@ export const HcmKidsSpaceView: React.FC<HcmKidsSpaceViewProps> = ({
             <div className="flex items-center gap-2">
               <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-ping" />
               <span className="text-xs font-bold text-amber-950">
-                Mô hình Không Gian Văn Hóa Hồ Chí Minh tại trường học (TP. Thủ Dầu Một)
+                Mô hình Không Gian Văn Hóa Hồ Chí Minh tại trường học (Phường Thủ Dầu Một, TP.HCM)
               </span>
             </div>
             <div className="inline-flex rounded-xl bg-white/80 p-1 border border-amber-300 shadow-2xs">
@@ -1256,7 +1256,7 @@ export const HcmKidsSpaceView: React.FC<HcmKidsSpaceViewProps> = ({
                 </span>
               </div>
 
-              <div className="space-y-2 max-h-[720px] overflow-y-auto pr-1 scrollbar-thin">
+              <div className="space-y-2 max-h-[320px] lg:max-h-[720px] overflow-y-auto pr-1 scrollbar-thin">
                 {filteredStories.length === 0 ? (
                   <div className="p-8 text-center bg-white rounded-2xl border border-dashed border-slate-300 space-y-2">
                     <span className="text-3xl">🔍</span>
@@ -1859,7 +1859,7 @@ export const HcmKidsSpaceView: React.FC<HcmKidsSpaceViewProps> = ({
 
                   <div className="flex items-center justify-between text-[11px] text-slate-500 pt-2">
                     <span>Mã xác thực: HCM-KIDS-{Date.now().toString().slice(-6)}</span>
-                    <span className="font-bold text-rose-800">Liên đội TP. Thủ Dầu Một</span>
+                    <span className="font-bold text-rose-800">Liên đội Phường Thủ Dầu Một</span>
                   </div>
                 </div>
 
@@ -2259,7 +2259,7 @@ export const HcmKidsSpaceView: React.FC<HcmKidsSpaceViewProps> = ({
                   Địa Phương &amp; Học Đường Đất Thủ
                 </span>
                 <h3 className="text-xl font-black font-serif text-slate-900">
-                  Liên Đội Tiêu Biểu TP. Thủ Dầu Một Noi Gương Bác
+                  Liên Đội Tiêu Biểu Phường Thủ Dầu Một, TP.HCM Noi Gương Bác
                 </h3>
               </div>
               <span className="text-xs text-slate-500">

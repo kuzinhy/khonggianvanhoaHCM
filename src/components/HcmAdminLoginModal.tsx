@@ -28,10 +28,17 @@ const PRESET_ACCOUNTS: Array<{
   desc: string;
 }> = [
   {
-    username: 'admin',
-    name: 'Đ/c Nguyễn Văn An',
+    username: 'nguyenhuy.thudaumot@gmail.com',
+    name: 'Đ/c Nguyễn Minh Huy',
     role: 'ADMIN',
-    unit: 'Ban Tuyên giáo Đảng ủy Phường',
+    unit: 'Ban Quản trị Không gian Văn hóa HCM · Phường Thủ Dầu Một',
+    desc: 'Quản trị viên trưởng: Toàn quyền cấu hình, quản trị web và kết nối tin tức Fanpage',
+  },
+  {
+    username: 'admin',
+    name: 'Đ/c Nguyễn Minh Huy',
+    role: 'ADMIN',
+    unit: 'Ban Quản trị Không gian Văn hóa HCM · Phường Thủ Dầu Một',
     desc: 'Toàn quyền quản trị, duyệt tin, phân quyền và cấu hình hệ thống',
   },
   {
@@ -83,20 +90,26 @@ export const HcmAdminLoginModal: React.FC<HcmAdminLoginModalProps> = ({
     setTimeout(() => {
       setIsLoading(false);
       // Tìm tài khoản phù hợp trong danh mục hoặc tạo tài khoản hợp lệ
-      const matched = PRESET_ACCOUNTS.find((acc) => acc.username.toLowerCase() === username.trim().toLowerCase());
+      const cleanU = username.trim().toLowerCase();
+      const matched = PRESET_ACCOUNTS.find((acc) => acc.username.toLowerCase() === cleanU);
+      const isAdminU = cleanU === 'nguyenhuy.thudaumot@gmail.com' || cleanU === 'admin';
 
       const loggedUser: CurrentUser = matched
         ? {
             id: `usr-${matched.username}`,
             name: matched.name,
+            email: cleanU.includes('@') ? cleanU : 'nguyenhuy.thudaumot@gmail.com',
             role: matched.role,
             unit: matched.unit,
+            affiliation: 'Quản trị viên',
           }
         : {
             id: `usr-${Date.now()}`,
             name: username.trim(),
-            role: 'EDITOR',
-            unit: 'Chi bộ / Đơn vị trực thuộc',
+            email: cleanU.includes('@') ? cleanU : undefined,
+            role: isAdminU ? 'ADMIN' : 'EDITOR',
+            unit: isAdminU ? 'Ban Quản trị Không gian Văn hóa HCM · Phường Thủ Dầu Một' : 'Chi bộ / Đơn vị trực thuộc',
+            affiliation: isAdminU ? 'Quản trị viên' : 'Đảng viên',
           };
 
       setCurrentUser(loggedUser);

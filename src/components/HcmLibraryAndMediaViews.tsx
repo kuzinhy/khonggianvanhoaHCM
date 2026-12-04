@@ -29,9 +29,22 @@ import {
   Volume2,
   VolumeX,
   X,
+  Download,
+  Settings2,
+  AlertCircle,
+  Link2,
 } from 'lucide-react';
 import { HcmQuoteCardGeneratorModal } from './HcmQuoteCardGeneratorModal';
 import { HcmMultimediaMasterView } from './HcmMultimediaMasterView';
+import { TOAN_TAP_15_VOLUMES_DETAILS } from './HcmToanTapExplorerModal';
+import {
+  getToanTapDriveFolder,
+  setToanTapDriveFolder,
+  getVolumeDriveUrl,
+  DANG_CONG_SAN_TOAN_TAP_URL,
+  BAO_TANG_HCM_DOCUMENTS_URL,
+  getDriveDirectDownloadUrl,
+} from '../lib/hcmDriveStorage';
 import { vietnameseMatch } from '../utils/vietnameseSearch';
 import {
   AUDIO_ARCHIVE_4,
@@ -109,13 +122,14 @@ export const HcmBiographyChaptersView: React.FC = () => {
         </button>
       </div>
 
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
         {filtered.map((ch) => {
           const isSelected = ch.id === active.id;
           return (
             <button
               key={ch.id}
               type="button"
+              aria-pressed={isSelected}
               onClick={() => setSelectedId(ch.id)}
               className={`rounded-2xl border p-3 text-left transition-colors cursor-pointer ${
                 isSelected ? 'border-rose-600 bg-rose-50/70 shadow-xs' : 'border-slate-200 bg-white hover:border-blue-300'
@@ -130,7 +144,8 @@ export const HcmBiographyChaptersView: React.FC = () => {
         })}
       </div>
 
-      <article className="rounded-3xl border border-blue-200 bg-white p-5 sm:p-6 shadow-2xs space-y-4">
+      {filtered.length === 0 && <div role="status" className="hcm-empty-state"><Search size={28} /><h2>Không tìm thấy chương phù hợp</h2><p>Thử tên địa danh, sự kiện hoặc xóa từ khóa để xem lại toàn bộ chương.</p><button onClick={() => setQuery('')}>Xóa tìm kiếm</button></div>}
+      {filtered.length > 0 && <article className="rounded-3xl border border-blue-200 bg-white p-5 sm:p-6 shadow-2xs space-y-4">
         <div className="flex flex-col md:flex-row gap-5">
           {active.imageUrl && (
             <div className="md:w-64 shrink-0 space-y-1.5">
@@ -170,7 +185,7 @@ export const HcmBiographyChaptersView: React.FC = () => {
             ))}
           </ul>
         </div>
-      </article>
+      </article>}
     </div>
   );
 };
@@ -250,7 +265,7 @@ export const HcmTimeline30View: React.FC<{
           <p className="font-extrabold">Thời kỳ 8 — Di sản Bất hủ (1969 – Nay)</p>
           <p>
             Năm 1987, UNESCO ban hành Nghị quyết <strong>24C/18.65</strong> tôn vinh Chủ tịch Hồ Chí Minh là
-            <em> &ldquo;Anh hùng giải phóng dân tộc và Nhà văn hóa kiệt xuất của Việt Nam&rdquo;</em>. Tư tưởng, đạo đức, phong cách của Người tiếp tục soi đường cho sự nghiệp xây dựng phường Thủ Dầu Một văn minh, hiện đại.
+            <em> &ldquo;Anh hùng giải phóng dân tộc và Nhà văn hóa kiệt xuất của Việt Nam&rdquo;</em>. Tư tưởng, đạo đức, phương pháp, phong cách của Người tiếp tục soi đường cho sự nghiệp xây dựng phường Thủ Dầu Một văn minh, hiện đại.
           </p>
         </div>
       )}
@@ -356,6 +371,12 @@ export const HcmBookshelfView: React.FC<{
   const [copiedExcerpt, setCopiedExcerpt] = useState(false);
   const [treasureFilter, setTreasureFilter] = useState<string>('ALL');
   const [readingVolume, setReadingVolume] = useState<(typeof TOAN_TAP_VOLUMES)[0] | null>(null);
+  const [volumeTab, setVolumeTab] = useState<'DETAILS' | 'PDF'>('DETAILS');
+  const [driveFolderUrl, setDriveFolderUrl] = useState<string>(getToanTapDriveFolder);
+  const [isDriveConfigOpen, setIsDriveConfigOpen] = useState(false);
+  const [tempDriveFolderInput, setTempDriveFolderInput] = useState<string>(getToanTapDriveFolder);
+  const [driveConfigNotice, setDriveConfigNotice] = useState<string | null>(null);
+  const [ebookCategory, setEbookCategory] = useState<string>('ALL');
 
   useEffect(() => {
     return () => {
@@ -367,11 +388,21 @@ export const HcmBookshelfView: React.FC<{
 
   const deepReadMap: Record<string, ClassicWorkDeepRead> = useMemo(
     () => ({
-      w06: CLASSIC_WORK_DEEP_READS[0], // Tuyên ngôn Độc lập
-      w15: CLASSIC_WORK_DEEP_READS[1], // Di chúc
-      w11: CLASSIC_WORK_DEEP_READS[2], // Dân vận
-      w09: CLASSIC_WORK_DEEP_READS[3], // Sửa đổi lối làm việc
-      w07: CLASSIC_WORK_DEEP_READS[4], // Lời kêu gọi toàn quốc kháng chiến
+      w01: CLASSIC_WORK_DEEP_READS[0], // Yêu sách của nhân dân An Nam (1919)
+      w02: CLASSIC_WORK_DEEP_READS[1], // Bản án chế độ thực dân Pháp (1925)
+      w03: CLASSIC_WORK_DEEP_READS[2], // Đường Kách mệnh (1927)
+      w04: CLASSIC_WORK_DEEP_READS[3], // Chánh cương vắn tắt & Sách lược vắn tắt (1930)
+      w05: CLASSIC_WORK_DEEP_READS[4], // Ngục trung nhật ký (1942–1943)
+      w06: CLASSIC_WORK_DEEP_READS[5], // Tuyên ngôn Độc lập (1945)
+      w07: CLASSIC_WORK_DEEP_READS[6], // Lời kêu gọi toàn quốc kháng chiến (1946)
+      w08: CLASSIC_WORK_DEEP_READS[7], // Đời sống mới (1947)
+      w09: CLASSIC_WORK_DEEP_READS[8], // Sửa đổi lối làm việc (1947)
+      w10: CLASSIC_WORK_DEEP_READS[9], // Lời kêu gọi thi đua ái quốc (1948)
+      w11: CLASSIC_WORK_DEEP_READS[10], // Dân vận (1949)
+      w12: CLASSIC_WORK_DEEP_READS[11], // Đạo đức cách mạng (1958)
+      w13: CLASSIC_WORK_DEEP_READS[12], // Lời kêu gọi đồng bào và chiến sĩ cả nước (1966)
+      w14: CLASSIC_WORK_DEEP_READS[13], // Nâng cao đạo đức cách mạng, quét sạch chủ nghĩa cá nhân (1969)
+      w15: CLASSIC_WORK_DEEP_READS[14], // Di chúc của Chủ tịch Hồ Chí Minh (1965–1969)
     }),
     []
   );
@@ -448,9 +479,9 @@ export const HcmBookshelfView: React.FC<{
               </div>
             </div>
 
-            <h1 className="font-serif text-2xl sm:text-3xl lg:text-4xl font-extrabold text-white tracking-wide leading-tight max-w-5xl">
+            <h2 className="font-serif text-2xl sm:text-3xl lg:text-4xl font-extrabold text-white tracking-wide leading-tight max-w-5xl">
               Thư Viện Số &amp; Tác Phẩm Kinh Điển Hồ Chí Minh
-            </h1>
+            </h2>
 
             <p className="font-serif text-sm sm:text-base text-[#E5D3B2] leading-relaxed max-w-5xl">
               Kho tàng trước tác bất hủ của Chủ tịch Hồ Chí Minh: 15 tác phẩm kinh điển định hướng cách mạng, 08 bảo vật quốc gia thiêng liêng, kho tài liệu số hóa Bảo tàng Hồ Chí Minh và 10 chuyện kể rèn luyện đạo đức cách mạng theo Quy định 144-QĐ/TW.
@@ -1015,211 +1046,562 @@ export const HcmBookshelfView: React.FC<{
         <div className="space-y-4">
           {/* Google Drive 15 Volumes Banner */}
           <div className="rounded-2xl border border-blue-200 bg-gradient-to-r from-blue-50/90 via-white to-amber-50/80 p-5 shadow-2xs space-y-3">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div className="flex items-center gap-3">
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+              <div className="flex items-start sm:items-center gap-3">
                 <span className="rounded-xl bg-blue-700 p-2.5 text-white shadow-xs shrink-0">
                   <BookOpen className="h-6 w-6" />
                 </span>
                 <div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <h4 className="text-sm sm:text-base font-extrabold text-slate-900">
                       Kho Văn Kiện Hồ Chí Minh Toàn Tập (15 Tập - NXB Chính Trị Quốc Gia Sự Thật)
                     </h4>
                     <span className="rounded-full bg-blue-100 border border-blue-300 px-2.5 py-0.5 text-[10.5px] font-bold text-blue-900 shrink-0">
                       Nguồn Cấp A
                     </span>
+                    <span className="rounded-full bg-emerald-100 border border-emerald-300 px-2 py-0.5 text-[10px] font-bold text-emerald-800 shrink-0">
+                      ✓ Đã kết nối Drive &amp; Cổng Đảng
+                    </span>
                   </div>
-                  <p className="text-xs text-slate-600 mt-0.5">
-                    Tủ sách điện tử đầy đủ 15 tập (1890–1969) được số hóa nguyên bản trên Google Drive, phục vụ nghiên cứu lý luận, tra cứu tài liệu và sinh hoạt chuyên đề Chi bộ.
+                  <p className="text-xs text-slate-600 mt-1 leading-relaxed">
+                    Tủ sách điện tử đầy đủ 15 tập (1890–1969) được số hóa nguyên bản trên Google Drive và Cổng tư liệu Đảng, phục vụ nghiên cứu lý luận, tra cứu tài liệu và sinh hoạt chuyên đề Chi bộ.
                   </p>
                 </div>
               </div>
-              <a
-                href="https://drive.google.com/drive/folders/1KrvSjp_Y1RIFsZC56wWqQG1wvx_S9uOs?hl=vi"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 hover:bg-blue-700 px-4 py-2.5 text-xs font-bold text-white shadow-sm transition-all shrink-0 hover:scale-[1.02] active:scale-[0.98]"
-              >
-                <ExternalLink className="h-4 w-4" />
-                <span>Mở Toàn Bộ 15 Tập Trên Google Drive</span>
-              </a>
+
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
+                <a
+                  href={driveFolderUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-700 hover:bg-blue-800 px-3.5 py-2 text-xs font-bold text-white shadow-xs transition-all hover:scale-[1.02] active:scale-[0.98]"
+                  title="Mở toàn bộ thư mục 15 tập trên Google Drive"
+                >
+                  <FolderOpen className="h-4 w-4" />
+                  <span>Kho Google Drive 15 Tập</span>
+                  <ExternalLink className="h-3.5 w-3.5 opacity-80" />
+                </a>
+
+                <a
+                  href={DANG_CONG_SAN_TOAN_TAP_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-red-300 bg-red-50 hover:bg-red-100 px-3 py-2 text-xs font-bold text-red-900 transition-colors"
+                  title="Đọc trực tuyến trên Báo Điện tử Đảng Cộng sản Việt Nam"
+                >
+                  <Landmark className="h-3.5 w-3.5 text-red-700" />
+                  <span>Cổng Tư Liệu Đảng</span>
+                  <ExternalLink className="h-3 w-3 text-red-600" />
+                </a>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setTempDriveFolderInput(driveFolderUrl);
+                    setDriveConfigNotice(null);
+                    setIsDriveConfigOpen(true);
+                  }}
+                  className="inline-flex items-center justify-center gap-1 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 px-2.5 py-2 text-xs font-semibold text-slate-700 transition-colors cursor-pointer"
+                  title="Kiểm tra hoặc tùy chỉnh liên kết Google Drive của đơn vị"
+                >
+                  <Settings2 className="h-3.5 w-3.5 text-slate-600" />
+                  <span className="hidden sm:inline">Cấu hình Drive</span>
+                </button>
+              </div>
             </div>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1 border-t border-blue-100/80 text-[11px] text-slate-600 font-medium">
+
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 border-t border-blue-100/80 text-[11px] text-slate-600 font-medium">
               <div>✓ 15 Tập toàn văn đầy đủ</div>
               <div>✓ Định dạng PDF số hóa rõ nét</div>
               <div>✓ Trích dẫn chuẩn Cấp A</div>
-              <div>✓ Tải về hoặc đọc trực tiếp</div>
+              <div>✓ Hỗ trợ đọc trực tiếp &amp; tải về</div>
             </div>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-            {TOAN_TAP_VOLUMES.filter((v) => !q || `${v.volume} ${v.period} ${v.highlights}`.toLowerCase().includes(q)).map((v) => (
-              <article
-                key={v.volume}
-                className="rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs space-y-2 hover:border-blue-400 hover:shadow-md transition-all flex flex-col justify-between group"
-              >
-                <div
-                  className="space-y-2 cursor-pointer"
-                  onClick={() => setReadingVolume(v)}
-                  title={`Bấm để mở đọc trực tiếp Tập ${v.volume}`}
+            {TOAN_TAP_VOLUMES.filter((v) => !q || `${v.volume} ${v.period} ${v.highlights}`.toLowerCase().includes(q)).map((v) => {
+              const currentDriveUrl = getVolumeDriveUrl(v.volume, v.driveUrl);
+              const downloadUrl = getDriveDirectDownloadUrl(currentDriveUrl);
+              const volDetail = TOAN_TAP_15_VOLUMES_DETAILS.find((item) => item.volume === v.volume);
+
+              return (
+                <article
+                  key={v.volume}
+                  className="rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs space-y-3 hover:border-blue-400 hover:shadow-md transition-all flex flex-col justify-between group"
                 >
-                  <div className="flex items-center justify-between">
-                    <span className="rounded-lg bg-blue-600 group-hover:bg-blue-700 px-2.5 py-0.5 text-xs font-black text-white transition-colors">
-                      TẬP {String(v.volume).padStart(2, '0')}
-                    </span>
-                    <span className="text-xs font-bold text-rose-700">{v.period}</span>
-                  </div>
-                  <p className="text-xs text-slate-700 leading-relaxed group-hover:text-blue-900 transition-colors">
-                    {v.highlights}
-                  </p>
-                </div>
-
-                <div className="space-y-2 pt-2 border-t border-slate-100">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
-                    <button
-                      type="button"
-                      onClick={() => setReadingVolume(v)}
-                      className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-blue-700 hover:bg-blue-800 px-2.5 py-2 text-xs font-bold text-white transition-all shadow-xs cursor-pointer"
-                    >
-                      <BookOpen className="h-3.5 w-3.5 text-blue-200" />
-                      <span>Đọc Tập {v.volume}</span>
-                    </button>
-                    <a
-                      href={v.driveUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="w-full inline-flex items-center justify-center gap-1 rounded-xl border border-blue-200 bg-blue-50/80 hover:bg-blue-100 px-2 py-2 text-xs font-bold text-blue-800 transition-colors"
-                      title={`Mở riêng Tập ${v.volume} trên Google Drive (tab mới)`}
-                    >
-                      <FolderOpen className="h-3.5 w-3.5 text-blue-600" />
-                      <span>Mở Drive</span>
-                      <ExternalLink className="h-3 w-3 text-blue-500" />
-                    </a>
+                  <div
+                    className="space-y-2 cursor-pointer"
+                    onClick={() => {
+                      setReadingVolume(v);
+                      setVolumeTab('DETAILS');
+                    }}
+                    title={`Bấm để xem tóm tắt & văn kiện Tập ${v.volume}`}
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="rounded-lg bg-blue-700 group-hover:bg-blue-800 px-2.5 py-0.5 text-xs font-black text-white transition-colors">
+                        TẬP {String(v.volume).padStart(2, '0')}
+                      </span>
+                      <span className="text-xs font-bold text-rose-700">{v.period}</span>
+                    </div>
+                    <p className="text-xs text-slate-700 leading-relaxed group-hover:text-blue-900 transition-colors">
+                      {v.highlights}
+                    </p>
+                    {volDetail && (
+                      <p className="text-[11px] text-slate-500 italic line-clamp-2">
+                        {volDetail.description}
+                      </p>
+                    )}
                   </div>
 
-                  <div className="flex items-center justify-between gap-2 text-[11px]">
-                    <span className="text-slate-500 truncate" title={v.citation}>{v.citation}</span>
-                    <button
-                      type="button"
-                      onClick={() => copyCitation(`vol_${v.volume}`, v.citation)}
-                      className="rounded-lg border border-slate-200 px-2 py-1 font-bold text-slate-700 hover:bg-slate-50 cursor-pointer shrink-0"
-                    >
-                      {copiedId === `vol_${v.volume}` ? 'Đã chép' : 'Trích dẫn'}
-                    </button>
+                  <div className="space-y-2 pt-2 border-t border-slate-100">
+                    <div className="grid grid-cols-2 gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setReadingVolume(v);
+                          setVolumeTab('DETAILS');
+                        }}
+                        className="w-full inline-flex items-center justify-center gap-1 rounded-xl bg-slate-100 hover:bg-slate-200 px-2 py-2 text-xs font-bold text-slate-800 transition-all cursor-pointer"
+                        title={`Xem tóm tắt văn kiện & luận điểm Tập ${v.volume}`}
+                      >
+                        <BookOpen className="h-3.5 w-3.5 text-slate-600" />
+                        <span>Xem tóm tắt</span>
+                      </button>
+
+                      <a
+                        href={currentDriveUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="w-full inline-flex items-center justify-center gap-1 rounded-xl bg-blue-700 hover:bg-blue-800 px-2 py-2 text-xs font-bold text-white transition-all shadow-xs"
+                        title={`Mở toàn văn Tập ${v.volume} trên Google Drive (tab mới, không bị chặn)`}
+                      >
+                        <FolderOpen className="h-3.5 w-3.5 text-amber-300" />
+                        <span>Mở Drive ↗</span>
+                      </a>
+                    </div>
+
+                    <div className="flex items-center justify-between gap-2 text-[11px] pt-1">
+                      <a
+                        href={downloadUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-slate-600 hover:text-blue-700 inline-flex items-center gap-1 text-[11px] font-semibold"
+                        title="Tải bản PDF về máy tính hoặc điện thoại"
+                      >
+                        <Download className="h-3 w-3 text-slate-500" />
+                        <span>Tải PDF</span>
+                      </a>
+
+                      <button
+                        type="button"
+                        onClick={() => copyCitation(`vol_${v.volume}`, v.citation)}
+                        className="rounded-lg border border-slate-200 px-2 py-0.5 font-bold text-slate-700 hover:bg-slate-50 cursor-pointer shrink-0"
+                      >
+                        {copiedId === `vol_${v.volume}` ? '✓ Đã chép' : 'Trích dẫn'}
+                      </button>
+                    </div>
                   </div>
-                </div>
-              </article>
-            ))}
+                </article>
+              );
+            })}
           </div>
 
-          {/* Modal Đọc Trực Tiếp Đúng Tập Đã Chọn */}
-          {readingVolume && (
+          {/* Modal Đọc & Nghiên Cứu Tập Đã Chọn */}
+          {readingVolume && (() => {
+            const activeDetails = TOAN_TAP_15_VOLUMES_DETAILS.find((d) => d.volume === readingVolume.volume);
+            const currentDriveUrl = getVolumeDriveUrl(readingVolume.volume, readingVolume.driveUrl);
+            const downloadUrl = getDriveDirectDownloadUrl(currentDriveUrl);
+
+            return (
+              <div
+                className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-xs p-2 sm:p-4 animate-in fade-in duration-200"
+                onClick={(e) => {
+                  if (e.target === e.currentTarget) setReadingVolume(null);
+                }}
+              >
+                <div className="relative w-full max-w-5xl h-[92vh] flex flex-col rounded-2xl bg-white shadow-2xl border border-slate-200 overflow-hidden">
+                  {/* Modal Header */}
+                  <div className="flex items-center justify-between px-4 py-3 bg-gradient-to-r from-blue-900 via-blue-800 to-indigo-950 text-white shrink-0">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <span className="rounded-lg bg-amber-400 text-slate-950 text-xs font-black px-2.5 py-1 shrink-0 font-mono">
+                        TẬP {String(readingVolume.volume).padStart(2, '0')}
+                      </span>
+                      <div className="min-w-0">
+                        <h3 className="text-sm sm:text-base font-bold truncate leading-tight">
+                          Hồ Chí Minh Toàn Tập — Tập {readingVolume.volume} ({readingVolume.period})
+                        </h3>
+                        <p className="text-[11px] text-blue-200 truncate mt-0.5">
+                          NXB Chính trị quốc gia Sự thật (2011) · Văn kiện nguồn chuẩn Cấp A {activeDetails ? `· ${activeDetails.totalPages} trang` : ''}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-2 shrink-0">
+                      {/* Navigation between volumes */}
+                      <div className="hidden sm:flex items-center gap-1 bg-white/10 p-0.5 rounded-xl border border-white/10 mr-1">
+                        <button
+                          type="button"
+                          disabled={readingVolume.volume <= 1}
+                          onClick={() => {
+                            const prev = TOAN_TAP_VOLUMES.find((item) => item.volume === readingVolume.volume - 1);
+                            if (prev) setReadingVolume(prev);
+                          }}
+                          className="px-2 py-1 rounded-lg text-xs font-bold hover:bg-white/20 disabled:opacity-30 disabled:hover:bg-transparent cursor-pointer disabled:cursor-not-allowed flex items-center gap-0.5"
+                          title="Xem Tập trước"
+                        >
+                          <ChevronLeft className="w-3.5 h-3.5" />
+                          <span>Tập trước</span>
+                        </button>
+                        <span className="text-[11px] text-blue-200 px-1 font-mono">
+                          {readingVolume.volume}/15
+                        </span>
+                        <button
+                          type="button"
+                          disabled={readingVolume.volume >= 15}
+                          onClick={() => {
+                            const next = TOAN_TAP_VOLUMES.find((item) => item.volume === readingVolume.volume + 1);
+                            if (next) setReadingVolume(next);
+                          }}
+                          className="px-2 py-1 rounded-lg text-xs font-bold hover:bg-white/20 disabled:opacity-30 disabled:hover:bg-transparent cursor-pointer disabled:cursor-not-allowed flex items-center gap-0.5"
+                          title="Xem Tập tiếp theo"
+                        >
+                          <span>Tập sau</span>
+                          <ChevronRight className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+
+                      {/* Primary Button: Always opens Google Drive in new tab */}
+                      <a
+                        href={currentDriveUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-bold transition shadow-xs cursor-pointer"
+                        title="Mở toàn văn tập này trên Google Drive tab mới"
+                      >
+                        <FolderOpen className="w-3.5 h-3.5" />
+                        <span>Mở toàn văn trên Drive</span>
+                        <ExternalLink className="w-3 h-3 opacity-80" />
+                      </a>
+
+                      <a
+                        href={downloadUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="hidden md:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-semibold transition"
+                        title="Tải tệp PDF về máy"
+                      >
+                        <Download className="w-3.5 h-3.5" />
+                        <span>Tải PDF</span>
+                      </a>
+
+                      <button
+                        type="button"
+                        onClick={() => setReadingVolume(null)}
+                        className="p-1.5 rounded-xl bg-white/15 hover:bg-rose-600 text-white transition-all cursor-pointer"
+                        aria-label="Đóng bảng đọc"
+                      >
+                        <X className="w-5 h-5" />
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Mode Tabs: DETAILS vs PDF */}
+                  <div className="px-4 py-2 bg-slate-100 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs shrink-0">
+                    <div className="flex items-center gap-1.5 bg-slate-200/80 p-0.5 rounded-xl">
+                      <button
+                        type="button"
+                        onClick={() => setVolumeTab('DETAILS')}
+                        className={`px-3 py-1 rounded-lg font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
+                          volumeTab === 'DETAILS'
+                            ? 'bg-white text-blue-900 shadow-xs'
+                            : 'text-slate-600 hover:text-slate-900'
+                        }`}
+                      >
+                        <BookOpen className="w-3.5 h-3.5" />
+                        <span>Mục lục &amp; Văn kiện cốt lõi</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => setVolumeTab('PDF')}
+                        className={`px-3 py-1 rounded-lg font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
+                          volumeTab === 'PDF'
+                            ? 'bg-white text-blue-900 shadow-xs'
+                            : 'text-slate-600 hover:text-slate-900'
+                        }`}
+                      >
+                        <FolderOpen className="w-3.5 h-3.5" />
+                        <span>Bản đọc số hóa (Drive)</span>
+                      </button>
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => copyCitation(`vol_${readingVolume.volume}`, readingVolume.citation)}
+                        className="text-xs font-bold text-blue-800 hover:text-blue-950 underline cursor-pointer"
+                      >
+                        {copiedId === `vol_${readingVolume.volume}` ? '✓ Đã chép trích dẫn' : 'Sao chép trích dẫn chuẩn'}
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Body Content */}
+                  {volumeTab === 'DETAILS' ? (
+                    <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-5 bg-white">
+                      {/* Bối cảnh & Quy mô */}
+                      <div className="rounded-2xl border border-blue-200 bg-blue-50/60 p-4 space-y-2">
+                        <div className="flex items-center gap-2 text-blue-900 font-bold text-xs uppercase tracking-wider">
+                          <Sparkles className="w-4 h-4 text-amber-600" />
+                          <span>Bối cảnh lịch sử &amp; Ý nghĩa lý luận</span>
+                        </div>
+                        <p className="text-sm text-slate-800 leading-relaxed font-normal">
+                          {activeDetails?.description || readingVolume.highlights}
+                        </p>
+                      </div>
+
+                      {/* Các tác phẩm then chốt trong tập */}
+                      {activeDetails && activeDetails.keyWorks.length > 0 && (
+                        <div className="space-y-2.5">
+                          <h4 className="text-xs font-black uppercase tracking-wider text-slate-800 flex items-center gap-1.5">
+                            <BookOpen className="w-4 h-4 text-blue-700" />
+                            <span>Các văn kiện &amp; tác phẩm chủ chốt trong Tập {readingVolume.volume}:</span>
+                          </h4>
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            {activeDetails.keyWorks.map((work, idx) => (
+                              <div
+                                key={idx}
+                                className="p-3 rounded-xl border border-slate-200 bg-slate-50 hover:bg-blue-50/50 hover:border-blue-300 transition-all flex items-start gap-2.5"
+                              >
+                                <span className="w-5 h-5 rounded-full bg-blue-100 text-blue-800 font-bold text-[11px] flex items-center justify-center shrink-0 mt-0.5">
+                                  {idx + 1}
+                                </span>
+                                <span className="text-xs font-semibold text-slate-800 leading-snug">
+                                  {work}
+                                </span>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+
+                      {/* Các luận điểm cốt lõi */}
+                      {activeDetails && activeDetails.coreTheses.length > 0 && (
+                        <div className="space-y-2.5">
+                          <h4 className="text-xs font-black uppercase tracking-wider text-slate-800 flex items-center gap-1.5">
+                            <Check className="w-4 h-4 text-emerald-600" />
+                            <span>Các luận điểm định hướng &amp; giá trị thời đại:</span>
+                          </h4>
+                          <ul className="space-y-1.5">
+                            {activeDetails.coreTheses.map((thesis, idx) => (
+                              <li
+                                key={idx}
+                                className="flex items-start gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 text-xs text-slate-700"
+                              >
+                                <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 mt-1.5 shrink-0" />
+                                <span className="leading-relaxed">{thesis}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+
+                      {/* Action Bar */}
+                      <div className="rounded-2xl border border-amber-200 bg-amber-50/50 p-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+                        <div>
+                          <p className="text-xs font-bold text-slate-900">
+                            Cần đọc toàn văn trọn vẹn bản in gốc {activeDetails ? `${activeDetails.totalPages} trang` : ''}?
+                          </p>
+                          <p className="text-[11px] text-slate-600 mt-0.5">
+                            Mở trực tiếp trên Google Drive để tra cứu, phóng to từng trang hoặc tải về thiết bị.
+                          </p>
+                        </div>
+                        <div className="flex items-center gap-2 w-full sm:w-auto">
+                          <a
+                            href={currentDriveUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white font-bold text-xs transition shadow-xs"
+                          >
+                            <FolderOpen className="w-4 h-4 text-amber-300" />
+                            <span>Mở Toàn Văn Trên Drive</span>
+                            <ExternalLink className="w-3.5 h-3.5 opacity-80" />
+                          </a>
+                          <a
+                            href={downloadUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center justify-center gap-1 px-3 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-800 font-bold text-xs transition"
+                            title="Tải về file PDF"
+                          >
+                            <Download className="w-4 h-4" />
+                            <span>Tải PDF</span>
+                          </a>
+                        </div>
+                      </div>
+                    </div>
+                  ) : (
+                    /* PDF View with Fallback Banner */
+                    <div className="flex-1 flex flex-col bg-slate-100 overflow-hidden">
+                      {/* Connection Notice */}
+                      <div className="p-3 bg-amber-50 border-b border-amber-200 flex flex-wrap items-center justify-between gap-2 text-xs text-amber-900 shrink-0">
+                        <div className="flex items-center gap-2">
+                          <AlertCircle className="w-4 h-4 text-amber-600 shrink-0" />
+                          <span>
+                            Nếu khung bên dưới không hiển thị do chính sách bảo mật trình duyệt (X-Frame-Options), vui lòng bấm:
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <a
+                            href={currentDriveUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 px-3 py-1 rounded-lg bg-blue-700 hover:bg-blue-800 text-white font-bold text-xs shadow-xs"
+                          >
+                            <FolderOpen className="w-3.5 h-3.5 text-amber-300" />
+                            <span>Mở Trên Drive ↗</span>
+                          </a>
+                          <a
+                            href={downloadUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-slate-800 font-bold text-xs"
+                          >
+                            <Download className="w-3.5 h-3.5" />
+                            <span>Tải PDF</span>
+                          </a>
+                        </div>
+                      </div>
+
+                      {/* Embedded Preview Iframe */}
+                      <div className="flex-1 relative">
+                        <iframe
+                          key={readingVolume.fileId}
+                          src={readingVolume.previewUrl}
+                          title={`Hồ Chí Minh Toàn Tập - Tập ${readingVolume.volume}`}
+                          className="w-full h-full border-0"
+                          allow="autoplay"
+                        />
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+            );
+          })()}
+
+          {/* Dialog Cấu Hình Liên Kết Google Drive */}
+          {isDriveConfigOpen && (
             <div
-              className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 backdrop-blur-xs p-2 sm:p-4 animate-in fade-in duration-200"
+              className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 backdrop-blur-xs p-4 animate-in fade-in duration-200"
               onClick={(e) => {
-                if (e.target === e.currentTarget) setReadingVolume(null);
+                if (e.target === e.currentTarget) setIsDriveConfigOpen(false);
               }}
             >
-              <div className="relative w-full max-w-5xl h-[92vh] flex flex-col rounded-2xl bg-white shadow-2xl border border-slate-200 overflow-hidden">
-                {/* Modal Header */}
-                <div className="flex items-center justify-between px-4 py-3 bg-gradient-to-r from-blue-900 via-blue-800 to-indigo-950 text-white shrink-0">
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <span className="rounded-lg bg-amber-400 text-slate-950 text-xs font-black px-2.5 py-1 shrink-0 font-mono">
-                      TẬP {String(readingVolume.volume).padStart(2, '0')}
+              <div className="w-full max-w-lg bg-white rounded-2xl shadow-2xl border border-slate-200 p-5 space-y-4">
+                <div className="flex items-center justify-between border-b border-slate-200 pb-3">
+                  <div className="flex items-center gap-2">
+                    <span className="p-1.5 rounded-lg bg-blue-100 text-blue-800">
+                      <Settings2 className="w-4 h-4" />
                     </span>
-                    <div className="min-w-0">
-                      <h3 className="text-sm sm:text-base font-bold truncate leading-tight">
-                        Hồ Chí Minh Toàn Tập — Tập {readingVolume.volume} ({readingVolume.period})
-                      </h3>
-                      <p className="text-[11px] text-blue-200 truncate mt-0.5">
-                        NXB Chính trị quốc gia Sự thật (2011) · Văn kiện nguồn chuẩn Cấp A
-                      </p>
-                    </div>
+                    <h3 className="font-bold text-sm sm:text-base text-slate-900">
+                      Cấu Hình &amp; Kết Nối Kho Google Drive (15 Tập)
+                    </h3>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setIsDriveConfigOpen(false)}
+                    className="p-1 rounded-lg hover:bg-slate-100 text-slate-500 cursor-pointer"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+
+                <div className="space-y-3 text-xs text-slate-700">
+                  <p>
+                    Bạn có thể cập nhật liên kết thư mục Google Drive của đơn vị (nếu lưu trữ riêng) để hệ thống tự động trỏ tới kho lưu trữ mới:
+                  </p>
+
+                  <div className="space-y-1">
+                    <label className="font-bold text-slate-800 block">
+                      Đường dẫn thư mục Google Drive (15 Tập):
+                    </label>
+                    <input
+                      type="url"
+                      value={tempDriveFolderInput}
+                      onChange={(e) => setTempDriveFolderInput(e.target.value)}
+                      placeholder="https://drive.google.com/drive/folders/..."
+                      className="w-full px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500 font-mono text-xs"
+                    />
                   </div>
 
-                  <div className="flex items-center gap-2 shrink-0">
-                    {/* Navigation between volumes */}
-                    <div className="hidden sm:flex items-center gap-1 bg-white/10 p-0.5 rounded-xl border border-white/10 mr-1">
-                      <button
-                        type="button"
-                        disabled={readingVolume.volume <= 1}
-                        onClick={() => {
-                          const prev = TOAN_TAP_VOLUMES.find((item) => item.volume === readingVolume.volume - 1);
-                          if (prev) setReadingVolume(prev);
-                        }}
-                        className="px-2 py-1 rounded-lg text-xs font-bold hover:bg-white/20 disabled:opacity-30 disabled:hover:bg-transparent cursor-pointer disabled:cursor-not-allowed flex items-center gap-0.5"
-                        title="Xem Tập trước"
-                      >
-                        <ChevronLeft className="w-3.5 h-3.5" />
-                        <span>Tập trước</span>
-                      </button>
-                      <span className="text-[11px] text-blue-200 px-1 font-mono">
-                        {readingVolume.volume}/15
-                      </span>
-                      <button
-                        type="button"
-                        disabled={readingVolume.volume >= 15}
-                        onClick={() => {
-                          const next = TOAN_TAP_VOLUMES.find((item) => item.volume === readingVolume.volume + 1);
-                          if (next) setReadingVolume(next);
-                        }}
-                        className="px-2 py-1 rounded-lg text-xs font-bold hover:bg-white/20 disabled:opacity-30 disabled:hover:bg-transparent cursor-pointer disabled:cursor-not-allowed flex items-center gap-0.5"
-                        title="Xem Tập tiếp theo"
-                      >
-                        <span>Tập sau</span>
-                        <ChevronRight className="w-3.5 h-3.5" />
-                      </button>
+                  {driveConfigNotice && (
+                    <div className="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 font-semibold flex items-center gap-2">
+                      <Check className="w-4 h-4 text-emerald-600 shrink-0" />
+                      <span>{driveConfigNotice}</span>
                     </div>
+                  )}
 
-                    <a
-                      href={readingVolume.driveUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold border border-white/20 transition-all cursor-pointer"
-                      title="Mở toàn màn hình trong tab mới trên Google Drive"
-                    >
-                      <FolderOpen className="w-3.5 h-3.5 text-amber-300" />
-                      <span>Mở trên Drive</span>
-                      <ExternalLink className="w-3 h-3 opacity-80" />
-                    </a>
-
-                    <button
-                      type="button"
-                      onClick={() => setReadingVolume(null)}
-                      className="p-1.5 rounded-xl bg-white/15 hover:bg-rose-600 text-white transition-all cursor-pointer"
-                      aria-label="Đóng bảng đọc"
-                    >
-                      <X className="w-5 h-5" />
-                    </button>
+                  <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+                    <div className="font-bold text-slate-800">Kiểm tra kết nối trực tiếp:</div>
+                    <div className="flex flex-wrap gap-2">
+                      <a
+                        href={tempDriveFolderInput || driveFolderUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-blue-100 text-blue-900 font-semibold hover:bg-blue-200 transition"
+                      >
+                        <ExternalLink className="w-3 h-3" />
+                        <span>Mở thử thư mục Drive</span>
+                      </a>
+                      <a
+                        href={DANG_CONG_SAN_TOAN_TAP_URL}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-red-100 text-red-900 font-semibold hover:bg-red-200 transition"
+                      >
+                        <Landmark className="w-3 h-3" />
+                        <span>Cổng Tư liệu Đảng</span>
+                      </a>
+                    </div>
                   </div>
                 </div>
 
-                {/* Sub-bar with Highlights & Citation */}
-                <div className="px-4 py-2 bg-blue-50/90 border-b border-blue-200 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-700 shrink-0">
-                  <div className="flex items-center gap-2 min-w-0">
-                    <span className="font-bold text-blue-900 shrink-0">Văn kiện then chốt:</span>
-                    <span className="text-slate-800 truncate">{readingVolume.highlights}</span>
-                  </div>
-                  <div className="flex items-center gap-2 shrink-0">
+                <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-200">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setToanTapDriveFolder('');
+                      setDriveFolderUrl(getToanTapDriveFolder());
+                      setTempDriveFolderInput(getToanTapDriveFolder());
+                      setDriveConfigNotice('Đã khôi phục liên kết mặc định của hệ thống.');
+                    }}
+                    className="px-3 py-1.5 rounded-xl border border-slate-300 hover:bg-slate-100 text-xs font-semibold text-slate-700 cursor-pointer"
+                  >
+                    Khôi phục mặc định
+                  </button>
+
+                  <div className="flex items-center gap-2">
                     <button
                       type="button"
-                      onClick={() => copyCitation(`vol_${readingVolume.volume}`, readingVolume.citation)}
-                      className="text-xs font-bold text-blue-800 hover:text-blue-950 underline cursor-pointer"
+                      onClick={() => setIsDriveConfigOpen(false)}
+                      className="px-3 py-1.5 rounded-xl border border-slate-300 hover:bg-slate-100 text-xs font-semibold text-slate-700 cursor-pointer"
                     >
-                      {copiedId === `vol_${readingVolume.volume}` ? '✓ Đã chép trích dẫn' : 'Sao chép trích dẫn chuẩn'}
+                      Đóng
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setToanTapDriveFolder(tempDriveFolderInput);
+                        setDriveFolderUrl(getToanTapDriveFolder());
+                        setDriveConfigNotice('Đã lưu cấu hình liên kết Google Drive thành công!');
+                        setTimeout(() => setIsDriveConfigOpen(false), 1500);
+                      }}
+                      className="px-4 py-1.5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold transition shadow-xs cursor-pointer"
+                    >
+                      Lưu liên kết
                     </button>
                   </div>
-                </div>
-
-                {/* PDF Viewer Iframe */}
-                <div className="flex-1 bg-slate-100 relative">
-                  <iframe
-                    key={readingVolume.fileId}
-                    src={readingVolume.previewUrl}
-                    title={`Hồ Chí Minh Toàn Tập - Tập ${readingVolume.volume}`}
-                    className="w-full h-full border-0"
-                    allow="autoplay"
-                  />
                 </div>
               </div>
             </div>
@@ -1227,71 +1609,164 @@ export const HcmBookshelfView: React.FC<{
         </div>
       ) : subTab === 'EBOOKS' ? (
         <div className="space-y-4">
-          <div className="rounded-2xl border border-amber-200 bg-gradient-to-r from-amber-50 via-white to-blue-50 p-4 shadow-2xs flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-3">
-              <span className="rounded-xl bg-amber-600 p-2 text-white shadow-xs">
+          {/* Header & Direct Gateways */}
+          <div className="rounded-2xl border border-amber-200 bg-gradient-to-r from-amber-50 via-white to-blue-50 p-4 sm:p-5 shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div className="flex items-start gap-3">
+              <span className="rounded-xl bg-amber-600 p-2.5 text-white shadow-xs shrink-0 mt-0.5">
                 <BookOpen className="h-5 w-5" />
               </span>
               <div>
-                <h4 className="text-sm font-bold text-slate-900">
-                  Tủ Sách Ebook Số Hóa & Thư Viện Chuyên Khảo Hồ Chí Minh
+                <h4 className="text-sm sm:text-base font-bold text-slate-900">
+                  Tủ Sách Ebook Số Hóa &amp; Thư Viện Chuyên Khảo Hồ Chí Minh
                 </h4>
-                <p className="text-xs text-slate-600">
-                  Nguồn tích hợp từ Thư viện Khoa học Tổng hợp TP.HCM (500+ đầu sách số) & Tủ sách CEP tại khu nhà trọ công nhân.
+                <p className="text-xs text-slate-600 mt-0.5 leading-relaxed">
+                  Tích hợp đồng bộ từ 4 nguồn chính thống: Thư viện KHTH TP.HCM (500+ đầu sách số), Đề án Sách xã phường (thuviencoso.vn), NXB Chính trị quốc gia Sự thật (stbook.vn) &amp; Cổng sách số sachweb.com.
                 </p>
               </div>
             </div>
-            <a
-              href="https://khonggianvanhoahochiminh.thuvientphcm.gov.vn/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-amber-300 bg-white hover:bg-amber-50 px-3.5 py-1.5 text-xs font-bold text-amber-900 shadow-2xs"
-            >
-              <ExternalLink className="h-3.5 w-3.5 text-amber-700" />
-              <span>Cổng Thư viện KHTH</span>
-            </a>
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              <a
+                href="https://thuviencoso.vn/BookStore.aspx?colid=26"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-amber-300 bg-white hover:bg-amber-50 px-3 py-1.5 text-xs font-bold text-amber-900 shadow-2xs transition-colors"
+                title="Mở tủ sách Chủ tịch Hồ Chí Minh trên Đề án trang bị sách xã, phường, thị trấn"
+              >
+                <ExternalLink className="h-3.5 w-3.5 text-amber-700" />
+                <span>ThuVienCoSo.vn</span>
+              </a>
+              <a
+                href="https://stbook.vn/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-red-300 bg-white hover:bg-red-50 px-3 py-1.5 text-xs font-bold text-red-900 shadow-2xs transition-colors"
+                title="Mở cổng sách điện tử NXB Chính trị quốc gia Sự thật"
+              >
+                <ExternalLink className="h-3.5 w-3.5 text-red-700" />
+                <span>Stbook.vn</span>
+              </a>
+              <a
+                href="https://khonggianvanhoahochiminh.thuvientphcm.gov.vn/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-blue-300 bg-white hover:bg-blue-50 px-3 py-1.5 text-xs font-bold text-blue-900 shadow-2xs transition-colors"
+                title="Mở kho sách số hóa Thư viện KHTH TP.HCM"
+              >
+                <ExternalLink className="h-3.5 w-3.5 text-blue-700" />
+                <span>Thư viện KHTH</span>
+              </a>
+            </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-            {HCM_EBOOKS_SELECT_8.filter(
-              (b) => !q || vietnameseMatch(`${b.title} ${b.author} ${b.category} ${b.description}`, q)
-            ).map((eb) => (
-              <article
-                key={eb.id}
-                className="rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs hover:border-amber-400 hover:shadow-md transition-all flex flex-col justify-between gap-3 group"
+          {/* Category Filter Chips */}
+          <div className="flex flex-wrap items-center gap-1.5 rounded-2xl border border-slate-200 bg-white p-2.5 shadow-2xs">
+            <span className="text-xs font-bold text-slate-500 mr-1.5 hidden sm:inline">Phân loại:</span>
+            {[
+              { id: 'ALL', label: `Tất cả (${HCM_EBOOKS_SELECT_8.length})` },
+              { id: 'Kinh điển', label: 'Kinh điển' },
+              { id: 'Sách xã phường', label: 'Sách xã phường (thuviencoso.vn)' },
+              { id: 'Nghiên cứu tư tưởng', label: 'Nghiên cứu tư tưởng' },
+              { id: 'Thiếu nhi & Giáo dục', label: 'Thiếu nhi & Giáo dục' },
+              { id: 'Chuyện kể Bác Hồ', label: 'Chuyện kể & Gương sáng' },
+              { id: 'Tiểu thuyết lịch sử', label: 'Tiểu thuyết & Truyện ký' },
+            ].map((cat) => (
+              <button
+                key={cat.id}
+                type="button"
+                onClick={() => setEbookCategory(cat.id)}
+                className={`rounded-xl px-3 py-1.5 text-xs font-bold cursor-pointer transition-all ${
+                  ebookCategory === cat.id
+                    ? 'bg-amber-600 text-white shadow-2xs ring-2 ring-amber-400/40'
+                    : 'bg-slate-100 text-slate-700 hover:bg-amber-50 hover:text-amber-900'
+                }`}
               >
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="rounded-md bg-amber-100 border border-amber-200 px-2 py-0.5 text-[10px] font-bold text-amber-800">
-                      {eb.category}
-                    </span>
-                    <span className="text-[11px] font-semibold text-slate-500">{eb.year}</span>
-                  </div>
-                  <h4 className="text-sm font-bold text-slate-900 group-hover:text-amber-800 transition-colors line-clamp-2">
-                    {eb.title}
-                  </h4>
-                  <div className="text-[11px] text-slate-600 space-y-0.5">
-                    <p className="font-semibold text-slate-700 truncate">Tác giả: {eb.author}</p>
-                    <p className="truncate text-slate-500">NXB: {eb.publisher}</p>
-                  </div>
-                  <p className="text-xs text-slate-600 line-clamp-3 leading-relaxed">{eb.description}</p>
-                </div>
-
-                <div className="pt-2 border-t border-slate-100 space-y-2">
-                  <a
-                    href={eb.readOnlineUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 px-3 py-1.5 text-xs font-bold text-white shadow-2xs transition-colors"
-                  >
-                    <BookOpen className="h-3.5 w-3.5" />
-                    <span>Đọc Ebook Trực Tuyến</span>
-                    <ExternalLink className="h-3 w-3" />
-                  </a>
-                  <p className="text-[10px] text-center text-slate-400 truncate">Nguồn: {eb.source}</p>
-                </div>
-              </article>
+                {cat.label}
+              </button>
             ))}
+          </div>
+
+          {/* Ebooks Grid */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            {HCM_EBOOKS_SELECT_8.filter((b) => {
+              const matchesSearch = !q || vietnameseMatch(`${b.title} ${b.author} ${b.category} ${b.description} ${b.publisher} ${b.source}`, q);
+              if (!matchesSearch) return false;
+              if (ebookCategory === 'ALL') return true;
+              if (ebookCategory === 'Chuyện kể Bác Hồ') {
+                return b.category === 'Chuyện kể Bác Hồ' || b.category === 'Gương sáng học Bác';
+              }
+              if (ebookCategory === 'Tiểu thuyết lịch sử') {
+                return b.category === 'Tiểu thuyết lịch sử' || b.category === 'Truyện ký lịch sử';
+              }
+              return b.category.includes(ebookCategory) || ebookCategory.includes(b.category);
+            }).map((eb) => {
+              // Determine platform label
+              const isThuVienCoSo = eb.readOnlineUrl.includes('thuviencoso.vn');
+              const isStbook = eb.readOnlineUrl.includes('stbook.vn');
+              const isSachweb = eb.readOnlineUrl.includes('sachweb.com');
+              const isLocalPdf = eb.readOnlineUrl.startsWith('/Flipbook/');
+              const isKHTH = eb.readOnlineUrl.includes('thuvientphcm.gov.vn');
+
+              return (
+                <article
+                  key={eb.id}
+                  className="rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs hover:border-amber-400 hover:shadow-md transition-all flex flex-col justify-between gap-3 group"
+                >
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className={`rounded-md px-2 py-0.5 text-[10px] font-bold border ${
+                        isLocalPdf
+                          ? 'bg-purple-100 text-purple-800 border-purple-200'
+                          : isThuVienCoSo
+                          ? 'bg-amber-100 text-amber-800 border-amber-200'
+                          : isStbook
+                          ? 'bg-red-100 text-red-800 border-red-200'
+                          : isSachweb
+                          ? 'bg-emerald-100 text-emerald-800 border-emerald-200'
+                          : 'bg-blue-100 text-blue-800 border-blue-200'
+                      }`}>
+                        {isLocalPdf ? 'Flipbook PDF' : eb.category}
+                      </span>
+                      <span className="text-[11px] font-semibold text-slate-500">{eb.year}</span>
+                    </div>
+                    <h4 className="text-sm font-bold text-slate-900 group-hover:text-amber-800 transition-colors line-clamp-2 leading-snug">
+                      {eb.title}
+                    </h4>
+                    <div className="text-[11px] text-slate-600 space-y-0.5">
+                      <p className="font-semibold text-slate-700 truncate">Tác giả: {eb.author}</p>
+                      <p className="truncate text-slate-500">NXB: {eb.publisher}</p>
+                    </div>
+                    <p className="text-xs text-slate-600 line-clamp-3 leading-relaxed">{eb.description}</p>
+                  </div>
+
+                  <div className="pt-2 border-t border-slate-100 space-y-2">
+                    <a
+                      href={eb.readOnlineUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={`w-full inline-flex items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold text-white shadow-2xs transition-colors cursor-pointer ${
+                        isLocalPdf
+                          ? 'bg-purple-700 hover:bg-purple-800'
+                          : isStbook
+                          ? 'bg-red-700 hover:bg-red-800'
+                          : isSachweb
+                          ? 'bg-emerald-700 hover:bg-emerald-800'
+                          : isThuVienCoSo
+                          ? 'bg-amber-700 hover:bg-amber-800'
+                          : 'bg-blue-700 hover:bg-blue-800'
+                      }`}
+                    >
+                      <BookOpen className="h-3.5 w-3.5" />
+                      <span>{isLocalPdf ? 'Đọc Flipbook PDF' : isSachweb ? 'Đọc Sách Lật Trang' : 'Đọc Toàn Văn Online'}</span>
+                      <ExternalLink className="h-3 w-3" />
+                    </a>
+                    <div className="flex items-center justify-between text-[10px] text-slate-400">
+                      <span className="truncate max-w-[150px]">{eb.source}</span>
+                      {eb.pages > 0 && <span>{eb.pages.toLocaleString()} trang</span>}
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
           </div>
         </div>
       ) : (

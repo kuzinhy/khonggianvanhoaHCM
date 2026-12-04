@@ -865,7 +865,7 @@ export const HcmVirtualMuseum3DStage: React.FC<{
                       Mô hình Bảo tàng Số hóa kế thừa kiến trúc Trưng bày Chuyên đề &ldquo;Người đi tìm hình của Nước&rdquo; (Bảo tàng Hồ Chí Minh) &amp; Bản địa hóa tại Đảng bộ Phường Thủ Dầu Một.
                     </p>
                     <p>
-                      Kết cấu xuyên suốt gồm <strong>08 gian trưng bày chuyên đề</strong> nối tiếp từ tuổi thiếu niên (1890), hành trình 30 năm vượt trùng dương tìm đường cứu nước (1911–1941), Tuyên ngôn Độc lập (1945), Di chúc 1969 đến thực tiễn học tập và làm theo Bác tại 26 chi bộ Phường Thủ Dầu Một.
+                      Kết cấu xuyên suốt gồm <strong>08 gian trưng bày chuyên đề</strong> nối tiếp từ tuổi thiếu niên (1890), hành trình 30 năm vượt trùng dương tìm đường cứu nước (1911–1941), Tuyên ngôn Độc lập (1945), Di chúc 1969 đến thực tiễn học tập và thực hành theo Bác tại 26 chi bộ Phường Thủ Dầu Một.
                     </p>
                     <p className="rounded-xl bg-[#F8FBFF] border border-blue-200 p-2.5 text-[11px] font-semibold text-blue-900">
                       Điểm nâng cấp tiếp cận: Mọi nút ghim sàn (^), thông tin hiện vật (i), video (▶) và thuyết minh âm thanh tiếng Việt đều hỗ trợ bàn phím, trình đọc màn hình và chạy thuần chuẩn HTTPS.

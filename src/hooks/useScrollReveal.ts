@@ -42,7 +42,7 @@ export function useScrollReveal(deps: React.DependencyList = []) {
       },
       {
         threshold: 0,
-        rootMargin: '160px 0px 100px 0px',
+        rootMargin: '300px 0px 300px 0px',
       }
     );
 
@@ -54,10 +54,15 @@ export function useScrollReveal(deps: React.DependencyList = []) {
       elements.forEach((el) => observer.observe(el));
     };
 
-    // Chạy ngay khi mount
+    // Chạy ngay khi mount và các mốc thời gian bảo đảm hiển thị đầy đủ
     observeElements();
     const t1 = setTimeout(observeElements, 80);
     const t2 = setTimeout(observeElements, 250);
+    const tFallback = setTimeout(() => {
+      document
+        .querySelectorAll('.scroll-reveal, .scroll-reveal-scale, .scroll-reveal-left, .scroll-reveal-right')
+        .forEach((el) => el.classList.add('revealed'));
+    }, 800);
 
     // Lắng nghe thêm sự kiện cuộn với rAF để hỗ trợ người dùng cuộn nhanh / kéo thanh cuộn
     let ticking = false;

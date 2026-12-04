@@ -204,7 +204,7 @@ export const HcmCitizenNominationModal: React.FC<HcmCitizenNominationModalProps>
                   >
                     <option value="NGUOI_TOT">Gương Người Tốt Việc Tốt</option>
                     <option value="MO_HINH">Mô Hình An Sinh Xã Hội</option>
-                    <option value="HOC_BAC">Điển Hình Học Tập Và Làm Theo Bác</option>
+                    <option value="HOC_BAC">Điển Hình Học Tập Và Thực Hành Theo Bác</option>
                   </select>
                 </div>
               </div>

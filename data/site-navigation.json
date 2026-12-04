@@ -1,0 +1,248 @@
+{
+  "menuGroups": [
+    {
+      "id": "grp-hoc-tap",
+      "label": "Học tập",
+      "visible": true,
+      "items": [
+        {
+          "id": "mi-1",
+          "label": "Chuyên đề toàn khóa A–Z (06 Đại chuyên đề)",
+          "tab": "MASTER_COMPENDIUM",
+          "visible": true
+        },
+        {
+          "id": "mi-2",
+          "label": "Cuộc đời & sự nghiệp",
+          "tab": "BIO",
+          "visible": true
+        },
+        {
+          "id": "mi-3",
+          "label": "Dòng thời gian",
+          "tab": "TIMELINE",
+          "visible": true
+        },
+        {
+          "id": "mi-4",
+          "label": "Hành trình & bản đồ",
+          "tab": "FOOTPRINTS",
+          "visible": true
+        },
+        {
+          "id": "mi-5",
+          "label": "Tư tưởng & lời dạy",
+          "tab": "QUOTES",
+          "visible": true
+        }
+      ]
+    },
+    {
+      "id": "grp-thuc-hanh",
+      "label": "Thực hành",
+      "visible": true,
+      "items": [
+        {
+          "id": "mi-6",
+          "label": "Thực hành Chỉ thị 07 (6 Rõ)",
+          "tab": "PRACTICE_07",
+          "visible": true
+        },
+        {
+          "id": "mi-7",
+          "label": "Tự đánh giá QĐ 144 & Nêu gương",
+          "tab": "EVALUATION",
+          "visible": true
+        },
+        {
+          "id": "mi-8",
+          "label": "Mô hình tiêu biểu tại Phường",
+          "tab": "MODELS",
+          "visible": true
+        },
+        {
+          "id": "mi-9",
+          "label": "Gương sáng tiêu biểu Đất Thủ",
+          "tab": "EXEMPLARY_PEOPLE",
+          "visible": true
+        }
+      ]
+    },
+    {
+      "id": "grp-thu-vien",
+      "label": "Thư viện",
+      "visible": true,
+      "items": [
+        {
+          "id": "mi-10",
+          "label": "Tác phẩm & tủ sách",
+          "tab": "BOOKS",
+          "visible": true
+        },
+        {
+          "id": "mi-11",
+          "label": "Âm thanh & phim tư liệu",
+          "tab": "MEDIA",
+          "visible": true
+        },
+        {
+          "id": "mi-12",
+          "label": "Hiện vật & lưu trữ số",
+          "tab": "ARCHIVE",
+          "visible": true
+        },
+        {
+          "id": "mi-13",
+          "label": "Tra cứu hồ sơ",
+          "tab": "EXPLORER",
+          "visible": true
+        },
+        {
+          "id": "mi-14",
+          "label": "Nguồn tư liệu tham khảo",
+          "tab": "OFFICIAL_PORTALS",
+          "visible": true
+        }
+      ]
+    },
+    {
+      "id": "grp-di-san",
+      "label": "Di sản Đất Thủ",
+      "visible": true,
+      "items": [
+        {
+          "id": "mi-15",
+          "label": "Di tích & nhà truyền thống",
+          "tab": "TDM_HOUSE",
+          "visible": true
+        },
+        {
+          "id": "mi-16",
+          "label": "Lịch sử Đảng bộ",
+          "tab": "PARTY_HISTORY",
+          "visible": true
+        },
+        {
+          "id": "mi-17",
+          "label": "Biên niên sử phường",
+          "tab": "TDM_CHRONOLOGY",
+          "visible": true
+        }
+      ]
+    },
+    {
+      "id": "grp-hoi-thi",
+      "label": "Hội thi",
+      "visible": true,
+      "items": [
+        {
+          "id": "mi-18",
+          "label": "Hội thi trực tuyến lời Bác",
+          "tab": "CONTEST",
+          "visible": true
+        },
+        {
+          "id": "mi-19",
+          "label": "Bảng xếp hạng Chi, Đảng bộ",
+          "tab": "CONTEST",
+          "visible": true
+        },
+        {
+          "id": "mi-20",
+          "label": "Đề cương & Quản lý đề thi",
+          "tab": "CONTEST",
+          "visible": true
+        }
+      ]
+    },
+    {
+      "id": "grp-trai-nghiem",
+      "label": "Trải nghiệm",
+      "visible": true,
+      "items": [
+        {
+          "id": "mi-21",
+          "label": "Radio Podcast · Thế giới · Check-in số",
+          "tab": "CREATIVE_HUB",
+          "visible": true
+        },
+        {
+          "id": "mi-22",
+          "label": "Góc khám phá & thực hành",
+          "tab": "DISCOVERY",
+          "visible": true
+        },
+        {
+          "id": "mi-23",
+          "label": "Bảo tàng số 3D",
+          "tab": "EXHIBIT",
+          "visible": true
+        },
+        {
+          "id": "mi-24",
+          "label": "Chuyện kể học Bác",
+          "tab": "STORIES_LEARNING",
+          "visible": true
+        },
+        {
+          "id": "mi-25",
+          "label": "Không gian thiếu nhi",
+          "tab": "KIDS",
+          "visible": true
+        },
+        {
+          "id": "mi-26",
+          "label": "Trợ lý học tập",
+          "tab": "AI_STUDIO",
+          "visible": true
+        }
+      ]
+    },
+    {
+      "id": "grp-hoat-dong",
+      "label": "Hoạt động địa phương",
+      "visible": true,
+      "items": [
+        {
+          "id": "mi-27",
+          "label": "Tin tức & hoạt động",
+          "tab": "NEWS",
+          "visible": true
+        },
+        {
+          "id": "mi-28",
+          "label": "Bài viết & Báo cáo địa phương",
+          "tab": "LOCAL_REPORTS",
+          "visible": true
+        }
+      ]
+    }
+  ],
+  "reportCategories": [
+    {
+      "id": "BAI_VIET_THAM_LUAN",
+      "label": "Bài viết & Tham luận",
+      "shortLabel": "Bài viết · Tham luận",
+      "visible": true
+    },
+    {
+      "id": "BAO_CAO_SO_TONG_KET",
+      "label": "Báo cáo Sơ kết / Tổng kết",
+      "shortLabel": "Báo cáo Sơ/Tổng kết",
+      "visible": true
+    },
+    {
+      "id": "KE_HOACH_VAN_BAN",
+      "label": "Kế hoạch & Văn bản chỉ đạo",
+      "shortLabel": "Kế hoạch · Văn bản",
+      "visible": true
+    },
+    {
+      "id": "TAI_LIEU_CHI_BO",
+      "label": "Tài liệu Sinh hoạt Chi bộ & Khu phố",
+      "shortLabel": "Tài liệu Chi bộ",
+      "visible": true
+    }
+  ],
+  "updatedAt": "2026-12-03T00:00:00.000Z"
+}

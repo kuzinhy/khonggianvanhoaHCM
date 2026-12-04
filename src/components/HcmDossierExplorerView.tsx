@@ -61,7 +61,8 @@ export const HcmDossierExplorerView: React.FC<{
   );
 
   const filteredDossiers = useMemo(() => {
-    const q = search.trim().toLowerCase();
+    const normalise = (value: string) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[đĐ]/g, 'd').toLowerCase();
+    const terms = normalise(search).trim().split(/\s+/).filter(Boolean);
     return dossiers.filter((d) => {
       if (d.publishStatus === 'ARCHIVED') return false;
       if (categoryId !== 'ALL' && !d.categoryIds.includes(categoryId)) return false;
@@ -69,8 +70,8 @@ export const HcmDossierExplorerView: React.FC<{
       if (dossierType !== 'ALL' && d.dossierType !== dossierType) return false;
       if (audience !== 'ALL' && !d.audiences.includes(audience)) return false;
       if (verificationFilter !== 'ALL' && d.verificationStatus !== verificationFilter) return false;
-      if (!q) return true;
-      return `${d.title} ${d.summary} ${d.content} ${d.location} ${d.sourceName} ${d.tags.join(' ')}`.toLowerCase().includes(q);
+      const text = normalise(`${d.title} ${d.summary} ${d.content} ${d.location} ${d.sourceName} ${d.tags.join(' ')}`);
+      return terms.every(term => text.includes(term));
     });
   }, [dossiers, search, categoryId, topicId, dossierType, audience, verificationFilter]);
 
@@ -102,7 +103,7 @@ export const HcmDossierExplorerView: React.FC<{
   if (!overview) {
     return (
       <div className="rounded-3xl border border-blue-200 bg-white p-6 text-center text-xs text-slate-600">
-        Đang kết nối Kho Hồ sơ 3 Cấp (Cấp 1 Chuyên mục · Cấp 2 Chủ đề · Cấp 3 Hồ sơ Tư liệu)...
+        Chưa tải được kho hồ sơ. Bạn có thể đọc tư liệu trong Thư viện số hoặc thử tải lại trang khi kết nối sẵn sàng.
       </div>
     );
   }

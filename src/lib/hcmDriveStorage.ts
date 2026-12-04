@@ -65,7 +65,7 @@ export const RECOMMENDED_DRIVE_FOLDER_STRUCTURE: DriveFolderStructureNode[] = [
     code: '05',
     name: '05_Chi_Bo_Va_Khu_Pho_Hoc_Tap',
     slug: 'chi-bo-khu-pho',
-    description: 'Tài liệu nghiệp vụ sinh hoạt chi bộ, 12 chuyên đề học tập và làm theo Bác hàng tháng, phiếu tự chấm điểm Quy định 144-QĐ/TW, hình ảnh mô hình thực tiễn tại các khu phố phường Thủ Dầu Một.',
+    description: 'Tài liệu nghiệp vụ sinh hoạt chi bộ, 12 chuyên đề học tập và thực hành theo Bác hàng tháng, phiếu tự chấm điểm Quy định 144-QĐ/TW, hình ảnh mô hình thực tiễn tại các khu phố phường Thủ Dầu Một.',
     targetMimeTypes: ['application/pdf', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'image/jpeg'],
     keyUseCases: 'Không gian Chi bộ số, In bản tin sinh hoạt chuyên đề, Báo cáo gương điển hình học Bác.',
     exampleFiles: ['chuyen-de-sinh-hoat-chi-bo-thang.pdf', 'phieu-tu-danh-gia-quy-dinh-144.docx', 'mo-hinh-khu-pho-van-minh.jpg'],
@@ -155,3 +155,81 @@ export function getDrivePreviewUrl(input: string): string {
   if (!fileId) return input;
   return `https://drive.google.com/file/d/${fileId}/view`;
 }
+
+const STORAGE_KEY_TOAN_TAP_FOLDER = 'hcm_custom_toantap_drive_folder';
+const STORAGE_KEY_CUSTOM_VOL_URLS = 'hcm_custom_volume_drive_urls';
+
+export const DEFAULT_TOAN_TAP_DRIVE_FOLDER =
+  'https://drive.google.com/drive/folders/1KrvSjp_Y1RIFsZC56wWqQG1wvx_S9uOs?hl=vi';
+
+export const DANG_CONG_SAN_TOAN_TAP_URL =
+  'https://dangcongsan.vn/tu-lieu-van-kien/tu-lieu-ve-dang/sach-chinh-tri/ho-chi-minh-toan-tap';
+
+export const BAO_TANG_HCM_DOCUMENTS_URL =
+  'https://baotanghochiminh.vn/thu-vien-tai-lieu.htm';
+
+/**
+ * Lấy liên kết thư mục Google Drive chứa 15 tập (hỗ trợ tùy chỉnh người dùng/đơn vị)
+ */
+export function getToanTapDriveFolder(): string {
+  if (typeof window === 'undefined') return DEFAULT_TOAN_TAP_DRIVE_FOLDER;
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY_TOAN_TAP_FOLDER);
+    return saved && saved.trim() ? saved.trim() : DEFAULT_TOAN_TAP_DRIVE_FOLDER;
+  } catch {
+    return DEFAULT_TOAN_TAP_DRIVE_FOLDER;
+  }
+}
+
+/**
+ * Lưu liên kết thư mục Google Drive mới do người dùng/đơn vị cung cấp
+ */
+export function setToanTapDriveFolder(url: string): boolean {
+  if (typeof window === 'undefined') return false;
+  try {
+    if (!url || !url.trim()) {
+      localStorage.removeItem(STORAGE_KEY_TOAN_TAP_FOLDER);
+    } else {
+      localStorage.setItem(STORAGE_KEY_TOAN_TAP_FOLDER, url.trim());
+    }
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Lấy liên kết Drive của một tập cụ thể (hỗ trợ ghi đè khi đơn vị cấu hình riêng)
+ */
+export function getVolumeDriveUrl(volume: number, defaultUrl: string): string {
+  if (typeof window === 'undefined') return defaultUrl;
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY_CUSTOM_VOL_URLS);
+    if (!raw) return defaultUrl;
+    const map = JSON.parse(raw);
+    return (map && map[volume]) ? map[volume] : defaultUrl;
+  } catch {
+    return defaultUrl;
+  }
+}
+
+/**
+ * Lưu liên kết Drive của một tập cụ thể
+ */
+export function setVolumeDriveUrl(volume: number, url: string): boolean {
+  if (typeof window === 'undefined') return false;
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY_CUSTOM_VOL_URLS);
+    const map = raw ? JSON.parse(raw) : {};
+    if (!url || !url.trim()) {
+      delete map[volume];
+    } else {
+      map[volume] = url.trim();
+    }
+    localStorage.setItem(STORAGE_KEY_CUSTOM_VOL_URLS, JSON.stringify(map));
+    return true;
+  } catch {
+    return false;
+  }
+}
+

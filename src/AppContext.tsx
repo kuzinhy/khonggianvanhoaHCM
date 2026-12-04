@@ -14,7 +14,7 @@ export interface CurrentUser {
   email?: string;
   photoURL?: string;
   khuPho?: string;
-  affiliation?: 'Đảng viên' | 'Đoàn viên' | 'Hội viên' | 'Nhân dân' | 'Thanh niên';
+  affiliation?: 'Đảng viên' | 'Đoàn viên' | 'Hội viên' | 'Nhân dân' | 'Thanh niên' | 'Quản trị viên';
   registeredAt?: string;
   lastVisitedSection?: string;
   lastVisitedStageId?: string;
@@ -40,6 +40,16 @@ interface AppContextType {
   setActiveSpeech: React.Dispatch<React.SetStateAction<HistoricalSpeechAudio | null>>;
   isGlobalAudioPlaying: boolean;
   setIsGlobalAudioPlaying: React.Dispatch<React.SetStateAction<boolean>>;
+}
+
+export const HCM_ADMIN_EMAIL = 'nguyenhuy.thudaumot@gmail.com';
+
+export function isUserAdminAccount(user?: CurrentUser | null): boolean {
+  if (!user) return false;
+  if (user.role === 'ADMIN') return true;
+  if (user.email && user.email.toLowerCase().trim() === HCM_ADMIN_EMAIL.toLowerCase()) return true;
+  if (user.name && (user.name.toLowerCase().includes('huy nguyễn minh') || user.name.toLowerCase().includes('nguyễn minh huy'))) return true;
+  return false;
 }
 
 const defaultUser: CurrentUser = {
@@ -79,6 +89,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       if (saved) {
         const parsed = JSON.parse(saved);
         if (parsed && parsed.role && parsed.role !== 'VIEWER') {
+          if (isUserAdminAccount(parsed)) {
+            parsed.role = 'ADMIN';
+            parsed.email = parsed.email || HCM_ADMIN_EMAIL;
+            parsed.unit = 'Ban Quản trị Không gian Văn hóa HCM · Phường Thủ Dầu Một';
+            parsed.affiliation = 'Quản trị viên';
+          }
           return parsed;
         }
       }

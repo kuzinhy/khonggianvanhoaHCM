@@ -76,9 +76,17 @@ export const MANAGED_ACCOUNTS: ManagedAccount[] = [
   {
     uid: 'acc_approver_01',
     email: 'approver@tuyengiao.hcm.gov.vn',
-    name: 'Ban Thường trực Đảng ủy',
+    name: 'Ban Thường trực Đảng bộ',
     role: 'approver',
     passwordHash: hashPassword('Approver@2026'),
+    isActive: true,
+  },
+  {
+    uid: 'acc_admin_nguyenhuy',
+    email: 'nguyenhuy.thudaumot@gmail.com',
+    name: 'Đ/c Nguyễn Minh Huy',
+    role: 'admin',
+    passwordHash: hashPassword('123456'),
     isActive: true,
   },
   {

@@ -23,6 +23,12 @@ import {
   HardDrive,
 } from 'lucide-react';
 import { HCM_DRIVE_STORAGE_CONFIG } from '../lib/hcmDriveStorage';
+import { HcmAdminArticlesAndMenuPanel } from './HcmAdminArticlesAndMenuPanel';
+import {
+  fetchCommunitySummary,
+  getCommunityExportCsvUrl,
+  type CommunitySummaryResponse,
+} from '../services/communitySyncService';
 import {
   fetchHcmDossierDetail,
   proposeHcmEnrichmentDraft,
@@ -40,7 +46,16 @@ import {
   type HcmV2OverviewDto,
 } from '../hcmSpaceClient';
 
-type CmsPanelTab = 'DOSSIERS' | 'TAXONOMY' | 'SOURCES' | 'AI_QUEUE' | 'AUDIT' | 'CORRECTIONS';
+type CmsPanelTab =
+  | 'ARTICLES_UPLOAD'
+  | 'MENU_CATEGORIES'
+  | 'DOSSIERS'
+  | 'TAXONOMY'
+  | 'SOURCES'
+  | 'AI_QUEUE'
+  | 'AUDIT'
+  | 'CORRECTIONS'
+  | 'COMMUNITY_REPORT';
 
 const DOSSIER_TYPES: Array<{ value: HcmDossierType; label: string }> = [
   { value: 'EVENT', label: 'Sự kiện lịch sử' },
@@ -56,7 +71,7 @@ export const HcmAdminCmsView: React.FC<{
   overview: HcmV2OverviewDto | null;
   onRefreshOverview: () => Promise<void>;
 }> = ({ overview, onRefreshOverview }) => {
-  const [cmsTab, setCmsTab] = useState<CmsPanelTab>('DOSSIERS');
+  const [cmsTab, setCmsTab] = useState<CmsPanelTab>('ARTICLES_UPLOAD');
   const [statusFilter, setStatusFilter] = useState<string>('ALL');
   const [busyId, setBusyId] = useState<string | null>(null);
   const [bannerMsg, setBannerMsg] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
@@ -74,6 +89,26 @@ export const HcmAdminCmsView: React.FC<{
   const [corrections, setCorrections] = useState<HcmCorrectionItemDto[]>([]);
   const [correctionStatusFilter, setCorrectionStatusFilter] = useState<string>('ALL');
   const [loadingCorrections, setLoadingCorrections] = useState(false);
+
+  // Báo cáo tổng hợp Cộng đồng (Hội thi, QĐ 144, Sổ vàng) & Xuất Excel
+  const [communitySummary, setCommunitySummary] = useState<CommunitySummaryResponse | null>(null);
+  const [loadingCommunity, setLoadingCommunity] = useState(false);
+
+  const loadCommunitySummary = async () => {
+    setLoadingCommunity(true);
+    try {
+      const data = await fetchCommunitySummary();
+      setCommunitySummary(data);
+    } finally {
+      setLoadingCommunity(false);
+    }
+  };
+
+  useEffect(() => {
+    if (cmsTab === 'COMMUNITY_REPORT') {
+      void loadCommunitySummary();
+    }
+  }, [cmsTab]);
 
   const loadCorrections = async () => {
     setLoadingCorrections(true);
@@ -269,7 +304,7 @@ export const HcmAdminCmsView: React.FC<{
                     sourceName: '',
                     sourceUrl: '',
                     author: '',
-                    publisher: 'Đảng ủy Phường Thủ Dầu Một',
+                    publisher: 'Đảng bộ phường Thủ Dầu Một',
                     publishYear: String(new Date().getFullYear()),
                     licenseInfo: 'CẦN XÁC MINH',
                     changeNote: 'Tạo hồ sơ mới từ CMS',
@@ -300,15 +335,18 @@ export const HcmAdminCmsView: React.FC<{
           ))}
         </div>
 
-        {/* 6 CMS Submodule Switcher Tabs */}
+        {/* CMS Submodule Switcher Tabs */}
         <div className="flex flex-wrap items-center gap-1.5 border-t border-slate-100 pt-3">
           {[
+            { id: 'ARTICLES_UPLOAD' as const, label: '★ Thêm/Sửa Bài & Upload (.docx/PDF/Ảnh)', icon: FilePlus2 },
+            { id: 'MENU_CATEGORIES' as const, label: '★ Quản lý Menu & Chuyên mục', icon: Layers },
             { id: 'DOSSIERS' as const, label: '1. Hồ sơ & Quy trình Xuất bản', icon: ClipboardCheck },
             { id: 'TAXONOMY' as const, label: '2. Chuyên mục 3 Cấp & Hành trình', icon: Layers },
             { id: 'SOURCES' as const, label: '3. Nguồn Chính thống & Lịch Đồng bộ', icon: Database },
             { id: 'AI_QUEUE' as const, label: '4. Hàng chờ AI · Thiếu nguồn · Trùng lặp', icon: Sparkles },
             { id: 'AUDIT' as const, label: '5. Thống kê & Nhật ký Phân quyền', icon: History },
             { id: 'CORRECTIONS' as const, label: '6. Tiếp nhận Góp ý & Đính chính', icon: ShieldCheck },
+            { id: 'COMMUNITY_REPORT' as const, label: '7. Báo cáo Hội thi · QĐ 144 & Xuất Excel', icon: Archive },
           ].map((tb) => {
             const Icon = tb.icon;
             return (
@@ -341,6 +379,10 @@ export const HcmAdminCmsView: React.FC<{
             <X className="h-4 w-4" />
           </button>
         </div>
+      )}
+
+      {(cmsTab === 'ARTICLES_UPLOAD' || cmsTab === 'MENU_CATEGORIES') && (
+        <HcmAdminArticlesAndMenuPanel mode={cmsTab} />
       )}
 
       {/* 1. DOSSIERS & WORKFLOW */}
@@ -918,6 +960,140 @@ export const HcmAdminCmsView: React.FC<{
                 );
               })}
             </div>
+          )}
+        </section>
+      )}
+
+      {/* TAB 7: BÁO CÁO CỘNG ĐỒNG TẬP TRUNG (HỘI THI · QĐ 144 · SỔ VÀNG) & XUẤT EXCEL */}
+      {cmsTab === 'COMMUNITY_REPORT' && (
+        <section className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+            <div>
+              <h3 className="text-base font-black text-slate-900">
+                Báo Cáo Tổng Hợp Hoạt Động Cộng Đồng — Phường Thủ Dầu Một, TP. Hồ Chí Minh
+              </h3>
+              <p className="text-xs text-slate-600 mt-0.5">
+                Dữ liệu đồng bộ tập trung từ Hội thi trực tuyến, Tự đánh giá Quy định 144 và Sổ vàng lưu bút / Đề cử Gương sáng.
+              </p>
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => void loadCommunitySummary()}
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-bold text-slate-700 cursor-pointer"
+              >
+                <RefreshCw className={`w-3.5 h-3.5 ${loadingCommunity ? 'animate-spin' : ''}`} />
+                Làm mới
+              </button>
+              <a
+                href={getCommunityExportCsvUrl()}
+                download="bao-cao-kgvh-phuong-thu-dau-mot.csv"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-xs font-bold text-white shadow-sm"
+              >
+                <Archive className="w-3.5 h-3.5" />
+                Xuất Báo Cáo Excel (.csv)
+              </a>
+            </div>
+          </div>
+
+          {loadingCommunity ? (
+            <div className="py-10 text-center text-xs text-slate-500">Đang tải dữ liệu đồng bộ từ máy chủ...</div>
+          ) : communitySummary ? (
+            <div className="space-y-5">
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 text-center">
+                <div className="p-3.5 rounded-2xl bg-indigo-50 border border-indigo-200">
+                  <div className="text-2xl font-black text-indigo-800">{communitySummary.totals.practiceTasks ?? 0}</div>
+                  <div className="text-xs font-semibold text-slate-600">Việc làm CT07 (4 Rõ)</div>
+                </div>
+                <div className="p-3.5 rounded-2xl bg-teal-50 border border-teal-200">
+                  <div className="text-2xl font-black text-teal-800">{communitySummary.totals.avgSatisfaction ?? 5}★</div>
+                  <div className="text-xs font-semibold text-slate-600">Hài lòng Nhân dân</div>
+                </div>
+                <div className="p-3.5 rounded-2xl bg-rose-50 border border-rose-200">
+                  <div className="text-2xl font-black text-rose-800">{communitySummary.totals.contest}</div>
+                  <div className="text-xs font-semibold text-slate-600">Lượt thi trực tuyến</div>
+                </div>
+                <div className="p-3.5 rounded-2xl bg-amber-50 border border-amber-200">
+                  <div className="text-2xl font-black text-amber-800">{communitySummary.totals.qd144}</div>
+                  <div className="text-xs font-semibold text-slate-600">Tự soi QĐ 144 / CT07</div>
+                </div>
+                <div className="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200">
+                  <div className="text-2xl font-black text-emerald-800">{communitySummary.totals.guestbook}</div>
+                  <div className="text-xs font-semibold text-slate-600">Sổ vàng &amp; Đề cử</div>
+                </div>
+                <div className="p-3.5 rounded-2xl bg-blue-50 border border-blue-200">
+                  <div className="text-2xl font-black text-blue-800">{communitySummary.totals.unitsParticipating}</div>
+                  <div className="text-xs font-semibold text-slate-600">Chi bộ / Đơn vị</div>
+                </div>
+              </div>
+
+              <div>
+                <h4 className="text-xs font-black uppercase tracking-wider text-slate-700 mb-2">
+                  Bảng Xếp Hạng Tham Gia Theo Chi Bộ / Đơn Vị
+                </h4>
+                <div className="overflow-x-auto rounded-2xl border border-slate-200">
+                  <table className="w-full text-xs text-left">
+                    <thead className="bg-slate-50 text-slate-600 font-bold border-b border-slate-200">
+                      <tr>
+                        <th className="px-3 py-2.5">Chi bộ / Đơn vị</th>
+                        <th className="px-3 py-2.5 text-center">Lượt Hội thi</th>
+                        <th className="px-3 py-2.5 text-center">Lượt QĐ 144</th>
+                        <th className="px-3 py-2.5 text-center">Điểm TB Hội thi</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                      {communitySummary.leaderboardByUnit.map((row, idx) => (
+                        <tr key={idx} className="hover:bg-slate-50">
+                          <td className="px-3 py-2 font-semibold text-slate-900">{row.unit}</td>
+                          <td className="px-3 py-2 text-center font-bold text-rose-700">{row.contestCount}</td>
+                          <td className="px-3 py-2 text-center font-bold text-amber-700">{row.qd144Count}</td>
+                          <td className="px-3 py-2 text-center font-bold text-emerald-700">{row.avgScore}%</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                <div className="rounded-2xl border border-slate-200 p-4 space-y-2">
+                  <h4 className="text-xs font-black uppercase tracking-wider text-rose-800">Bài Thi Trực Tuyến Mới Nhất</h4>
+                  <div className="space-y-2 max-h-60 overflow-y-auto pr-1">
+                    {communitySummary.contest.map((c) => (
+                      <div key={c.id} className="p-2.5 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-between gap-2 text-xs">
+                        <div className="min-w-0">
+                          <div className="font-bold text-slate-900 truncate">{c.fullName}</div>
+                          <div className="text-[11px] text-slate-500 truncate">{c.unit}</div>
+                        </div>
+                        <span className="px-2 py-0.5 rounded-lg bg-rose-100 text-rose-800 font-black shrink-0">
+                          {c.score}/{c.totalQuestions}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="rounded-2xl border border-slate-200 p-4 space-y-2">
+                  <h4 className="text-xs font-black uppercase tracking-wider text-emerald-800">Sổ Vàng &amp; Đề Cử Gương Sáng</h4>
+                  <div className="space-y-2 max-h-60 overflow-y-auto pr-1">
+                    {communitySummary.guestbook.map((g) => (
+                      <div key={g.id} className="p-2.5 rounded-xl bg-slate-50 border border-slate-100 space-y-1 text-xs">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-bold text-slate-900">{g.fullName}</span>
+                          <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 font-bold">
+                            {g.type === 'DE_CU_GUONG_SANG' ? 'Đề cử Gương sáng' : 'Sổ vàng'}
+                          </span>
+                        </div>
+                        <div className="text-[11px] text-slate-500">{g.unit}</div>
+                        <p className="text-slate-700 italic">"{g.message}"</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+          ) : (
+            <div className="py-10 text-center text-xs text-slate-500">Không thể kết nối API báo cáo cộng đồng.</div>
           )}
         </section>
       )}

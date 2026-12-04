@@ -344,11 +344,11 @@ export const HcmJourneyInteractiveTimeline: React.FC<{
                   Dòng Thời Gian Tương Tác 30 Năm Bôn Ba Cứu Nước (1911 — 1941)
                 </h3>
                 <span className="rounded-full bg-gradient-to-r from-rose-600 to-amber-600 text-white px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider shadow-2xs">
-                  Hiệu ứng Trục Quay 3D
+                  Khám phá theo dấu mốc
                 </span>
               </div>
               <p className="text-xs text-slate-600 mt-0.5">
-                Trục quay trung tâm dẫn đường bằng ánh sáng quang sai, thẻ mốc sự kiện hiển thị so le sáng đẹp
+                Chọn một mốc để đọc câu chuyện, xem tư liệu liên quan và khám phá địa danh trên bản đồ.
               </p>
             </div>
           </div>

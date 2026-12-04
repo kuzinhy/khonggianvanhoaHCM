@@ -30,10 +30,10 @@ const LOCAL_CHECKLIST_KEY = 'HCM_CULTURAL_CHECKLIST_TDM_V1';
 
 export const DEFAULT_LOCAL_SETTINGS: HcmSpaceSettingsDto = {
   title: 'Không Gian Văn Hóa Hồ Chí Minh — Phường Thủ Dầu Một',
-  badgeText: 'Đảng ủy Phường Thủ Dầu Một · Chỉ thị 07-CT/TW & Quy định 144-QĐ/TW',
-  unitText: 'Ban Tuyên giáo & Dân vận Đảng ủy phường Thủ Dầu Một',
+  badgeText: 'Đảng bộ phường Thủ Dầu Một · Chỉ thị 07-CT/TW & Quy định 144-QĐ/TW',
+  unitText: 'Ban Tuyên giáo & Dân vận Đảng bộ phường Thủ Dầu Một',
   description:
-    'Không gian số trưng bày di sản tư tưởng, đạo đức, phong cách Hồ Chí Minh và các mô hình tiêu biểu do Đảng ủy phường Thủ Dầu Một trực tiếp biên tập, quản trị.',
+    'Không gian số trưng bày di sản tư tưởng, đạo đức, phương pháp, phong cách Hồ Chí Minh và các mô hình tiêu biểu do Đảng bộ phường Thủ Dầu Một trực tiếp biên tập, quản trị.',
 };
 
 export const DEFAULT_LOCAL_ITEMS: HcmCulturalEntryDto[] = [
@@ -342,7 +342,7 @@ export const DEFAULT_LOCAL_ITEMS: HcmCulturalEntryDto[] = [
     id: 'model_tdm_tu_sach_qr',
     section: 'MODEL',
     title: 'Mô hình Tủ sách Bác Hồ số & Bản tin sinh hoạt chi bộ qua mã QR',
-    subtitle: 'Ban Tuyên giáo Đảng ủy & 26 Chi bộ cơ sở',
+    subtitle: 'Ban Tuyên giáo Đảng bộ & 26 Chi bộ cơ sở',
     location: '26 Chi bộ trực thuộc Phường Thủ Dầu Một',
     summary:
       'Triển khai bảng mã QR tra cứu 15 tập Hồ Chí Minh Toàn tập, tài liệu học tập Chỉ thị 07-CT/TW (thay thế Chỉ thị 05-CT/TW) và Quy định 144-QĐ/TW tại văn phòng 26 chi bộ, điểm sinh hoạt khu phố và trường học trên địa bàn.',
@@ -425,9 +425,9 @@ export const DEFAULT_LOCAL_ITEMS: HcmCulturalEntryDto[] = [
   {
     id: 'news_tdm_quy_dinh_144',
     section: 'NEWS',
-    title: 'Đảng ủy phường tổ chức Hội nghị quán triệt Quy định 144-QĐ/TW gắn với xây dựng Không gian Văn hóa HCM',
+    title: 'Đảng bộ phường tổ chức Hội nghị quán triệt Quy định 144-QĐ/TW gắn với xây dựng Không gian Văn hóa HCM',
     subtitle: '23/11/2026',
-    location: 'Hội trường Đảng ủy Phường Thủ Dầu Một',
+    location: 'Hội trường Đảng bộ phường Thủ Dầu Một',
     summary:
       'Hơn 250 cán bộ, đảng viên tham dự hội nghị trực tiếp kết hợp trực tuyến, thảo luận sâu về 5 chuẩn mực đạo đức cách mạng của cán bộ cơ sở và ký cam kết hành động năm 2026.',
     quote: '100% chi bộ hoàn thành việc đưa chuẩn mực Quy định 144 vào tiêu chí đánh giá đảng viên định kỳ hằng tháng.',
@@ -1017,7 +1017,7 @@ function buildStaticV2OverviewFallback(): HcmV2OverviewDto {
     createdBy: 'system-seed',
     updatedBy: 'system-seed',
     verifiedBy: 'Ban Biên tập Tuyên giáo',
-    approvedBy: 'Đảng ủy Phường Thủ Dầu Một',
+    approvedBy: 'Đảng bộ phường Thủ Dầu Một',
     version: 1,
     isAiDraft: false,
     duplicateOfId: '',
@@ -1102,7 +1102,7 @@ function buildStaticV2OverviewFallback(): HcmV2OverviewDto {
       tags: ['Dân vận khéo', 'Bút danh X.Y.Z', 'Thủ Dầu Một'],
       audiences: ['Cán bộ & Đảng viên', 'Nghiên cứu'],
       summary: 'Khẳng định bản chất "Nước ta là nước dân chủ — Bao nhiêu lợi ích đều vì dân. Bao nhiêu quyền hạn đều của dân."',
-      content: 'Được Đảng ủy Phường Thủ Dầu Một lấy làm trọng tâm triển khai mô hình "Dân vận khéo" tại 26 chi bộ.',
+      content: 'Được Đảng bộ phường Thủ Dầu Một lấy làm trọng tâm triển khai mô hình "Dân vận khéo" tại 26 chi bộ.',
       timelineDate: '15/10/1949',
       location: 'Chiến khu Việt Bắc',
       imageUrl: '/assets/hcm-space/dan-van-kheo.jpg',
@@ -1151,12 +1151,12 @@ function buildStaticV2OverviewFallback(): HcmV2OverviewDto {
       location: 'Phường Thủ Dầu Một',
       imageUrl: '/assets/hcm-space/khu-pho.jpg',
       imageCaption: 'Mô hình Không gian Văn hóa HCM mở tại công viên khu dân cư.',
-      sourceName: 'Ban Tuyên giáo & Dân vận Đảng ủy Phường Thủ Dầu Một',
+      sourceName: 'Ban Tuyên giáo & Dân vận Đảng bộ phường Thủ Dầu Một',
       sourceUrl: 'https://hochiminhcity.gov.vn/tin-tuc-khong-gian-van-hoa',
-      author: 'Đảng ủy Phường Thủ Dầu Một',
+      author: 'Đảng bộ phường Thủ Dầu Một',
       publisher: 'Tuyên giáo số Thủ Dầu Một',
       publishYear: '2026',
-      licenseInfo: 'Tài sản nội bộ Đảng ủy Phường Thủ Dầu Một',
+      licenseInfo: 'Tài sản nội bộ Đảng bộ phường Thủ Dầu Một',
     },
     {
       ...baseMeta,
@@ -1226,7 +1226,7 @@ function buildStaticV2OverviewFallback(): HcmV2OverviewDto {
     },
     {
       id: 'tour_doan_vien',
-      title: 'Hành trình 3: Tuổi trẻ Học tập & Làm theo Lời Bác (Dành cho Đoàn viên, Học sinh)',
+      title: 'Hành trình 3: Tuổi trẻ Học tập & Thực hành theo Lời Bác (Dành cho Đoàn viên, Học sinh)',
       audience: 'Đoàn viên & Học sinh',
       description: 'Truyền cảm hứng cống hiến từ tuổi trẻ Nguyễn Tất Thành, Tình đồng chí Bác Hồ – Bác Tôn và di tích địa phương.',
       durationLabel: '12 phút · 4 điểm dừng',

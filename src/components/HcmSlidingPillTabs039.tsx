@@ -170,7 +170,7 @@ export const HcmSlidingPillTabs039: React.FC<HcmSlidingPillTabs039Props> = ({
     },
     {
       id: 'PARTY_HISTORY',
-      name: 'Lịch Sử Đảng Bộ TP',
+      name: 'Lịch Sử Đảng Bộ',
       shortName: 'Lịch Sử',
       badge: '600 Trang',
       items: [
@@ -311,7 +311,7 @@ export const HcmSlidingPillTabs039: React.FC<HcmSlidingPillTabs039Props> = ({
       items: [
         {
           title: 'Gương Người Tốt Việc Tốt Đất Thủ',
-          subtitle: 'Tuyên dương tập thể, cá nhân học và làm theo lời Bác',
+          subtitle: 'Tuyên dương tập thể, cá nhân học và thực hành theo lời Bác',
           meta: 'Điển Hình',
           gradient: 'linear-gradient(140deg, #881337, #BE123C)',
           badge: 'Lan Tỏa',

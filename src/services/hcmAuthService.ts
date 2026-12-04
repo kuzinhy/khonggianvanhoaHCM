@@ -26,20 +26,22 @@ export function formatFirebaseUser(fbUser: FirebaseUser): CurrentUser {
     if (savedResume) resumeData = JSON.parse(savedResume);
   } catch {}
 
+  const emailLower = (fbUser.email || '').toLowerCase().trim();
+  const isAdmin = emailLower === 'nguyenhuy.thudaumot@gmail.com';
+
   const displayName =
-    fbUser.displayName ||
-    (fbUser.email ? fbUser.email.split('@')[0] : 'Công dân Google');
+    (isAdmin ? 'Huy Nguyễn Minh' : (fbUser.displayName || (fbUser.email ? fbUser.email.split('@')[0] : 'Công dân Google')));
 
   return {
     id: cleanId,
     name: displayName,
     email: fbUser.email || undefined,
     photoURL: fbUser.photoURL || undefined,
-    role: 'CITIZEN',
-    unit: 'Công dân Không gian Văn hóa HCM (Google)',
+    role: isAdmin ? 'ADMIN' : 'CITIZEN',
+    unit: isAdmin ? 'Ban Quản trị Không gian Văn hóa HCM · Phường Thủ Dầu Một' : 'Công dân Không gian Văn hóa HCM (Google)',
     phone: fbUser.phoneNumber || '',
     khuPho: resumeData.khuPho || 'Cư dân',
-    affiliation: resumeData.affiliation || 'Nhân dân',
+    affiliation: isAdmin ? 'Quản trị viên' : (resumeData.affiliation || 'Nhân dân'),
     registeredAt: resumeData.registeredAt || new Date().toISOString(),
     lastVisitedSection: resumeData.lastVisitedSection || 'BIO',
     lastVisitedStageId: resumeData.lastVisitedStageId || 'stage_1_tuoitho',
@@ -138,24 +140,27 @@ export function loginWithQuickGmail(email: string, name?: string): CurrentUser {
     if (savedResume) resumeData = JSON.parse(savedResume);
   } catch {}
 
+  const isAdmin = cleanEmail.toLowerCase() === 'nguyenhuy.thudaumot@gmail.com';
   const formattedName =
     name ||
-    username
-      .replace(/[._]/g, ' ')
-      .split(' ')
-      .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
-      .join(' ') ||
-    'Công dân Gmail';
+    (isAdmin
+      ? 'Huy Nguyễn Minh'
+      : (username
+          .replace(/[._]/g, ' ')
+          .split(' ')
+          .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+          .join(' ') ||
+        'Công dân Gmail'));
 
   const loggedUser: CurrentUser = {
     id: cleanId,
     name: formattedName,
     email: cleanEmail,
-    role: 'CITIZEN',
-    unit: 'Cư dân Không gian Văn hóa HCM (Gmail)',
+    role: isAdmin ? 'ADMIN' : 'CITIZEN',
+    unit: isAdmin ? 'Ban Quản trị Không gian Văn hóa HCM · Phường Thủ Dầu Một' : 'Cư dân Không gian Văn hóa HCM (Gmail)',
     phone: '',
     khuPho: resumeData.khuPho || 'Cư dân',
-    affiliation: resumeData.affiliation || 'Nhân dân',
+    affiliation: isAdmin ? 'Quản trị viên' : (resumeData.affiliation || 'Nhân dân'),
     registeredAt: resumeData.registeredAt || new Date().toISOString(),
     lastVisitedSection: resumeData.lastVisitedSection || 'BIO',
     lastVisitedStageId: resumeData.lastVisitedStageId || 'stage_1_tuoitho',

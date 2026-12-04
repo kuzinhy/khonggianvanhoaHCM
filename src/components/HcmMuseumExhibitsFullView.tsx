@@ -421,7 +421,7 @@ export const HcmMuseumExhibitsFullView: React.FC = () => {
               <Compass className="w-3.5 h-3.5 text-blue-600" />
               Vùng miền:
             </span>
-            {['ALL', 'Miền Bắc', 'Miền Trung', 'Tây Nguyên', 'Miền Nam', 'Đất Thủ - Bình Dương'].map((reg) => (
+            {['ALL', 'Miền Bắc', 'Miền Trung', 'Tây Nguyên', 'Miền Nam', 'Đất Thủ - TP.HCM'].map((reg) => (
               <button
                 key={reg}
                 type="button"

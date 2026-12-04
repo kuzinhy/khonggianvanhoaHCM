@@ -136,13 +136,13 @@ const QUIZ_QUESTIONS: QuizQuestion[] = [
     id: 10,
     question: 'Ý nghĩa trọng tâm của việc xây dựng "Không gian văn hóa Hồ Chí Minh" tại Phường Thủ Dầu Một là gì?',
     options: [
-      'Làm cho tư tưởng, đạo đức, phong cách của Bác thấm sâu vào đời sống xã hội, trở thành nét văn hóa đặc trưng, nguồn sức mạnh tinh thần của nhân dân',
+      'Làm cho tư tưởng, đạo đức, phương pháp, phong cách của Bác thấm sâu vào đời sống xã hội, trở thành nét văn hóa đặc trưng, nguồn sức mạnh tinh thần của nhân dân',
       'Chỉ để trang trí pa-nô áp-phích vào các dịp lễ kỷ niệm trong năm',
       'Chỉ để tổ chức các cuộc họp báo cáo hành chính định kỳ',
       'Thay thế hoàn toàn các hoạt động văn hóa dân gian truyền thống',
     ],
     correctIndex: 0,
-    explanation: 'Xây dựng Không gian văn hóa Hồ Chí Minh là đưa việc học tập và làm theo Bác trở thành nếp sống văn minh, nghĩa tình, gắn với các mô hình an sinh xã hội thiết thực tại cơ sở.',
+    explanation: 'Xây dựng Không gian văn hóa Hồ Chí Minh là đưa việc học tập và thực hành theo Bác trở thành nếp sống văn minh, nghĩa tình, gắn với các mô hình an sinh xã hội thiết thực tại cơ sở.',
   },
 ];
 

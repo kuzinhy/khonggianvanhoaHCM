@@ -1,5 +1,5 @@
 // Cơ sở dữ liệu chính thống cho Mô hình 3D & Sa bàn Không gian Văn hóa Hồ Chí Minh
-// Thiết kế theo các chủ đề lịch sử, tư tưởng, đạo đức và phong cách Hồ Chí Minh
+// Thiết kế theo các chủ đề lịch sử, tư tưởng, đạo đức, phương pháp, phong cách Hồ Chí Minh
 // Dẫn nguồn Cấp A: Bảo tàng Hồ Chí Minh, Khu di tích Chủ tịch Hồ Chí Minh tại Phủ Chủ tịch & Hồ Chí Minh Toàn tập
 
 export interface Artifact3DItem {

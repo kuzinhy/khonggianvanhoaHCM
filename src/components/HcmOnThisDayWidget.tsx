@@ -65,7 +65,7 @@ export const HcmOnThisDayWidget: React.FC<HcmOnThisDayWidgetProps> = ({
       `📖 Nội dung: ${ev.summary}\n` +
       (ev.quote ? `💬 Lời Bác dạy: "${ev.quote}"\n` : '') +
       `🏛️ Nguồn tham chiếu: ${ev.citation} (NXB Chính trị quốc gia Sự thật)\n` +
-      `📌 Ứng dụng Chi bộ: ${ev.chiBoApplication || 'Học tập và làm theo tư tưởng, đạo đức, phong cách Hồ Chí Minh'}\n` +
+      `📌 Ứng dụng Chi bộ: ${ev.chiBoApplication || 'Học tập và làm theo tư tưởng, đạo đức, phương pháp, phong cách Hồ Chí Minh'}\n` +
       `🔗 Không Gian Văn Hóa Hồ Chí Minh — Phường Thủ Dầu Một`;
 
     navigator.clipboard.writeText(text);

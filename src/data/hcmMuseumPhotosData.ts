@@ -89,7 +89,7 @@ export const HCM_MUSEUM_PHOTO_ALBUMS: MuseumPhotoAlbumItem[] = [
         albumId: 'alb_01',
         title: 'Di tích Chùa Hội Khánh (Thủ Dầu Một) — Dấu ấn cụ Nguyễn Sinh Sắc',
         yearOrPeriod: '1923 – 1926',
-        location: 'Phường Phú Cường, Thủ Dầu Một, Bình Dương',
+        location: 'Phường Thủ Dầu Một, TP. Hồ Chí Minh',
         imageUrl: '/assets/hcm-space/card-khong-gian-3d.jpg',
         fallbackImageUrl: '/assets/hcm-space/khu-pho.jpg',
         caption: 'Ngôi chùa cổ trăm năm tại trung tâm Thủ Dầu Một, nơi cụ Phó bảng Nguyễn Sinh Sắc cùng hòa thượng Từ Văn sáng lập Hội Danh Dự truyền bá tinh thần tương thân tương ái và lòng yêu nước.',
@@ -333,7 +333,7 @@ export const HCM_MUSEUM_PHOTO_ALBUMS: MuseumPhotoAlbumItem[] = [
         fallbackImageUrl: '/assets/hcm-space/banner-hoctap.png',
         caption: 'Bác Hồ xúc động đặt tay lên ngực áo căn dặn đoàn đại biểu Mặt trận Dân tộc Giải phóng miền Nam: "Bác chẳng có gì tặng các cô các chú, chỉ có cái này: Miền Nam luôn ở trong trái tim tôi".',
         historicalSignificance: 'Tình cảm máu thịt, thiêng liêng không gì lay chuyển được của Bác đối với nửa non sông tuyến đầu Tổ quốc.',
-        localConnectionToTDM: 'Đảng bộ và nhân dân Thủ Dầu Một — Bình Dương kiên cường vượt qua ngục tù Phú Lợi và bom đạn quân thù, trọn vẹn lòng son hướng về Bác.',
+        localConnectionToTDM: 'Đảng bộ và nhân dân phường Thủ Dầu Một — TP.HCM kiên cường vượt qua ngục tù Phú Lợi và bom đạn quân thù, trọn vẹn lòng son hướng về Bác.',
         citation: 'Bảo tàng Hồ Chí Minh (Mã tư liệu: Tr139 a2).',
       },
       {

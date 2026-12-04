@@ -86,12 +86,12 @@ type NewsSourceScope = 'ALL' | 'FANPAGE_DAT_THU' | 'CT07_TPHCM' | 'THU_VIEN_KHTH
 
 const SOURCE_SCOPE_BUTTONS: Array<{ id: NewsSourceScope; label: string; badge?: string; desc: string }> = [
   { id: 'ALL', label: 'Tất cả nguồn (15+)', desc: 'Tổng hợp đa chiều từ các cơ quan' },
-  { id: 'FANPAGE_DAT_THU', label: 'Fanpage Đất Thủ', badge: 'FB Live', desc: 'Đất Thủ Quê Hương Tôi' },
+  { id: 'FANPAGE_DAT_THU', label: 'Fanpage Đất Thủ', badge: 'Facebook', desc: 'Đất Thủ Quê Hương Tôi' },
   { id: 'CT07_TPHCM', label: 'Chỉ thị 07 (TP.HCM)', badge: 'Mới 2026', desc: 'hochiminhcity.gov.vn' },
   { id: 'THU_VIEN_KHTH', label: 'Thư viện KHTH', badge: 'Ebook & Di sản', desc: 'khonggianvanhoahochiminh.thuvientphcm.gov.vn' },
   { id: 'CONG_NHAN_CEP', label: 'Tổ chức CEP', badge: 'Người lao động', desc: 'khonggianvanhoahochiminh.cep.org.vn' },
   { id: 'DOAN_UBND', label: 'Tuổi trẻ UBND TP', badge: 'QĐ 144', desc: 'Đoàn Cơ quan UBND TP.HCM' },
-  { id: 'PORTAL', label: 'Cổng TTĐT trực tiếp', badge: 'Live API', desc: 'Đồng bộ API trực tiếp' },
+  { id: 'PORTAL', label: 'Cổng TTĐT trực tiếp', badge: 'Cổng tin', desc: 'Đồng bộ API trực tiếp' },
   { id: 'WARD', label: 'Phường Thủ Dầu Một', badge: 'Cơ sở', desc: 'Mô hình chi bộ & khu phố' },
 ];
 
@@ -195,86 +195,27 @@ export const HcmNewsEventsView: React.FC<{
   };
 
   const combinedNews: CombinedNewsItem[] = useMemo(() => {
-    const customMapped: CombinedNewsItem[] = customNews.map((item) => ({
-      id: item.id,
-      category: item.location || 'Hoạt động Thủ Dầu Một',
-      date: item.subtitle || item.updatedAt?.slice(0, 10) || 'Mới cập nhật',
-      title: item.title,
-      snippet: item.summary.slice(0, 220),
-      content: item.summary + (item.quote ? `\n\n"${item.quote}"` : ''),
-      source: 'Ban Tuyên giáo & Dân vận Phường Thủ Dầu Một',
-      imageUrl: item.imageUrl || '/assets/hcm-space/khu-pho.jpg',
-      views: 120 + item.sortOrder * 11,
-      customEntry: item,
-      sourceOrigin: 'LOCAL',
-    }));
-    const livePortalMapped: CombinedNewsItem[] = (portalState?.articles || []).map((p, idx) => ({
-      id: p.id,
-      category: p.channelLabel,
-      date: p.date,
-      title: p.title,
-      snippet: p.snippet || 'Tin đồng bộ trực tiếp từ Cổng Thông tin Điện tử TP.HCM.',
-      content: p.snippet || '',
-      source: 'Cổng TTĐT hochiminhcity.gov.vn (Trực tiếp)',
-      imageUrl: p.imageUrl || '/assets/hcm-space/khu-pho.jpg',
-      views: 420 - idx * 17,
-      isLivePortal: true,
-      articlePath: p.articlePath,
-      articleUrl: p.articleUrl,
-      sourceOrigin: 'CT07_TPHCM',
-    }));
-    const fanpageMapped: CombinedNewsItem[] = fanpageArticles.map((fa, idx) => ({
+    // Chỉ gồm nguồn trang Fanpage "Đất Thủ Quê Hương Tôi" theo chỉ đạo của người dùng
+    return fanpageArticles.map((fa, idx) => ({
       id: fa.id,
-      category: fa.themeLabel || fa.categoryLabel || 'Fanpage Đất Thủ',
+      category: fa.themeLabel || fa.categoryLabel || 'Bản tin Fanpage',
       date: fa.postDate || 'Mới cập nhật',
       title: fa.title,
       snippet: fa.goodDeedSummary || fa.storyContent?.slice(0, 220) || 'Bản tin từ Fanpage Đất Thủ Quê Hương Tôi.',
       content: fa.storyContent || fa.goodDeedSummary || '',
-      source: fa.sourceLabel || 'Fanpage Đất Thủ Quê Hương Tôi',
+      source: 'Fanpage Đất Thủ Quê Hương Tôi',
       imageUrl: fa.avatarUrl || '/assets/hcm-space/khu-pho.jpg',
       views: fa.likesCount || 340 + idx * 15,
       sourceOrigin: 'FANPAGE_DAT_THU',
-      externalUrl: fa.sourceUrl || 'https://www.facebook.com/datthuquehuongtoi',
+      externalUrl: (fa.sourceUrl && fa.sourceUrl.includes('facebook.com')) ? fa.sourceUrl : 'https://www.facebook.com/335855053717536',
     }));
-    const baseMapped: CombinedNewsItem[] = HCM_NEWS_ARTICLES_6.map((n) => ({
-      ...n,
-      views: n.views ?? 180,
-    }));
-    const all = [...customMapped, ...livePortalMapped, ...fanpageMapped, ...baseMapped];
-
-    if (sourceScope === 'FANPAGE_DAT_THU') {
-      return all.filter((item) => item.sourceOrigin === 'FANPAGE_DAT_THU');
-    }
-    if (sourceScope === 'WARD') {
-      return all.filter((item) => item.sourceOrigin === 'LOCAL' || item.customEntry);
-    }
-    if (sourceScope === 'PORTAL') {
-      return all.filter((item) => item.isLivePortal);
-    }
-    if (sourceScope === 'CT07_TPHCM') {
-      return all.filter((item) => item.sourceOrigin === 'CT07_TPHCM');
-    }
-    if (sourceScope === 'THU_VIEN_KHTH') {
-      return all.filter((item) => item.sourceOrigin === 'THU_VIEN_KHTH');
-    }
-    if (sourceScope === 'CONG_NHAN_CEP') {
-      return all.filter((item) => item.sourceOrigin === 'CONG_NHAN_CEP');
-    }
-    if (sourceScope === 'DOAN_UBND') {
-      return all.filter((item) => item.sourceOrigin === 'DOAN_UBND');
-    }
-    return all;
-  }, [customNews, portalState, fanpageArticles, sourceScope]);
+  }, [fanpageArticles]);
 
   const categories = useMemo(() => {
-    const set = new Set<string>([
-      'Tất cả',
-      'Hoạt động Thủ Dầu Một',
-      'Dân vận khéo',
-      'Tư tưởng & Chuyên đề',
-      'Nghị quyết & Chỉ thị',
-    ]);
-    combinedNews.forEach((n) => set.add(n.category));
+    const set = new Set<string>(['Tất cả']);
+    combinedNews.forEach((n) => {
+      if (n.category) set.add(n.category);
+    });
     return Array.from(set);
   }, [combinedNews]);
 
@@ -283,7 +224,7 @@ export const HcmNewsEventsView: React.FC<{
     return combinedNews.filter((item) => {
       if (catFilter !== 'Tất cả' && item.category !== catFilter) return false;
       if (!q) return true;
-      return `${item.title} ${item.snippet} ${item.category} ${item.source}`.toLowerCase().includes(q);
+      return `${item.title} ${item.snippet} ${item.category}`.toLowerCase().includes(q);
     });
   }, [combinedNews, catFilter, query]);
 
@@ -294,243 +235,134 @@ export const HcmNewsEventsView: React.FC<{
 
   return (
     <div className="space-y-4">
-      {/* KHỐI ĐIỀU HÀNH NGUỒN TIN & BỘ LỌC KHOA HỌC DÙNG DROPLISTS */}
-      <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs space-y-3">
-        {/* Hàng 1: Trạng thái 2 nguồn tin & Tác vụ nhanh */}
-        <div className="flex flex-wrap items-center justify-between gap-2.5 pb-2.5 border-b border-slate-100">
-          <div className="flex flex-wrap items-center gap-2">
-            {/* Cổng TTĐT TP.HCM status */}
-            <span
-              className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold border ${
-                portalState?.connected
-                  ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
-                  : 'border-amber-200 bg-amber-50 text-amber-800'
-              }`}
-            >
-              {portalState?.connected ? <Wifi className="h-3.5 w-3.5 text-emerald-600" /> : <WifiOff className="h-3.5 w-3.5 text-amber-600" />}
-              <span>
-                {portalState?.connected
-                  ? `Cổng TTĐT TP.HCM: Trực tiếp (${portalState.articles.length} bài)`
-                  : 'Cổng TTĐT TP.HCM: Bộ đệm'}
-              </span>
+      {/* KHỐI NGUỒN TIN FANPAGE ĐẤT THỦ QUÊ HƯƠNG TÔI - THIẾT KẾ TINH GỌN */}
+      <section className="rounded-2xl border border-blue-200/80 bg-gradient-to-r from-blue-50/70 via-white to-amber-50/40 p-3.5 sm:p-4 shadow-2xs space-y-3">
+        {/* Hàng 1: Nhận diện Kênh Fanpage & Tác vụ trực tiếp */}
+        <div className="flex flex-wrap items-center justify-between gap-2.5 pb-2.5 border-b border-blue-100/80">
+          <div className="flex items-center gap-2.5">
+            <span className="flex h-7 w-7 items-center justify-center rounded-xl bg-[#1877F2] text-white shadow-xs font-black text-xs shrink-0">
+              f
             </span>
-
-            {/* Fanpage Đất Thủ status */}
-            <span
-              className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold border ${
-                fanpageStatus?.isConfigured
-                  ? 'border-blue-200 bg-blue-50 text-blue-800'
-                  : 'border-indigo-100 bg-indigo-50/70 text-indigo-800'
-              }`}
-            >
-              <span className="flex h-3.5 w-3.5 items-center justify-center rounded-full bg-[#1877F2] text-white text-[9px] font-black">f</span>
-              <span>
-                Fanpage Đất Thủ ({fanpageArticles.length} bài)
-                {fanpageStatus?.isConfigured ? ' • Live API' : ''}
-              </span>
-            </span>
+            <div>
+              <div className="flex flex-wrap items-center gap-2">
+                <h3 className="text-sm font-bold text-slate-900 leading-tight">
+                  Fanpage Đất Thủ Quê Hương Tôi
+                </h3>
+                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200/90 px-2 py-0.5 text-[10.5px] font-bold text-emerald-800">
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-600 animate-pulse" />
+                  <span>Meta Graph API trực tiếp</span>
+                </span>
+                <span className="text-[11px] font-semibold text-slate-500">
+                  ({fanpageArticles.length} bài viết)
+                </span>
+              </div>
+              <p className="text-[11px] text-slate-500 line-clamp-1">
+                Kênh thông tin, tuyên truyền chính thống về quê hương Thủ Dầu Một · Cập nhật tự động
+              </p>
+            </div>
           </div>
 
-          {/* Nhóm nút tác vụ nhanh bên phải */}
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              disabled={loadingPortal || loadingFanpage}
-              onClick={async () => {
-                await Promise.all([
-                  syncPortalFeed(portalChannel, true),
-                  handleSyncFanpage(),
-                ]);
-              }}
-              title="Đồng bộ lại tin tức từ Cổng TTĐT và Fanpage Đất Thủ"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:opacity-50 px-3 py-1.5 text-xs font-bold text-white cursor-pointer shadow-2xs"
-            >
-              <RefreshCw className={`h-3.5 w-3.5 ${(loadingPortal || loadingFanpage) ? 'animate-spin' : ''}`} />
-              <span>{(loadingPortal || loadingFanpage) ? 'Đang cập nhật...' : 'Đồng bộ tin tức'}</span>
-            </button>
+          {/* Nhóm nút tác vụ: Nút Cài đặt & Đồng bộ nằm trong quyền Admin */}
+          <div className="flex items-center gap-2 shrink-0">
+            {canEdit && (
+              <>
+                <button
+                  type="button"
+                  disabled={loadingFanpage}
+                  onClick={handleSyncFanpage}
+                  title="Đồng bộ ngay các bài viết mới nhất từ Fanpage Đất Thủ (Quyền Quản trị viên)"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:opacity-50 px-3 py-1.5 text-xs font-bold text-white cursor-pointer shadow-2xs transition-all"
+                >
+                  <RefreshCw className={`h-3.5 w-3.5 ${loadingFanpage ? 'animate-spin' : ''}`} />
+                  <span>{loadingFanpage ? 'Đang đồng bộ...' : 'Đồng bộ ngay'}</span>
+                </button>
 
-            <button
-              type="button"
-              onClick={() => setIsFanpageModalOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50/60 hover:bg-indigo-100 px-3 py-1.5 text-xs font-bold text-indigo-800 cursor-pointer shadow-2xs"
-            >
-              <Key className="h-3.5 w-3.5 text-indigo-600" />
-              <span>Cấu hình Fanpage</span>
-            </button>
+                <button
+                  type="button"
+                  onClick={() => setIsFanpageModalOpen(true)}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-blue-200 bg-white hover:bg-blue-50 px-2.5 py-1.5 text-xs font-bold text-blue-900 cursor-pointer shadow-2xs transition-all"
+                  title="Cài đặt thông số kết nối Facebook Page ID và Access Token (Quyền Quản trị viên)"
+                >
+                  <Key className="h-3.5 w-3.5 text-blue-700" />
+                  <span className="hidden sm:inline">Cài đặt kết nối</span>
+                </button>
+              </>
+            )}
 
-            {/* Menu mở nhanh trang gốc */}
-            <div className="relative group">
-              <button
-                type="button"
-                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-700 shadow-2xs cursor-pointer"
-              >
-                <ExternalLink className="h-3.5 w-3.5 text-slate-500" />
-                <span>Mở trang gốc ▾</span>
-              </button>
-              <div className="absolute right-0 top-full mt-1 hidden group-hover:block z-20 w-56 rounded-xl border border-slate-200 bg-white p-1.5 shadow-lg space-y-1 text-xs">
-                <a
-                  href={portalState?.channel?.url || 'https://hochiminhcity.gov.vn/tin-tuc-khong-gian-van-hoa'}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-slate-700 hover:bg-blue-50 hover:text-blue-700 font-medium"
-                >
-                  <Globe className="h-3.5 w-3.5 text-blue-600 shrink-0" />
-                  <span>Cổng TTĐT TP.HCM</span>
-                </a>
-                <a
-                  href={fanpageStatus?.pageConfig?.url || 'https://www.facebook.com/datthuquehuongtoi'}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-slate-700 hover:bg-blue-50 hover:text-blue-700 font-medium"
-                >
-                  <span className="flex h-3.5 w-3.5 items-center justify-center rounded-full bg-[#1877F2] text-white text-[9px] font-black shrink-0">f</span>
-                  <span>Fanpage Đất Thủ Quê Hương Tôi</span>
-                </a>
-                <a
-                  href="https://khonggianvanhoahochiminh.thuvientphcm.gov.vn"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-slate-700 hover:bg-blue-50 hover:text-blue-700 font-medium"
-                >
-                  <BookOpen className="h-3.5 w-3.5 text-amber-600 shrink-0" />
-                  <span>Thư viện KHTH TP.HCM</span>
-                </a>
-              </div>
-            </div>
+            <a
+              href={fanpageStatus?.pageConfig?.url || 'https://www.facebook.com/335855053717536'}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 px-2.5 py-1.5 text-xs font-bold text-slate-700 shadow-2xs transition-all"
+              title="Mở Fanpage trên Facebook"
+            >
+              <ExternalLink className="h-3.5 w-3.5 text-slate-500" />
+              <span className="hidden sm:inline">Mở Facebook</span>
+            </a>
           </div>
         </div>
 
-        {/* Hàng 2: THANH LỌC BẰNG DROPLISTS & SEARCH BOX */}
+        {/* Hàng 2: Tìm kiếm & Lọc theo chủ đề bài viết gọn gàng */}
         <div className="flex flex-wrap items-center justify-between gap-2.5">
-          <div className="flex flex-wrap items-center gap-2 flex-1 min-w-[280px]">
-            {/* Ô tìm kiếm từ khóa */}
-            <div className="relative flex-1 min-w-[170px] max-w-xs">
-              <Search className="h-4 w-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-              <input
-                type="text"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Tìm tin tức, sự kiện..."
-                className="w-full rounded-xl border border-slate-200 bg-[#F8FBFF] pl-9 pr-3 py-1.5 text-xs focus:bg-white focus:border-blue-500 focus:outline-none"
-              />
-            </div>
-
-            {/* DROPLIST 1: Chọn Nguồn thông tin & tư liệu */}
-            <div className="relative min-w-[190px]">
-              <div className="flex items-center rounded-xl border border-blue-200 bg-[#F0F6FF]/60 px-2.5 py-1.5 shadow-2xs hover:border-blue-400">
-                <Globe className="h-3.5 w-3.5 text-blue-600 mr-1.5 shrink-0" />
-                <select
-                  value={sourceScope}
-                  onChange={(e) => {
-                    setSourceScope(e.target.value as NewsSourceScope);
-                    setCatFilter('Tất cả');
-                  }}
-                  className="w-full bg-transparent text-xs font-bold text-slate-800 focus:outline-none cursor-pointer"
-                >
-                  <option value="ALL">🌐 Tất cả nguồn tin (15+ cơ quan)</option>
-                  <option value="FANPAGE_DAT_THU">📱 Fanpage Đất Thủ Quê Hương Tôi</option>
-                  <option value="CT07_TPHCM">🏛️ Chỉ thị 07 (TP.HCM)</option>
-                  <option value="PORTAL">⚡ Cổng TTĐT TP.HCM (Trực tiếp)</option>
-                  <option value="THU_VIEN_KHTH">📚 Thư viện KHTH TP.HCM</option>
-                  <option value="CONG_NHAN_CEP">🤝 Tổ chức CEP (Người lao động)</option>
-                  <option value="DOAN_UBND">🚩 Tuổi trẻ UBND TP (Chuẩn mực 144)</option>
-                  <option value="WARD">📍 Phường Thủ Dầu Một (Chi bộ & Khu phố)</option>
-                </select>
-              </div>
-            </div>
-
-            {/* DROPLIST 2: Chuyên mục / Chủ đề bài viết */}
-            <div className="relative min-w-[170px]">
-              <div className="flex items-center rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 shadow-2xs hover:border-slate-400">
-                <Filter className="h-3.5 w-3.5 text-slate-500 mr-1.5 shrink-0" />
-                <select
-                  value={catFilter}
-                  onChange={(e) => setCatFilter(e.target.value)}
-                  className="w-full bg-transparent text-xs font-bold text-slate-800 focus:outline-none cursor-pointer"
-                >
-                  {categories.map((c) => (
-                    <option key={c} value={c}>
-                      {c === 'Tất cả' ? '📑 Tất cả chủ đề' : c}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
-
-            {/* Nếu đang chọn Cổng TTĐT hoặc Tất cả, hiện thêm Droplist Chuyên mục Cổng TTĐT */}
-            {(sourceScope === 'ALL' || sourceScope === 'PORTAL' || sourceScope === 'CT07_TPHCM') && (
-              <div className="relative min-w-[160px]">
-                <div className="flex items-center rounded-xl border border-rose-200 bg-rose-50/50 px-2.5 py-1.5 shadow-2xs hover:border-rose-300">
-                  <span className="text-[11px] font-bold text-rose-800 mr-1.5 shrink-0">Cổng:</span>
-                  <select
-                    value={portalChannel}
-                    onChange={(e) => setPortalChannel(e.target.value as PortalChannelKey)}
-                    className="w-full bg-transparent text-xs font-bold text-rose-900 focus:outline-none cursor-pointer"
-                  >
-                    {PORTAL_CHANNEL_BUTTONS.map((ch) => (
-                      <option key={ch.key} value={ch.key}>
-                        {ch.label}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
+          {/* Ô tìm kiếm */}
+          <div className="relative flex-1 min-w-[200px] max-w-sm">
+            <Search className="h-3.5 w-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Tìm kiếm bài viết trên Fanpage Đất Thủ..."
+              className="w-full rounded-xl border border-slate-200 bg-white pl-8 pr-3 py-1.5 text-xs focus:border-blue-500 focus:outline-none"
+            />
+            {query && (
+              <button
+                type="button"
+                onClick={() => setQuery('')}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs"
+              >
+                ×
+              </button>
             )}
           </div>
 
-          {canEdit && (
-            <button
-              type="button"
-              onClick={onAddNews}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-rose-700 hover:bg-rose-800 px-3.5 py-2 text-xs font-bold text-white shadow-2xs cursor-pointer shrink-0"
-            >
-              <Plus className="h-3.5 w-3.5" /> Đăng tin Thủ Dầu Một
-            </button>
-          )}
-        </div>
-
-        {/* Hàng 3: 5 Nút Lọc Nhanh Gọn Gàng (1 Hàng) */}
-        <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 text-[11px]">
-          <div className="flex flex-wrap items-center gap-1.5">
-            <span className="text-slate-500 font-semibold mr-1">Lọc nhanh:</span>
-            {[
-              { label: 'Tất cả', scope: 'ALL', cat: 'Tất cả' },
-              { label: '📱 Fanpage Đất Thủ', scope: 'FANPAGE_DAT_THU', cat: 'Tất cả' },
-              { label: '📍 Phường Thủ Dầu Một', scope: 'WARD', cat: 'Tất cả' },
-              { label: '🏛️ Cổng TTĐT TP.HCM', scope: 'PORTAL', cat: 'Tất cả' },
-              { label: '🤝 Dân vận khéo', scope: 'ALL', cat: 'Dân vận khéo' },
-              { label: '📜 Nghị quyết & Chỉ thị', scope: 'ALL', cat: 'Nghị quyết & Chỉ thị' },
-            ].map((chip) => {
-              const isActive = (sourceScope === chip.scope && (chip.cat === 'Tất cả' || catFilter === chip.cat));
+          {/* Bộ nút lọc nhanh chủ đề Fanpage */}
+          <div className="flex flex-wrap items-center gap-1.5 text-xs">
+            {categories.map((c) => {
+              const isActive = catFilter === c;
               return (
                 <button
-                  key={chip.label}
+                  key={c}
                   type="button"
-                  onClick={() => {
-                    setSourceScope(chip.scope as NewsSourceScope);
-                    setCatFilter(chip.cat);
-                  }}
-                  className={`rounded-lg px-2.5 py-0.5 font-bold cursor-pointer transition-all border ${
+                  onClick={() => setCatFilter(c)}
+                  className={`rounded-lg px-2.5 py-1 font-bold cursor-pointer transition-all border text-[11px] ${
                     isActive
                       ? 'bg-blue-600 text-white border-blue-600 shadow-2xs'
-                      : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-blue-50 hover:border-blue-200'
+                      : 'bg-white text-slate-700 border-slate-200 hover:bg-blue-50 hover:border-blue-200'
                   }`}
                 >
-                  {chip.label}
+                  {c}
                 </button>
               );
             })}
           </div>
 
-          <div className="text-[11.5px] text-slate-500 font-medium">
+          <div className="text-[11.5px] text-slate-500 font-medium shrink-0 ml-auto">
             Hiển thị: <strong className="text-slate-800">{filteredNews.length}</strong> bài viết
           </div>
         </div>
 
+        {/* Thông báo kết quả đồng bộ */}
         {fanpageNotice && (
-          <div className="rounded-xl border border-blue-200 bg-blue-50 px-3 py-2 text-xs font-medium text-blue-900 flex items-center justify-between">
-            <span>{fanpageNotice}</span>
-            <button type="button" onClick={() => setFanpageNotice(null)} className="text-blue-500 hover:text-blue-700 cursor-pointer">
+          <div className="rounded-xl border border-blue-200 bg-blue-50/90 px-3 py-2 text-xs font-medium text-blue-900 flex items-center justify-between animate-in fade-in">
+            <span className="flex items-center gap-1.5">
+              <CheckCircle2 className="h-3.5 w-3.5 text-blue-600 shrink-0" />
+              <span>{fanpageNotice}</span>
+            </span>
+            <button
+              type="button"
+              onClick={() => setFanpageNotice(null)}
+              className="text-blue-500 hover:text-blue-700 cursor-pointer ml-2"
+            >
               <X className="h-3.5 w-3.5" />
             </button>
           </div>
@@ -777,7 +609,7 @@ export const HcmNewsEventsView: React.FC<{
           >
             <img
               src="/assets/hcm-space/banner-hoctap.png"
-              alt="Học tập và làm theo tư tưởng, đạo đức, phong cách Hồ Chí Minh"
+              alt="Học tập và làm theo tư tưởng, đạo đức, phương pháp, phong cách Hồ Chí Minh"
               className="w-full h-auto object-cover"
             />
             <div className="p-3 bg-gradient-to-r from-rose-50 to-amber-50/70 border-t border-rose-100 flex items-center justify-between text-xs font-bold text-rose-800">
@@ -1484,7 +1316,7 @@ export const HcmIdeologyAndQuizView: React.FC<{
                   <span>Cấp Giấy Chứng Nhận Điện Tử</span>
                 </button>
                 <span className="rounded-xl bg-white px-3 py-1.5 text-xs font-bold border border-current/20">
-                  Đảng ủy Phường Thủ Dầu Một
+                  Đảng bộ phường Thủ Dầu Một
                 </span>
               </div>
             </div>

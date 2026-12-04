@@ -37,12 +37,17 @@ import {
   TrendingUp,
   Landmark,
   X,
+  Heart,
+  Trophy,
+  Users,
+  Check,
 } from 'lucide-react';
 import { DongSonDrumIcon, HoaSenIcon } from './TraditionalMotifs';
 import { hcmVoiceService } from '../services/hcmVoiceService';
 import { hcmSfx } from '../services/hcmSoundEffects';
 import { HcmDynamicHeritageMapModal } from './HcmDynamicHeritageMapModal';
 import { HcmMetastepsVirtualSpace } from './HcmMetastepsVirtualSpace';
+import { HcmDatThuMiniQuizModal } from './HcmDatThuMiniQuizModal';
 import {
   THU_DAU_MOT_HERITAGE_SITES,
   THU_DAU_MOT_TOUR_ROUTES,
@@ -148,11 +153,14 @@ type SubTabKey = 'HERITAGE_MAP' | 'PARTY_HISTORY' | '3D_TOUR' | 'TECH_GUIDE' | '
 interface HcmThuDauMotHeritageHouseViewProps {
   onBackToFoyer?: () => void;
   initialSubTab?: SubTabKey;
+  onOpenAiTourArchitect?: () => void;
+  onOpenWardHub?: (tab: 'WARD_SPACES' | 'CHIBO_LIBRARY' | 'THEN_AND_NOW' | 'MUSIC_POETRY' | 'FIELD_QR_POSTER') => void;
 }
 
 export const HcmThuDauMotHeritageHouseView: React.FC<HcmThuDauMotHeritageHouseViewProps> = ({
   onBackToFoyer,
   initialSubTab = 'HERITAGE_MAP',
+  onOpenAiTourArchitect,
 }) => {
   const [activeSubTab, setActiveSubTab] = useState<SubTabKey>(initialSubTab);
   const [articleSearchQuery, setArticleSearchQuery] = useState('');
@@ -177,7 +185,7 @@ export const HcmThuDauMotHeritageHouseView: React.FC<HcmThuDauMotHeritageHouseVi
   const [activeHotspot, setActiveHotspot] = useState<HeritageZone['hotspots'][0] | null>(null);
   const [isPlayingAudio, setIsPlayingAudio] = useState(false);
   const [isAutoTour, setIsAutoTour] = useState(false);
-  const [vrTourMode, setVrTourMode] = useState<'METASTEPS_VR' | 'HERITAGE_PANORAMA'>('METASTEPS_VR');
+  const [vrTourMode, setVrTourMode] = useState<'TDM_3D_MODEL' | 'METASTEPS_VR' | 'HERITAGE_PANORAMA'>('TDM_3D_MODEL');
 
   // States for Heritage Map
   const [selectedCategory, setSelectedCategory] = useState<string>('ALL');
@@ -191,6 +199,27 @@ export const HcmThuDauMotHeritageHouseView: React.FC<HcmThuDauMotHeritageHouseVi
   const [partyHistoryTab, setPartyHistoryTab] = useState<'CITY_HISTORY' | 'WARD_CHRONOLOGY'>('WARD_CHRONOLOGY');
   const [activePhaseId, setActivePhaseId] = useState<string>(TDM_CITY_PARTY_HISTORY_PHASES[3].id);
   const [chronologyFilter, setChronologyFilter] = useState<string>('ALL');
+
+  // States for Targeted Audience (Persona) & Heritage Passport
+  const [activePersona, setActivePersona] = useState<'ALL' | 'CITIZEN' | 'YOUTH' | 'CADRE' | 'VISITOR'>('ALL');
+  const [visitedSiteIds, setVisitedSiteIds] = useState<string[]>(() => {
+    try {
+      const val = localStorage.getItem('hcm_visited_sites_v1');
+      return val ? JSON.parse(val) : ['site-nhotruyenthong'];
+    } catch { return ['site-nhotruyenthong']; }
+  });
+  const [isQuizModalOpen, setIsQuizModalOpen] = useState(false);
+  const [transcriptSite, setTranscriptSite] = useState<ThuDauMotHeritageSite | null>(null);
+
+  const toggleCheckinSite = (siteId: string, e?: React.MouseEvent) => {
+    if (e) e.stopPropagation();
+    hcmSfx.playClick(750);
+    setVisitedSiteIds(prev => {
+      const next = prev.includes(siteId) ? prev.filter(id => id !== siteId) : [...prev, siteId];
+      try { localStorage.setItem('hcm_visited_sites_v1', JSON.stringify(next)); } catch {}
+      return next;
+    });
+  };
 
   const mapsUrl = 'https://maps.app.goo.gl/T5SZ3hYQgSzWuzmT8';
   const coordsDisplay = '10°58\'45.0"N 106°39\'11.8"E (10.9791654, 106.653276)';
@@ -292,12 +321,12 @@ export const HcmThuDauMotHeritageHouseView: React.FC<HcmThuDauMotHeritageHouseVi
               </div>
             </div>
 
-            <h1 className="font-serif text-2xl sm:text-3xl lg:text-4xl xl:text-5xl font-black text-white tracking-wide leading-tight max-w-5xl">
+            <h2 className="font-serif text-2xl sm:text-3xl lg:text-4xl xl:text-5xl font-black text-white tracking-wide leading-tight max-w-5xl">
               Không Gian Di Tích &amp; Nhà Truyền Thống Thủ Dầu Một
-            </h1>
+            </h2>
 
             <p className="font-serif text-sm sm:text-base text-rose-100 leading-relaxed max-w-5xl">
-              Bản đồ số hóa di tích lịch sử — văn hóa Phường Thủ Dầu Một (mới) • Tham quan thực tế ảo 3D VR • Lịch sử Đảng bộ TP (đến 1/7/2025) &amp; Biên niên sử Đảng bộ Phường (từ 1/7/2025 đến nay)
+              Bản đồ số hóa di tích lịch sử — văn hóa Phường Thủ Dầu Một, TP. Hồ Chí Minh • Tham quan thực tế ảo 3D VR • Lịch sử Đảng bộ Thủ Dầu Một (đến 1/7/2025) &amp; Biên niên sử Đảng bộ Phường (từ 1/7/2025 đến nay)
             </p>
 
             <div className="flex flex-wrap items-center gap-3 pt-0.5 text-xs text-rose-100/90">
@@ -306,7 +335,7 @@ export const HcmThuDauMotHeritageHouseView: React.FC<HcmThuDauMotHeritageHouseVi
                 <span>{coordsDisplay}</span>
               </span>
               <span className="font-medium bg-black/15 px-2.5 py-0.5 rounded-lg border border-white/10">
-                Khu vực ven sông Sài Gòn, Đường Ngô Quyền &amp; Bạch Đằng, P. Thủ Dầu Một
+                Khu vực ven sông Sài Gòn, Đường Ngô Quyền &amp; Bạch Đằng, Phường Thủ Dầu Một, TP. Hồ Chí Minh
               </span>
             </div>
           </div>
@@ -347,17 +376,31 @@ export const HcmThuDauMotHeritageHouseView: React.FC<HcmThuDauMotHeritageHouseVi
                 {isPlayingSiteAudio ? <VolumeX className="w-3.5 h-3.5 text-white" /> : <Volume2 className="w-3.5 h-3.5 text-amber-300" />}
                 <span>{isPlayingSiteAudio ? 'Dừng đọc' : 'Nghe thuyết minh di tích'}</span>
               </button>
+
+              <button
+                type="button"
+                onClick={() => setIsQuizModalOpen(true)}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-700 hover:brightness-110 text-white border border-emerald-400/50 font-bold text-xs shadow-md transition-all cursor-pointer"
+                title="Tham gia Hội thi đố vui lịch sử Đất Thủ và nhận Giấy chứng nhận điện tử"
+              >
+                <Trophy className="w-3.5 h-3.5 text-amber-300 animate-bounce" />
+                <span>Đố Vui Di Sản &amp; Chứng Nhận</span>
+              </button>
             </div>
 
-            {/* Các huy hiệu bổ trợ phía bên phải giúp bố cục đầy đặn, trang trọng */}
+            {/* Các huy hiệu bổ trợ phía bên phải */}
             <div className="hidden md:flex items-center gap-2 text-xs text-amber-200/90 font-medium">
               <span className="px-2.5 py-1 rounded-lg bg-white/10 border border-white/15 flex items-center gap-1.5">
                 <Landmark className="w-3.5 h-3.5 text-amber-400" />
-                <span>12 Điểm Di Tích &amp; Địa Chỉ Đỏ</span>
+                <span>{THU_DAU_MOT_HERITAGE_SITES.length} Điểm Di Tích &amp; Địa Chỉ Đỏ</span>
+              </span>
+              <span className="px-2.5 py-1 rounded-lg bg-white/10 border border-white/15 flex items-center gap-1.5">
+                <Route className="w-3.5 h-3.5 text-amber-400" />
+                <span>{THU_DAU_MOT_TOUR_ROUTES.length} Tuyến Du Khảo</span>
               </span>
               <span className="px-2.5 py-1 rounded-lg bg-white/10 border border-white/15 flex items-center gap-1.5">
                 <Box className="w-3.5 h-3.5 text-amber-400" />
-                <span>Không Gian 3D VR 360°</span>
+                <span>3D VR 360°</span>
               </span>
             </div>
           </div>
@@ -365,7 +408,74 @@ export const HcmThuDauMotHeritageHouseView: React.FC<HcmThuDauMotHeritageHouseVi
       </section>
 
       {/* =========================================================================
-          2. THANH ĐIỀU HƯỚNG 04 PHÂN HỆ CHUYÊN ĐỀ
+          2. THANH KHÁM PHÁ THEO ĐỐI TƯỢNG (TARGETED AUDIENCE EXPLORER)
+          ========================================================================= */}
+      <div className="bg-gradient-to-r from-amber-50 via-white to-rose-50/50 rounded-2xl border border-amber-200/80 p-3.5 shadow-xs flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-2">
+          <Sparkles className="w-4 h-4 text-amber-600 animate-pulse" />
+          <span className="text-xs font-bold text-slate-800 uppercase tracking-wide">
+            Gợi ý trải nghiệm theo đối tượng:
+          </span>
+        </div>
+        <div className="flex flex-wrap items-center gap-1.5 text-xs">
+          {[
+            { id: 'ALL' as const, label: 'Toàn cảnh (Tất cả)', icon: Compass },
+            { id: 'CITIZEN' as const, label: '🏡 Nhân dân & Cộng đồng', desc: 'Người tốt việc tốt, Bếp cơm 0 đồng, An sinh xã hội' },
+            { id: 'YOUTH' as const, label: '🎒 Đoàn viên & Thanh thiếu nhi', desc: 'Tour 3D VR, Check-in di tích, Đố vui nhận chứng nhận' },
+            { id: 'CADRE' as const, label: '🧑‍💼 Cán bộ & Đảng viên', desc: 'Lịch sử Chi bộ Lò Chén, Chuẩn mực 144, Biên niên sử Đảng bộ' },
+            { id: 'VISITOR' as const, label: '🗺️ Du khách & Bạn phương xa', desc: '6 Tuyến du khảo, Ẩm thực bánh bèo bì, Chỉ đường Google Maps' },
+          ].map((persona) => (
+            <button
+              key={persona.id}
+              type="button"
+              onClick={() => {
+                setActivePersona(persona.id);
+                if (persona.id === 'CADRE') handleSwitchSubTab('PARTY_HISTORY');
+                else if (persona.id === 'YOUTH') handleSwitchSubTab('HERITAGE_MAP');
+                else if (persona.id === 'VISITOR') handleSwitchSubTab('HERITAGE_MAP');
+                else if (persona.id === 'CITIZEN') handleSwitchSubTab('ARTICLES');
+              }}
+              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
+                activePersona === persona.id
+                  ? 'bg-[#881337] text-white shadow-sm ring-2 ring-rose-300'
+                  : 'bg-white border border-slate-200 text-slate-700 hover:border-rose-400 hover:text-rose-900'
+              }`}
+            >
+              <span>{persona.label}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Thông điệp gợi ý riêng cho từng đối tượng */}
+      {activePersona !== 'ALL' && (
+        <div className="p-3.5 rounded-2xl bg-white border border-rose-200/80 shadow-xs flex items-center justify-between gap-3 text-xs animate-in fade-in">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <span className="p-2 rounded-xl bg-rose-50 text-rose-800 shrink-0 font-bold">
+              {activePersona === 'CITIZEN' && '🏡 Dành cho Nhân dân'}
+              {activePersona === 'YOUTH' && '🎒 Dành cho Tuổi trẻ'}
+              {activePersona === 'CADRE' && '🧑‍💼 Dành cho Cán bộ, Đảng viên'}
+              {activePersona === 'VISITOR' && '🗺️ Dành cho Du khách'}
+            </span>
+            <span className="text-slate-700 leading-relaxed truncate sm:whitespace-normal">
+              {activePersona === 'CITIZEN' && 'Khám phá các câu chuyện người tốt việc tốt từ Fanpage "Đất Thủ Quê Hương Tôi", bếp cơm 0 đồng, mô hình hiến đất mở hẻm và các phong trào vì cộng đồng.'}
+              {activePersona === 'YOUTH' && 'Trải nghiệm không gian 3D VR Nhà việc Phú Cường, tham gia Đố vui Di sản nhận Chứng chỉ số và check-in Hộ chiếu di sản Đất Thủ.'}
+              {activePersona === 'CADRE' && 'Tra cứu 600 trang Lịch sử Đảng bộ Thủ Dầu Một (1930 - 2025), Biên niên sử Đảng bộ Phường Thủ Dầu Một, TP. Hồ Chí Minh mốc sáp nhập 01/7/2025 và chuyên đề 5 chuẩn mực đạo đức Quy định 144-QĐ/TW.'}
+              {activePersona === 'VISITOR' && 'Lộ trình 06 Tour du khảo ven sông Sài Gòn, đặc sản Bánh bèo bì Mỹ Liên hơn 100 năm, Chợ cổ Thủ Dầu Một và chỉ đường Google Maps trực quan.'}
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setActivePersona('ALL')}
+            className="text-slate-400 hover:text-slate-600 shrink-0 text-xs"
+          >
+            Đóng gợi ý ✕
+          </button>
+        </div>
+      )}
+
+      {/* =========================================================================
+          3. THANH ĐIỀU HƯỚNG 05 PHÂN HỆ CHUYÊN ĐỀ
           ========================================================================= */}
       <div className="flex flex-wrap items-center justify-between border-b border-rose-200/80 pb-3 gap-3">
         <div className="flex flex-wrap items-center gap-2">
@@ -388,7 +498,7 @@ export const HcmThuDauMotHeritageHouseView: React.FC<HcmThuDauMotHeritageHouseVi
                   : 'bg-rose-600/20 text-rose-800'
               }`}
             >
-              12 Di tích
+              {THU_DAU_MOT_HERITAGE_SITES.length} Di tích
             </span>
           </button>
 
@@ -471,14 +581,14 @@ export const HcmThuDauMotHeritageHouseView: React.FC<HcmThuDauMotHeritageHouseVi
                   : 'bg-rose-100 text-rose-800'
               }`}
             >
-              05 Chuyên đề
+              {THU_DAU_MOT_HISTORICAL_ARTICLES.length} Chuyên đề
             </span>
           </button>
         </div>
 
         <div className="text-xs text-slate-600 font-medium flex items-center gap-1.5">
           <MapPin className="w-3.5 h-3.5 text-rose-800" />
-          <span>Địa bàn hành chính: <strong>Phường Thủ Dầu Một (Mới)</strong></span>
+          <span>Địa bàn hành chính: <strong>Phường Thủ Dầu Một, TP. Hồ Chí Minh</strong></span>
         </div>
       </div>
 
@@ -487,21 +597,67 @@ export const HcmThuDauMotHeritageHouseView: React.FC<HcmThuDauMotHeritageHouseVi
           ========================================================================= */}
       {activeSubTab === 'HERITAGE_MAP' && (
         <div className="space-y-6">
-          {/* A. 03 TOUR DU KHẢO GỢI Ý ĐẶC SẮC */}
+          {/* BẢNG TIẾN ĐỘ HỘ CHIẾU DI SẢN SỐ (HERITAGE PASSPORT PROGRESS) */}
+          <div className="p-4 rounded-3xl bg-gradient-to-r from-emerald-50 via-teal-50 to-white border border-emerald-200/80 shadow-xs flex flex-wrap items-center justify-between gap-3 text-xs">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-2xl bg-emerald-700 text-white flex items-center justify-center shrink-0 shadow-sm">
+                <Footprints className="w-5 h-5 text-emerald-200" />
+              </div>
+              <div>
+                <div className="font-bold text-emerald-950 flex items-center gap-2">
+                  <span className="font-serif text-sm">Hộ Chiếu Khám Phá Di Sản Đất Thủ:</span>
+                  <span className="px-2.5 py-0.5 rounded-full bg-emerald-200/80 text-emerald-900 font-bold text-[11px]">
+                    Đã check-in {visitedSiteIds.length}/{THU_DAU_MOT_HERITAGE_SITES.length} điểm di tích
+                  </span>
+                </div>
+                <p className="text-[11px] text-emerald-800 mt-0.5">
+                  {visitedSiteIds.length >= 10
+                    ? '🌟 Xuất sắc! Bạn là "Đại sứ Văn hóa Di sản Đất Thủ"!'
+                    : visitedSiteIds.length >= 5
+                    ? '🎖️ Rất tốt! Bạn đã khám phá được nhiều di tích lịch sử quan trọng.'
+                    : 'Nhấp nút "Check-in di tích" tại từng điểm để ghi dấu ấn vào cẩm nang khám phá cá nhân!'}
+                </p>
+              </div>
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setIsQuizModalOpen(true)}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-700 hover:brightness-110 text-white font-bold text-xs shadow-xs cursor-pointer"
+              >
+                <Trophy className="w-3.5 h-3.5 text-amber-300" />
+                <span>Thi Đố Vui Nhận Chứng Nhận Số</span>
+              </button>
+            </div>
+          </div>
+
+          {/* A. 06 TOUR DU KHẢO GỢI Ý ĐẶC SẮC */}
           <div className="bg-white rounded-3xl border border-rose-200/80 p-5 shadow-xs space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-rose-200/80/50 pb-2.5">
               <div className="flex items-center gap-2 text-rose-800">
                 <Route className="w-5 h-5 text-rose-600" />
                 <h3 className="font-serif font-bold text-base uppercase tracking-wider">
-                  04 Tuyến Tour Du Khảo Di Sản Gợi Ý Cho Khách Tham Quan
+                  0{THU_DAU_MOT_TOUR_ROUTES.length} Tuyến Tour Du Khảo Di Sản Gợi Ý Cho Khách Tham Quan
                 </h3>
               </div>
-              <span className="text-xs text-slate-600 italic">
-                Thiết kế lộ trình khoa học, đi bộ hoặc xe điện thuận tiện ven sông Sài Gòn
-              </span>
+              <div className="flex items-center gap-2">
+                <span className="text-xs text-slate-600 italic hidden sm:inline">
+                  Thiết kế lộ trình khoa học, đi bộ, xe đạp hoặc xe điện thuận tiện ven sông Sài Gòn
+                </span>
+                {onOpenAiTourArchitect && (
+                  <button
+                    type="button"
+                    onClick={onOpenAiTourArchitect}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-r from-amber-500 to-rose-600 hover:from-amber-600 hover:to-rose-700 text-white font-bold text-xs shadow-xs transition-all cursor-pointer"
+                  >
+                    <Sparkles className="w-3.5 h-3.5 text-amber-200 animate-pulse" />
+                    <span>✨ AI Thiết Kế Tour Riêng</span>
+                  </button>
+                )}
+              </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
               {THU_DAU_MOT_TOUR_ROUTES.map((tour) => {
                 const isSelected = selectedTour?.id === tour.id;
                 return (
@@ -574,7 +730,7 @@ export const HcmThuDauMotHeritageHouseView: React.FC<HcmThuDauMotHeritageHouseVi
             <div className="flex flex-wrap items-center gap-1.5 text-xs">
               <span className="font-bold text-rose-800 uppercase text-[11px] mr-1">Phân loại:</span>
               {[
-                { id: 'ALL', label: 'Tất cả (12 di tích)' },
+                { id: 'ALL', label: `Tất cả (${THU_DAU_MOT_HERITAGE_SITES.length} di tích)` },
                 { id: 'LỊCH SỬ CÁCH MẠNG', label: 'Lịch sử Cách mạng' },
                 { id: 'KIẾN TRÚC CỔ', label: 'Kiến trúc Cổ' },
                 { id: 'VĂN HÓA TÂM LINH', label: 'Văn hóa Tâm linh' },
@@ -610,7 +766,7 @@ export const HcmThuDauMotHeritageHouseView: React.FC<HcmThuDauMotHeritageHouseVi
           {/* C. BỐ CỤC 2 CỘT: DANH SÁCH DI TÍCH (TRÁI) VÀ CHI TIẾT ĐỊA DANH (PHẢI) */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             {/* Cột trái: Lưới thẻ di tích */}
-            <div className="lg:col-span-5 space-y-3 max-h-[640px] overflow-y-auto pr-1">
+            <div className="lg:col-span-5 space-y-3 max-h-[320px] lg:max-h-[640px] overflow-y-auto pr-1">
               {filteredSites.map((site, idx) => {
                 const isSelected = activeSite.id === site.id;
                 return (
@@ -636,9 +792,16 @@ export const HcmThuDauMotHeritageHouseView: React.FC<HcmThuDauMotHeritageHouseVi
 
                     <div className="flex-1 space-y-1 min-w-0">
                       <div className="flex items-center justify-between text-[10px] font-bold">
-                        <span className="px-2 py-0.5 rounded-full bg-gradient-to-br from-white to-rose-50/30 border border-rose-200/80 text-rose-800">
-                          {site.rank}
-                        </span>
+                        <div className="flex items-center gap-1.5">
+                          <span className="px-2 py-0.5 rounded-full bg-gradient-to-br from-white to-rose-50/30 border border-rose-200/80 text-rose-800">
+                            {site.rank}
+                          </span>
+                          {visitedSiteIds.includes(site.id) && (
+                            <span className="px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[9px] font-bold">
+                              ✓ Đã đến
+                            </span>
+                          )}
+                        </div>
                         <span className="text-rose-600 font-mono">{site.establishedYear.split('(')[0]}</span>
                       </div>
 
@@ -759,36 +922,62 @@ export const HcmThuDauMotHeritageHouseView: React.FC<HcmThuDauMotHeritageHouseVi
               </div>
 
               {/* Các nút hành động tương tác */}
-              <div className="pt-2 border-t border-rose-200/80 flex flex-wrap items-center justify-between gap-3">
-                <button
-                  type="button"
-                  onClick={() => handleToggleSiteAudio(activeSite)}
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-rose-700 to-[#881337] hover:bg-rose-900 text-white text-xs font-bold transition-colors cursor-pointer shadow-xs"
-                >
-                  <Volume2 className="w-4 h-4 text-rose-600" />
-                  <span>Nghe thuyết minh di tích này</span>
-                </button>
+              <div className="pt-3 border-t border-rose-200/80 flex flex-wrap items-center justify-between gap-2.5">
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => handleToggleSiteAudio(activeSite)}
+                    className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-r from-rose-700 to-[#881337] hover:bg-rose-900 text-white text-xs font-bold transition-all cursor-pointer shadow-xs shrink-0 min-w-[135px]"
+                  >
+                    {isPlayingSiteAudio ? <VolumeX className="w-4 h-4 text-white" /> : <Volume2 className="w-4 h-4 text-amber-300" />}
+                    <span>{isPlayingSiteAudio ? 'Dừng đọc' : 'Nghe thuyết minh'}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setTranscriptSite(activeSite)}
+                    className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-rose-300 hover:bg-rose-50 text-rose-900 text-xs font-bold transition-colors cursor-pointer shadow-2xs shrink-0"
+                    title="Xem toàn văn bản đọc bài thuyết minh di tích"
+                  >
+                    <FileText className="w-3.5 h-3.5 text-rose-700" />
+                    <span>Xem bản đọc</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={(e) => toggleCheckinSite(activeSite.id, e)}
+                    className={`inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border text-xs font-bold transition-all cursor-pointer shadow-2xs shrink-0 min-w-[125px] ${
+                      visitedSiteIds.includes(activeSite.id)
+                        ? 'bg-emerald-50 border-emerald-400 text-emerald-800'
+                        : 'bg-white border-slate-300 text-slate-700 hover:border-emerald-500 hover:text-emerald-900'
+                    }`}
+                    title="Đánh dấu đã đến thăm vào Hộ chiếu Di sản Đất Thủ"
+                  >
+                    <CheckCircle2 className={`w-3.5 h-3.5 ${visitedSiteIds.includes(activeSite.id) ? 'text-emerald-600' : 'text-slate-400'}`} />
+                    <span>{visitedSiteIds.includes(activeSite.id) ? 'Đã check-in ✓' : 'Check-in di tích'}</span>
+                  </button>
+                </div>
 
                 <div className="flex items-center gap-2">
                   <a
                     href={activeSite.googleMapsUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white border border-rose-500 text-rose-800 hover:bg-gradient-to-r from-rose-700 to-[#881337]/10 text-xs font-bold transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-rose-400 text-rose-800 hover:bg-rose-50 text-xs font-bold transition-colors cursor-pointer"
                   >
-                    <Navigation className="w-4 h-4" />
-                    <span>Mở chỉ đường Google Maps</span>
-                    <ExternalLink className="w-3 h-3" />
+                    <Navigation className="w-3.5 h-3.5 text-rose-700" />
+                    <span>Google Maps</span>
+                    <ExternalLink className="w-3 h-3 text-rose-600" />
                   </a>
 
                   {activeSite.id === 'site-nhotruyenthong' && (
                     <button
                       type="button"
                       onClick={() => setActiveSubTab('3D_TOUR')}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-[#C59A55] to-[#B28236] hover:brightness-110 text-white text-xs font-bold transition-all cursor-pointer shadow-xs"
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-r from-[#C59A55] to-[#B28236] hover:brightness-110 text-white text-xs font-bold transition-all cursor-pointer shadow-xs"
                     >
-                      <Box className="w-4 h-4" />
-                      <span>Vào tham quan 3D VR</span>
+                      <Box className="w-3.5 h-3.5 text-white" />
+                      <span>Vào 3D VR</span>
                     </button>
                   )}
                 </div>
@@ -814,7 +1003,7 @@ export const HcmThuDauMotHeritageHouseView: React.FC<HcmThuDauMotHeritageHouseVi
                   Lịch Sử &amp; Biên Niên Sử Đảng Bộ Thủ Dầu Một
                 </h3>
                 <p className="text-xs text-slate-600">
-                  Từ Chi bộ Lò Chén Phú Cường 1936, các thời kỳ Đảng bộ TP đến dấu mốc lịch sử thành lập Đảng bộ Phường Thủ Dầu Một mới (01/07/2025).
+                  Từ Chi bộ Lò Chén Phú Cường 1936, các thời kỳ lịch sử Đảng bộ Thủ Dầu Một đến dấu mốc thành lập Đảng bộ Phường Thủ Dầu Một, TP. Hồ Chí Minh (01/07/2025).
                 </p>
               </div>
             </div>
@@ -843,7 +1032,7 @@ export const HcmThuDauMotHeritageHouseView: React.FC<HcmThuDauMotHeritageHouseVi
                 }`}
               >
                 <BookOpen className="w-4 h-4 text-rose-600" />
-                <span>Lịch sử Đảng bộ TP (1930 — 1/7/2025)</span>
+                <span>Lịch sử Đảng bộ Thủ Dầu Một (1930 — 1/7/2025)</span>
               </button>
             </div>
           </div>
@@ -1104,7 +1293,24 @@ export const HcmThuDauMotHeritageHouseView: React.FC<HcmThuDauMotHeritageHouseVi
             </div>
 
             {/* Nút chuyển đổi chế độ xem 3D */}
-            <div className="flex items-center gap-1.5 p-1 rounded-xl bg-white border border-rose-200 shadow-2xs">
+            <div className="flex flex-wrap items-center gap-1.5 p-1 rounded-xl bg-white border border-rose-200 shadow-2xs">
+              <button
+                type="button"
+                onClick={() => {
+                  hcmSfx.playClick(850);
+                  setVrTourMode('TDM_3D_MODEL');
+                }}
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
+                  vrTourMode === 'TDM_3D_MODEL'
+                    ? 'bg-gradient-to-r from-amber-500 to-amber-600 text-slate-950 font-black shadow-xs'
+                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                }`}
+              >
+                <Box className="w-3.5 h-3.5" />
+                <span>Mô Hình 3D Nhà Truyền Thống</span>
+                <span className="text-[9px] px-1 py-0.2 rounded bg-rose-700 text-white font-black">Bản 12</span>
+              </button>
+
               <button
                 type="button"
                 onClick={() => {
@@ -1113,13 +1319,12 @@ export const HcmThuDauMotHeritageHouseView: React.FC<HcmThuDauMotHeritageHouseVi
                 }}
                 className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
                   vrTourMode === 'METASTEPS_VR'
-                    ? 'bg-gradient-to-r from-amber-500 to-amber-600 text-slate-950 font-black shadow-xs'
+                    ? 'bg-gradient-to-r from-rose-700 to-rose-900 text-white font-black shadow-xs'
                     : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
                 }`}
               >
-                <Box className="w-3.5 h-3.5" />
+                <Compass className="w-3.5 h-3.5" />
                 <span>Không Gian Văn Hóa HCM (3D VR)</span>
-                <span className="text-[9px] px-1 py-0.2 rounded bg-rose-700 text-white font-black">Mới</span>
               </button>
 
               <button
@@ -1140,7 +1345,38 @@ export const HcmThuDauMotHeritageHouseView: React.FC<HcmThuDauMotHeritageHouseVi
             </div>
           </div>
 
-          {vrTourMode === 'METASTEPS_VR' ? (
+          {vrTourMode === 'TDM_3D_MODEL' ? (
+            <div className="space-y-4">
+              <div className="rounded-3xl border-2 border-amber-300 bg-slate-900 overflow-hidden shadow-2xl relative">
+                <div className="bg-slate-950/85 backdrop-blur-md px-4 py-3 flex flex-wrap items-center justify-between text-white text-xs border-b border-white/10 gap-2 relative z-20">
+                  <div className="flex items-center gap-2">
+                    <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse" />
+                    <span className="font-bold text-amber-300">Nhà Truyền Thống Thủ Dầu Một · Di Tích Nhà Việc Phú Cường (Bản Dựng 3D 360°)</span>
+                    <span className="text-white/60 hidden md:inline">| Kiến trúc thời Pháp, mái ngói âm dương, 5 nhịp vòm phào chỉ</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <a
+                      href="/nha-truyen-thong-3d/index.html"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="px-3 py-1.5 rounded-lg bg-gradient-to-r from-amber-600 to-amber-700 hover:from-amber-500 hover:to-amber-600 text-white font-bold text-xs flex items-center gap-1.5 shadow-sm transition-all"
+                    >
+                      <Maximize2 className="w-3.5 h-3.5" />
+                      <span>Mở toàn màn hình tab mới</span>
+                    </a>
+                  </div>
+                </div>
+                <div className="relative w-full h-[620px] sm:h-[720px] bg-slate-950">
+                  <iframe
+                    src="/nha-truyen-thong-3d/index.html"
+                    title="Mô hình 3D Nhà Truyền Thống Thủ Dầu Một"
+                    className="w-full h-full border-0"
+                    allow="fullscreen"
+                  />
+                </div>
+              </div>
+            </div>
+          ) : vrTourMode === 'METASTEPS_VR' ? (
             <HcmMetastepsVirtualSpace />
           ) : (
             <div className="space-y-6">
@@ -1407,7 +1643,7 @@ export const HcmThuDauMotHeritageHouseView: React.FC<HcmThuDauMotHeritageHouseVi
           <div className="p-5 rounded-2xl bg-amber-50 border border-amber-300 space-y-2 text-xs text-amber-950">
             <div className="font-bold text-sm text-rose-800 flex items-center gap-2">
               <Sparkles className="w-4 h-4 text-rose-600" />
-              <span>Lộ Trình Đề Xuất Thực Hiện Cho Đảng Ủy / UBND Phường Thủ Dầu Một:</span>
+              <span>Lộ Trình Đề Xuất Thực Hiện Cho Đảng bộ / UBND Phường Thủ Dầu Một:</span>
             </div>
             <p className="leading-relaxed">
               1. <strong>Giai đoạn 1 (1–2 ngày):</strong> Phối hợp Ban Quản lý Nhà truyền thống tại đường Ngô Quyền/Bạch Đằng tiến hành chụp ảnh 360 độ tại 12 vị trí dừng (4 góc công viên ngoài trời và 8 góc trong 3 gian nhà).<br />
@@ -1702,7 +1938,7 @@ export const HcmThuDauMotHeritageHouseView: React.FC<HcmThuDauMotHeritageHouseVi
                 {/* Footer Modal */}
                 <div className="p-4 bg-slate-50 border-t border-slate-200 flex items-center justify-between shrink-0">
                   <span className="text-xs text-slate-500">
-                    Ban Tuyên giáo Đảng ủy Phường Thủ Dầu Một • Không gian Văn hóa Hồ Chí Minh
+                    Ban Tuyên giáo Đảng bộ phường Thủ Dầu Một • Không gian Văn hóa Hồ Chí Minh
                   </span>
                   <button
                     type="button"
@@ -1730,6 +1966,80 @@ export const HcmThuDauMotHeritageHouseView: React.FC<HcmThuDauMotHeritageHouseVi
         onClose={() => setIsDynamicMapModalOpen(false)}
         initialMode="THU_DAU_MOT"
       />
+
+      {/* Modal Hội Thi Đố Vui Di Sản Đất Thủ & Nhận Chứng Nhận */}
+      <HcmDatThuMiniQuizModal
+        isOpen={isQuizModalOpen}
+        onClose={() => setIsQuizModalOpen(false)}
+      />
+
+      {/* Modal Xem Toàn Văn Bản Đọc Thuyết Minh Di Tích */}
+      {transcriptSite && (
+        <div
+          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 cursor-pointer"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setTranscriptSite(null);
+          }}
+        >
+          <div
+            className="bg-white rounded-3xl border border-rose-200 max-w-xl w-full p-6 shadow-2xl space-y-4 animate-in fade-in zoom-in-95 cursor-default"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between border-b border-rose-100 pb-3">
+              <div className="flex items-center gap-2">
+                <FileText className="w-5 h-5 text-rose-700" />
+                <h3 className="font-serif font-bold text-base text-rose-900">Bản Đọc Thuyết Minh Di Tích</h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setTranscriptSite(null)}
+                className="p-1.5 rounded-full hover:bg-slate-100 text-slate-500 cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <div>
+              <h4 className="font-bold text-base text-slate-900 mb-1">{transcriptSite.name}</h4>
+              <p className="text-xs text-rose-800 font-semibold mb-3">{transcriptSite.rank} • {transcriptSite.address}</p>
+              <div className="p-4 rounded-2xl bg-amber-50/70 border border-amber-200/80 text-sm leading-relaxed text-slate-800 space-y-3 max-h-[340px] overflow-y-auto">
+                <p className="font-serif font-medium text-rose-950">
+                  &ldquo;{transcriptSite.audioGuideText}&rdquo;
+                </p>
+                <hr className="border-amber-200" />
+                <p className="text-xs text-slate-600"><strong>Tóm tắt di tích:</strong> {transcriptSite.summary}</p>
+                <p className="text-xs text-slate-600"><strong>Ý nghĩa lịch sử:</strong> {transcriptSite.historicalSignificance}</p>
+                <div className="pt-1">
+                  <strong className="text-xs text-slate-700 block mb-1">Hiện vật &amp; Kiến trúc tiêu biểu:</strong>
+                  <ul className="list-disc pl-4 text-xs text-slate-600 space-y-0.5">
+                    {transcriptSite.architecturalHighlights.map((hl, i) => (
+                      <li key={i}>{hl}</li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            </div>
+            <div className="flex items-center justify-between pt-2">
+              <button
+                type="button"
+                onClick={() => {
+                  handleToggleSiteAudio(transcriptSite);
+                }}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-rose-700 to-[#881337] text-white text-xs font-bold cursor-pointer hover:bg-rose-900 shadow-xs"
+              >
+                {isPlayingSiteAudio ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4 text-amber-300" />}
+                <span>{isPlayingSiteAudio ? 'Dừng đọc' : 'Nghe giọng đọc thuyết minh'}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setTranscriptSite(null)}
+                className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer"
+              >
+                Đóng bản đọc
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

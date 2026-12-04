@@ -312,13 +312,13 @@ export const NationalHeader: React.FC<NationalHeaderProps> = ({
             </div>
           ) : null}
 
-          {/* Lịch Sử Đảng Bộ TP Thủ Dầu Một Button */}
+          {/* Lịch Sử Đảng Bộ Thủ Dầu Một Button */}
           {onSelectTab && (
             <button
               type="button"
               onClick={() => onSelectTab('PARTY_HISTORY')}
               className="px-2 py-1 rounded-xl border border-red-300 bg-red-50 hover:bg-red-100 text-red-950 text-[11px] font-bold flex items-center gap-1 transition cursor-pointer shrink-0 shadow-2xs"
-              title="Lịch sử Đảng bộ TP Thủ Dầu Một (Bộ 2 tập - 600 trang)"
+              title="Lịch sử Đảng bộ Thủ Dầu Một — Phường Thủ Dầu Một, TP. Hồ Chí Minh (Bộ 2 tập - 600 trang)"
             >
               <Flag className="w-3.5 h-3.5 text-red-700" />
               <span className="hidden xl:inline">Lịch Sử Đảng Bộ</span>
@@ -388,7 +388,7 @@ export const NationalHeader: React.FC<NationalHeaderProps> = ({
               type="button"
               onClick={onOpenTwentyOneDayChallenge}
               className="hidden 2xl:inline-flex px-2 py-1 rounded-xl border border-rose-400 bg-rose-50 hover:bg-rose-100 text-rose-900 text-[11px] font-bold items-center gap-1 transition cursor-pointer shrink-0 shadow-2xs"
-              title="Thử thách 21 ngày Học và làm theo Bác (Quy định 144-QĐ/TW)"
+              title="Thử thách 21 ngày Học và thực hành theo Bác (Quy định 144-QĐ/TW)"
             >
               <span>🎯 21 Ngày</span>
             </button>

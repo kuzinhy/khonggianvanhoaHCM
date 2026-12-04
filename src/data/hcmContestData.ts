@@ -1,0 +1,1056 @@
+/**
+ * DỮ LIỆU VÀ CẤU HÌNH HỘI THI TRỰC TUYẾN
+ * "HỒ CHÍ MINH - SÁNG MÃI TÊN NGƯỜI"
+ * Dành cho cán bộ, đảng viên, đoàn viên, hội viên các Chi, Đảng bộ cơ sở
+ * Bản quyền tư liệu: Không gian Văn hóa Hồ Chí Minh - Phường Thủ Dầu Một
+ */
+
+export interface ContestQuestion {
+  id: string;
+  question: string;
+  options: [string, string, string, string];
+  correctIndex: number; // 0, 1, 2, 3
+  explanation: string; // Nguồn tư liệu đối chiếu và lý giải chính xác
+  category: 'ORIGIN' | 'JOURNEY' | 'LEADERSHIP' | 'WORKS_LEGACY' | 'IDEOLOGY_144';
+  difficulty: 'EASY' | 'MEDIUM' | 'HARD';
+}
+
+export interface ContestConfig {
+  contestTitle: string;
+  subTitle: string;
+  organizer: string;
+  durationMinutes: number;
+  totalQuestionsPerAttempt: number;
+  passingScorePercent: number; // Ví dụ 80%
+  startDate: string;
+  endDate: string;
+  allowReviewAfterSubmit: boolean;
+  certificateSignerTitle: string;
+  certificateSignerName: string;
+}
+
+export interface ContestSubmission {
+  id: string;
+  fullName: string;
+  unitId: string;
+  unitName: string;
+  roleTitle: string; // Cán bộ / Đảng viên / Đoàn viên / Hội viên / Quần chúng
+  phone?: string;
+  submittedAt: string; // ISO date string
+  score: number; // Số câu đúng
+  totalQuestions: number;
+  scorePercent: number; // Điểm quy đổi thang 100
+  timeSpentSeconds: number;
+  answers: Record<number, number>; // index câu -> index đáp án đã chọn
+  passed: boolean;
+  certificateCode: string;
+}
+
+export interface UnitInfo {
+  id: string;
+  name: string;
+  type: 'CHI_BO_KHU_PHO' | 'CHI_BO_QUAN_SU' | 'CHI_BO_CONG_AN' | 'CHI_BO_Y_TE' | 'CHI_BO_TRUONG_HOC' | 'CHI_BO_CO_QUAN' | 'DOAN_THE' | 'DON_VI_KHAC';
+  totalMembers: number; // Số lượng cán bộ/đảng viên dự kiến tham gia
+}
+
+// Danh sách các Chi bộ, Đảng bộ trực thuộc Đảng bộ Phường Thủ Dầu Một & Khối cơ quan
+export const DEFAULT_UNITS: UnitInfo[] = [
+  { id: 'unit_kp1', name: 'Chi bộ Khu phố 1', type: 'CHI_BO_KHU_PHO', totalMembers: 48 },
+  { id: 'unit_kp2', name: 'Chi bộ Khu phố 2', type: 'CHI_BO_KHU_PHO', totalMembers: 52 },
+  { id: 'unit_kp3', name: 'Chi bộ Khu phố 3', type: 'CHI_BO_KHU_PHO', totalMembers: 60 },
+  { id: 'unit_kp4', name: 'Chi bộ Khu phố 4', type: 'CHI_BO_KHU_PHO', totalMembers: 45 },
+  { id: 'unit_kp5', name: 'Chi bộ Khu phố 5', type: 'CHI_BO_KHU_PHO', totalMembers: 55 },
+  { id: 'unit_kp6', name: 'Chi bộ Khu phố 6', type: 'CHI_BO_KHU_PHO', totalMembers: 42 },
+  { id: 'unit_kp7', name: 'Chi bộ Khu phố 7', type: 'CHI_BO_KHU_PHO', totalMembers: 50 },
+  { id: 'unit_qs', name: 'Chi bộ Quân sự Phường', type: 'CHI_BO_QUAN_SU', totalMembers: 18 },
+  { id: 'unit_ca', name: 'Chi bộ Công an Phường', type: 'CHI_BO_CONG_AN', totalMembers: 32 },
+  { id: 'unit_yt', name: 'Chi bộ Trạm Y tế Phường', type: 'CHI_BO_Y_TE', totalMembers: 15 },
+  { id: 'unit_thcs_cva', name: 'Chi bộ Trường THCS Chu Văn An', type: 'CHI_BO_TRUONG_HOC', totalMembers: 44 },
+  { id: 'unit_th_pc', name: 'Chi bộ Trường Tiểu học Phú Cường', type: 'CHI_BO_TRUONG_HOC', totalMembers: 38 },
+  { id: 'unit_mn_hc', name: 'Chi bộ Trường Mầm non Hoa Cúc', type: 'CHI_BO_TRUONG_HOC', totalMembers: 28 },
+  { id: 'unit_cq_dang', name: 'Chi bộ Cơ quan Đảng - Đoàn thể Phường', type: 'CHI_BO_CO_QUAN', totalMembers: 26 },
+  { id: 'unit_cq_ubnd', name: 'Chi bộ Cơ quan UBND Phường', type: 'CHI_BO_CO_QUAN', totalMembers: 34 },
+  { id: 'unit_doanthanhnien', name: 'Đoàn Thanh niên Phường', type: 'DOAN_THE', totalMembers: 120 },
+  { id: 'unit_cuuchienbinh', name: 'Hội Cựu chiến binh Phường', type: 'DOAN_THE', totalMembers: 85 },
+  { id: 'unit_phunu', name: 'Hội Liên hiệp Phụ nữ Phường', type: 'DOAN_THE', totalMembers: 110 },
+  { id: 'unit_khac', name: 'Đơn vị / Chi bộ liên kết khác', type: 'DON_VI_KHAC', totalMembers: 50 },
+];
+
+export const CATEGORY_LABELS: Record<ContestQuestion['category'], { label: string; color: string }> = {
+  ORIGIN: { label: 'Thân thế & Quê hương', color: 'bg-amber-100 text-amber-800 border-amber-300' },
+  JOURNEY: { label: 'Hành trình cứu nước (1911-1941)', color: 'bg-sky-100 text-sky-800 border-sky-300' },
+  LEADERSHIP: { label: 'Lãnh đạo Cách mạng & Kháng chiến', color: 'bg-rose-100 text-rose-800 border-rose-300' },
+  WORKS_LEGACY: { label: 'Tác phẩm & Di chúc lịch sử', color: 'bg-emerald-100 text-emerald-800 border-emerald-300' },
+  IDEOLOGY_144: { label: 'Tư tưởng & Chuẩn mực QĐ 144', color: 'bg-purple-100 text-purple-800 border-purple-300' },
+};
+
+export const DEFAULT_CONTEST_CONFIG: ContestConfig = {
+  contestTitle: 'HỘI THI TRỰC TUYẾN: "HỒ CHÍ MINH - SÁNG MÃI TÊN NGƯỜI"',
+  subTitle: 'Tìm hiểu về cuộc đời, thân thế, sự nghiệp cách mạng của Chủ tịch Hồ Chí Minh & Thực hiện Quy định 144-QĐ/TW',
+  organizer: 'ĐẢNG BỘ - HĐND - UBND - UBMTTQ VIỆT NAM PHƯỜNG THỦ DẦU MỘT',
+  durationMinutes: 15,
+  totalQuestionsPerAttempt: 20,
+  passingScorePercent: 80, // >= 16/20 câu là đạt Giỏi/Xuất sắc và được cấp Giấy chứng nhận
+  startDate: '2026-01-01',
+  endDate: '2026-12-31',
+  allowReviewAfterSubmit: true,
+  certificateSignerTitle: 'BÍ THƯ ĐẢNG BỘ PHƯỜNG',
+  certificateSignerName: 'ĐẢNG BỘ PHƯỜNG THỦ DẦU MỘT',
+};
+
+// 40 CÂU HỎI TRẮC NGHIỆM CHUẨN XÁC LỊCH SỬ ĐỐI CHIẾU HỒ CHÍ MINH TOÀN TẬP
+export const DEFAULT_CONTEST_QUESTIONS: ContestQuestion[] = [
+  // CHỦ ĐỀ 1: THÂN THẾ & QUÊ HƯƠNG
+  {
+    id: 'q_01',
+    category: 'ORIGIN',
+    difficulty: 'EASY',
+    question: 'Chủ tịch Hồ Chí Minh sinh ngày, tháng, năm nào và quê nội của Người ở đâu?',
+    options: [
+      '19/5/1890 tại làng Kim Liên (làng Sen), xã Kim Liên, huyện Nam Đàn, tỉnh Nghệ An',
+      '19/5/1892 tại làng Hoàng Trù (làng Trù), huyện Nam Đàn, tỉnh Nghệ An',
+      '03/2/1890 tại xã Kim Liên, huyện Hưng Nguyên, tỉnh Nghệ An',
+      '05/6/1890 tại làng Chùa, xã Chung Cự, huyện Nam Đàn, tỉnh Nghệ An'
+    ],
+    correctIndex: 0,
+    explanation: 'Chủ tịch Hồ Chí Minh (tên thuở nhỏ là Nguyễn Sinh Cung) sinh ngày 19/5/1890 tại quê ngoại làng Hoàng Trù và lớn lên tại quê nội làng Kim Liên (làng Sen), xã Kim Liên, huyện Nam Đàn, tỉnh Nghệ An.',
+  },
+  {
+    id: 'q_02',
+    category: 'ORIGIN',
+    difficulty: 'EASY',
+    question: 'Thân phụ của Chủ tịch Hồ Chí Minh là cụ Phó bảng Nguyễn Sinh Sắc, từng đỗ Phó bảng vào năm nào?',
+    options: [
+      'Năm 1898',
+      'Năm 1901 (Khoa thi Hội năm Tân Sửu)',
+      'Năm 1905',
+      'Năm 1895'
+    ],
+    correctIndex: 1,
+    explanation: 'Cụ Nguyễn Sinh Sắc đỗ Cử nhân khoa Giáp Ngọ (1894) và đỗ Phó bảng khoa thi Hội năm Tân Sửu (1901) dưới triều vua Thành Thái.',
+  },
+  {
+    id: 'q_03',
+    category: 'ORIGIN',
+    difficulty: 'MEDIUM',
+    question: 'Thân sinh của Bác Hồ - Cụ Phó bảng Nguyễn Sinh Sắc sau khi rời quan trường đã từng đến vùng đất Nam Bộ nào để dạy học, bốc thuốc chữa bệnh cho nhân dân nghèo?',
+    options: [
+      'Bến Tre và Trà Vinh',
+      'Thủ Dầu Một (nay thuộc TP.HCM), Sài Gòn và Hòa An (Cao Lãnh, Đồng Tháp)',
+      'Hà Tiên và Rạch Giá',
+      'Mỹ Tho và Cần Thơ'
+    ],
+    correctIndex: 1,
+    explanation: 'Cụ Phó bảng Nguyễn Sinh Sắc đã vào Nam Bộ, từng ghé Thủ Dầu Một gặp các chí sĩ yêu nước tại chùa Hội Khánh, sau đó về vùng Hòa An (Cao Lãnh, Đồng Tháp) bốc thuốc chữa bệnh giúp người nghèo cho đến khi qua đời năm 1929.',
+  },
+  {
+    id: 'q_04',
+    category: 'ORIGIN',
+    difficulty: 'EASY',
+    question: 'Thân mẫu của Chủ tịch Hồ Chí Minh là ai?',
+    options: [
+      'Bà Hoàng Thị Loan',
+      'Bà Nguyễn Thị Thanh',
+      'Bà Lê Thị Huệ',
+      'Bà Hoàng Thị An'
+    ],
+    correctIndex: 0,
+    explanation: 'Thân mẫu của Bác là bà Hoàng Thị Loan (1868 – 1901), một người phụ nữ Việt Nam đôn hậu, đảm đang, hết lòng vì chồng con.',
+  },
+  {
+    id: 'q_05',
+    category: 'ORIGIN',
+    difficulty: 'MEDIUM',
+    question: 'Trước khi sang Pháp tìm đường cứu nước, người thanh niên Nguyễn Tất Thành đã dạy học tại ngôi trường nào ở Phan Thiết?',
+    options: [
+      'Trường Quốc Học Huế',
+      'Trường Dục Thanh (Phan Thiết, Bình Thuận)',
+      'Trường Đông Kinh Nghĩa Thục',
+      'Trường Tiểu học Pháp - Việt Vinh'
+    ],
+    correctIndex: 1,
+    explanation: 'Từ tháng 9/1910 đến tháng 2/1911, thầy giáo Nguyễn Tất Thành dạy học tại trường Dục Thanh (Phan Thiết), truyền dạy tinh thần yêu nước và rèn luyện thể chất cho học trò.',
+  },
+
+  // CHỦ ĐỀ 2: HÀNH TRÌNH CỨU NƯỚC (1911 - 1941)
+  {
+    id: 'q_06',
+    category: 'JOURNEY',
+    difficulty: 'EASY',
+    question: 'Người thanh niên yêu nước Nguyễn Tất Thành ra đi tìm đường cứu nước vào ngày, tháng, năm nào, từ bến cảng nào và lấy tên là gì?',
+    options: [
+      'Ngày 05/6/1911, từ Bến cảng Nhà Rồng (Sài Gòn), lấy tên là Văn Ba (anh Ba)',
+      'Ngày 19/5/1911, từ Bến cảng Hải Phòng, lấy tên là Nguyễn Ái Quốc',
+      'Ngày 03/2/1911, từ Bến cảng Đà Nẵng, lấy tên là Lý Thụy',
+      'Ngày 02/9/1911, từ Bến cảng Nhà Rồng, lấy tên là Thầu Chín'
+    ],
+    correctIndex: 0,
+    explanation: 'Ngày 05/6/1911, với tên gọi Văn Ba, Người rời Bến cảng Nhà Rồng trên con tàu buôn Đô đốc Latouche-Tréville ra đi tìm đường giải phóng non sông.',
+  },
+  {
+    id: 'q_07',
+    category: 'JOURNEY',
+    difficulty: 'MEDIUM',
+    question: 'Bản "Yêu sách của nhân dân An Nam" gửi tới Hội nghị Versailles năm 1919 được ký tên bởi ai?',
+    options: [
+      'Hội Người Việt Nam Yêu Nước',
+      'Nguyễn Ái Quốc',
+      'Nguyễn Tất Thành',
+      'Phan Chu Trinh'
+    ],
+    correctIndex: 1,
+    explanation: 'Ngày 18/6/1919, thay mặt Hội những người Việt Nam yêu nước tại Pháp, bản Yêu sách 8 điểm đòi quyền tự do, bình đẳng cho nhân dân An Nam được ký tên "Nguyễn Ái Quốc", gây chấn động dư luận Pháp và quốc tế.',
+  },
+  {
+    id: 'q_08',
+    category: 'JOURNEY',
+    difficulty: 'MEDIUM',
+    question: 'Bước ngoặt quyết định đưa Nguyễn Ái Quốc từ người yêu nước trở thành chiến sĩ cộng sản diễn ra tại sự kiện nào?',
+    options: [
+      'Thành lập Hội Việt Nam Cách mạng Thanh niên năm 1925',
+      'Đọc Sơ thảo lần thứ nhất những luận cương về vấn đề dân tộc và vấn đề thuộc địa của V.I. Lênin (7/1920) và bỏ phiếu tán thành Quốc tế III tại Đại hội Tours (12/1920)',
+      'Xuất bản cuốn sách "Bản án chế độ thực dân Pháp" năm 1925',
+      'Tham gia thành lập Hội Liên hiệp Thuộc địa năm 1921'
+    ],
+    correctIndex: 1,
+    explanation: 'Tháng 7/1920, đọc Luận cương Lênin trên báo L\'Humanité, Người đã reo lên: "Đây là cái cần thiết cho chúng ta, đây là con đường giải phóng chúng ta!". Tháng 12/1920, Người bỏ phiếu thành lập Đảng Cộng sản Pháp.',
+  },
+  {
+    id: 'q_09',
+    category: 'JOURNEY',
+    difficulty: 'EASY',
+    question: 'Tổ chức cách mạng tiền thân của Đảng Cộng sản Việt Nam do Nguyễn Ái Quốc sáng lập vào tháng 6/1925 tại Quảng Châu (Trung Quốc) là gì?',
+    options: [
+      'Tân Việt Cách mạng Đảng',
+      'Hội Việt Nam Cách mạng Thanh niên',
+      'Việt Nam Độc lập Đồng minh',
+      'Việt Nam Quang phục Hội'
+    ],
+    correctIndex: 1,
+    explanation: 'Tháng 6/1925, tại Quảng Châu (Trung Quốc), Người sáng lập Hội Việt Nam Cách mạng Thanh niên, xuất bản báo Thanh Niên để truyền bá chủ nghĩa Mác - Lênin vào phong trào công nhân và phong trào yêu nước Việt Nam.',
+  },
+  {
+    id: 'q_10',
+    category: 'JOURNEY',
+    difficulty: 'EASY',
+    question: 'Hội nghị hợp nhất các tổ chức cộng sản thành lập Đảng Cộng sản Việt Nam do Nguyễn Ái Quốc chủ trì diễn ra vào thời gian nào, ở đâu?',
+    options: [
+      'Từ ngày 06/01 đến 07/02/1930, tại Cửu Long (Hương Cảng, Trung Quốc)',
+      'Ngày 03/02/1930, tại Quảng Châu (Trung Quốc)',
+      'Ngày 19/5/1930, tại Xiêm (Thái Lan)',
+      'Ngày 02/9/1930, tại Cao Bằng'
+    ],
+    correctIndex: 0,
+    explanation: 'Hội nghị diễn ra từ ngày 06/01/1930 tại bán đảo Cửu Long (Hương Cảng, Trung Quốc), hợp nhất ba tổ chức cộng sản thành một đảng duy nhất lấy tên là Đảng Cộng sản Việt Nam. Đại hội đại biểu toàn quốc lần thứ III của Đảng (1960) quyết định lấy ngày 03/02 dương lịch hằng năm làm Ngày kỷ niệm thành lập Đảng.',
+  },
+  {
+    id: 'q_11',
+    category: 'JOURNEY',
+    difficulty: 'MEDIUM',
+    question: 'Sau 30 năm bôn ba hải ngoại, lãnh tụ Nguyễn Ái Quốc trở về Tổ quốc vào ngày, tháng, năm nào và tại cột mốc biên giới nào?',
+    options: [
+      'Ngày 28/01/1941 (mùng 2 Tết Tân Tỵ), tại Cột mốc 108 (nay là mốc 675), Pác Bó, xã Trường Hà, huyện Hà Quảng, tỉnh Cao Bằng',
+      'Ngày 03/02/1941, tại Tân Trào, Tuyên Quang',
+      'Ngày 19/5/1941, tại Định Hóa, Thái Nguyên',
+      'Ngày 02/9/1941, tại Lạng Sơn'
+    ],
+    correctIndex: 0,
+    explanation: 'Ngày 28/01/1941, Người đặt chân qua mốc 108 trở về đất mẹ yêu thương. Nhà thơ Tố Hữu đã xúc động viết: "Bác đã về đây, Tổ quốc ơi! / Nhớ thương, hòn đất ấm hơi Người".',
+  },
+
+  // CHỦ ĐỀ 3: LÃNH ĐẠO CÁCH MẠNG & KHÁNG CHIẾN (1941 - 1969)
+  {
+    id: 'q_12',
+    category: 'LEADERSHIP',
+    difficulty: 'EASY',
+    question: 'Tổ chức Mặt trận Việt Minh (Việt Nam Độc lập Đồng minh) được thành lập theo sáng kiến của Chủ tịch Hồ Chí Minh vào thời gian nào?',
+    options: [
+      'Ngày 19/5/1941, tại Hội nghị Trung ương 8 (Pác Bó, Cao Bằng)',
+      'Ngày 02/9/1945, tại Hà Nội',
+      'Ngày 22/12/1944, tại Nguyên Bình, Cao Bằng',
+      'Ngày 03/2/1941, tại Hương Cảng'
+    ],
+    correctIndex: 0,
+    explanation: 'Ngày 19/5/1941, dưới sự chủ trì của Người, Hội nghị Ban Chấp hành Trung ương Đảng lần thứ 8 quyết định thành lập Mặt trận Việt Nam Độc lập Đồng minh (gọi tắt là Việt Minh) giương cao ngọn cờ giải phóng dân tộc.',
+  },
+  {
+    id: 'q_13',
+    category: 'LEADERSHIP',
+    difficulty: 'MEDIUM',
+    question: 'Đội Việt Nam Tuyên truyền Giải phóng quân (tiền thân của Quân đội nhân dân Việt Nam) được thành lập ngày 22/12/1944 gồm bao nhiêu chiến sĩ và do ai trực tiếp chỉ huy?',
+    options: [
+      'Gồm 34 chiến sĩ, do đồng chí Võ Nguyên Giáp trực tiếp chỉ huy theo chỉ thị của Bác Hồ',
+      'Gồm 48 chiến sĩ, do đồng chí Chu Văn Tấn chỉ huy',
+      'Gồm 20 chiến sĩ, do đồng chí Hoàng Văn Thái chỉ huy',
+      'Gồm 50 chiến sĩ, do Bác Hồ trực tiếp chỉ huy'
+    ],
+    correctIndex: 0,
+    explanation: 'Đội gồm 34 chiến sĩ (31 nam, 3 nữ) do đồng chí Võ Nguyên Giáp chỉ huy, thành lập tại khu rừng Trần Hưng Đạo (Cao Bằng) theo chỉ thị trực tiếp của lãnh tụ Hồ Chí Minh.',
+  },
+  {
+    id: 'q_14',
+    category: 'LEADERSHIP',
+    difficulty: 'EASY',
+    question: 'Chủ tịch Hồ Chí Minh đọc bản "Tuyên ngôn Độc lập" khai sinh ra nước Việt Nam Dân chủ Cộng hòa vào ngày, tháng, năm nào, tại đâu?',
+    options: [
+      'Ngày 02/9/1945, tại Quảng trường Ba Đình, Hà Nội',
+      'Ngày 19/8/1945, tại Nhà hát Lớn Hà Nội',
+      'Ngày 03/2/1946, tại Bắc Bộ Phủ',
+      'Ngày 19/5/1945, tại Tân Trào'
+    ],
+    correctIndex: 0,
+    explanation: 'Ngày 02/9/1945, tại Quảng trường Ba Đình lịch sử, Chủ tịch Hồ Chí Minh long trọng đọc Tuyên ngôn Độc lập, tuyên bố với quốc dân và thế giới sự ra đời của nước Việt Nam Dân chủ Cộng hòa.',
+  },
+  {
+    id: 'q_15',
+    category: 'LEADERSHIP',
+    difficulty: 'MEDIUM',
+    question: 'Trong Lời kêu gọi toàn quốc kháng chiến đêm 19/12/1946, Bác Hồ đã khẳng định chân lý đanh thép nào?',
+    options: [
+      'Không có gì quý hơn độc lập, tự do!',
+      'Chúng ta thà hy sinh tất cả, chứ nhất định không chịu mất nước, nhất định không chịu làm nô lệ!',
+      'Đoàn kết, đoàn kết, đại đoàn kết. Thành công, thành công, đại thành công!',
+      'Hễ còn một tên xâm lược trên đất nước ta, thì ta còn phải tiếp tục chiến đấu quét sạch nó đi!'
+    ],
+    correctIndex: 1,
+    explanation: 'Lời kêu gọi toàn quốc kháng chiến (19/12/1946): "Chúng ta muốn hòa bình, chúng ta phải nhân nhượng. Nhưng chúng ta càng nhân nhượng, thực dân Pháp càng lấn tới, vì chúng quyết tâm cướp nước ta lần nữa! Không! Chúng ta thà hy sinh tất cả, chứ nhất định không chịu mất nước, nhất định không chịu làm nô lệ!".',
+  },
+  {
+    id: 'q_16',
+    category: 'LEADERSHIP',
+    difficulty: 'HARD',
+    question: 'Chiến dịch quân sự duy nhất trong lịch sử kháng chiến mà Chủ tịch Hồ Chí Minh trực tiếp ra mặt trận quan sát và chỉ đạo là chiến dịch nào?',
+    options: [
+      'Chiến dịch Việt Bắc Thu - Đông 1947',
+      'Chiến dịch Biên giới Thu - Đông 1950',
+      'Chiến dịch Điện Biên Phủ 1954',
+      'Chiến dịch Tây Bắc 1952'
+    ],
+    correctIndex: 1,
+    explanation: 'Tại Chiến dịch Biên giới Thu - Đông 1950, Bác Hồ trực tiếp lên đài quan sát trên đỉnh núi Báo Đông (Đông Khê) chỉ đạo trận đánh. Bức ảnh nổi tiếng "Bác Hồ tại chiến dịch Biên giới 1950" của nghệ sĩ Vũ Năng An ghi lại thời khắc lịch sử này.',
+  },
+  {
+    id: 'q_17',
+    category: 'LEADERSHIP',
+    difficulty: 'EASY',
+    question: 'Bác Hồ phong quân hàm Đại tướng đầu tiên của Quân đội nhân dân Việt Nam cho đồng chí nào vào năm 1948?',
+    options: [
+      'Đại tướng Nguyễn Chí Thanh',
+      'Đại tướng Võ Nguyên Giáp',
+      'Đại tướng Văn Tiến Dũng',
+      'Đại tướng Chu Huy Mân'
+    ],
+    correctIndex: 1,
+    explanation: 'Theo Sắc lệnh số 110/SL ngày 20/01/1948 do Chủ tịch Hồ Chí Minh ký, đồng chí Võ Nguyên Giáp được thụ phong quân hàm Đại tướng đầu tiên của QĐND Việt Nam khi mới 37 tuổi.',
+  },
+  {
+    id: 'q_18',
+    category: 'LEADERSHIP',
+    difficulty: 'EASY',
+    question: 'Câu nói bất hủ: "Miền Nam là máu của máu Việt Nam, là thịt của thịt Việt Nam. Sông có thể cạn, núi có thể mòn, song chân lý đó không bao giờ thay đổi!" được Bác khẳng định vào năm nào?',
+    options: [
+      'Năm 1946 (Thư gửi đồng bào Nam Bộ trước khi sang Pháp)',
+      'Năm 1954 (Sau Hiệp định Genève)',
+      'Năm 1960',
+      'Năm 1969'
+    ],
+    correctIndex: 0,
+    explanation: 'Trong "Thư gửi đồng bào Nam Bộ" ngày 01/6/1946 trước khi Người lên đường sang Pháp dự hội nghị Fontainebleau, Bác đã khẳng định tình cảm son sắt thủy chung với đồng bào miền Nam.',
+  },
+
+  // CHỦ ĐỀ 4: TÁC PHẨM & DI CHÚC LỊCH SỬ
+  {
+    id: 'q_19',
+    category: 'WORKS_LEGACY',
+    difficulty: 'EASY',
+    question: 'Tập thơ "Nhật ký trong tù" (Ngục trung nhật ký) được Bác Hồ sáng tác trong hoàn cảnh nào?',
+    options: [
+      'Trong thời gian bị chính quyền Tưởng Giới Thạch giam giữ tại các nhà tù tỉnh Quảng Tây (Trung Quốc) từ 8/1942 đến 9/1943',
+      'Trong nhà tù thực dân Pháp tại Côn Đảo năm 1930',
+      'Trong thời gian hoạt động bí mật tại Thái Lan năm 1928',
+      'Tại chiến khu Việt Bắc năm 1947'
+    ],
+    correctIndex: 0,
+    explanation: 'Tập thơ chữ Hán gồm 133 bài thơ được Bác viết trong sổ tay khi bị chính quyền Quốc dân đảng giam cầm qua gần 30 nhà lao của 13 huyện thuộc tỉnh Quảng Tây (8/1942 - 9/1943). Tác phẩm được công nhận là Bảo vật quốc gia.',
+  },
+  {
+    id: 'q_20',
+    category: 'WORKS_LEGACY',
+    difficulty: 'MEDIUM',
+    question: 'Tác phẩm "Đường Kách mệnh" của lãnh tụ Nguyễn Ái Quốc xuất bản lần đầu năm 1927 tại Quảng Châu đã đặt tư cách của một người cách mạng lên hàng đầu gồm bao nhiêu điều?',
+    options: [
+      '12 điều',
+      '23 điều (Tự mình đối với mình, Đối với người, Đối với công việc)',
+      '15 điều',
+      '10 điều'
+    ],
+    correctIndex: 1,
+    explanation: 'Mở đầu "Đường Kách mệnh", Người nêu rõ 23 điều về "Tư cách một người kách mệnh": tự mình phải cần kiệm, hòa mà không tư, cả quyết sửa lỗi mình; đối với người phải khoan dung, nghiêm trang mà không hiểm; đối với việc phải xem xét hoàn cảnh kỹ càng, hy sinh vì nghĩa vụ.',
+  },
+  {
+    id: 'q_21',
+    category: 'WORKS_LEGACY',
+    difficulty: 'MEDIUM',
+    question: 'Tác phẩm "Sửa đổi lối làm việc" được Bác Hồ viết vào tháng 10/1947 dưới bút danh nào?',
+    options: [
+      'Nguyễn Ái Quốc',
+      'X.Y.Z',
+      'Thần Bút',
+      'C.B'
+    ],
+    correctIndex: 1,
+    explanation: 'Bác ký bút danh X.Y.Z, tác phẩm chỉ ra các bệnh chủ quan, hẹp hòi, ba hoa, đồng thời dạy cán bộ phải luôn tự phê bình và phê bình, rèn luyện đạo đức cách mạng.',
+  },
+  {
+    id: 'q_22',
+    category: 'WORKS_LEGACY',
+    difficulty: 'EASY',
+    question: 'Chủ tịch Hồ Chí Minh bắt đầu viết bản Di chúc lịch sử vào dịp sinh nhật lần thứ bao nhiêu của Người?',
+    options: [
+      'Dịp sinh nhật lần thứ 70 (1960)',
+      'Dịp sinh nhật lần thứ 75 (vào lúc 9 giờ sáng ngày 10/5/1965)',
+      'Dịp sinh nhật lần thứ 78 (1968)',
+      'Năm 1969'
+    ],
+    correctIndex: 1,
+    explanation: 'Đúng 9 giờ sáng ngày 10/5/1965, tại ngôi nhà sàn trong Phủ Chủ tịch, Bác Hồ bắt đầu đặt bút viết những dòng đầu tiên của bản Di chúc lịch sử ("Tài liệu tuyệt đối bí mật") và hoàn thiện hàng năm vào dịp tháng 5.',
+  },
+  {
+    id: 'q_23',
+    category: 'WORKS_LEGACY',
+    difficulty: 'MEDIUM',
+    question: 'Trong bản Di chúc thiêng liêng, điều đầu tiên Bác dặn dò nói về vấn đề gì?',
+    options: [
+      'Về công việc đối với con người',
+      'Về Đảng và giữ gìn sự đoàn kết nhất trí trong Đảng',
+      'Về kế hoạch xây dựng lại đất nước',
+      'Về phong trào cộng sản quốc tế'
+    ],
+    correctIndex: 1,
+    explanation: 'Bác dặn: "TRƯỚC HẾT NÓI VỀ ĐẢNG - Nhờ đoàn kết chặt chẽ, một lòng một dạ phục vụ giai cấp, phục vụ nhân dân... Đoàn kết là một truyền thống cực kỳ quý báu của Đảng và của dân ta. Các đồng chí từ Trung ương đến các chi bộ cần phải giữ gìn sự đoàn kết nhất trí của Đảng như giữ gìn con ngươi của mắt mình".',
+  },
+  {
+    id: 'q_24',
+    category: 'WORKS_LEGACY',
+    difficulty: 'EASY',
+    question: 'Trong Di chúc, Bác Hồ khẳng định nhân tố nào là "những người thừa kế xây dựng chủ nghĩa xã hội vừa hồng vừa chuyên"?',
+    options: [
+      'Đoàn viên và thanh niên',
+      'Đội ngũ trí thức',
+      'Giai cấp công nhân',
+      'Cán bộ các chi bộ cơ sở'
+    ],
+    correctIndex: 0,
+    explanation: 'Bác viết: "Đoàn viên và thanh niên ta nói chung là tốt, mọi việc đều hăng hái xung phong, không ngại khó khǎn, có chí tiến thủ. Đảng cần phải chǎm lo giáo dục đạo đức cách mạng cho họ, đào tạo họ thành những người thừa kế xây dựng chủ nghĩa xã hội vừa "hồng" vừa "chuyên"".',
+  },
+  {
+    id: 'q_25',
+    category: 'WORKS_LEGACY',
+    difficulty: 'EASY',
+    question: 'Điều mong muốn cuối cùng của Bác Hồ trong bản Di chúc lịch sử là gì?',
+    options: [
+      'Toàn Đảng, toàn dân ta đoàn kết phấn đấu, xây dựng một nước Việt Nam hòa bình, thống nhất, độc lập, dân chủ và giàu mạnh, và góp phần xứng đáng vào sự nghiệp cách mạng thế giới.',
+      'Giải phóng miền Nam trong thời gian ngắn nhất',
+      'Đạt các chỉ tiêu kinh tế xã hội công nghiệp hóa',
+      'Xây dựng các viện bảo tàng trên khắp cả nước'
+    ],
+    correctIndex: 0,
+    explanation: 'Bác viết đoạn kết: "Điều mong muốn cuối cùng của tôi là: Toàn Đảng, toàn dân ta đoàn kết phấn đấu, xây dựng một nước Việt Nam hòa bình, thống nhất, độc lập, dân chủ và giàu mạnh, và góp phần xứng đáng vào sự nghiệp cách mạng thế giới".',
+  },
+
+  // CHỦ ĐỀ 5: TƯ TƯỞNG & CHUẨN MỰC ĐẠO ĐỨC QUY ĐỊNH 144-QĐ/TW
+  {
+    id: 'q_26',
+    category: 'IDEOLOGY_144',
+    difficulty: 'EASY',
+    question: 'Quy định số 144-QĐ/TW do Bộ Chính trị ban hành ngày 09/5/2024 quy định về nội dung gì?',
+    options: [
+      'Chuẩn mực đạo đức cách mạng của cán bộ, đảng viên trong giai đoạn mới',
+      'Kỷ luật tổ chức đảng và đảng viên vi phạm',
+      'Quy trình sinh hoạt chi bộ kiểu mẫu',
+      'Tiêu chuẩn chức danh cán bộ lãnh đạo diện Trung ương quản lý'
+    ],
+    correctIndex: 0,
+    explanation: 'Quy định số 144-QĐ/TW ngày 09/5/2024 của Bộ Chính trị xác lập hệ thống 5 chuẩn mực đạo đức cách mạng của cán bộ, đảng viên trong giai đoạn mới.',
+  },
+  {
+    id: 'q_27',
+    category: 'IDEOLOGY_144',
+    difficulty: 'MEDIUM',
+    question: 'Quy định 144-QĐ/TW của Bộ Chính trị gồm bao nhiêu điều quy định về các chuẩn mực đạo đức cách mạng?',
+    options: [
+      'Gồm 5 điều chuẩn mực cốt lõi (từ Điều 1 đến Điều 5) và Điều 6 về tổ chức thực hiện',
+      'Gồm 10 điều',
+      'Gồm 3 điều',
+      'Gồm 8 điều'
+    ],
+    correctIndex: 0,
+    explanation: 'Quy định 144 gồm 6 điều, trong đó Điều 1 đến Điều 5 quy định 5 chuẩn mực: Yêu nước tôn trọng nhân dân; Bản lĩnh đổi mới; Cần kiệm liêm chính; Đoàn kết kỷ cương; Trách nhiệm nêu gương.',
+  },
+  {
+    id: 'q_28',
+    category: 'IDEOLOGY_144',
+    difficulty: 'MEDIUM',
+    question: 'Điều 1 của Quy định 144-QĐ/TW quy định về chuẩn mực đạo đức cách mạng nào?',
+    options: [
+      'Yêu nước, tôn trọng Nhân dân, tuyệt đối trung thành với Đảng, với Tổ quốc',
+      'Bản lĩnh, đổi mới, sáng tạo, dám nghĩ, dám làm',
+      'Cần, kiệm, liêm, chính, chí công vô tư',
+      'Đoàn kết, kỷ cương, tình thương, trách nhiệm'
+    ],
+    correctIndex: 0,
+    explanation: 'Điều 1 Quy định 144 xác định: "Yêu nước, tôn trọng Nhân dân, tuyệt đối trung thành với Đảng, với Tổ quốc". Đặt lợi ích quốc gia - dân tộc lên trên hết, trước hết.',
+  },
+  {
+    id: 'q_29',
+    category: 'IDEOLOGY_144',
+    difficulty: 'EASY',
+    question: 'Theo Chủ tịch Hồ Chí Minh, 4 đức tính cốt lõi của người cán bộ cách mạng như 4 mùa của trời, 4 phương của đất là gì?',
+    options: [
+      'Cần, Kiệm, Liêm, Chính',
+      'Nhân, Nghĩa, Lễ, Trí',
+      'Trung, Tín, Dũng, Liêm',
+      'Công, Dung, Ngôn, Hạnh'
+    ],
+    correctIndex: 0,
+    explanation: 'Bác viết: "Trời có bốn mùa: Xuân, Hạ, Thu, Đông. Đất có bốn phương: Đông, Tây, Nam, Bắc. Người có bốn đức: Cần, Kiệm, Liêm, Chính. Thiếu một mùa thì không thành trời. Thiếu một phương thì không thành đất. Thiếu một đức thì không thành người".',
+  },
+  {
+    id: 'q_30',
+    category: 'IDEOLOGY_144',
+    difficulty: 'MEDIUM',
+    question: 'Điều 3 của Quy định 144-QĐ/TW quy định chuẩn mực đạo đức cách mạng nào?',
+    options: [
+      'Cần, kiệm, liêm, chính, chí công vô tư',
+      'Gương mẫu trong công tác và sinh hoạt',
+      'Học tập suốt đời',
+      'Bảo vệ nền tảng tư tưởng của Đảng'
+    ],
+    correctIndex: 0,
+    explanation: 'Điều 3 Quy định 144: "Cần, kiệm, liêm, chính, chí công vô tư". Kiên quyết phòng, chống tham nhũng, lãng phí, tiêu cực, không để gia đình, người thân lợi dụng chức vụ để trục lợi.',
+  },
+  {
+    id: 'q_31',
+    category: 'IDEOLOGY_144',
+    difficulty: 'MEDIUM',
+    question: 'Quy định 144-QĐ/TW nhấn mạnh tinh thần "6 dám" của người cán bộ, đảng viên tại chuẩn mực nào?',
+    options: [
+      'Điều 2: Bản lĩnh, đổi mới, sáng tạo, dám nghĩ, dám nói, dám làm, dám chịu trách nhiệm, dám đổi mới sáng tạo, dám đương đầu với khó khăn, thử thách và dám hành động vì lợi ích chung',
+      'Điều 1: Tuyệt đối trung thành',
+      'Điều 4: Đoàn kết kỷ cương',
+      'Điều 5: Gương mẫu'
+    ],
+    correctIndex: 0,
+    explanation: 'Điều 2 Quy định 144 nêu cao tinh thần năng động, đổi mới, dám nghĩ, dám nói, dám làm, dám chịu trách nhiệm, dám đổi mới sáng tạo, dám đương đầu với khó khăn thử thách, dám hành động vì lợi ích chung.',
+  },
+  {
+    id: 'q_32',
+    category: 'IDEOLOGY_144',
+    difficulty: 'EASY',
+    question: 'Bác Hồ dạy: "Cán bộ là cái gốc của mọi công việc", câu nói này được đúc kết trong tác phẩm nào của Người?',
+    options: [
+      'Sửa đổi lối làm việc (1947)',
+      'Đường Kách mệnh (1927)',
+      'Nâng cao đạo đức cách mạng, quét sạch chủ nghĩa cá nhân (1969)',
+      'Bản án chế độ thực dân Pháp (1925)'
+    ],
+    correctIndex: 0,
+    explanation: 'Trong tác phẩm "Sửa đổi lối làm việc" (1947), Bác khẳng định: "Cán bộ là cái gốc của mọi công việc. Muôn việc thành công hoặc thất bại, đều do cán bộ tốt hoặc kém".',
+  },
+  {
+    id: 'q_33',
+    category: 'ORIGIN',
+    difficulty: 'EASY',
+    question: 'Tên khai sinh và những tên gọi thuở nhỏ của Chủ tịch Hồ Chí Minh là gì?',
+    options: [
+      'Nguyễn Sinh Cung và Nguyễn Tất Đạt',
+      'Nguyễn Sinh Cung (khi đi học đổi là Nguyễn Tất Thành)',
+      'Nguyễn Ái Quốc và Văn Ba',
+      'Nguyễn Sinh Khiêm và Nguyễn Sinh Sắc'
+    ],
+    correctIndex: 1,
+    explanation: 'Bác sinh ra với tên Nguyễn Sinh Cung. Năm 1901, khi cụ Nguyễn Sinh Sắc đỗ Phó bảng, Người được đặt tên mới là Nguyễn Tất Thành (với ý chí ắt sẽ thành công).',
+  },
+  {
+    id: 'q_34',
+    category: 'JOURNEY',
+    difficulty: 'MEDIUM',
+    question: 'Tờ báo cách mạng đầu tiên bằng tiếng Việt do Nguyễn Ái Quốc sáng lập ngày 21/6/1925 tại Quảng Châu là báo gì?',
+    options: [
+      'Báo Nhân Dân',
+      'Báo Thanh Niên',
+      'Báo Người Cùng Khổ (Le Paria)',
+      'Báo Cờ Giải Phóng'
+    ],
+    correctIndex: 1,
+    explanation: 'Ngày 21/6/1925, số báo Thanh Niên đầu tiên ra đời, mở đầu cho nền Báo chí Cách mạng Việt Nam (nay là Ngày Báo chí Cách mạng Việt Nam).',
+  },
+  {
+    id: 'q_35',
+    category: 'LEADERSHIP',
+    difficulty: 'EASY',
+    question: 'Phong trào "Ba đảm đang" của phụ nữ và "Ba sẵn sàng" của thanh niên được Bác Hồ nhiệt liệt biểu dương trong giai đoạn nào?',
+    options: [
+      'Thời kỳ kháng chiến chống Mỹ, cứu nước (1965)',
+      'Thời kỳ kháng chiến chống thực dân Pháp (1946-1954)',
+      'Thời kỳ Cách mạng Tháng Tám 1945',
+      'Thời kỳ khôi phục kinh tế miền Bắc (1954-1960)'
+    ],
+    correctIndex: 0,
+    explanation: 'Trong những năm kháng chiến chống Mỹ cam go, hai phong trào lớn đã thổi bùng khí thế quật khởi của hậu phương miền Bắc chi viện tiền tuyến miền Nam anh dũng.',
+  },
+  {
+    id: 'q_36',
+    category: 'WORKS_LEGACY',
+    difficulty: 'HARD',
+    question: 'Bài viết cuối cùng của Bác Hồ về công tác xây dựng Đảng mang tựa đề "Nâng cao đạo đức cách mạng, quét sạch chủ nghĩa cá nhân" được đăng trên báo Nhân Dân nhân dịp kỷ niệm nào?',
+    options: [
+      'Dịp kỷ niệm 39 năm Ngày thành lập Đảng (03/2/1969)',
+      'Dịp Quốc khánh 02/9/1969',
+      'Dịp sinh nhật Bác 19/5/1969',
+      'Dịp Tết Kỷ Dậu 1969'
+    ],
+    correctIndex: 0,
+    explanation: 'Bài viết đăng trên Báo Nhân Dân số ra ngày 03/02/1969, chỉ rõ chủ nghĩa cá nhân là thứ vi trùng độc hại đẻ ra trăm thứ bệnh nguy hiểm, cán bộ đảng viên phải kiên quyết đấu tranh quét sạch.',
+  },
+  {
+    id: 'q_37',
+    category: 'IDEOLOGY_144',
+    difficulty: 'MEDIUM',
+    question: 'Theo tư tưởng Hồ Chí Minh, mục tiêu cao cả nhất của độc lập tự do là gì?',
+    options: [
+      'Làm cho dân có ăn, làm cho dân có mặc, làm cho dân có chỗ ở, làm cho dân được học hành',
+      'Phát triển công nghiệp nặng',
+      'Tích lũy ngân sách nhà nước',
+      'Mở rộng quan hệ ngoại giao'
+    ],
+    correctIndex: 0,
+    explanation: 'Bác dạy: "Nếu nước độc lập mà dân không hưởng hạnh phúc tự do, thì độc lập cũng chẳng có nghĩa lý gì. Nước độc lập phải làm cho dân có ăn, làm cho dân có mặc, làm cho dân có chỗ ở, làm cho dân được học hành".',
+  },
+  {
+    id: 'q_38',
+    category: 'JOURNEY',
+    difficulty: 'MEDIUM',
+    question: 'Tại Đại hội Tours của Đảng Xã hội Pháp tháng 12/1920, khi được hỏi vì sao lại bỏ phiếu tán thành Quốc tế III (Quốc tế Cộng sản), Nguyễn Ái Quốc đã trả lời thế nào?',
+    options: [
+      'Vì Quốc tế III ủng hộ cuộc đấu tranh giải phóng các dân tộc bị áp bức thuộc địa',
+      'Vì tôi muốn nghiên cứu chủ nghĩa xã hội',
+      'Vì các đồng chí khuyên tôi bỏ phiếu',
+      'Vì nước Pháp cần một tổ chức mới'
+    ],
+    correctIndex: 0,
+    explanation: 'Nguyễn Ái Quốc khẳng định dứt khoát: "Tôi hiểu rõ một điều: Quốc tế III rất chú ý đến vấn đề giải phóng thuộc địa... Tự do cho đồng bào tôi, độc lập cho Tổ quốc tôi, đấy là tất cả những điều tôi muốn, đấy là tất cả những điều tôi hiểu".',
+  },
+  {
+    id: 'q_39',
+    category: 'LEADERSHIP',
+    difficulty: 'EASY',
+    question: 'Bác Hồ đã phát động Tết trồng cây lần đầu tiên vào mùa xuân năm nào?',
+    options: [
+      'Mùa xuân năm Canh Tý 1960',
+      'Mùa xuân năm 1946',
+      'Mùa xuân năm 1954',
+      'Mùa xuân năm 1965'
+    ],
+    correctIndex: 0,
+    explanation: 'Ngày 28/11/1959, bài viết "Tết trồng cây" của Bác đăng báo Nhân Dân. Người kêu gọi: "Mùa xuân là Tết trồng cây / Làm cho đất nước càng ngày càng xuân". Tết Canh Tý 1960 là năm đầu tiên phong trào được phát động sâu rộng.',
+  },
+  {
+    id: 'q_40',
+    category: 'IDEOLOGY_144',
+    difficulty: 'EASY',
+    question: 'Điều 5 của Quy định 144-QĐ/TW quy định chuẩn mực đạo đức nào?',
+    options: [
+      'Gương mẫu, khiêm tốn, tu dưỡng rèn luyện, học tập suốt đời',
+      'Tuyệt đối phục tùng mệnh lệnh cấp trên',
+      'Kê khai tài sản minh bạch',
+      'Tích cực tham gia các phong trào địa phương'
+    ],
+    correctIndex: 0,
+    explanation: 'Điều 5 Quy định 144: "Gương mẫu, khiêm tốn, tu dưỡng rèn luyện, học tập suốt đời". Cán bộ, đảng viên chức vụ càng cao càng phải gương mẫu, nói đi đôi với làm, chống phô trương hình thức.',
+  },
+  {
+    id: 'q_41',
+    category: 'ORIGIN',
+    difficulty: 'MEDIUM',
+    question: 'Trong giai đoạn 1923–1926 tại Chùa Hội Khánh (nay thuộc Phường Thủ Dầu Một, TP. Hồ Chí Minh), Cụ Phó bảng Nguyễn Sinh Sắc đã cùng cụ Tú Cúc (Phan Đình Viện) và Hòa thượng Từ Văn sáng lập tổ chức yêu nước nào?',
+    options: [
+      'Hội Danh dự (Hội Danh dự yêu nước)',
+      'Hội Việt Nam Cách mạng Thanh niên',
+      'Hội Ái hữu thợ gốm',
+      'Đông Kinh Nghĩa Thục'
+    ],
+    correctIndex: 0,
+    explanation: 'Theo Hồ sơ Di tích Quốc gia Chùa Hội Khánh (Cục Di sản Văn hóa, Bộ VHTT&DL), khoảng năm 1923 Cụ Nguyễn Sinh Sắc đã cùng các nhân sĩ, cao tăng yêu nước lập "Hội Danh dự" để bốc thuốc cứu dân và truyền bá tư tưởng yêu nước chống thực dân Pháp.',
+  },
+  {
+    id: 'q_42',
+    category: 'LEADERSHIP',
+    difficulty: 'MEDIUM',
+    question: 'Chi bộ Cộng sản đầu tiên ở vùng thợ gốm làng Phú Cường (nay thuộc Phường Thủ Dầu Một, TP. Hồ Chí Minh) thành lập cuối năm 1936 có tên là gì?',
+    options: [
+      'Chi bộ Lò Chén (gồm 5 đảng viên)',
+      'Chi bộ Bến Bạch Đằng',
+      'Chi bộ Chợ Thủ',
+      'Chi bộ Nhà việc Phú Cường'
+    ],
+    correctIndex: 0,
+    explanation: 'Cuối năm 1936, Chi bộ Lò Chén tại làng Phú Cường được thành lập gồm 5 đảng viên (có cả đảng viên nữ và người Việt gốc Hoa), lãnh đạo công nhân lò gốm đấu tranh đòi dân sinh, dân chủ.',
+  },
+  {
+    id: 'q_43',
+    category: 'LEADERSHIP',
+    difficulty: 'MEDIUM',
+    question: 'Sáng ngày 25/8/1945, tại Quảng trường trước Nhà việc Phú Cường (nay là Nhà Truyền Thống Phường Thủ Dầu Một, TP.HCM), ai đã thay mặt Tỉnh ủy và Ban Khởi nghĩa đọc diễn văn tuyên bố giành chính quyền về tay nhân dân?',
+    options: [
+      'Đồng chí Văn Công Khai',
+      'Đồng chí Nguyễn Văn Tiết',
+      'Đồng chí Huỳnh Văn Lũy',
+      'Đồng chí Trần Văn Ơn'
+    ],
+    correctIndex: 0,
+    explanation: 'Sáng 25/8/1945, hơn 5 vạn quần chúng nhân dân tập trung trước Nhà việc Phú Cường; đồng chí Văn Công Khai đã thay mặt Tỉnh ủy và Ban Khởi nghĩa đọc diễn văn tuyên bố xóa bỏ ách thống trị của phát xít Nhật và tay sai, thiết lập chính quyền cách mạng.',
+  },
+  {
+    id: 'q_44',
+    category: 'WORKS_LEGACY',
+    difficulty: 'EASY',
+    question: 'Chủ tịch Hồ Chí Minh chính thức ra "Lời kêu gọi Thi đua Ái quốc" vào ngày, tháng, năm nào?',
+    options: [
+      'Ngày 11/6/1948',
+      'Ngày 19/5/1946',
+      'Ngày 02/9/1947',
+      'Ngày 19/12/1946'
+    ],
+    correctIndex: 0,
+    explanation: 'Ngày 11/6/1948 (kỷ niệm 1.000 ngày kháng chiến ở Nam Bộ), Chủ tịch Hồ Chí Minh ra "Lời kêu gọi Thi đua Ái quốc" đăng trên Báo Cứu Quốc với câu nói nổi tiếng: "Thi đua là yêu nước, yêu nước thì phải thi đua".',
+  },
+  {
+    id: 'q_45',
+    category: 'WORKS_LEGACY',
+    difficulty: 'MEDIUM',
+    question: 'Chủ tịch Hồ Chí Minh bắt đầu đặt bút viết những dòng đầu tiên của bản Di chúc ("Mấy lời để lại") vào thời điểm nào?',
+    options: [
+      '9 giờ sáng ngày 10/5/1965',
+      'Ngày 19/5/1968',
+      'Ngày 02/9/1967',
+      'Ngày 10/5/1969'
+    ],
+    correctIndex: 0,
+    explanation: 'Theo Bảo tàng Lịch sử Quốc gia và Hồ Chí Minh Toàn tập, vào lúc 9 giờ sáng ngày 10/5/1965 (nhân dịp chuẩn bị mừng sinh nhật lần thứ 75), Bác Hồ bắt đầu tự tay đánh máy những dòng đầu tiên của bản Di chúc lịch sử.',
+  },
+  {
+    id: 'q_46',
+    category: 'IDEOLOGY_144',
+    difficulty: 'EASY',
+    question: 'Chỉ thị số 07-CT/TW ngày 13/7/2026 của Bộ Chính trị nhấn mạnh sự chuyển biến trọng tâm nào trong học tập và làm theo Bác?',
+    options: [
+      'Chuyển mạnh từ "học tập" sang "thực hành thường xuyên, thực chất" tư tưởng, đạo đức, phương pháp, phong cách Hồ Chí Minh',
+      'Chỉ tập trung tổ chức các lớp học tập lý luận định kỳ mỗi năm một lần',
+      'Chỉ áp dụng đối với cán bộ lãnh đạo cấp tỉnh, thành phố',
+      'Tách rời việc học tập tư tưởng Hồ Chí Minh khỏi nhiệm vụ chuyên môn'
+    ],
+    correctIndex: 0,
+    explanation: 'Chỉ thị số 07-CT/TW ngày 13/7/2026 của Bộ Chính trị xác định bước chuyển quan trọng từ "học tập" sang "thực hành thường xuyên, thực chất", bổ sung yếu tố "Phương pháp Hồ Chí Minh" và lấy sự hài lòng của Nhân dân làm thước đo.',
+  },
+  {
+    id: 'q_47',
+    category: 'IDEOLOGY_144',
+    difficulty: 'MEDIUM',
+    question: 'Theo Kế hoạch 138-KH/TU và Kỷ yếu Hội thảo Khoa học TP. Hồ Chí Minh (12/2026), phương châm phân công nhiệm vụ thực hành theo Bác "6 rõ" gồm những nội dung nào?',
+    options: [
+      'Rõ người, rõ việc, rõ thời gian, rõ trách nhiệm, rõ sản phẩm, rõ thẩm quyền',
+      'Rõ đơn vị, rõ kinh phí, rõ khẩu hiệu, rõ báo cáo, rõ thi đua, rõ khen thưởng',
+      'Rõ kế hoạch, rõ văn bản, rõ hội nghị, rõ phát biểu, rõ tổng kết, rõ lưu trữ',
+      'Rõ mục tiêu, rõ đối tượng, rõ địa bàn, rõ thời tiết, rõ phương tiện, rõ ngân sách'
+    ],
+    correctIndex: 0,
+    explanation: 'Phương châm "6 rõ" (rõ người, rõ việc, rõ thời gian, rõ trách nhiệm, rõ sản phẩm, rõ thẩm quyền) giúp chấm dứt tình trạng làm việc hình thức, né tránh và đùn đẩy trách nhiệm trong hệ thống chính trị TP. Hồ Chí Minh.',
+  },
+  {
+    id: 'q_48',
+    category: 'IDEOLOGY_144',
+    difficulty: 'EASY',
+    question: 'Quy tắc văn hóa công vụ "4 xin, 4 luôn" được triển khai rộng rãi tại các cơ quan hành chính TP. Hồ Chí Minh bao gồm những nội dung nào?',
+    options: [
+      'Xin chào, xin lỗi, xin cảm ơn, xin phép — Luôn mỉm cười, luôn nhẹ nhàng, luôn lắng nghe, luôn giúp đỡ',
+      'Xin ý kiến, xin chỉ đạo, xin gia hạn, xin báo cáo — Luôn họp nhanh, luôn ghi chép, luôn lưu trữ, luôn kiểm tra',
+      'Xin phép, xin lỗi, xin hẹn, xin tiếp nhận — Luôn đúng giờ, luôn nghiêm khắc, luôn giữ khoảng cách, luôn báo cáo',
+      'Xin chào, xin phép, xin hồ sơ, xin ký tên — Luôn trực bàn, luôn gửi thư, luôn gọi điện, luôn nhắc nhở'
+    ],
+    correctIndex: 0,
+    explanation: 'Quy tắc "4 xin" (xin chào, xin lỗi, xin cảm ơn, xin phép) và "4 luôn" (luôn mỉm cười, luôn nhẹ nhàng, luôn lắng nghe, luôn giúp đỡ) là chuẩn mực ứng xử thân thiện, tận tâm phục vụ Nhân dân của cán bộ, công chức.',
+  },
+  {
+    id: 'q_49',
+    category: 'IDEOLOGY_144',
+    difficulty: 'MEDIUM',
+    question: 'Theo Chỉ thị số 21-CT/TU (22/8/2026) và Kỷ yếu Hội thảo TP. Hồ Chí Minh, triết lý "Thấm sâu" trong xây dựng Không gian Văn hóa Hồ Chí Minh gồm 3 nấc thang nào?',
+    options: [
+      'Hiểu sâu sắc (Tri) → Chạm cảm xúc (Tình) → Chuyển hóa thành hành động (Hành)',
+      'Đọc tài liệu → Viết thu hoạch → Lưu hồ sơ',
+      'Xây dựng mô hình → Khai trương → Tổng kết cuối năm',
+      'Tuyên truyền trên báo → Treo pa-nô → Tổ chức mít tinh'
+    ],
+    correctIndex: 0,
+    explanation: 'Chỉ thị 21-CT/TU và Sở Văn hóa & Thể thao TP.HCM xác định Không gian Văn hóa Hồ Chí Minh phải đi theo tiến trình "Thấm sâu": Tri (Hiểu sâu sắc) → Tình (Chạm cảm xúc) → Hành (Chuyển hành động cụ thể vì cộng đồng).',
+  },
+  {
+    id: 'q_50',
+    category: 'WORKS_LEGACY',
+    difficulty: 'MEDIUM',
+    question: 'Tại Tổ đình Chùa Hội Khánh (Phường Thủ Dầu Một, TP. Hồ Chí Minh), lời dạy nào của Chủ tịch Hồ Chí Minh về đạo Phật được trưng bày trang trọng bên di ảnh của Người?',
+    options: [
+      '"Tôn chỉ mục đích của đạo Phật nhằm xây dựng cuộc đời thuần mỹ, chí thiện, bình đẳng, yên vui và no ấm"',
+      '"Không có gì quý hơn độc lập, tự do"',
+      '"Vì lợi ích mười năm thì phải trồng cây, vì lợi ích trăm năm thì phải trồng người"',
+      '"Đoàn kết, đoàn kết, đại đoàn kết. Thành công, thành công, đại thành công"'
+    ],
+    correctIndex: 0,
+    explanation: 'Theo tham luận của Sở Dân tộc và Tôn giáo TP. Hồ Chí Minh tại Kỷ yếu Hội thảo 12/2026, Tổ đình Chùa Hội Khánh (Phường Thủ Dầu Một) đặt trang trọng lời dạy của Bác: "Tôn chỉ mục đích của đạo Phật nhằm xây dựng cuộc đời thuần mỹ, chí thiện, bình đẳng, yên vui và no ấm".',
+  }
+];
+
+// Quản lý LocalStorage & State
+const STORAGE_KEYS = {
+  QUESTIONS: 'hcm_contest_questions_v1',
+  CONFIG: 'hcm_contest_config_v1',
+  SUBMISSIONS: 'hcm_contest_submissions_v1',
+  UNITS: 'hcm_contest_units_v1',
+};
+
+export const contestStorage = {
+  getQuestions(): ContestQuestion[] {
+    try {
+      const data = localStorage.getItem(STORAGE_KEYS.QUESTIONS);
+      if (data) return JSON.parse(data);
+    } catch (e) {
+      console.warn('Lỗi đọc ngân hàng câu hỏi:', e);
+    }
+    return DEFAULT_CONTEST_QUESTIONS;
+  },
+
+  saveQuestions(questions: ContestQuestion[]) {
+    localStorage.setItem(STORAGE_KEYS.QUESTIONS, JSON.stringify(questions));
+  },
+
+  resetQuestions() {
+    localStorage.setItem(STORAGE_KEYS.QUESTIONS, JSON.stringify(DEFAULT_CONTEST_QUESTIONS));
+    return DEFAULT_CONTEST_QUESTIONS;
+  },
+
+  getConfig(): ContestConfig {
+    try {
+      const data = localStorage.getItem(STORAGE_KEYS.CONFIG);
+      if (data) return { ...DEFAULT_CONTEST_CONFIG, ...JSON.parse(data) };
+    } catch (e) {
+      console.warn('Lỗi đọc cấu hình hội thi:', e);
+    }
+    return DEFAULT_CONTEST_CONFIG;
+  },
+
+  saveConfig(config: ContestConfig) {
+    localStorage.setItem(STORAGE_KEYS.CONFIG, JSON.stringify(config));
+  },
+
+  getSubmissions(): ContestSubmission[] {
+    try {
+      const data = localStorage.getItem(STORAGE_KEYS.SUBMISSIONS);
+      if (data) return JSON.parse(data);
+    } catch (e) {
+      console.warn('Lỗi đọc danh sách bài nộp:', e);
+    }
+    return getMockSubmissions();
+  },
+
+  saveSubmission(submission: ContestSubmission) {
+    const list = this.getSubmissions();
+    list.unshift(submission);
+    localStorage.setItem(STORAGE_KEYS.SUBMISSIONS, JSON.stringify(list));
+    return list;
+  },
+
+  clearSubmissions() {
+    localStorage.removeItem(STORAGE_KEYS.SUBMISSIONS);
+  },
+
+  getUnits(): UnitInfo[] {
+    try {
+      const data = localStorage.getItem(STORAGE_KEYS.UNITS);
+      if (data) return JSON.parse(data);
+    } catch (e) {
+      console.warn('Lỗi đọc danh sách đơn vị:', e);
+    }
+    return DEFAULT_UNITS;
+  },
+
+  saveUnits(units: UnitInfo[]) {
+    localStorage.setItem(STORAGE_KEYS.UNITS, JSON.stringify(units));
+  }
+};
+
+// Dữ liệu mẫu bài thi của các Chi bộ để hiển thị ngay bảng thống kê và xếp hạng sinh động
+function getMockSubmissions(): ContestSubmission[] {
+  return [
+    {
+      id: 'sub_001',
+      fullName: 'Nguyễn Văn Hùng',
+      unitId: 'unit_kp1',
+      unitName: 'Chi bộ Khu phố 1',
+      roleTitle: 'Bí thư Chi bộ',
+      phone: '0912***456',
+      submittedAt: new Date(Date.now() - 3600000 * 2).toISOString(),
+      score: 20,
+      totalQuestions: 20,
+      scorePercent: 100,
+      timeSpentSeconds: 412,
+      answers: {},
+      passed: true,
+      certificateCode: 'HCM-2026-KP1-001'
+    },
+    {
+      id: 'sub_002',
+      fullName: 'Trần Thị Mai',
+      unitId: 'unit_thcs_cva',
+      unitName: 'Chi bộ Trường THCS Chu Văn An',
+      roleTitle: 'Đảng viên - Giáo viên',
+      phone: '0983***789',
+      submittedAt: new Date(Date.now() - 3600000 * 5).toISOString(),
+      score: 19,
+      totalQuestions: 20,
+      scorePercent: 95,
+      timeSpentSeconds: 450,
+      answers: {},
+      passed: true,
+      certificateCode: 'HCM-2026-CVA-002'
+    },
+    {
+      id: 'sub_003',
+      fullName: 'Lê Minh Tuấn',
+      unitId: 'unit_ca',
+      unitName: 'Chi bộ Công an Phường',
+      roleTitle: 'Phó Bí thư Chi bộ',
+      phone: '0908***112',
+      submittedAt: new Date(Date.now() - 3600000 * 8).toISOString(),
+      score: 19,
+      totalQuestions: 20,
+      scorePercent: 95,
+      timeSpentSeconds: 490,
+      answers: {},
+      passed: true,
+      certificateCode: 'HCM-2026-CA-003'
+    },
+    {
+      id: 'sub_004',
+      fullName: 'Phạm Thị Lan',
+      unitId: 'unit_kp3',
+      unitName: 'Chi bộ Khu phố 3',
+      roleTitle: 'Đảng viên',
+      phone: '0937***334',
+      submittedAt: new Date(Date.now() - 3600000 * 12).toISOString(),
+      score: 18,
+      totalQuestions: 20,
+      scorePercent: 90,
+      timeSpentSeconds: 520,
+      answers: {},
+      passed: true,
+      certificateCode: 'HCM-2026-KP3-004'
+    },
+    {
+      id: 'sub_005',
+      fullName: 'Võ Hoàng Quân',
+      unitId: 'unit_qs',
+      unitName: 'Chi bộ Quân sự Phường',
+      roleTitle: 'Chính trị viên phó',
+      phone: '0979***889',
+      submittedAt: new Date(Date.now() - 3600000 * 15).toISOString(),
+      score: 18,
+      totalQuestions: 20,
+      scorePercent: 90,
+      timeSpentSeconds: 540,
+      answers: {},
+      passed: true,
+      certificateCode: 'HCM-2026-QS-005'
+    },
+    {
+      id: 'sub_006',
+      fullName: 'Đỗ Thị Ngọc Dung',
+      unitId: 'unit_cq_dang',
+      unitName: 'Chi bộ Cơ quan Đảng - Đoàn thể Phường',
+      roleTitle: 'Đảng viên - Cán bộ Tuyên giáo',
+      phone: '0918***678',
+      submittedAt: new Date(Date.now() - 3600000 * 20).toISOString(),
+      score: 20,
+      totalQuestions: 20,
+      scorePercent: 100,
+      timeSpentSeconds: 380,
+      answers: {},
+      passed: true,
+      certificateCode: 'HCM-2026-CQD-006'
+    },
+    {
+      id: 'sub_007',
+      fullName: 'Nguyễn Thành Nam',
+      unitId: 'unit_doanthanhnien',
+      unitName: 'Đoàn Thanh niên Phường',
+      roleTitle: 'Bí thư Đoàn Phường',
+      phone: '0966***221',
+      submittedAt: new Date(Date.now() - 3600000 * 24).toISOString(),
+      score: 17,
+      totalQuestions: 20,
+      scorePercent: 85,
+      timeSpentSeconds: 430,
+      answers: {},
+      passed: true,
+      certificateCode: 'HCM-2026-DTN-007'
+    },
+    {
+      id: 'sub_008',
+      fullName: 'Huỳnh Văn Sang',
+      unitId: 'unit_cuuchienbinh',
+      unitName: 'Hội Cựu chiến binh Phường',
+      roleTitle: 'Chủ tịch Hội CCB',
+      phone: '0903***556',
+      submittedAt: new Date(Date.now() - 3600000 * 28).toISOString(),
+      score: 18,
+      totalQuestions: 20,
+      scorePercent: 90,
+      timeSpentSeconds: 580,
+      answers: {},
+      passed: true,
+      certificateCode: 'HCM-2026-CCB-008'
+    },
+    {
+      id: 'sub_009',
+      fullName: 'Bùi Thị Thanh Tâm',
+      unitId: 'unit_kp2',
+      unitName: 'Chi bộ Khu phố 2',
+      roleTitle: 'Chi ủy viên',
+      phone: '0945***901',
+      submittedAt: new Date(Date.now() - 3600000 * 32).toISOString(),
+      score: 17,
+      totalQuestions: 20,
+      scorePercent: 85,
+      timeSpentSeconds: 510,
+      answers: {},
+      passed: true,
+      certificateCode: 'HCM-2026-KP2-009'
+    },
+    {
+      id: 'sub_010',
+      fullName: 'Trương Quốc Bảo',
+      unitId: 'unit_cq_ubnd',
+      unitName: 'Chi bộ Cơ quan UBND Phường',
+      roleTitle: 'Đảng viên - Công chức',
+      phone: '0913***442',
+      submittedAt: new Date(Date.now() - 3600000 * 36).toISOString(),
+      score: 19,
+      totalQuestions: 20,
+      scorePercent: 95,
+      timeSpentSeconds: 460,
+      answers: {},
+      passed: true,
+      certificateCode: 'HCM-2026-UB-010'
+    }
+  ];
+}

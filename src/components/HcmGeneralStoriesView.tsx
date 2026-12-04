@@ -142,11 +142,11 @@ export const HcmGeneralStoriesView: React.FC<HcmGeneralStoriesViewProps> = ({
         <div className="absolute right-0 top-0 w-96 h-96 bg-amber-400/10 rounded-full blur-3xl pointer-events-none" />
         <div className="relative z-10 max-w-3xl space-y-3">
           <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-amber-400 text-slate-950 font-black text-xs uppercase tracking-wider shadow-xs">
-            <span>📖 Chuyên Đề Học Tập &amp; Làm Theo Bác</span>
+            <span>📖 Chuyên Đề Học Tập &amp; Thực Hành Theo Bác</span>
           </div>
-          <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black font-serif text-white tracking-tight">
+          <h2 className="text-2xl sm:text-3xl lg:text-4xl font-black font-serif text-white tracking-tight">
             120 Mẩu Chuyện Kể Về Bác Ngắn, Hay &amp; Ý Nghĩa Nhất
-          </h1>
+          </h2>
           <p className="text-xs sm:text-sm text-rose-100 leading-relaxed font-sans">
             Tư liệu chính thống được tổng hợp từ Trung tâm Công tác Xã hội TP.HCM (congtacxahoihcm.vn), Viện Lịch sử Đảng và Bảo tàng Hồ Chí Minh. Các câu chuyện giản dị nhưng sâu sắc, gắn liền với việc tu dưỡng đạo đức cách mạng, thực hiện Quy định 144-QĐ/TW của Bộ Chính trị.
           </p>
@@ -159,7 +159,7 @@ export const HcmGeneralStoriesView: React.FC<HcmGeneralStoriesViewProps> = ({
         <div className="space-y-2">
           <div className="text-xs font-bold text-slate-700 flex items-center gap-2">
             <Filter className="w-3.5 h-3.5 text-rose-700" />
-            <span>Chủ đề học tập và làm theo Bác:</span>
+            <span>Chủ đề học tập và thực hành theo Bác:</span>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <button
@@ -270,7 +270,7 @@ export const HcmGeneralStoriesView: React.FC<HcmGeneralStoriesViewProps> = ({
             </span>
           </div>
 
-          <div className="space-y-2 max-h-[760px] overflow-y-auto pr-1 scrollbar-thin">
+          <div className="space-y-2 max-h-[320px] lg:max-h-[760px] overflow-y-auto pr-1 scrollbar-thin">
             {filteredStories.length === 0 ? (
               <div className="p-8 text-center bg-white rounded-2xl border border-dashed border-slate-300 space-y-2">
                 <span className="text-3xl">🔍</span>
@@ -306,23 +306,32 @@ export const HcmGeneralStoriesView: React.FC<HcmGeneralStoriesViewProps> = ({
                         : 'border-slate-200 bg-white hover:border-rose-300 hover:bg-rose-50/20'
                     }`}
                   >
-                    <div className="flex items-start justify-between gap-2">
-                      <span className="text-xs font-black uppercase tracking-wider text-rose-800 flex items-center gap-1">
-                        <span>{pillarInfo.icon}</span>
-                        <span className="line-clamp-1">{story.pillarTitle}</span>
-                      </span>
-                      <span className="text-[10px] text-slate-400 shrink-0 flex items-center gap-0.5">
-                        <Clock className="w-3 h-3" />
-                        {story.readingTime}
-                      </span>
-                    </div>
+                    <div className="flex gap-3">
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-start justify-between gap-2">
+                          <span className="text-xs font-black uppercase tracking-wider text-rose-800 flex items-center gap-1">
+                            <span>{pillarInfo.icon}</span>
+                            <span className="line-clamp-1">{story.pillarTitle}</span>
+                          </span>
+                          <span className="text-[10px] text-slate-400 shrink-0 flex items-center gap-0.5">
+                            <Clock className="w-3 h-3" />
+                            {story.readingTime}
+                          </span>
+                        </div>
 
-                    <h4 className="font-serif font-black text-sm sm:text-[14.5px] text-slate-900 leading-snug pt-1">
-                      {story.title}
-                    </h4>
-                    <p className="text-xs text-slate-600 line-clamp-1 pt-1 italic">
-                      {story.subtitle}
-                    </p>
+                        <h4 className="font-serif font-black text-sm sm:text-[14.5px] text-slate-900 leading-snug pt-1">
+                          {story.title}
+                        </h4>
+                        <p className="text-xs text-slate-600 line-clamp-1 pt-1 italic">
+                          {story.subtitle}
+                        </p>
+                      </div>
+                      {story.imageUrl && (
+                        <div className="w-16 h-16 rounded-xl overflow-hidden shrink-0 border border-amber-200/80 shadow-2xs">
+                          <img src={story.imageUrl} alt={story.title} className="w-full h-full object-cover" />
+                        </div>
+                      )}
+                    </div>
 
                     <div className="flex items-center justify-between pt-2 border-t border-slate-100 mt-2 text-[10px] text-slate-500">
                       <span className="font-semibold text-rose-900">{story.yearPeriod.split('•')[0].trim()}</span>
@@ -417,6 +426,27 @@ export const HcmGeneralStoriesView: React.FC<HcmGeneralStoriesViewProps> = ({
                 <span className="text-slate-700 font-medium">{selectedStory.witnessOrSource}</span>
               </div>
             </div>
+
+            {/* Ảnh đại diện / Tranh tư liệu câu chuyện */}
+            {selectedStory.imageUrl && (
+              <div className="relative rounded-2xl overflow-hidden shadow-md border border-amber-300/80 group mt-3">
+                <img
+                  src={selectedStory.imageUrl}
+                  alt={`Tư liệu hình ảnh: ${selectedStory.title}`}
+                  className="w-full max-h-[360px] object-cover transition-transform duration-500 group-hover:scale-[1.01]"
+                  loading="lazy"
+                />
+                <div className="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/85 via-black/50 to-transparent p-3 text-white text-xs flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-medium drop-shadow-sm flex items-center gap-1.5 text-amber-100">
+                    <span>🎨</span>
+                    <span>Minh họa tư liệu: {selectedStory.title} ({selectedStory.yearPeriod})</span>
+                  </span>
+                  <span className="text-[10px] text-amber-200 font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-black/50 border border-amber-400/40">
+                    Tranh tư liệu lịch sử
+                  </span>
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Khung Chi tiết vàng của Bác (The Golden Moment) */}

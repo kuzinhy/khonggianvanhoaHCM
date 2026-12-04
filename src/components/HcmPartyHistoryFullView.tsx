@@ -68,6 +68,23 @@ function speakVoice(text: string, onEnd?: () => void) {
   return true;
 }
 
+function cleanOcrPageText(raw: string): string {
+  return raw
+    .replace(/BẠN CHẤP HÀNH/gi, 'BAN CHẤP HÀNH')
+    .replace(/ĐẲNG BỘ|ĐANG Bộ/gi, 'ĐẢNG BỘ')
+    .replace(/NHÀ XIẤT BẢN/gi, 'NHÀ XUẤT BẢN')
+    .replace(/TỮNG HỢP/gi, 'TỔNG HỢP')
+    .replace(/Biên spạn/gi, 'Biên soạn')
+    .replace(/NHỮNB ĐẶC BIỂM/gi, 'NHỮNG ĐẶC ĐIỂM')
+    .replace(/THỨ BẦU/gi, 'THỦ DẦU')
+    .replace(/\bhủ Dâu Một\b/gi, 'Thủ Dầu Một')
+    .replace(/CộNG SẲN/gi, 'CỘNG SẢN')
+    .replace(/Chương\s*ÏT/gi, 'Chương II')
+    .replace(/[©ŠÏ«»¤§]/g, '')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+}
+
 export const HcmPartyHistoryFullView: React.FC<HcmPartyHistoryFullViewProps> = ({
   onBackToFoyer,
 }) => {
@@ -272,9 +289,9 @@ export const HcmPartyHistoryFullView: React.FC<HcmPartyHistoryFullViewProps> = (
               </span>
             </div>
 
-            <h1 className="font-serif text-2xl sm:text-3xl lg:text-4xl font-black text-white tracking-wide leading-tight">
-              Lịch Sử Đảng Bộ Thành Phố Thủ Dầu Một
-            </h1>
+            <h2 className="font-serif text-2xl sm:text-3xl lg:text-4xl font-black text-white tracking-wide leading-tight">
+              Lịch Sử Đảng Bộ Thủ Dầu Một (Phường Thủ Dầu Một, TP. Hồ Chí Minh)
+            </h2>
 
             <p className="text-xs sm:text-sm text-rose-100 leading-relaxed max-w-2xl">
               Công trình lịch sử đồ sộ tái hiện chặng đường hơn 90 năm đấu tranh kiên cường, bất khuất của Đảng bộ và quân dân Thủ Dầu Một (1930 – 2020), từ chi bộ cộng sản đầu tiên, qua hai cuộc kháng chiến chống Pháp và chống Mỹ, đến thời kỳ Đổi mới và vươn mình trở thành đô thị loại I văn minh, giàu đẹp.
@@ -384,7 +401,7 @@ export const HcmPartyHistoryFullView: React.FC<HcmPartyHistoryFullViewProps> = (
       {activeTab === 'READER' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* Cột trái: Cây danh mục 36 đề mục nhảy nhanh */}
-          <div className="lg:col-span-4 bg-white rounded-3xl border border-rose-200/80 p-4 shadow-sm space-y-3 max-h-[720px] overflow-y-auto">
+          <div className="lg:col-span-4 bg-white rounded-3xl border border-rose-200/80 p-4 shadow-sm space-y-3 max-h-[320px] lg:max-h-[720px] overflow-y-auto">
             <div className="flex items-center justify-between border-b border-rose-200/80 pb-2 text-xs">
               <span className="font-bold text-rose-800 uppercase flex items-center gap-1.5">
                 <Bookmark className="w-4 h-4 text-rose-600" />
@@ -539,12 +556,12 @@ export const HcmPartyHistoryFullView: React.FC<HcmPartyHistoryFullViewProps> = (
                   <span className="text-xs font-sans">Đang tải toàn văn 600 trang lịch sử...</span>
                 </div>
               ) : activePage?.text ? (
-                activePage.text
+                cleanOcrPageText(activePage.text)
               ) : (
                 <div className="py-12 text-center text-slate-600 font-sans space-y-2">
                   <p className="font-bold text-sm">Trang {currentPageNum} — {currentSection.title}</p>
                   <p className="text-xs italic text-slate-500">
-                    {currentSection.firstExcerpt || 'Nội dung trang tài liệu lưu trữ chính thức của Đảng bộ Thành phố Thủ Dầu Một.'}
+                    {currentSection.firstExcerpt || 'Nội dung trang tài liệu lưu trữ lịch sử chính thức của Đảng bộ Phường Thủ Dầu Một, TP. Hồ Chí Minh.'}
                   </p>
                 </div>
               )}
@@ -553,7 +570,7 @@ export const HcmPartyHistoryFullView: React.FC<HcmPartyHistoryFullViewProps> = (
             {/* Chân trang đọc: trích dẫn nguồn lưu trữ */}
             <div className="pt-2 flex flex-wrap items-center justify-between text-xs text-slate-600 border-t border-rose-200/80">
               <span>
-                Nguồn: Ban Chấp hành Đảng bộ Thành phố Thủ Dầu Một · Ấn phẩm lưu trữ số hóa 2026
+                Nguồn: Lưu trữ lịch sử Đảng bộ Phường Thủ Dầu Một, TP. Hồ Chí Minh · Ấn phẩm số hóa 2026
               </span>
               <span className="font-mono font-bold text-rose-800">
                 Trang {currentPageNum} / {currentVolume.pageCount}

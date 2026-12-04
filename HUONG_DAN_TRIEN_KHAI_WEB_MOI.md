@@ -94,3 +94,31 @@ Tệp `export-hcm-space/data/hcm-full-dataset.json` chứa toàn bộ tư liệu
 - **Với Vue.js / Nuxt / Svelte:** Sử dụng trực tiếp tệp `data/hcm-full-dataset.json` bằng lệnh `import dataset from './data/hcm-full-dataset.json'`.
 - **Với PHP / Laravel / WordPress:** Dùng hàm `json_decode(file_get_contents('data/hcm-full-dataset.json'), true)` để nạp vào cơ sở dữ liệu MySQL hoặc tạo custom post type.
 - **Với Python / Django / FastAPI:** Dùng thư viện `json.load(open('data/hcm-full-dataset.json', encoding='utf-8'))` để làm REST API hoặc nạp vào database.
+
+---
+
+## 🚀 5. TRIỂN KHAI LÊN VERCEL (FULL-STACK: WEB + API + DATABASE)
+
+Dự án đã được cấu hình chạy **full-stack trên Vercel** (không chỉ web tĩnh):
+
+- `api/[...slug].ts` — Vercel Serverless Function mount toàn bộ Express app (`server/app.ts`)
+- `server/` — Express API `/api/hcm-space/*`, `/api/voice-studio/*`, `/api/health`
+- `server/db/remoteDb.ts` — đồng bộ SQLite snapshot qua **Vercel Blob** (private store)
+- `vercel.json` — `includeFiles: data/hcm_space.db` (DB nhúng sẵn trong function bundle) + SPA rewrite
+
+### Các bước thiết lập trên Vercel Dashboard
+
+1. **Import repo** → Framework Preset: `Vite`, Build Command: `npm run build`, Output: `dist`.
+2. **Tạo Blob Store**: tab **Storage** → **Create Database** → chọn **Blob** → **Connect** tới project. Vercel tự inject `BLOB_READ_WRITE_TOKEN`.
+   - Lần deploy đầu: function dùng `data/hcm_space.db` nhúng sẵn (bản đã commit trong git).
+   - Sau mỗi request ghi (POST/PUT/DELETE): file DB được upload lên Blob; cold start sau đó restore từ Blob → **dữ liệu persist giữa các lần gọi**.
+3. **Biến môi trường** (Settings → Environment Variables):
+   - `FB_PAGE_ID`, `FB_PAGE_ACCESS_TOKEN`: để đồng bộ bài viết Fanpage "Đất Thủ Quê Hương Tôi" trực tiếp.
+   - `CIT_VOICE_STUDIO_URL` (tùy chọn): URL CIT Voice Studio nếu chạy public.
+4. **Node version**: yêu cầu Node ≥ 22.13 (do `node:sqlite`); Vercel mặc định Node 22.x mới nhất là đủ.
+
+### Giới hạn cần biết
+
+- Mỗi instance serverless giữ DB trong `/tmp`; nhiều instance ghi đồng thời → last-write-wins (chấp nhận được ở quy mô phường).
+- Request body tối đa ~4.5MB (giới hạn Vercel Functions, plan Hobby).
+- Voice Studio TTS cục bộ (`127.0.0.1:8001`) không với tới từ Vercel — chỉ ảnh hưởng proxy CIT, Built-in TTS trong trình duyệt vẫn hoạt động.

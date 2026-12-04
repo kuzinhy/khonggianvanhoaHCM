@@ -35,6 +35,7 @@ export interface GeneralStoryItem {
   applicationForCitizen: string; // Vận dụng cho Người dân, Người lao động
   readingTime: string;
   tags: string[];
+  imageUrl?: string;
 }
 
 export const STORY_PILLAR_INFO: Record<StoryPillar, { title: string; icon: string; color: string; badgeCls: string }> = {
@@ -94,6 +95,7 @@ export const GENERAL_STORIES: GeneralStoryItem[] = [
       'Gìn giữ tinh thần tương thân tương ái, lá lành đùm lá rách giữa láng giềng khu phố, chung tay giúp đỡ những hoàn cảnh ngặt nghèo.',
     readingTime: '4 phút',
     tags: ['Gần dân', 'Chị Chín', 'Giao thừa', 'Trách nhiệm', 'Quy định 144'],
+    imageUrl: '/assets/hcm-space/bac-tham-gia-dinh-ngheo-dem-giao-thua.jpg',
   },
   {
     id: 'gen_story_02',
@@ -124,6 +126,7 @@ export const GENERAL_STORIES: GeneralStoryItem[] = [
       'Thực hành tiết kiệm trong đời sống gia đình, bảo vệ tài sản công cộng và giữ gìn nếp sống văn minh, cần kiệm.',
     readingTime: '3 phút',
     tags: ['Tiết kiệm', 'Áo gối vá', 'Giản dị', 'Chống lãng phí'],
+    imageUrl: '/assets/hcm-space/bac-ho-nha-san-giandi.jpg',
   },
   {
     id: 'gen_story_03',
@@ -155,6 +158,7 @@ export const GENERAL_STORIES: GeneralStoryItem[] = [
       'Giám sát hoạt động của các cơ quan công quyền, kiên quyết đấu tranh chống tệ tham nhũng vặt, tiêu cực, hối lộ.',
     readingTime: '3 phút',
     tags: ['Liêm chính', 'Phong bì', 'Chống tham nhũng', 'Quy định 144', 'Cán bộ'],
+    imageUrl: '/assets/hcm-space/bac-ho-chien-khu-viet-bac.jpg',
   },
   {
     id: 'gen_story_04',
@@ -183,6 +187,7 @@ export const GENERAL_STORIES: GeneralStoryItem[] = [
       'Đoàn kết, giúp đỡ nhau trong lao động sản xuất, cùng chính quyền địa phương vượt qua thiên tai, phát triển kinh tế.',
     readingTime: '4 phút',
     tags: ['Tát nước', 'Gần dân', 'Tả Thanh Oai', 'Thực tiễn', 'Lao động'],
+    imageUrl: '/assets/hcm-space/bac-ho-thieu-nhi-khan-quang.jpg',
   },
   {
     id: 'gen_story_05',
@@ -211,6 +216,7 @@ export const GENERAL_STORIES: GeneralStoryItem[] = [
       'Sống gương mẫu, tôn trọng lời hứa với gia đình, con cái và cộng đồng xã hội.',
     readingTime: '4 phút',
     tags: ['Chữ tín', 'Chiếc vòng bạc', 'Pác Bó', 'Nói đi đôi với làm'],
+    imageUrl: '/assets/hcm-space/bac-ho-nha-san-giandi.jpg',
   },
   {
     id: 'gen_story_06',
@@ -240,6 +246,7 @@ export const GENERAL_STORIES: GeneralStoryItem[] = [
       'Góp ý chân thành, mang tính xây dựng cho cán bộ, đảng viên và chính quyền cơ sở.',
     readingTime: '4 phút',
     tags: ['Tự phê bình', 'Tự soi tự sửa', 'Rơi nước mắt', 'Dũng cảm nhận lỗi', 'Quy định 144'],
+    imageUrl: '/assets/hcm-space/bac-ho-wicker-chair.jpg',
   },
   {
     id: 'gen_story_07',
@@ -269,6 +276,7 @@ export const GENERAL_STORIES: GeneralStoryItem[] = [
       'Thực hành lối sống xanh, tái chế rác thải, tiết kiệm điện nước trong gia đình.',
     readingTime: '3 phút',
     tags: ['Tiết kiệm giấy', 'Phong bì', 'Lối sống xanh', 'Chống lãng phí'],
+    imageUrl: '/assets/hcm-space/bac-ho-chien-khu-viet-bac.jpg',
   },
   {
     id: 'gen_story_08',
@@ -297,6 +305,7 @@ export const GENERAL_STORIES: GeneralStoryItem[] = [
       'Thẳng thắn phản ánh trung thực tình hình thực tế địa phương với các cấp lãnh đạo.',
     readingTime: '4 phút',
     tags: ['Chống hình thức', 'Đi cơ sở', 'Bệnh thành tích', 'Quy định 144'],
+    imageUrl: '/assets/hcm-space/bac-trong-cay-card.jpg',
   },
   {
     id: 'gen_story_09',
@@ -325,6 +334,7 @@ export const GENERAL_STORIES: GeneralStoryItem[] = [
       'Xây dựng gia đình văn hóa, cần kiệm trong tiêu dùng, biết tái sử dụng và giữ gìn đồ đạc bền lâu.',
     readingTime: '4 phút',
     tags: ['Đôi dép cao su', 'Giản dị', 'Ngoại giao', 'Thanh bạch', 'Quy định 144'],
+    imageUrl: '/assets/hcm-space/bac-phat-keo-card.jpg',
   },
   {
     id: 'gen_story_10',
@@ -358,6 +368,7 @@ export const GENERAL_STORIES: GeneralStoryItem[] = [
       'Tôn trọng mọi ngành nghề chân chính trong xã hội; làm tốt công việc chuyên môn của mình tại cơ quan, nhà máy hay xóm ấp.',
     readingTime: '4 phút',
     tags: ['Chiếc đồng hồ', 'Phân công công tác', 'Kỷ luật Đảng', 'Chống so bì', 'Quy định 144'],
+    imageUrl: '/assets/hcm-space/relic_nha_san.jpg',
   },
   {
     id: 'gen_story_11',
@@ -387,6 +398,7 @@ export const GENERAL_STORIES: GeneralStoryItem[] = [
       'Giáo dục con cháu trong gia đình biết quý trọng từng hạt gạo, sống văn minh, không xa hoa lãng phí trong tiệc cưới, ma chay, giỗ chạp.',
     readingTime: '3 phút',
     tags: ['Bữa ăn đạm bạc', 'Không bỏ thừa', 'Tiết kiệm', 'Tôn trọng lao động'],
+    imageUrl: '/assets/hcm-space/bac-doc-sach-card.jpg',
   },
   {
     id: 'gen_story_12',
@@ -424,6 +436,7 @@ export const GENERAL_STORIES: GeneralStoryItem[] = [
       'Gìn giữ hòa khí trong gia đình và láng giềng; "chồng giận thì vợ bớt lời", giải quyết mâu thuẫn bằng đối thoại ôn hòa, văn minh.',
     readingTime: '4 phút',
     tags: ['Nước nóng nước nguội', 'Kiểm soát cảm xúc', 'Tình đồng chí', 'Văn hóa ứng xử'],
+    imageUrl: '/assets/hcm-space/bac-ho-chien-khu-viet-bac.jpg',
   },
   {
     id: 'gen_story_13',
@@ -456,6 +469,7 @@ export const GENERAL_STORIES: GeneralStoryItem[] = [
       'Tự giác chấp hành nghiêm chỉnh luật giao thông và quy định của địa phương; không vượt đèn đỏ, không chạy xe lấn làn vì lợi ích an toàn cho chính mình và cộng đồng.',
     readingTime: '4 phút',
     tags: ['Đèn đỏ', 'Thượng tôn pháp luật', 'Kỷ luật', 'Gương mẫu', 'Quy định 144'],
+    imageUrl: '/assets/hcm-space/bac-voi-thieu-nhi-card.jpg',
   },
   {
     id: 'gen_story_14',
@@ -487,6 +501,7 @@ export const GENERAL_STORIES: GeneralStoryItem[] = [
       'Giữ đúng hẹn trong các giao dịch kinh doanh, sinh hoạt cộng đồng và đời sống thường ngày.',
     readingTime: '3 phút',
     tags: ['Thời gian quý báu', 'Đúng giờ', 'Giờ cao su', 'Kỷ luật công vụ'],
+    imageUrl: '/assets/hcm-space/relic_hang_pac_bo.jpg',
   },
   {
     id: 'gen_story_15',
@@ -522,6 +537,7 @@ export const GENERAL_STORIES: GeneralStoryItem[] = [
       'Cần cù, sáng tạo trong lao động; vươn lên làm giàu chính đáng bằng chính sức lao động chân chính của gia đình.',
     readingTime: '4 phút',
     tags: ['Hai bàn tay', 'Bến Nhà Rồng', '1911', 'Ý chí tuổi trẻ', 'Khát vọng'],
+    imageUrl: '/assets/hcm-space/bac-ho-nha-san-giandi.jpg',
   },
   {
     id: 'gen_story_16',
@@ -551,6 +567,7 @@ export const GENERAL_STORIES: GeneralStoryItem[] = [
       'Gìn giữ truyền thống tri ân các gia đình thương binh liệt sĩ, người có công trong khu phố, giáo dục con cháu lòng biết ơn sâu sắc đối với các thế hệ cha anh.',
     readingTime: '4 phút',
     tags: ['Chiếc áo lụa', 'Thương binh liệt sĩ', '27 tháng 7', 'Đền ơn đáp nghĩa', 'Tri ân'],
+    imageUrl: '/assets/hcm-space/bac-ho-wicker-chair.jpg',
   },
   {
     id: 'gen_story_17',
@@ -582,6 +599,7 @@ export const GENERAL_STORIES: GeneralStoryItem[] = [
       'Tôn trọng các quy định chung nơi công cộng, cơ quan nhà nước; xếp hàng văn minh theo thứ tự.',
     readingTime: '3 phút',
     tags: ['Thẻ đại biểu', 'Kỷ luật Đảng', 'Không đặc quyền', 'Gương mẫu', 'Quy định 144'],
+    imageUrl: '/assets/hcm-space/relic_lang_sen.jpg',
   },
   {
     id: 'gen_story_18',
@@ -611,6 +629,7 @@ export const GENERAL_STORIES: GeneralStoryItem[] = [
       'Chủ động giữ gìn vệ sinh môi trường ngõ phố, khu dân cư sạch đẹp, xây dựng nếp sống văn minh đô thị.',
     readingTime: '4 phút',
     tags: ['Dệt Nam Định', 'Công nhân', 'Nhà bếp', 'Chăm lo đời sống', 'Thực tiễn'],
+    imageUrl: '/assets/hcm-space/bac-ho-chien-khu-viet-bac.jpg',
   },
   {
     id: 'gen_story_19',
@@ -640,6 +659,7 @@ export const GENERAL_STORIES: GeneralStoryItem[] = [
       'Cần cù lao động sản xuất, xây dựng lối sống tự lực cánh sinh, chăm lo phát triển kinh tế gia đình.',
     readingTime: '3 phút',
     tags: ['Cuốc đất', 'Trồng rau', 'Rèn luyện thân thể', 'Lao động vinh quang'],
+    imageUrl: '/assets/hcm-space/relic_ben_nha_rong.jpg',
   },
   {
     id: 'gen_story_20',
@@ -669,6 +689,7 @@ export const GENERAL_STORIES: GeneralStoryItem[] = [
       'Tham gia phong trào "Tết trồng cây" tại khu phố; chăm lo giáo dục đạo đức, nhân cách cho con cháu trong gia đình.',
     readingTime: '4 phút',
     tags: ['Tết trồng cây', 'Trồng người', 'Môi trường sinh thái', 'Mùa xuân', 'Phát triển bền vững'],
+    imageUrl: '/assets/hcm-space/bac-trong-cay-card.jpg',
   },
   {
     id: 'gen_story_21',
@@ -698,6 +719,7 @@ export const GENERAL_STORIES: GeneralStoryItem[] = [
       'Giữ gìn tình làng nghĩa xóm tối lửa tắt đèn có nhau, sẵn lòng giúp đỡ những người xung quanh lúc hoạn nạn ốm đau.',
     readingTime: '3 phút',
     tags: ['Chiếc chăn ấm', 'Pác Bó', 'Tình đồng chí', 'Hy sinh', 'Thương yêu'],
+    imageUrl: '/assets/hcm-space/bac-ho-thieu-nhi-khan-quang.jpg',
   },
   {
     id: 'gen_story_22',
@@ -730,6 +752,7 @@ export const GENERAL_STORIES: GeneralStoryItem[] = [
       'Tiêu dùng thông minh, tránh tâm lý chạy theo hình thức khoe khoang của cải vật chất.',
     readingTime: '4 phút',
     tags: ['Xe ôtô công', 'Tiết kiệm xăng', 'Chống xa xỉ', 'Liêm chính', 'Quy định 144'],
+    imageUrl: '/assets/hcm-space/bac-doc-sach-card.jpg',
   },
   {
     id: 'gen_story_23',
@@ -763,6 +786,7 @@ export const GENERAL_STORIES: GeneralStoryItem[] = [
       'Trau dồi sự trong sáng của tiếng Việt, truyền dạy cho con cháu lời ăn tiếng nói lễ phép, chân thành.',
     readingTime: '4 phút',
     tags: ['Sửa bài diễn văn', 'Viết cho ai', 'Ngắn gọn dễ hiểu', 'Tuyên truyền', 'Giản dị'],
+    imageUrl: '/assets/hcm-space/bac-ho-nha-san-giandi.jpg',
   },
   {
     id: 'gen_story_24',
@@ -790,5 +814,170 @@ export const GENERAL_STORIES: GeneralStoryItem[] = [
       'Phát huy truyền thống gia phong hiếu thuận, xóm giềng đoàn kết gắn bó, biết ơn sự hy sinh của các thế hệ cha anh đi trước.',
     readingTime: '4 phút',
     tags: ['Tân Trào', 'Uống nước nhớ nguồn', 'Ân tình', 'Thủy chung', 'Đồng bào dân tộc'],
+    imageUrl: '/assets/hcm-space/bac-tham-gia-dinh-ngheo-dem-giao-thua.jpg',
+  },
+  {
+    id: 'gen_story_25',
+    title: 'Quả táo của Bác Hồ tại Tòa thị chính Paris (1946)',
+    subtitle: 'Tình yêu thương bao la, tinh tế dành cho thiếu nhi không phân biệt quốc gia, màu da',
+    pillar: 'COMRADESHIP_HUMANITY',
+    pillarTitle: 'Tình Đồng Chí, Nhân Ái & Tự Soi Tự Sửa',
+    targetAudiences: ['ALL', 'YOUTH', 'CITIZEN'],
+    yearPeriod: 'Mùa hè năm 1946',
+    location: 'Tòa thị chính Paris (Cộng hòa Pháp)',
+    witnessOrSource: 'Tư liệu Bảo tàng Hồ Chí Minh & Hồi ký đoàn đại biểu Việt Nam dự Hội nghị Fontainebleau',
+    goldenQuote: 'Tình thương yêu thế hệ mầm non của Người vượt qua mọi biên giới địa lý, lan tỏa sức cảm hóa nhân văn lớn lao đến bạn bè quốc tế.',
+    content:
+      'Mùa hè năm 1946, Chủ tịch Hồ Chí Minh sang thăm chính thức nước Pháp với tư cách Thượng khách của Chính phủ Pháp nhằm tìm kiếm giải pháp hòa bình cho nền độc lập của Việt Nam.\n' +
+      'Tại một buổi tiệc chiêu đãi long trọng ở Tòa thị chính Paris, khi buổi tiệc vừa kết thúc, Bác bước ra bàn tiệc và nhẹ nhàng cầm theo một quả táo thơm ngon. Nhiều người chứng kiến lúc ấy không khỏi tò mò.\n' +
+      'Vừa bước ra khỏi cửa Tòa thị chính, thấy đông đảo các em thiếu nhi Pháp đang đứng vẫy tay chào đón, Bác nở nụ cười hiền hậu, bước tới ân cần bế một em bé gái lên hôn vào má rồi trao tận tay em quả táo ấy.\n' +
+      'Cử chỉ giản dị, ấm áp ấy khiến mọi người xung quanh vô cùng xúc động. Em bé gái ôm chặt quả táo trong tay, nâng niu giữ làm kỷ niệm quý giá nhất và nhất quyết không ăn vì đó là món quà của vị Chủ tịch nước Việt Nam kính mến tặng cho mình.',
+    mainLesson:
+      'Sức mạnh ngoại giao và nhân cách lớn của Bác Hồ bắt nguồn từ lòng nhân ái chân thành và sự quan tâm tinh tế đến những điều nhỏ bé nhất, đặc biệt là trẻ em.',
+    applicationForCadre:
+      'Xây dựng phong cách ứng xử văn minh, nhân văn, thân thiện và lịch thiệp trong giao tiếp công vụ và đối ngoại nhân dân.',
+    applicationForYouth:
+      'Sống chan hòa, giàu lòng yêu thương, biết quan tâm đến các em nhỏ và lan tỏa hình ảnh đẹp của tuổi trẻ Việt Nam đến bạn bè quốc tế.',
+    applicationForCitizen:
+      'Nuôi dưỡng tình yêu thương trẻ thơ, xây dựng môi trường sống thân thiện, nhân ái ngay trong từng gia đình và khu phố.',
+    readingTime: '3 phút',
+    tags: ['Quả táo', 'Paris 1946', 'Thiếu nhi', 'Nhân ái', 'Ngoại giao Hồ Chí Minh'],
+    imageUrl: '/assets/hcm-space/bac-phat-keo-card.jpg',
+  },
+  {
+    id: 'gen_story_26',
+    title: 'Cụ Phó bảng Nguyễn Sinh Sắc và "Hội Danh dự" yêu nước tại Chùa Hội Khánh',
+    subtitle: 'Dấu ấn thiêng liêng của thân sinh Chủ tịch Hồ Chí Minh trên vùng đất Thủ Dầu Một (1923–1926)',
+    pillar: 'CLOSE_TO_PEOPLE',
+    pillarTitle: 'Gần Dân, Trọng Dân, Vì Dân Phục Vụ',
+    targetAudiences: ['ALL', 'CADRE', 'YOUTH', 'CITIZEN'],
+    yearPeriod: 'Giai đoạn 1923 – 1926',
+    location: 'Chùa Hội Khánh, Phường Thủ Dầu Một, TP. Hồ Chí Minh',
+    witnessOrSource: 'Hồ sơ Di tích Quốc gia Chùa Hội Khánh — Cục Di sản Văn hóa (Bộ VHTT&DL, xếp hạng 01/1993)',
+    goldenQuote: 'Mượn nghề bốc thuốc cứu dân, dạy chữ và đàm đạo kinh Phật để gieo mầm yêu nước, thức tỉnh tinh thần dân tộc trên vùng Đất Thủ.',
+    content:
+      'Trong hành trình vào Nam hoạt động yêu nước và bốc thuốc cứu giúp người nghèo, từ năm 1923 đến năm 1926, Cụ Phó bảng Nguyễn Sinh Sắc (thân sinh Chủ tịch Hồ Chí Minh) đã chọn Chùa Hội Khánh (nay thuộc Phường Thủ Dầu Một, TP. Hồ Chí Minh) làm nơi dừng chân, lưu trú.\n' +
+      'Tại ngôi cổ tự thanh tịnh này, Cụ vừa hành nghề Đông y, châm cứu chữa bệnh miễn phí cho nhân dân lao động nghèo, vừa dạy chữ Hán và ngầm kết nối các nhà Nho, nhà sư, nhân sĩ yêu nước.\n' +
+      'Khoảng năm 1923, Cụ Nguyễn Sinh Sắc cùng cụ Tú Cúc (Phan Đình Viện) và Hòa thượng trụ trì Từ Văn đã sáng lập tổ chức "Hội Danh dự" (Hội Danh dự yêu nước). Dưới danh nghĩa tương tế, đạo đức và y học, Hội thực chất là hạt nhân tập hợp trí thức, tăng ni và quần chúng có tinh thần dân tộc, truyền bá tư tưởng chống thực dân Pháp.\n' +
+      'Đến năm 1926, do mật thám Pháp theo dõi gắt gao, Cụ phải rời Đất Thủ xuống các tỉnh miền Tây Nam Bộ. Dấu ấn 3 năm lưu trú của Cụ đã trở thành niềm tự hào lịch sử vô giá, góp phần đưa Chùa Hội Khánh được xếp hạng Di tích Lịch sử - Văn hóa cấp Quốc gia vào tháng 01/1993.',
+    mainLesson:
+      'Truyền thống yêu nước thương dân của gia đình Bác Hồ đã bén rễ sâu bền ngay tại vùng Đất Thủ, là cầu nối thiêng liêng giữa tư tưởng Hồ Chí Minh với lịch sử đấu tranh của nhân dân Phường Thủ Dầu Một.',
+    applicationForCadre:
+      'Gắn công tác tuyên truyền Không gian Văn hóa Hồ Chí Minh với việc bảo tồn, phát huy giá trị Di tích Quốc gia Chùa Hội Khánh và khu lưu niệm Cụ Phó bảng Nguyễn Sinh Sắc.',
+    applicationForYouth:
+      'Tự hào tìm hiểu, giới thiệu câu chuyện Cụ Nguyễn Sinh Sắc và Hội Danh dự tại Chùa Hội Khánh cho bạn bè, du khách khi đến Phường Thủ Dầu Một, TP.HCM.',
+    applicationForCitizen:
+      'Phát huy tinh thần tương thân tương ái, giúp đỡ người nghèo khó như tấm gương bốc thuốc cứu dân của Cụ Phó bảng năm xưa.',
+    readingTime: '4 phút',
+    tags: ['Nguyễn Sinh Sắc', 'Chùa Hội Khánh', 'Hội Danh dự', 'Phường Thủ Dầu Một', 'Di tích Quốc gia'],
+    imageUrl: '/assets/hcm-space/nha-viec-phu-cuong-goc.jpg',
+  },
+  {
+    id: 'gen_story_27',
+    title: '“Miền Nam yêu quý luôn ở trong trái tim tôi”',
+    subtitle: 'Nỗi niềm đau đáu và tình cảm sâu nặng khôn nguôi của Bác Hồ dành cho đồng bào miền Nam',
+    pillar: 'COMRADESHIP_HUMANITY',
+    pillarTitle: 'Tình Đồng Chí, Nhân Ái & Tự Soi Tự Sửa',
+    targetAudiences: ['ALL', 'CADRE', 'CITIZEN', 'YOUTH'],
+    yearPeriod: 'Giai đoạn 1954 – 1969',
+    location: 'Phủ Chủ tịch (Hà Nội) — Hướng về Miền Nam Thành đồng Tổ quốc',
+    witnessOrSource: 'Hồ Chí Minh Toàn tập & Tư liệu Thông tấn xã Việt Nam (TTXVN)',
+    goldenQuote: 'Một ngày mà Tổ quốc chưa thống nhất, đồng bào còn chịu khổ là một ngày tôi ăn không ngon, ngủ không yên.',
+    content:
+      'Kể từ ngày 05/6/1911 rời Bến cảng Nhà Rồng ra đi tìm đường cứu nước cho đến cuối đời, Chủ tịch Hồ Chí Minh chưa một lần có dịp trở lại thăm đồng bào miền Nam ruột thịt. Thế nhưng, trong suốt những năm tháng kháng chiến chống Mỹ ác liệt, miền Nam luôn hiện diện trong từng suy nghĩ, từng bữa cơm, giấc ngủ của Người.\n' +
+      'Trong khuôn viên Nhà sàn, Bác trồng cây vú sữa do đồng bào miền Nam gửi tặng, ngày ngày tự tay tưới nước, chăm sóc nâng niu như chăm lo cho chính đồng bào phương Nam. Mỗi khi tiếp các đoàn đại biểu anh hùng, dũng sĩ miền Nam ra thăm miền Bắc, Bác đều rưng rưng xúc động ôm hôn thắm thiết.\n' +
+      'Trước Quốc hội và đồng bào cả nước, Bác đặt tay lên ngực trái và khẳng định bằng cả trái tim: "Miền Nam yêu quý luôn ở trong trái tim tôi!". Trong những ngày bệnh nặng năm 1969, Bác vẫn luôn hỏi tin chiến trường miền Nam và mong mỏi một ngày thống nhất sẽ vào thăm đồng bào, chiến sĩ.',
+    mainLesson:
+      'Tình cảm thiêng liêng "Bác nhớ miền Nam nỗi nhớ nhà, miền Nam mong Bác nỗi mong cha" là nguồn sức mạnh tinh thần bất diệt làm nên Đại thắng mùa Xuân 1975.',
+    applicationForCadre:
+      'Đảng bộ và chính quyền Phường Thủ Dầu Một, TP. Hồ Chí Minh nguyện biến tình cảm kính yêu Bác thành hành động cụ thể xây dựng thành phố mang tên Bác văn minh, hiện đại, nghĩa tình.',
+    applicationForYouth:
+      'Ra sức học tập, sáng tạo, cống hiến sức trẻ để xứng đáng với niềm tin yêu vô hạn Bác dành cho thế hệ trẻ miền Nam.',
+    applicationForCitizen:
+      'Giữ gìn tình đoàn kết Bắc – Trung – Nam một nhà, sống nghĩa tình, sẻ chia trong cộng đồng dân cư TP. Hồ Chí Minh.',
+    readingTime: '4 phút',
+    tags: ['Miền Nam', 'Trái tim Bác', 'Cây vú sữa', 'Thống nhất', 'TP. Hồ Chí Minh'],
+    imageUrl: '/assets/hcm-space/relic_ben_nha_rong.jpg',
+  },
+  {
+    id: 'gen_story_28',
+    title: '9 giờ sáng ngày 10/5/1965: Bác Hồ đặt bút viết những dòng đầu tiên bản Di chúc "Mấy lời để lại"',
+    subtitle: 'Tầm nhìn vượt thời đại và tấm lòng trọn đời vì nước, vì dân trong văn kiện lịch sử vô giá',
+    pillar: 'DISCIPLINE_PUNCTUAL',
+    pillarTitle: 'Kỷ Luật, Đúng Giờ & Giữ Chữ Tín',
+    targetAudiences: ['CADRE', 'YOUTH', 'CITIZEN'],
+    yearPeriod: 'Ngày 10/5/1965 – 1969',
+    location: 'Nhà sàn Bác Hồ, Phủ Chủ tịch, Hà Nội',
+    witnessOrSource: 'Bảo tàng Lịch sử Quốc gia & Báo Điện tử Chính phủ',
+    goldenQuote: 'Điều mong muốn cuối cùng của tôi là: Toàn Đảng, toàn dân ta đoàn kết phấn đấu, xây dựng một nước Việt Nam hòa bình, thống nhất, độc lập, dân chủ và giàu mạnh.',
+    content:
+      'Vào đúng 9 giờ sáng ngày 10/5/1965 — dịp chuẩn bị mừng sinh nhật lần thứ 75, tại căn phòng làm việc giản dị trên Nhà sàn, Chủ tịch Hồ Chí Minh đã bắt đầu tự tay đánh máy những dòng đầu tiên của bản tài liệu tuyệt đối bí mật mang tên "Mấy lời để lại" — chính là bản Di chúc lịch sử.\n' +
+      'Suốt 4 năm liên tiếp (từ 1965 đến 1969), cứ vào dịp tháng 5 hằng năm, Bác lại mở phong bì đựng bản thảo ra đọc kỹ, cân nhắc sửa từng chữ, bổ sung từng lời căn dặn tâm huyết về công tác xây dựng chỉnh đốn Đảng, về giữ gìn sự đoàn kết thống nhất trong Đảng như giữ gìn con ngươi của mắt mình, về bồi dưỡng thế hệ cách mạng cho đời sau và chăm lo đời sống nhân dân, thương binh, liệt sĩ.\n' +
+      'Ngay cả việc hậu sự của riêng mình, Bác cũng căn dặn tổ chức thật giản dị để khỏi lãng phí thì giờ và tiền bạc của nhân dân. Bản Di chúc chỉ hơn 1.000 từ nhưng kết tinh trọn vẹn trí tuệ, đạo đức và phong cách suốt 79 mùa xuân của Người.',
+    mainLesson:
+      'Sự chuẩn bị chu đáo, tầm nhìn xa trông rộng và tấm lòng lo cho dân, cho Đảng đến hơi thở cuối cùng là bài học mẫu mực về trách nhiệm và đạo đức cách mạng.',
+    applicationForCadre:
+      'Thường xuyên tự soi, tự sửa theo Di chúc Bác Hồ và Quy định 144-QĐ/TW; giữ gìn đoàn kết nội bộ Chi bộ như giữ gìn con ngươi của mắt mình.',
+    applicationForYouth:
+      'Sống có lý tưởng, có kế hoạch rèn luyện rõ ràng, kế tục xứng đáng sự nghiệp xây dựng đất nước phồn vinh, hạnh phúc.',
+    applicationForCitizen:
+      'Thực hành nếp sống tiết kiệm, văn minh trong việc cưới, việc tang và sinh hoạt cộng đồng theo lời Bác căn dặn.',
+    readingTime: '4 phút',
+    tags: ['Di chúc Bác Hồ', '10/5/1965', 'Chỉnh đốn Đảng', 'Đoàn kết', 'Bản thảo'],
+    imageUrl: '/assets/hcm-space/di-chuc-1965-handwriting.png',
+  },
+  {
+    id: 'gen_story_29',
+    title: 'Chi bộ Lò Chén Phú Cường (1936) & 5 vạn đồng bào giành chính quyền tại Nhà việc Phú Cường (25/8/1945)',
+    subtitle: 'Hai mốc son chói lọi mở đường lịch sử cách mạng tại Phường Thủ Dầu Một, TP. Hồ Chí Minh',
+    pillar: 'CLOSE_TO_PEOPLE',
+    pillarTitle: 'Gần Dân, Trọng Dân, Vì Dân Phục Vụ',
+    targetAudiences: ['ALL', 'CADRE', 'YOUTH', 'CITIZEN'],
+    yearPeriod: 'Cuối năm 1936 & Ngày 25/8/1945',
+    location: 'Làng Phú Cường & Quảng trường Nhà việc Phú Cường (Phường Thủ Dầu Một, TP.HCM)',
+    witnessOrSource: 'Lịch sử Đảng bộ Thủ Dầu Một (Tập I) & Thư viện Địa chí',
+    goldenQuote: 'Hơn 5 vạn quần chúng nhân dân Đất Thủ mang cờ đỏ sao vàng tiến về Nhà việc Phú Cường, chính thức giành chính quyền về tay nhân dân ngày 25/8/1945.',
+    content:
+      'Cuối năm 1936, giữa cao trào Mặt trận Dân chủ Đông Dương, tại vùng thợ thủ công gốm sứ làng Phú Cường (nay thuộc Phường Thủ Dầu Một, TP. Hồ Chí Minh), Chi bộ Lò Chén chính thức ra đời với 5 đảng viên đầu tiên (gồm cả đảng viên nữ và người Việt gốc Hoa). Chi bộ đã bám sát đời sống thợ lò gốm, lãnh đạo đấu tranh đòi quyền dân sinh, dân chủ, đặt nền móng vững chắc cho phong trào cách mạng địa phương.\n' +
+      'Chín năm sau, hưởng ứng Lời kêu gọi Tổng khởi nghĩa Tháng Tám 1945 của Chủ tịch Hồ Chí Minh, rạng sáng ngày 25/8/1945, hơn 5 vạn quần chúng nhân dân, công nhân, nông dân và lực lượng tự vệ với cờ đỏ sao vàng rầm rập tiến về Quảng trường trước Nhà việc Phú Cường.\n' +
+      'Tại đây, thay mặt Tỉnh ủy và Ban Khởi nghĩa, đồng chí Văn Công Khai đã đọc diễn văn tuyên bố xóa bỏ hoàn toàn bộ máy thống trị của phát xít Nhật và tay sai, chính thức thiết lập chính quyền cách mạng của nhân dân. Ngày nay, Nhà việc Phú Cường đã được phục dựng thành Nhà Truyền Thống Phường Thủ Dầu Một — địa chỉ đỏ giáo dục truyền thống cho muôn đời sau.',
+    mainLesson:
+      'Khi tổ chức Đảng bám rễ sâu trong nhân dân lao động và nắm bắt đúng thời cơ lịch sử theo đường lối của Bác Hồ, sức mạnh đại đoàn kết toàn dân sẽ làm nên kỳ tích.',
+    applicationForCadre:
+      'Phát huy truyền thống kiên trung của Chi bộ Lò Chén Phú Cường năm xưa trong xây dựng Chi bộ 4 tốt, Đảng bộ Phường Thủ Dầu Một trong sạch, vững mạnh.',
+    applicationForYouth:
+      'Tham gia hành trình về nguồn tại Nhà Truyền Thống Phường Thủ Dầu Một, tìm hiểu lịch sử địa phương và viết tiếp trang sử mới bằng chuyển đổi số.',
+    applicationForCitizen:
+      'Tự hào về truyền thống anh hùng của vùng Đất Thủ, đoàn kết xây dựng khu phố văn minh, nghĩa tình.',
+    readingTime: '4 phút',
+    tags: ['Chi bộ Lò Chén', '25/8/1945', 'Nhà việc Phú Cường', 'Văn Công Khai', 'Phường Thủ Dầu Một'],
+    imageUrl: '/assets/hcm-space/nha-truyen-thong-mat-tien-chuan.jpg',
+  },
+  {
+    id: 'gen_story_30',
+    title: 'Lời kêu gọi Thi đua Ái quốc (11/6/1948): "Thi đua là yêu nước, yêu nước thì phải thi đua"',
+    subtitle: 'Ngọn đuốc khơi dậy sức mạnh toàn dân diệt giặc đói, giặc dốt, giặc ngoại xâm và kiến thiết đất nước',
+    pillar: 'THRIFT_INTEGRITY',
+    pillarTitle: 'Cần, Kiệm, Liêm, Chính & Tiết Kiệm',
+    targetAudiences: ['ALL', 'CADRE', 'YOUTH', 'CITIZEN'],
+    yearPeriod: 'Ngày 11/6/1948',
+    location: 'Chiến khu Việt Bắc — Công bố trên Báo Cứu Quốc',
+    witnessOrSource: 'Hồ Chí Minh Toàn tập, Tập 5 & Báo Quân đội Nhân dân',
+    goldenQuote: 'Thi đua là yêu nước, yêu nước thì phải thi đua. Và những người thi đua là những người yêu nước nhất!',
+    content:
+      'Sau chiến thắng Việt Bắc Thu – Đông 1947, theo sáng kiến của Chủ tịch Hồ Chí Minh, ngày 27/3/1948 Trung ương Đảng ra Chỉ thị phát động phong trào Thi đua Ái quốc. Đúng ngày 11/6/1948 (kỷ niệm 1.000 ngày kháng chiến ở Nam Bộ), Bác Hồ chính thức ra "Lời kêu gọi Thi đua Ái quốc" đăng trên Báo Cứu Quốc.\n' +
+      'Trong lời kêu gọi ngắn gọn, dễ hiểu mà đầy sức hiệu triệu, Bác chỉ rõ 3 mục đích lớn: diệt giặc đói, diệt giặc dốt, diệt giặc ngoại xâm; và nêu rõ phương châm: "Dựa vào lực lượng của dân, tinh thần của dân, để gây hạnh phúc cho dân".\n' +
+      'Bác khẳng định ai cũng có thể thi đua: sĩ, nông, công, thương, binh, già trẻ gái trai đều có phần việc cụ thể hằng ngày. Lời kêu gọi ngày 11/6/1948 đã trở thành Ngày Truyền thống Thi đua yêu nước của dân tộc Việt Nam, soi đường cho mọi phong trào thi đua xây dựng quê hương giàu đẹp hôm nay.',
+    mainLesson:
+      'Yêu nước không phải là lời nói suông, mà thể hiện ở việc mỗi người dân, mỗi cán bộ thi đua làm tốt nhất công việc hằng ngày của mình để mang lại lợi ích thiết thực cho cộng đồng.',
+    applicationForCadre:
+      'Tổ chức các phong trào thi đua "Dân vận khéo", cải cách hành chính, phục vụ nhân dân tại Phường Thủ Dầu Một thực chất, không hình thức.',
+    applicationForYouth:
+      'Thi đua học tập, khởi nghiệp sáng tạo, tình nguyện chuyển đổi số cộng đồng.',
+    applicationForCitizen:
+      'Tích cực hưởng ứng phong trào "Toàn dân đoàn kết xây dựng đời sống văn hóa", lao động sản xuất giỏi và sẻ chia nghĩa tình.',
+    readingTime: '4 phút',
+    tags: ['Thi đua ái quốc', '11/6/1948', 'Yêu nước', 'Báo Cứu Quốc', 'Phong trào thi đua'],
+    imageUrl: '/assets/hcm-space/bac-ho-chien-khu-viet-bac.jpg',
   },
 ];

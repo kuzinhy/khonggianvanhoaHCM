@@ -128,7 +128,7 @@ export const HCM_MUSEUM_PUBLICATIONS: MuseumPublicationItem[] = [
       'Cung cấp tư liệu gốc để xác thực hành trình bôn ba của Người qua gần 30 quốc gia và vùng lãnh thổ.',
     ],
     localApplicationForTDM:
-      'Tư liệu nghiên cứu chuẩn chỉ phục vụ biên soạn Lịch sử Đảng bộ Phường Thủ Dầu Một và các bài giảng truyền thống cho thanh thiếu nhi.',
+      'Tư liệu nghiên cứu chuẩn chỉ phục vụ biên soạn Lịch sử Đảng bộ thành phố Thủ Dầu Một và các bài giảng truyền thống cho thanh thiếu nhi.',
     citationStandard:
       'Viện Hồ Chí Minh - Bảo tàng Hồ Chí Minh: Hồ Chí Minh Biên niên tiểu sử (10 tập), NXB Chính trị quốc gia Sự thật, Hà Nội.',
   },
@@ -186,7 +186,7 @@ export const HCM_MUSEUM_PUBLICATIONS: MuseumPublicationItem[] = [
       'Ý chí sắt đá về sự toàn vẹn lãnh thổ và khối đại đoàn kết toàn dân tộc.',
     ],
     localApplicationForTDM:
-      'Bồi đắp truyền thống cách mạng kiên trung của Đảng bộ và nhân dân Thủ Dầu Một — Bình Dương, nơi có Chi bộ Lò Chén Tân Khánh và Nhà tù Phú Lợi quật khởi.',
+      'Bồi đắp truyền thống cách mạng kiên trung của Đảng bộ và nhân dân phường Thủ Dầu Một — TP.HCM, nơi có Chi bộ Lò Chén Tân Khánh và Nhà tù Phú Lợi quật khởi.',
     citationStandard:
       'Chủ tịch Hồ Chí Minh: Nam Bộ là thành đồng của Tổ quốc, NXB Chính trị quốc gia Sự thật, Hà Nội, 2025.',
     featuredQuote:
@@ -218,7 +218,7 @@ export const HCM_MUSEUM_PUBLICATIONS: MuseumPublicationItem[] = [
       'Mỗi tác phẩm đánh dấu một bước ngoặt lịch sử quyết định vận mệnh của Tổ quốc.',
     ],
     localApplicationForTDM:
-      'Phục vụ trưng bày trang trọng tại Tủ sách Di sản Bác Hồ tại trụ sở Đảng ủy - UBND Phường Thủ Dầu Một và 26 nhà văn hóa khu phố.',
+      'Phục vụ trưng bày trang trọng tại Tủ sách Di sản Bác Hồ tại trụ sở Đảng bộ - UBND Phường Thủ Dầu Một và 26 nhà văn hóa khu phố.',
     citationStandard:
       'Hồ Chí Minh: Bộ tác phẩm Bảo vật Quốc gia (5 cuốn), NXB Trẻ, TP. Hồ Chí Minh.',
   },
@@ -256,7 +256,7 @@ export const HCM_MUSEUM_PUBLICATIONS: MuseumPublicationItem[] = [
   {
     id: 'mpub_07',
     code: 'BTHCM-DIEN-HINH',
-    title: 'Những Điển Hình Tiên Tiến Học Tập Và Làm Theo Bác Hồ (PDF Toàn Văn)',
+    title: 'Những Điển Hình Tiên Tiến Học Tập Và Thực Hành Theo Bác Hồ (PDF Toàn Văn)',
     subtitle: 'Tài liệu toàn văn 21 MB xuất bản phục vụ sơ kết Kết luận 01-KL/TW',
     category: 'ALL_DOCS',
     categoryLabel: 'Toàn văn & Tải PDF',
@@ -268,7 +268,7 @@ export const HCM_MUSEUM_PUBLICATIONS: MuseumPublicationItem[] = [
     pdfDownloadUrl: 'https://baotanghochiminh.vn/pic/FileLibrary/Nhung-die_636573158176791030.pdf',
     officialSourceUrl: 'https://baotanghochiminh.vn/thu-vien-tai-lieu.htm',
     summary:
-      'Tài liệu toàn văn định dạng PDF được lưu giữ trực tiếp trên thư viện số Bảo tàng Hồ Chí Minh, tập hợp các tấm gương tập thể, cá nhân điển hình xuất sắc nhất toàn quốc trong việc vận dụng sáng tạo tư tưởng, đạo đức, phong cách của Bác vào phát triển kinh tế - xã hội.',
+      'Tài liệu toàn văn định dạng PDF được lưu giữ trực tiếp trên thư viện số Bảo tàng Hồ Chí Minh, tập hợp các tấm gương tập thể, cá nhân điển hình xuất sắc nhất toàn quốc trong việc vận dụng sáng tạo tư tưởng, đạo đức, phương pháp, phong cách của Bác vào phát triển kinh tế - xã hội.',
     tableOfContentsOrChapters: [
       'Phần I: Điển hình đổi mới lề lối làm việc, cải cách thủ tục hành chính phục vụ dân',
       'Phần II: Tấm gương cán bộ, đảng viên tận tụy vì cộng đồng nơi địa bàn dân cư',
@@ -281,7 +281,7 @@ export const HCM_MUSEUM_PUBLICATIONS: MuseumPublicationItem[] = [
     localApplicationForTDM:
       'Soi rọi và hoàn thiện 4 mô hình học Bác tại Phường Thủ Dầu Một (Chi bộ 4 tốt, Khu phố không rác, Ngày thứ Bảy văn minh, Bàn tiếp dân 5 biết).',
     citationStandard:
-      'Ban Tuyên giáo Trung ương - Bảo tàng Hồ Chí Minh: Những điển hình tiên tiến trong học tập và làm theo Bác Hồ, Hà Nội.',
+      'Ban Tuyên giáo Trung ương - Bảo tàng Hồ Chí Minh: Những điển hình tiên tiến trong học tập và thực hành theo Bác Hồ, Hà Nội.',
   },
   {
     id: 'mpub_08',

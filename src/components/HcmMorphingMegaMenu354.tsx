@@ -19,6 +19,8 @@ import {
   RefreshCw,
   Landmark,
   ChevronDown,
+  Archive,
+  GraduationCap,
 } from 'lucide-react';
 import type { SpaceTab } from './ProfessionalNavbar';
 import { hcmSfx } from '../services/hcmSoundEffects';
@@ -95,7 +97,7 @@ export const HcmMorphingMegaMenu354: React.FC<HcmMorphingMegaMenu354Props> = ({
       headerTitle: 'KHO TÀNG DI SẢN HỒ CHÍ MINH',
       headerTag: 'DI SẢN VÔ GIÁ',
       icon: BookOpen,
-      activeTabs: ['BIO', 'TIMELINE', 'BOOKS', 'QUOTES', 'MEDIA', 'OFFICIAL_PORTALS'],
+      activeTabs: ['BIO', 'TIMELINE', 'BOOKS', 'QUOTES', 'MEDIA', 'OFFICIAL_PORTALS', 'ARCHIVE'],
       panelWidth: 420,
       items: [
         {
@@ -142,6 +144,15 @@ export const HcmMorphingMegaMenu354: React.FC<HcmMorphingMegaMenu354Props> = ({
           icon: ExternalLink,
           gradient: 'linear-gradient(140deg, #991B1B, #DC2626)',
           onSelect: () => onSelectTab('OFFICIAL_PORTALS'),
+        },
+        {
+          title: 'Hiện Vật & Lưu Trữ Số',
+          subtitle: 'Bộ sưu tập tư liệu, hiện vật số hóa & kênh góp cổ vật',
+          meta: '18+ Hiện vật',
+          badge: 'Lưu Trữ',
+          icon: Archive,
+          gradient: 'linear-gradient(140deg, #92400E, #D97706)',
+          onSelect: () => onSelectTab('ARCHIVE'),
         },
       ],
     },
@@ -194,7 +205,7 @@ export const HcmMorphingMegaMenu354: React.FC<HcmMorphingMegaMenu354Props> = ({
     },
     {
       id: 'PARTY_HISTORY',
-      label: 'Lịch Sử Đảng Bộ TP',
+      label: 'Lịch Sử Đảng Bộ',
       headerTitle: 'LỊCH SỬ ĐẢNG BỘ THỦ DẦU MỘT',
       headerTag: '600 TRANG SỬ',
       icon: Flag,
@@ -349,7 +360,7 @@ export const HcmMorphingMegaMenu354: React.FC<HcmMorphingMegaMenu354Props> = ({
       headerTitle: 'HỌC TẬP & LÀM THEO TƯ TƯỞNG BÁC',
       headerTag: 'LAN TỎA',
       icon: Heart,
-      activeTabs: ['EXEMPLARY_PEOPLE', 'MODELS', 'EVALUATION'],
+      activeTabs: ['EXEMPLARY_PEOPLE', 'MODELS', 'EVALUATION', 'LEARNING'],
       panelWidth: 390,
       items: [
         {
@@ -390,6 +401,15 @@ export const HcmMorphingMegaMenu354: React.FC<HcmMorphingMegaMenu354Props> = ({
             if (setIsNominationModalOpen) setIsNominationModalOpen(true);
             else onSelectTab('EXEMPLARY_PEOPLE');
           },
+        },
+        {
+          title: 'Học Tập Suốt Đời 2026',
+          subtitle: '8 khóa học chuyên đề, lộ trình tự học & bộ ôn thi Hồ Chí Minh',
+          meta: '8 Khóa',
+          badge: 'Suốt Đời',
+          icon: GraduationCap,
+          gradient: 'linear-gradient(140deg, #4338CA, #6366F1)',
+          onSelect: () => onSelectTab('LEARNING'),
         },
       ],
     },
