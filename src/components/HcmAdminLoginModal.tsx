@@ -130,7 +130,7 @@ export const HcmAdminLoginModal: React.FC<HcmAdminLoginModalProps> = ({
                   autoComplete="username"
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
-                  placeholder="Nhập tài khoản được cấp..."
+                  placeholder="Nhập tài khoản (VD: admin)..."
                   className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#E5D3B2] bg-[#FAF7F0] focus:bg-white focus:border-[#751D2C] focus:ring-2 focus:ring-[#751D2C]/20 text-sm font-medium text-[#262321] outline-hidden transition-all"
                 />
               </div>

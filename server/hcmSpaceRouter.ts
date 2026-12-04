@@ -979,14 +979,14 @@ export function createHcmSpaceRouter(dbPath?: string): Router {
   // XÁC THỰC MÁY CHỦ QUẢN LÝ (SERVER-SIDE AUTHENTICATION & SESSIONS)
   // =========================================================================
   router.post('/auth/login', (req, res) => {
-    const email = String(req.body?.email || '');
+    const account = String(req.body?.email || req.body?.username || '').trim();
     const password = String(req.body?.password || '');
-    if (!email || !password) {
-      return res.status(400).json({ success: false, error: 'Vui lòng cung cấp email và mật khẩu.' });
+    if (!account || !password) {
+      return res.status(400).json({ success: false, error: 'Vui lòng cung cấp tài khoản và mật khẩu.' });
     }
-    const result = authenticateUser(email, password);
+    const result = authenticateUser(account, password);
     if (!result) {
-      return res.status(401).json({ success: false, error: 'Email hoặc mật khẩu không chính xác.' });
+      return res.status(401).json({ success: false, error: 'Tài khoản hoặc mật khẩu không chính xác.' });
     }
     res.json({ success: true, data: result });
   });
