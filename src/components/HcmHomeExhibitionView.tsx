@@ -355,9 +355,9 @@ export const HcmHomeExhibitionView: React.FC<HcmHomeExhibitionViewProps> = (prop
             },
             {
               tab: 'OFFICIAL_PORTALS' as SpaceTab,
-              badge: '20 Cổng Quốc gia & TP.HCM',
+              badge: '25 Cổng Quốc gia & TP.HCM',
               title: 'Hệ Thống Nguồn Tư Liệu Chính Thống',
-              desc: 'Kết nối Cục Lưu trữ QG, Thư viện QG, Học viện CTQG, Bảo tàng 360° & Đảng bộ TP.HCM.',
+              desc: 'Kết nối Lưu trữ QG, Bảo tàng 360°, Kế hoạch 157/KH-UBND 2026, Bộ tiêu chí TP.HCM & các cổng số.',
             },
           ].map((card) => (
             <a
@@ -383,6 +383,53 @@ export const HcmHomeExhibitionView: React.FC<HcmHomeExhibitionViewProps> = (prop
               </span>
             </a>
           ))}
+        </div>
+
+        {/* Khối nổi bật Chuyên mục Tư liệu Hình ảnh Bác Hồ */}
+        <div className="mt-4 rounded-2xl border-2 border-[#E5D3B2] bg-white p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 shadow-2xs">
+          <div className="space-y-1.5 max-w-xl">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#751D2C] px-2.5 py-0.5 text-[10.5px] font-black text-amber-200">
+              CHUYÊN MỤC MỚI · 145 TƯ LIỆU ẢNH KÈM GHI CHÚ
+            </span>
+            <h4 className="font-serif text-lg sm:text-xl font-black text-rose-950">
+              Tư Liệu Hình Ảnh Chủ Tịch Hồ Chí Minh Qua Các Thời Kỳ
+            </h4>
+            <p className="text-xs text-slate-600 leading-relaxed">
+              Tuyển tập ảnh lịch sử về Bác tại Chiến khu Việt Bắc, Nhà sàn Phủ Chủ tịch, cùng đồng bào – thiếu nhi và trọn bộ triển lãm 117 ảnh lịch sử kèm ghi chú chi tiết, nguồn gốc chuẩn và đọc thuyết minh.
+            </p>
+            <button
+              type="button"
+              onClick={() => navigate('PHOTO_ARCHIVE')}
+              className="mt-1 inline-flex items-center gap-1.5 rounded-xl bg-[#751D2C] hover:bg-[#5B1522] px-4 py-2 text-xs font-bold text-amber-200 shadow-xs transition cursor-pointer"
+            >
+              <span>Mở chuyên mục Tư liệu hình ảnh</span>
+              <ArrowRight size={14} />
+            </button>
+          </div>
+          <div className="grid grid-cols-3 gap-2.5 shrink-0 lg:w-[420px]">
+            {[
+              { src: `${ASSETS}bac-ho-chien-khu-viet-bac.jpg`, label: 'Chiến khu Việt Bắc' },
+              { src: `${ASSETS}bac-ho-thieu-nhi-khan-quang.jpg`, label: 'Bác với Thiếu nhi' },
+              { src: `${ASSETS}bac-ho-nha-san-giandi.jpg`, label: 'Nhà sàn Phủ Chủ tịch' },
+            ].map((thumb) => (
+              <button
+                key={thumb.label}
+                type="button"
+                onClick={() => navigate('PHOTO_ARCHIVE')}
+                className="group relative rounded-xl overflow-hidden border border-[#E5D3B2] h-24 sm:h-28 text-left cursor-pointer"
+              >
+                <img
+                  src={thumb.src}
+                  alt={thumb.label}
+                  loading="lazy"
+                  className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-300"
+                />
+                <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent px-2 py-1 text-[10px] font-bold text-white truncate">
+                  {thumb.label}
+                </span>
+              </button>
+            ))}
+          </div>
         </div>
       </div>
     </section>

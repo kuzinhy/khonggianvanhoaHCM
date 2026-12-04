@@ -334,6 +334,46 @@ export const OFFICIAL_ATTRIBUTION_SOURCES: OfficialAttributionSource[] = [
     badge: 'Di tích 360° Pác Bó',
     group: 'DI_TICH_BAO_TANG',
   },
+  {
+    label: 'HĐND TP.HCM — Những Không gian văn hóa Hồ Chí Minh nổi bật',
+    agency: 'Hội đồng Nhân dân TP. Hồ Chí Minh',
+    url: 'https://hdnd.hochiminhcity.gov.vn/tin-tuc/tin-tong-hop/nhung-khong-gian-van-hoa-ho-chi-minh-noi-bat-o-thanh-pho-mang-ten-bac',
+    description: 'Tổng quan các mô hình KGVH Hồ Chí Minh tiêu biểu trên 3 mặt trận (vật thể, phi vật thể, không gian mạng) tại bảo tàng, bệnh viện, trường học, công sở, khu dân cư và cơ sở tôn giáo.',
+    badge: 'Mô hình nổi bật TP.HCM',
+    group: 'TPHCM_CO_SO',
+  },
+  {
+    label: 'Báo Nhân Dân — Bộ tiêu chí đánh giá chất lượng KGVH Hồ Chí Minh tiêu biểu',
+    agency: 'Báo Nhân Dân · Sở Văn hóa & Thể thao TP.HCM (11/2026)',
+    url: 'https://nhandan.vn/thanh-pho-ho-chi-minh-xay-dung-bo-tieu-chi-danh-gia-chat-luong-khong-gian-van-hoa-ho-chi-minh-tieu-bieu-tren-dia-ban-post1005859.html',
+    description: 'Dự thảo Bộ tiêu chí gồm 5 nhóm – 20 nội dung – 52 tiêu chí thành phần chuyển mạnh từ số lượng (7.677 mô hình) sang chất lượng thực chất; độ chính xác tư liệu bắt buộc đạt 5,0/5,0.',
+    badge: 'Bộ tiêu chí 52 tiêu chí',
+    group: 'TPHCM_CO_SO',
+  },
+  {
+    label: 'Kế hoạch 157/KH-UBND (24/4/2026) — Xây dựng KGVH Hồ Chí Minh đến năm 2030',
+    agency: 'Ủy ban Nhân dân TP. Hồ Chí Minh · Thư viện Pháp luật',
+    url: 'https://thuvienphapluat.vn/van-ban/Van-hoa-Xa-hoi/Ke-hoach-157-KH-UBND-2026-xay-dung-khong-gian-van-hoa-Ho-Chi-Minh-703816.aspx',
+    description: 'Văn bản chỉ đạo trọng tâm đẩy mạnh xây dựng Không gian văn hóa Hồ Chí Minh đến 2030 theo 3 nhiệm vụ chiến lược: văn hóa tiên tiến đậm đà bản sắc, con người chân-thiện-mỹ và TP.HCM văn minh, hiện đại, nghĩa tình.',
+    badge: 'Kế hoạch 157/KH-UBND',
+    group: 'TPHCM_CO_SO',
+  },
+  {
+    label: 'Không gian Văn hóa Hồ Chí Minh Trực tuyến — SPC TP.HCM',
+    agency: 'Công ty CP Thuốc trừ sâu Sài Gòn (SPC)',
+    url: 'https://vhhcm.spchcmc.vn/',
+    description: 'Mô hình cổng thông tin Không gian Văn hóa Hồ Chí Minh cấp doanh nghiệp tiêu biểu tích hợp tin tức, thư viện video/audio/hình ảnh và triển lãm trực tuyến phục vụ người lao động.',
+    badge: 'Mô hình Doanh nghiệp số',
+    group: 'TPHCM_CO_SO',
+  },
+  {
+    label: 'Ra mắt Không gian văn hóa Hồ Chí Minh trên nền tảng số — PBGDPL Hà Nội',
+    agency: 'Trang Thông tin PBGDPL TP. Hà Nội',
+    url: 'https://pbgdpl.hanoi.gov.vn/tin-moi/-/asset_publisher/sxBNLsQSLyY8/content/ra-mat-khong-gian-van-hoa-ho-chi-minh-tren-nen-tang-so',
+    description: 'Kinh nghiệm triển khai Không gian văn hóa Hồ Chí Minh trên nền tảng số: tủ sách điện tử, hành trình lịch sử số hóa, bảo tàng 3D/360° và kho tư liệu đa phương tiện kết nối mã QR.',
+    badge: 'Mô hình Nền tảng số',
+    group: 'TU_LIEU_DANG',
+  },
 ];
 
 export const BIO_CHAPTERS: BioChapter[] = [

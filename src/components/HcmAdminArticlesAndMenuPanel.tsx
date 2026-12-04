@@ -47,6 +47,7 @@ const INTERNAL_TAB_OPTIONS: Array<{ value: string; label: string }> = [
   { value: 'EVALUATION', label: 'Tự đánh giá QĐ 144 (/tu-danh-gia)' },
   { value: 'MODELS', label: 'Mô hình tiêu biểu (/mo-hinh)' },
   { value: 'EXEMPLARY_PEOPLE', label: 'Gương sáng tiêu biểu (/guong-sang-tieu-bieu)' },
+  { value: 'PHOTO_ARCHIVE', label: 'Tư liệu hình ảnh Bác Hồ (/tu-lieu-hinh-anh)' },
   { value: 'BOOKS', label: 'Tác phẩm & tủ sách (/thu-vien-so)' },
   { value: 'MEDIA', label: 'Âm thanh & phim tư liệu (/da-phuong-tien)' },
   { value: 'ARCHIVE', label: 'Hiện vật & lưu trữ số (/hien-vat-luu-tru)' },

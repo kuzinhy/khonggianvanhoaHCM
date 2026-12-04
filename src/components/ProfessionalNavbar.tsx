@@ -43,6 +43,7 @@ export type SpaceTab =
   | 'BOOKS'
   | 'QUOTES'
   | 'FOOTPRINTS'
+  | 'PHOTO_ARCHIVE'
   | 'MEDIA'
   | 'MODELS'
   | 'EVALUATION'
@@ -196,6 +197,14 @@ export const ProfessionalNavbar: React.FC<ProfessionalNavbarProps> = ({
           icon: Quote,
           badge: '12+',
           badgeCls: 'bg-rose-100 text-rose-800 font-bold',
+        },
+        {
+          id: 'PHOTO_ARCHIVE',
+          label: 'Tư Liệu Hình Ảnh Bác Hồ',
+          description: 'Kho ảnh tư liệu về Chủ tịch Hồ Chí Minh kèm ghi chú lịch sử và nguồn trích dẫn chuẩn',
+          icon: Archive,
+          badge: '145 Ảnh',
+          badgeCls: 'bg-amber-100 text-amber-900 font-bold',
         },
         {
           id: 'MEDIA',

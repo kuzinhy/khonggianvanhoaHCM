@@ -26,6 +26,7 @@ import {
   Heart,
   AlertCircle,
   HelpCircle,
+  ExternalLink,
 } from 'lucide-react';
 import { EVALUATION_CRITERIA_5, QUY_DINH_144_STANDARDS_5 } from '../hcmCoreDataset';
 import { DEFAULT_UNITS } from '../data/hcmContestData';
@@ -446,6 +447,78 @@ export const HcmEvaluationAndModelsView: React.FC<{
             ))}
           </div>
         )}
+
+        {/* Khối tham khảo mô hình tiêu biểu TP.HCM & Nền tảng số theo Kế hoạch 157/KH-UBND & HĐND TP.HCM */}
+        <div className="pt-4 border-t border-slate-200 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span className="inline-block rounded-full bg-amber-100 px-2.5 py-0.5 text-[10.5px] font-black text-amber-950 uppercase">
+                Nghiên cứu &amp; Nhân rộng · Kế hoạch 157/KH-UBND (24/4/2026)
+              </span>
+              <h4 className="mt-1 font-serif text-base font-extrabold text-rose-950">
+                Các Mô Hình Không Gian Văn Hóa Hồ Chí Minh Nổi Bật Tại TP.HCM &amp; Nền Tảng Số
+              </h4>
+              <p className="text-xs text-slate-600">
+                Tổng hợp từ HĐND TP.HCM (trên 7.677 mô hình toàn Thành phố triển khai đồng bộ trên 3 mặt trận: Vật thể – Phi vật thể – Không gian mạng), Cổng KGVH-HCM SPC và mô hình nền tảng số Hà Nội.
+              </p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3.5">
+            {[
+              {
+                badge: 'Thiết chế biểu tượng',
+                title: 'Bến Nhà Rồng & Bảo tàng Tôn Đức Thắng',
+                desc: 'Trung tâm lịch sử – văn hóa tầm biểu tượng gắn hành trình 30 năm cứu nước (5/6/1911), Tủ sách Di sản Hồ Chí Minh và mối quan hệ thủy chung giữa hai vị Chủ tịch.',
+                url: 'https://hdnd.hochiminhcity.gov.vn/tin-tuc/tin-tong-hop/nhung-khong-gian-van-hoa-ho-chi-minh-noi-bat-o-thanh-pho-mang-ten-bac',
+                sourceLabel: 'HĐND TP.HCM',
+              },
+              {
+                badge: 'Y tế · Giáo dục · Công sở',
+                title: 'Bệnh viện Từ Dũ, Trường học & Hành chính công',
+                desc: 'Bố trí mảng xanh, tủ sách, mã QR ngay tại sảnh chờ khám bệnh, trường học (THPT Marie Curie...) và Bộ phận Một cửa phường/xã để lan tỏa tinh thần phục vụ nhân dân.',
+                url: 'https://thuvienphapluat.vn/van-ban/Van-hoa-Xa-hoi/Ke-hoach-157-KH-UBND-2026-xay-dung-khong-gian-van-hoa-Ho-Chi-Minh-703816.aspx',
+                sourceLabel: 'KH 157/KH-UBND 2026',
+              },
+              {
+                badge: 'Doanh nghiệp số TP.HCM',
+                title: 'Cổng Không gian Văn hóa Hồ Chí Minh — SPC',
+                desc: 'Mô hình chuyên trang điện tử doanh nghiệp (Công ty CP Thuốc trừ sâu Sài Gòn) tích hợp tin tức thi đua, thư viện video – audio – hình ảnh và triển lãm trực tuyến.',
+                url: 'https://vhhcm.spchcmc.vn/',
+                sourceLabel: 'vhhcm.spchcmc.vn',
+              },
+              {
+                badge: 'Nền tảng số & Mã QR',
+                title: 'Không gian Văn hóa Hồ Chí Minh trên nền tảng số',
+                desc: 'Tủ sách điện tử, hành trình lịch sử số hóa, bảo tàng 3D/360° và kho tư liệu đa phương tiện kết nối mã QR giúp thế hệ trẻ tiếp cận mọi lúc, mọi nơi.',
+                url: 'https://pbgdpl.hanoi.gov.vn/tin-moi/-/asset_publisher/sxBNLsQSLyY8/content/ra-mat-khong-gian-van-hoa-ho-chi-minh-tren-nen-tang-so',
+                sourceLabel: 'PBGDPL Hà Nội',
+              },
+            ].map((ref) => (
+              <a
+                key={ref.title}
+                href={ref.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="rounded-2xl border border-[#E5D3B2] bg-[#FFFDF9] hover:bg-white hover:border-[#751D2C] p-4 flex flex-col justify-between gap-2.5 transition-all group shadow-2xs"
+              >
+                <div className="space-y-1.5">
+                  <span className="inline-block rounded-md bg-rose-50 border border-rose-200 px-2 py-0.5 text-[10px] font-bold text-rose-900">
+                    {ref.badge}
+                  </span>
+                  <h5 className="font-serif text-sm font-bold text-slate-900 group-hover:text-[#751D2C] leading-snug">
+                    {ref.title}
+                  </h5>
+                  <p className="text-xs text-slate-600 leading-relaxed">{ref.desc}</p>
+                </div>
+                <div className="flex items-center justify-between pt-2 border-t border-amber-200/60 text-[11px] font-bold text-[#751D2C]">
+                  <span>{ref.sourceLabel}</span>
+                  <ExternalLink className="h-3.5 w-3.5" />
+                </div>
+              </a>
+            ))}
+          </div>
+        </div>
       </section>
     );
   }
@@ -985,6 +1058,71 @@ export const HcmEvaluationAndModelsView: React.FC<{
           TAB 4: THẨM ĐỊNH KHÔNG GIAN VĂN HÓA HỒ CHÍ MINH CƠ SỞ (20 TIÊU CHÍ)
           ========================================================================= */}
       {evalSubTab === 'KHONG_GIAN_HCM' && (
+        <div className="space-y-5">
+          {/* Định hướng chuẩn hóa mới 2026–2030: KH 157/KH-UBND & Dự thảo Bộ tiêu chí Sở VH&TT TP.HCM */}
+          <section className="rounded-3xl border-2 border-[#E5D3B2] bg-gradient-to-br from-[#FFFDF9] via-amber-50/40 to-rose-50/40 p-5 shadow-2xs space-y-4">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div className="space-y-1 max-w-3xl">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="rounded-full bg-[#751D2C] px-2.5 py-0.5 text-[10.5px] font-black text-amber-200">
+                    CẬP NHẬT 2026–2030
+                  </span>
+                  <span className="text-xs font-bold text-amber-900">
+                    Kế hoạch 157/KH-UBND (24/4/2026) &amp; Dự thảo Bộ tiêu chí Sở VH&amp;TT TP.HCM (11/2026)
+                  </span>
+                </div>
+                <h3 className="font-serif text-base sm:text-lg font-black text-[#5B1522]">
+                  Chuyển dịch từ số lượng (7.677 mô hình) sang chất lượng thực chất — Khung 5 Nhóm · 20 Nội dung · 52 Tiêu chí
+                </h3>
+                <p className="text-xs text-slate-700 leading-relaxed">
+                  Gắn 3 nhiệm vụ chiến lược của <strong>Kế hoạch 157/KH-UBND</strong> (văn hóa Việt Nam tiên tiến đậm đà bản sắc; con người Chân – Thiện – Mỹ; TP.HCM văn minh, hiện đại, nghĩa tình) với thước đo thống nhất của Thành phố.
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-2 shrink-0">
+                <a
+                  href="https://nhandan.vn/thanh-pho-ho-chi-minh-xay-dung-bo-tieu-chi-danh-gia-chat-luong-khong-gian-van-hoa-ho-chi-minh-tieu-bieu-tren-dia-ban-post1005859.html"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 rounded-xl border border-[#751D2C]/30 bg-white px-3 py-1.5 text-[11px] font-bold text-[#751D2C] hover:bg-rose-50"
+                >
+                  <span>Báo Nhân Dân (Bộ tiêu chí)</span>
+                  <ExternalLink className="h-3 w-3" />
+                </a>
+                <a
+                  href="https://thuvienphapluat.vn/van-ban/Van-hoa-Xa-hoi/Ke-hoach-157-KH-UBND-2026-xay-dung-khong-gian-van-hoa-Ho-Chi-Minh-703816.aspx"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 rounded-xl border border-amber-300 bg-amber-50 px-3 py-1.5 text-[11px] font-bold text-amber-950 hover:bg-amber-100"
+                >
+                  <span>KH 157/KH-UBND</span>
+                  <ExternalLink className="h-3 w-3" />
+                </a>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
+              {[
+                { pct: '30%', label: 'Hiệu quả hoạt động & chất lượng trải nghiệm' },
+                { pct: '25%', label: 'Chất lượng nội dung & chủ đề trưng bày' },
+                { pct: '25%', label: 'Tác động & sức lan tỏa trong xã hội' },
+                { pct: '10%', label: 'Cơ sở vật chất & thiết chế không gian' },
+                { pct: '10%', label: 'Năng lực quản lý, vận hành bền vững' },
+              ].map((g) => (
+                <div key={g.label} className="rounded-2xl border border-[#E5D3B2] bg-white p-3 space-y-1">
+                  <p className="font-serif text-lg font-black text-[#751D2C]">{g.pct}</p>
+                  <p className="text-[11px] font-semibold text-slate-700 leading-snug">{g.label}</p>
+                </div>
+              ))}
+            </div>
+
+            <div className="rounded-2xl border border-emerald-200 bg-emerald-50/60 px-3.5 py-2.5 text-xs text-emerald-950 flex flex-wrap items-center gap-x-4 gap-y-1">
+              <span className="font-bold">Nguyên tắc công nhận mô hình Tiêu biểu TP.HCM:</span>
+              <span>• Tổng điểm <strong>≥ 4,0 / 5,0</strong></span>
+              <span>• Không tiêu chí nào dưới <strong>3,0</strong></span>
+              <span>• Riêng <strong>tính chính xác, độ tin cậy của tư liệu – hiện vật phải đạt tuyệt đối 5,0 / 5,0</strong></span>
+            </div>
+          </section>
+
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
           {/* Cột trái 8 phần: 5 Nhóm tiêu chí + 20 mục kiểm */}
           <div className="lg:col-span-8 space-y-4">
@@ -1111,6 +1249,7 @@ export const HcmEvaluationAndModelsView: React.FC<{
               <p className="text-slate-600">Dưới 70%: Cần bổ sung thiết chế &amp; mô hình thực tế</p>
             </section>
           </div>
+        </div>
         </div>
       )}
     </div>

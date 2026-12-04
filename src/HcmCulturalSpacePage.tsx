@@ -67,6 +67,9 @@ const HcmCreativeExperienceHubView = React.lazy(() =>
 const HcmMasterCompendiumView = React.lazy(() =>
   import('./components/HcmMasterCompendiumView').then((m) => ({ default: m.HcmMasterCompendiumView }))
 );
+const HcmPhotoArchiveView = React.lazy(() =>
+  import('./components/HcmPhotoArchiveView').then((m) => ({ default: m.HcmPhotoArchiveView }))
+);
 import { HcmArticleManagerModal } from './components/HcmArticleManagerModal';
 import { HcmDigitalGoldenBookModal } from './components/HcmDigitalGoldenBookModal';
 import { HcmFlowerTributeModal } from './components/HcmFlowerTributeModal';
@@ -1065,10 +1068,10 @@ export const HcmCulturalSpacePage: React.FC = () => {
                   <span>Tra cứu &amp; đối chiếu nguồn tư liệu</span>
                 </div>
                 <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#751D2C]">
-                  Hệ Thống 20 Chuyên Trang Tư Liệu Chính Thống Về Bác Hồ
+                  Hệ Thống {OFFICIAL_ATTRIBUTION_SOURCES.length} Chuyên Trang &amp; Văn Bản Tư Liệu Chính Thống Về Bác Hồ
                 </h2>
                 <p className="text-sm text-[#67615B]">
-                  Kết nối trực tiếp đến 20 cổng thông tin lưu trữ gốc, thư viện quốc gia, học viện lý luận, bảo tàng 360° và chuyên trang Đảng bộ TP.HCM phục vụ học tập, tra cứu và nghiên cứu.
+                  Kết nối trực tiếp đến {OFFICIAL_ATTRIBUTION_SOURCES.length} cổng thông tin lưu trữ gốc, thư viện quốc gia, văn bản chỉ đạo 2026, bảo tàng 360° và chuyên trang Không gian văn hóa Hồ Chí Minh phục vụ học tập, tra cứu và đối chiếu.
                 </p>
               </div>
 
@@ -1353,6 +1356,8 @@ export const HcmCulturalSpacePage: React.FC = () => {
         {activeTab === 'MASTER_COMPENDIUM' && (
           <HcmMasterCompendiumView onBackToFoyer={() => handleSelectTab('FOYER')} />
         )}
+
+        {activeTab === 'PHOTO_ARCHIVE' && <HcmPhotoArchiveView />}
       </React.Suspense>
 
       {activeTab === 'CMS' && !canEdit && <section className="hcm-access-state"><ShieldCheck size={32} /><h2>Đăng nhập để quản trị nội dung</h2><p>Khu vực này dành cho tài khoản được phân quyền biên tập và quản trị.</p><button onClick={() => setIsAdminLoginOpen(true)}>Đăng nhập quản trị</button><button onClick={() => handleSelectTab('FOYER')}>Về trang chủ</button></section>}

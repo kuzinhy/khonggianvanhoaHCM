@@ -10,6 +10,7 @@ const descriptions: Partial<Record<SpaceTab, string>> = {
   BOOKS: 'Tìm đọc tác phẩm, bản thảo và tài liệu học tập theo chủ đề.',
   QUOTES: 'Đọc, suy ngẫm và vận dụng những lời dạy của Bác vào cuộc sống.',
   FOOTPRINTS: 'Khám phá các địa danh gắn với hành trình hoạt động của Chủ tịch Hồ Chí Minh.',
+  PHOTO_ARCHIVE: 'Chiêm ngưỡng các hình ảnh tư liệu chân thực về Chủ tịch Hồ Chí Minh qua các thời kỳ lịch sử, kèm ghi chú bối cảnh, ý nghĩa và nguồn trích dẫn chuẩn xác.',
   MEDIA: 'Khám phá kho ảnh, âm thanh và phim tư liệu. Chọn nội dung để bắt đầu xem hoặc nghe.',
   NEWS: 'Theo dõi tin tức, hoạt động học tập và những câu chuyện tại địa phương.',
   MODELS: 'Tham khảo những cách làm và mô hình học tập, thực hành theo Bác tại cơ sở.',

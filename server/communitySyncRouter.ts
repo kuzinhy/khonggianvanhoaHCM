@@ -147,6 +147,7 @@ const DEFAULT_SITE_NAVIGATION: SiteNavigationConfig = {
       label: 'Thư viện',
       visible: true,
       items: [
+        { id: 'mi-11b', label: 'Tư liệu hình ảnh Bác Hồ', tab: 'PHOTO_ARCHIVE', visible: true },
         { id: 'mi-10', label: 'Tác phẩm & tủ sách', tab: 'BOOKS', visible: true },
         { id: 'mi-11', label: 'Âm thanh & phim tư liệu', tab: 'MEDIA', visible: true },
         { id: 'mi-12', label: 'Hiện vật & lưu trữ số', tab: 'ARCHIVE', visible: true },

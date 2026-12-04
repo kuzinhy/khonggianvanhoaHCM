@@ -74,6 +74,12 @@
       "visible": true,
       "items": [
         {
+          "id": "mi-11b",
+          "label": "Tư liệu hình ảnh Bác Hồ",
+          "tab": "PHOTO_ARCHIVE",
+          "visible": true
+        },
+        {
           "id": "mi-10",
           "label": "Tác phẩm & tủ sách",
           "tab": "BOOKS",
