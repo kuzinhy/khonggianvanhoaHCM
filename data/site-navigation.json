@@ -50,13 +50,13 @@
         },
         {
           "id": "mi-7",
-          "label": "Tự đánh giá QĐ 144 & Nêu gương",
+          "label": "Bộ 52 Tiêu chí TP.HCM · Trạm QR · QĐ 144",
           "tab": "EVALUATION",
           "visible": true
         },
         {
           "id": "mi-8",
-          "label": "Mô hình tiêu biểu tại Phường",
+          "label": "Mô hình tiêu biểu TP.HCM & Phường",
           "tab": "MODELS",
           "visible": true
         },
@@ -149,14 +149,8 @@
         },
         {
           "id": "mi-19",
-          "label": "Bảng xếp hạng Chi, Đảng bộ",
-          "tab": "CONTEST",
-          "visible": true
-        },
-        {
-          "id": "mi-20",
-          "label": "Đề cương & Quản lý đề thi",
-          "tab": "CONTEST",
+          "label": "Học tập suốt đời & Ôn thi",
+          "tab": "LEARNING",
           "visible": true
         }
       ]

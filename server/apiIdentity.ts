@@ -23,13 +23,11 @@ declare global {
   }
 }
 
-// Định nghĩa các nhóm quyền chuẩn
 export const EDITOR_ROLES: UserRole[] = ['editor', 'verifier', 'approver', 'admin'];
 export const VERIFIER_ROLES: UserRole[] = ['verifier', 'approver', 'admin'];
 export const APPROVER_ROLES: UserRole[] = ['approver', 'admin'];
 export const ADMIN_ROLES: UserRole[] = ['admin'];
 
-// Khách vãng lai mặc định (Strict Guest Actor)
 export const GUEST_ACTOR: ApiActor = {
   uid: 'guest',
   email: '',
@@ -39,80 +37,124 @@ export const GUEST_ACTOR: ApiActor = {
   provider: 'guest',
 };
 
-// Kho tài khoản máy chủ quản lý (Server-Managed Account Store)
-// Trong môi trường quản trị thực, mật khẩu được băm và kiểm tra tại máy chủ
 export interface ManagedAccount {
   uid: string;
   email: string;
+  aliases?: string[];
   name: string;
   role: UserRole;
-  passwordHash: string; // SHA-256 with salt
+  passwordHash: string;
   isActive: boolean;
 }
 
 const SALT = 'HCM_SPACE_AUTH_SALT_2026_TDM';
+const SESSION_TTL_MS = 24 * 60 * 60 * 1000; // 24 giờ
+
+function getSigningSecret(): string {
+  return (
+    process.env.HCM_AUTH_SECRET ||
+    process.env.BLOB_READ_WRITE_TOKEN ||
+    'HCM_TDM_SIGNED_TOKEN_FALLBACK_2026'
+  );
+}
 
 function hashPassword(pass: string): string {
   return crypto.createHash('sha256').update(pass + SALT).digest('hex');
 }
 
-export const MANAGED_ACCOUNTS: ManagedAccount[] = [
-  {
-    uid: 'acc_editor_01',
-    email: 'editor@tuyengiao.hcm.gov.vn',
-    name: 'Cán bộ Biên tập Tuyên giáo',
-    role: 'editor',
-    passwordHash: hashPassword('Editor@2026'),
-    isActive: true,
-  },
-  {
-    uid: 'acc_verifier_01',
-    email: 'verifier@tuyengiao.hcm.gov.vn',
-    name: 'Chuyên gia Thẩm định Lịch sử',
-    role: 'verifier',
-    passwordHash: hashPassword('Verifier@2026'),
-    isActive: true,
-  },
-  {
-    uid: 'acc_approver_01',
-    email: 'approver@tuyengiao.hcm.gov.vn',
-    name: 'Ban Thường trực Đảng bộ',
-    role: 'approver',
-    passwordHash: hashPassword('Approver@2026'),
-    isActive: true,
-  },
-  {
-    uid: 'acc_admin_nguyenhuy',
-    email: 'nguyenhuy.thudaumot@gmail.com',
-    name: 'Đ/c Nguyễn Minh Huy',
-    role: 'admin',
-    passwordHash: hashPassword('123456'),
-    isActive: true,
-  },
-  {
-    uid: 'acc_admin_01',
-    email: 'admin@tuyengiao.hcm.gov.vn',
-    name: 'Quản trị viên Hệ thống Số',
-    role: 'admin',
-    passwordHash: hashPassword('Admin@HCM2026'),
-    isActive: true,
-  },
-];
-
-// Server Session Token Cache (Token -> ApiActor)
-interface ActiveSession {
-  token: string;
-  actor: ApiActor;
-  createdAt: number;
-  expiresAt: number;
+function getManagedAccounts(): ManagedAccount[] {
+  const envAdminPass = process.env.HCM_ADMIN_PASSWORD?.trim();
+  const envEditorPass = process.env.HCM_EDITOR_PASSWORD?.trim();
+  return [
+    {
+      uid: 'acc_editor_01',
+      email: 'editor@tuyengiao.hcm.gov.vn',
+      aliases: ['chibo', 'bientap'],
+      name: 'Cán bộ Biên tập Tuyên giáo',
+      role: 'editor',
+      passwordHash: hashPassword(envEditorPass || 'Editor@2026'),
+      isActive: true,
+    },
+    {
+      uid: 'acc_verifier_01',
+      email: 'verifier@tuyengiao.hcm.gov.vn',
+      aliases: ['thamdinh'],
+      name: 'Chuyên gia Thẩm định Lịch sử',
+      role: 'verifier',
+      passwordHash: hashPassword('Verifier@2026'),
+      isActive: true,
+    },
+    {
+      uid: 'acc_approver_01',
+      email: 'approver@tuyengiao.hcm.gov.vn',
+      aliases: ['tuyengiao'],
+      name: 'Ban Thường trực Đảng bộ Phường Thủ Dầu Một',
+      role: 'approver',
+      passwordHash: hashPassword(envAdminPass || 'Approver@2026'),
+      isActive: true,
+    },
+    {
+      uid: 'acc_admin_nguyenhuy',
+      email: 'nguyenhuy.thudaumot@gmail.com',
+      aliases: ['admin'],
+      name: 'Đ/c Nguyễn Minh Huy',
+      role: 'admin',
+      passwordHash: hashPassword(envAdminPass || 'Admin@HCM2026'),
+      isActive: true,
+    },
+    {
+      uid: 'acc_admin_01',
+      email: 'admin@tuyengiao.hcm.gov.vn',
+      name: 'Quản trị viên Hệ thống Số',
+      role: 'admin',
+      passwordHash: hashPassword(envAdminPass || 'Admin@HCM2026'),
+      isActive: true,
+    },
+  ];
 }
 
-const activeSessions = new Map<string, ActiveSession>();
-const SESSION_TTL_MS = 24 * 60 * 60 * 1000; // 24 giờ
+export const MANAGED_ACCOUNTS: ManagedAccount[] = getManagedAccounts();
 
-export function authenticateUser(email: string, pass: string): { token: string; actor: ApiActor } | null {
-  const normEmail = email.trim().toLowerCase();
-  const acc = MANAGED_ACCOUNTS.find((a) => a.email.toLowerCase() === normEmail && a.isActive);
+// Revocation list (in-memory best-effort for current instance)
+const revokedTokens = new Set<string>();
+
+function signToken(actor: ApiActor, expiresAt: number): string {
+  const payload = Buffer.from(JSON.stringify({ actor, exp: expiresAt }), 'utf8').toString('base64url');
+  const sig = crypto.createHmac('sha256', getSigningSecret()).update(payload).digest('base64url');
+  return `hcm_v2.${payload}.${sig}`;
+}
+
+function verifyToken(token: string): ApiActor | null {
+  if (!token || revokedTokens.has(token)) return null;
+  const parts = token.split('.');
+  if (parts.length !== 3 || parts[0] !== 'hcm_v2') return null;
+  const [, payload, sig] = parts;
+  const expected = crypto.createHmac('sha256', getSigningSecret()).update(payload).digest('base64url');
+  const sigBuf = Buffer.from(sig);
+  const expBuf = Buffer.from(expected);
+  if (sigBuf.length !== expBuf.length || !crypto.timingSafeEqual(sigBuf, expBuf)) {
+    return null;
+  }
+  try {
+    const parsed = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8')) as {
+      actor?: ApiActor;
+      exp?: number;
+    };
+    if (!parsed.actor || !parsed.exp || Date.now() > parsed.exp) return null;
+    return parsed.actor;
+  } catch {
+    return null;
+  }
+}
+
+export function authenticateUser(emailOrAlias: string, pass: string): { token: string; actor: ApiActor } | null {
+  const norm = emailOrAlias.trim().toLowerCase();
+  const accounts = getManagedAccounts();
+  const acc = accounts.find(
+    (a) =>
+      a.isActive &&
+      (a.email.toLowerCase() === norm || (a.aliases || []).some((al) => al.toLowerCase() === norm))
+  );
   if (!acc) return null;
 
   const inputHash = hashPassword(pass);
@@ -127,48 +169,33 @@ export function authenticateUser(email: string, pass: string): { token: string; 
     provider: 'session',
   };
 
-  const token = 'hcm_sec_' + crypto.randomBytes(32).toString('hex');
-  const now = Date.now();
-  activeSessions.set(token, {
-    token,
-    actor,
-    createdAt: now,
-    expiresAt: now + SESSION_TTL_MS,
-  });
-
+  const token = signToken(actor, Date.now() + SESSION_TTL_MS);
   return { token, actor };
 }
 
 export function revokeSession(token: string): void {
-  activeSessions.delete(token);
+  if (token) revokedTokens.add(token);
 }
 
 /**
- * Xác minh danh tính tuyệt đối từ máy chủ.
- * BẢO MẬT: TUYỆT ĐỐI KHÔNG tin cậy các trường tự khai báo từ trình duyệt (như x-user-role, x-user-id).
+ * Xác minh danh tính tuyệt đối từ máy chủ qua HMAC-SHA256 Signed Bearer Token.
+ * Không tin cậy các trường tự khai báo từ trình duyệt (x-user-role, x-user-id).
  */
 export function getEffectiveActor(req: Request): ApiActor {
   if (req.apiActor) return req.apiActor;
 
-  // Trích xuất Bearer token từ Authorization header
   const authHeader = req.headers['authorization'];
   if (authHeader && authHeader.startsWith('Bearer ')) {
     const token = authHeader.slice(7).trim();
-    const session = activeSessions.get(token);
-    if (session) {
-      if (Date.now() < session.expiresAt) {
-        req.apiActor = session.actor;
-        req.authUser = session.actor;
-        req.user = session.actor;
-        return session.actor;
-      } else {
-        // Hết hạn
-        activeSessions.delete(token);
-      }
+    const actor = verifyToken(token);
+    if (actor) {
+      req.apiActor = actor;
+      req.authUser = actor;
+      req.user = actor;
+      return actor;
     }
   }
 
-  // Mặc định hoàn toàn là khách vãng lai (không cấp quyền)
   const guest = { ...GUEST_ACTOR };
   req.apiActor = guest;
   req.authUser = guest;
@@ -176,24 +203,14 @@ export function getEffectiveActor(req: Request): ApiActor {
   return guest;
 }
 
-/**
- * Middleware kiểm tra quyền truy cập theo vai trò.
- * BẢO VỆ CHẶT CHẼ:
- * - Khách không đăng nhập hoặc thiếu quyền BỊ TỪ CHỐI THỰC SỰ (401 / 403).
- * - Không cho phép cơ chế dev bypass quyền hạn trong bất kỳ môi trường nào.
- */
 export const requireApiRoles = (...allowedRoles: string[]): RequestHandler => {
   return (req: Request, res: Response, next: NextFunction) => {
     const actor = getEffectiveActor(req);
-
-    // Nếu endpoint mở cho 'viewer' và yêu cầu vai trò cho phép viewer
     const permitsViewer = allowedRoles.some((r) => r.toLowerCase() === 'viewer');
 
     if (allowedRoles.length > 0) {
       const match = allowedRoles.some((r) => r.toLowerCase() === actor.role.toLowerCase());
-
       if (!match) {
-        // Nếu là khách chưa đăng nhập cố tình gọi endpoint nội bộ
         if (actor.role === 'viewer' && !permitsViewer) {
           return res.status(401).json({
             success: false,
@@ -201,11 +218,9 @@ export const requireApiRoles = (...allowedRoles: string[]): RequestHandler => {
             code: 'UNAUTHENTICATED',
           });
         }
-
-        // Đã đăng nhập nhưng quyền hạn không đủ
         return res.status(403).json({
           success: false,
-          error: `Truy cập bị từ chối: Thao tác này yêu cầu quyền hạn [${allowedRoles.join(', ')}]. Vai trò hiện tại của bạn là '${actor.role}'.`,
+          error: `Truy cập bị từ chối: Thao tác này yêu cầu quyền hạn [${allowedRoles.join(', ')}].`,
           code: 'FORBIDDEN',
         });
       }
@@ -215,14 +230,9 @@ export const requireApiRoles = (...allowedRoles: string[]): RequestHandler => {
   };
 };
 
-/**
- * Ghi nhật ký thao tác quản trị an toàn (Audit Log)
- * Không ghi mật khẩu, mã bí mật hoặc dữ liệu cá nhân không cần thiết.
- */
 export function sanitizeAuditPayload(data: any): string {
   if (!data || typeof data !== 'object') return '';
   const sanitized = { ...data };
-  // Xóa các trường nhạy cảm
   delete sanitized.password;
   delete sanitized.passwordHash;
   delete sanitized.token;

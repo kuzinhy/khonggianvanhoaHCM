@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /quan-tri-cms
+Disallow: /api/
+
+Sitemap: https://khonggianvanhoa-hcm.vercel.app/sitemap.xml

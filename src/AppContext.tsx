@@ -3,6 +3,7 @@ import { onAuthStateChanged } from 'firebase/auth';
 import { auth } from './firebase';
 import { hcmVisitorService, type VisitorStats } from './services/hcmVisitorService';
 import { formatFirebaseUser, logoutUser } from './services/hcmAuthService';
+import { getHcmAuthToken, hcmAdminLogout } from './hcmSpaceClient';
 import { type HistoricalSpeechAudio, HISTORICAL_SPEECHES_AUDIO } from './data/hcmMultimediaData';
 
 export interface CurrentUser {
@@ -46,9 +47,9 @@ export const HCM_ADMIN_EMAIL = 'nguyenhuy.thudaumot@gmail.com';
 
 export function isUserAdminAccount(user?: CurrentUser | null): boolean {
   if (!user) return false;
-  if (user.role === 'ADMIN') return true;
+  // Chỉ tin cậy vai trò ADMIN khi có phiên đăng nhập kèm token xác thực hoặc email quản trị được Firebase xác minh
+  if (user.role === 'ADMIN' && Boolean(getHcmAuthToken())) return true;
   if (user.email && user.email.toLowerCase().trim() === HCM_ADMIN_EMAIL.toLowerCase()) return true;
-  if (user.name && (user.name.toLowerCase().includes('huy nguyễn minh') || user.name.toLowerCase().includes('nguyễn minh huy'))) return true;
   return false;
 }
 
@@ -195,6 +196,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   }, []);
 
   const logout = useCallback(() => {
+    void hcmAdminLogout();
     logoutUser();
     setCurrentUser(defaultUser);
   }, []);

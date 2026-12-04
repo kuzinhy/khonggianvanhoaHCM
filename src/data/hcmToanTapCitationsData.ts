@@ -280,7 +280,7 @@ export const CHI_BO_THEMATIC_TEMPLATES: ChiBoThematicTemplate[] = [
     coreQuote: 'Các đồng chí từ Trung ương đến các chi bộ cần phải giữ gìn sự đoàn kết nhất trí của Đảng như giữ gìn con ngươi của mắt mình.',
     quoteCitation: 'Hồ Chí Minh Toàn tập, Tập 15, tr. 622, NXB Chính trị quốc gia Sự thật, 2011.',
     objectives: [
-      'Thực hiện nghiêm túc Hướng dẫn của Tỉnh ủy và Thành ủy Thủ Dầu Một về mô hình "Chi bộ 4 tốt".',
+      'Thực hiện nghiêm túc Hướng dẫn của Thành ủy TP. Hồ Chí Minh và Đảng ủy Phường Thủ Dầu Một về mô hình "Chi bộ 4 tốt".',
       'Đổi mới nội dung, hình thức sinh hoạt chi bộ thiết thực, gắn liền với nhiệm vụ chính trị địa bàn.',
       'Xây dựng khối đoàn kết vững chắc trên cơ sở cương lĩnh, điều lệ Đảng và tình đồng chí thương yêu lẫn nhau.'
     ],

@@ -1117,7 +1117,7 @@ export function createHcmSpaceRouter(dbPath?: string): Router {
     }
   });
 
-  router.post('/visitor/reset', (_req, res) => {
+  router.post('/visitor/reset', requireApiRoles(...ADMIN_ROLES), (_req, res) => {
     try {
       const stats = resetVisitorStats(dbPath);
       res.json({ success: true, data: stats, message: 'Đã đặt lại số liệu thống kê truy cập theo số phiên thực tế.' });
@@ -1126,7 +1126,7 @@ export function createHcmSpaceRouter(dbPath?: string): Router {
     }
   });
 
-  router.post('/visitor/set', (req, res) => {
+  router.post('/visitor/set', requireApiRoles(...ADMIN_ROLES), (req, res) => {
     try {
       const { todayVisits, thisMonthVisits, totalVisits } = req.body || {};
       const stats = setVisitorStats({ todayVisits, thisMonthVisits, totalVisits }, dbPath);
@@ -1167,7 +1167,7 @@ export function createHcmSpaceRouter(dbPath?: string): Router {
   });
 
   // 3. Thêm mới / Cập nhật thủ công gương người tốt việc tốt hoặc mô hình an sinh
-  router.post('/fanpage-dat-thu/manual', (req, res) => {
+  router.post('/fanpage-dat-thu/manual', requireApiRoles(...EDITOR_ROLES), (req, res) => {
     try {
       const {
         title,
@@ -1251,7 +1251,7 @@ export function createHcmSpaceRouter(dbPath?: string): Router {
   });
 
   // 4c. Lưu và xác thực thông tin ID & Token Fanpage qua Facebook Graph API
-  router.post('/fanpage-dat-thu/config', async (req, res) => {
+  router.post('/fanpage-dat-thu/config', requireApiRoles(...ADMIN_ROLES), async (req, res) => {
     try {
       const { pageId, accessToken, pageName, pageUrl } = req.body || {};
       const result = await verifyAndSaveFacebookFanpageConfig({

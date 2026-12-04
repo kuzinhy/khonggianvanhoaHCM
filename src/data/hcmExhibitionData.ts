@@ -142,7 +142,7 @@ export const EXHIBITION_117_PHOTOS: ExhibitionPhotoItem[] = [
   {
     id: 2,
     code: 'H 2',
-    title: '. Bà Hoàng Thị Loan, thân mẫu Chủ tịch Hồ Chí Minh.',
+    title: 'Bà Hoàng Thị Loan, thân mẫu Chủ tịch Hồ Chí Minh.',
     imageUrl: 'https://hcmc-dxcenter.github.io/KGVH-HCM/assets/exhibition/H%202.jpg',
     phaseId: 1,
     phaseName: 'Người học trò yêu nước, dấn thân (1890–1911)',

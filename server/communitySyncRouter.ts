@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import { remoteDataFilePath } from './db/remoteDb';
+import { EDITOR_ROLES, VERIFIER_ROLES, getEffectiveActor, requireApiRoles } from './apiIdentity';
 
 export interface ContestSubmission {
   id: string;
@@ -184,8 +185,8 @@ const DEFAULT_SITE_NAVIGATION: SiteNavigationConfig = {
       visible: true,
       items: [
         { id: 'mi-6', label: 'Thực hành Chỉ thị 07 (6 Rõ)', tab: 'PRACTICE_07', visible: true },
-        { id: 'mi-7', label: 'Tự đánh giá QĐ 144 & Nêu gương', tab: 'EVALUATION', visible: true },
-        { id: 'mi-8', label: 'Mô hình tiêu biểu tại Phường', tab: 'MODELS', visible: true },
+        { id: 'mi-7', label: 'Bộ 52 Tiêu chí TP.HCM · Trạm QR · QĐ 144', tab: 'EVALUATION', visible: true },
+        { id: 'mi-8', label: 'Mô hình tiêu biểu TP.HCM & Phường', tab: 'MODELS', visible: true },
         { id: 'mi-9', label: 'Gương sáng tiêu biểu Đất Thủ', tab: 'EXEMPLARY_PEOPLE', visible: true },
       ],
     },
@@ -218,8 +219,7 @@ const DEFAULT_SITE_NAVIGATION: SiteNavigationConfig = {
       visible: true,
       items: [
         { id: 'mi-18', label: 'Hội thi trực tuyến lời Bác', tab: 'CONTEST', visible: true },
-        { id: 'mi-19', label: 'Bảng xếp hạng Chi, Đảng bộ', tab: 'CONTEST', visible: true },
-        { id: 'mi-20', label: 'Đề cương & Quản lý đề thi', tab: 'CONTEST', visible: true },
+        { id: 'mi-19', label: 'Học tập suốt đời & Ôn thi', tab: 'LEARNING', visible: true },
       ],
     },
     {
@@ -770,7 +770,7 @@ export function createCommunitySyncRouter(): Router {
     res.json({ ok: true, items: store.localReports });
   });
 
-  router.post('/local-reports', (req, res) => {
+  router.post('/local-reports', requireApiRoles(...EDITOR_ROLES), (req, res) => {
     const {
       title,
       category,
@@ -812,7 +812,7 @@ export function createCommunitySyncRouter(): Router {
     res.status(201).json({ ok: true, entry });
   });
 
-  router.patch('/local-reports/:id', (req, res) => {
+  router.patch('/local-reports/:id', requireApiRoles(...EDITOR_ROLES), (req, res) => {
     const { id } = req.params;
     const body = req.body || {};
     const store = readStore();
@@ -838,7 +838,7 @@ export function createCommunitySyncRouter(): Router {
     res.json({ ok: true, entry: found });
   });
 
-  router.delete('/local-reports/:id', (req, res) => {
+  router.delete('/local-reports/:id', requireApiRoles(...EDITOR_ROLES), (req, res) => {
     const { id } = req.params;
     const store = readStore();
     const next = store.localReports.filter((item) => item.id !== id);
@@ -852,7 +852,7 @@ export function createCommunitySyncRouter(): Router {
   });
 
   // === UPLOAD TỆP TRỰC TIẾP (.DOCX, .PDF, .TXT, ẢNH) ===
-  router.post('/upload-file', (req, res) => {
+  router.post('/upload-file', requireApiRoles(...EDITOR_ROLES), (req, res) => {
     const { fileName, base64Data, extractText } = req.body || {};
     const rawName = String(fileName || '').trim();
     const rawB64 = String(base64Data || '').trim();
@@ -906,7 +906,7 @@ export function createCommunitySyncRouter(): Router {
     res.json({ ok: true, config: readSiteNav() });
   });
 
-  router.put('/site-navigation', (req, res) => {
+  router.put('/site-navigation', requireApiRoles(...EDITOR_ROLES), (req, res) => {
     const { menuGroups, reportCategories } = req.body || {};
     const cur = readSiteNav();
     const next: SiteNavigationConfig = {
@@ -921,7 +921,7 @@ export function createCommunitySyncRouter(): Router {
     res.json({ ok: true, config: next });
   });
 
-  router.post('/site-navigation/reset', (_req, res) => {
+  router.post('/site-navigation/reset', requireApiRoles(...EDITOR_ROLES), (_req, res) => {
     const fresh: SiteNavigationConfig = {
       ...JSON.parse(JSON.stringify(DEFAULT_SITE_NAVIGATION)),
       updatedAt: new Date().toISOString(),
@@ -1461,6 +1461,8 @@ Trả về đúng 2 mô hình chất lượng nhất, mang tính tham khảo th�
 
     const store = readStore();
     const seq = store.photoSubmissions.length + 1;
+    const actor = getEffectiveActor(req);
+    const canSelfApprove = VERIFIER_ROLES.includes(actor.role);
     const entry: CuratedPhotoSubmission = {
       id: `photo-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
       code: `TDM-IMG-${String(seq).padStart(3, '0')}`,
@@ -1475,9 +1477,9 @@ Trả về đúng 2 mô hình chất lượng nhất, mang tính tham khảo th�
       theme: (body.theme as CuratedPhotoSubmission['theme']) || 'GAN_DAN_THIEU_NHI',
       submittedBy: String(body.submittedBy || 'Biên tập viên cơ sở').trim(),
       unit: String(body.unit || 'Phường Thủ Dầu Một').trim(),
-      status: body.status === 'APPROVED' ? 'APPROVED' : 'PENDING',
-      verifiedBy: body.status === 'APPROVED' ? String(body.verifiedBy || body.submittedBy || 'Quản trị viên') : undefined,
-      verifiedAt: body.status === 'APPROVED' ? new Date().toISOString() : undefined,
+      status: canSelfApprove && body.status === 'APPROVED' ? 'APPROVED' : 'PENDING',
+      verifiedBy: canSelfApprove && body.status === 'APPROVED' ? actor.name : undefined,
+      verifiedAt: canSelfApprove && body.status === 'APPROVED' ? new Date().toISOString() : undefined,
       createdAt: new Date().toISOString(),
     };
     store.photoSubmissions.unshift(entry);
@@ -1485,7 +1487,7 @@ Trả về đúng 2 mô hình chất lượng nhất, mang tính tham khảo th�
     res.json({ ok: true, entry });
   });
 
-  router.patch('/photos/:id/review', (req, res) => {
+  router.patch('/photos/:id/review', requireApiRoles(...EDITOR_ROLES), (req, res) => {
     const { id } = req.params;
     const status = String(req.body?.status || '').toUpperCase();
     if (!['APPROVED', 'REJECTED', 'PENDING'].includes(status)) {
@@ -1503,7 +1505,7 @@ Trả về đúng 2 mô hình chất lượng nhất, mang tính tham khảo th�
     res.json({ ok: true, entry: item });
   });
 
-  router.delete('/photos/:id', (req, res) => {
+  router.delete('/photos/:id', requireApiRoles(...EDITOR_ROLES), (req, res) => {
     const { id } = req.params;
     const store = readStore();
     const before = store.photoSubmissions.length;

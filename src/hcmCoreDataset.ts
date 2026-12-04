@@ -217,7 +217,7 @@ export const OFFICIAL_ATTRIBUTION_SOURCES: OfficialAttributionSource[] = [
   {
     label: 'Bảo tàng Hồ Chí Minh — Chi nhánh TP. Hồ Chí Minh (Bến Nhà Rồng)',
     agency: 'Sở Văn hóa & Thể thao TP.HCM',
-    url: 'https://baotanghochiminh.vn',
+    url: 'https://bennharong.vn',
     description: 'Nơi Bác Hồ ra đi tìm đường cứu nước ngày 05/06/1911 và cụm trưng bày "Bác Hồ với miền Nam, miền Nam với Bác Hồ".',
     badge: 'Di tích Lịch sử TP.HCM',
     group: 'TPHCM_CO_SO',

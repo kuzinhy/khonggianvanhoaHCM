@@ -100,8 +100,8 @@ export const InstitutionalFooter: React.FC<InstitutionalFooterProps> = ({
               <h2 className="text-lg sm:text-xl font-black text-white font-serif tracking-tight">
                 Không Gian Văn Hóa Hồ Chí Minh Trực Tuyến
               </h2>
-              <p className="text-[11px] text-amber-100/70">
-                Xây dựng và phát triển chuẩn hóa theo Kết luận số 01-KL/TW, Chỉ thị số 05-CT/TW &amp; Quy định số 144-QĐ/TW
+              <p className="text-[11px] text-amber-100/75">
+                Chuẩn hóa theo Chỉ thị 07-CT/TW (13/7/2026), Kết luận 01-KL/TW, Quy định 144-QĐ/TW &amp; Kế hoạch 157/KH-UBND TP.HCM (24/4/2026)
               </p>
             </div>
           </div>
@@ -150,6 +150,7 @@ export const InstitutionalFooter: React.FC<InstitutionalFooterProps> = ({
             <ul className="space-y-1">
               {[
                 { label: 'Sảnh Trung tâm Tư liệu', tab: 'FOYER' },
+                { label: 'Tư liệu Hình ảnh Bác Hồ (145 ảnh)', tab: 'PHOTO_ARCHIVE' },
                 { label: '30 Mốc Lịch sử Biên niên', tab: 'TIMELINE' },
                 { label: 'Tủ sách 15 Tập Toàn tập', tab: 'BOOKS' },
                 { label: '20 Tọa độ Bôn ba Cứu nước', tab: 'FOOTPRINTS' },
@@ -181,12 +182,12 @@ export const InstitutionalFooter: React.FC<InstitutionalFooterProps> = ({
             </h3>
             <ul className="space-y-1">
               {[
-                { label: '6 Phương pháp (Chỉ thị 07-CT/TW)', tab: 'NEWS' },
-                { label: 'Bộ Tiêu chí Đánh giá 5 Tiêu chuẩn', tab: 'EVALUATION' },
-                { label: 'Bản cam kết Tu dưỡng 2026', tab: 'NEWS' },
-                { label: 'Mô hình Dân vận khéo Khu phố', tab: 'MODELS' },
-                { label: '12 Bộ Trắc nghiệm Kiến thức', tab: 'NEWS' },
-                { label: 'Quản trị Hồ sơ Tư liệu V2', tab: 'EXPLORER' },
+                { label: 'Thực hành Chỉ thị 07 (6 Rõ · 4 Xin 4 Luôn)', tab: 'PRACTICE_07' },
+                { label: 'Bộ 52 Tiêu chí TP.HCM · Trạm QR · Dashboard', tab: 'EVALUATION' },
+                { label: 'Bản cam kết Tu dưỡng & Tự soi QĐ 144', tab: 'EVALUATION' },
+                { label: 'Mô hình Dân vận khéo & KGVH TP.HCM', tab: 'MODELS' },
+                { label: 'Hội thi Trực tuyến Lời Bác Dạy', tab: 'CONTEST' },
+                { label: 'Tra cứu Hồ sơ Tư liệu Số', tab: 'EXPLORER' },
               ].map((item) => (
                 <li key={item.label}>
                   <button
@@ -212,7 +213,7 @@ export const InstitutionalFooter: React.FC<InstitutionalFooterProps> = ({
               Nguồn Trích Dẫn Chính Thống
             </h3>
             <div className="space-y-1">
-              {OFFICIAL_ATTRIBUTION_SOURCES.map((src) => (
+              {OFFICIAL_ATTRIBUTION_SOURCES.slice(0, 6).map((src) => (
                 <a
                   key={src.label}
                   href={src.url}
@@ -227,6 +228,16 @@ export const InstitutionalFooter: React.FC<InstitutionalFooterProps> = ({
                   <ExternalLink className="w-3 h-3 text-slate-500 group-hover:text-gold-star shrink-0 ml-1.5" />
                 </a>
               ))}
+              <button
+                type="button"
+                onClick={() => {
+                  onSelectTab('OFFICIAL_PORTALS');
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+                className="w-full mt-1.5 px-2.5 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-amber-200 font-bold text-[11px] text-center transition-colors cursor-pointer"
+              >
+                Xem toàn bộ {OFFICIAL_ATTRIBUTION_SOURCES.length} nguồn chính thống →
+              </button>
             </div>
           </div>
         </div>
@@ -331,14 +342,33 @@ export const InstitutionalFooter: React.FC<InstitutionalFooterProps> = ({
           </div>
         </div>
 
+        {/* Thông tin công khai chuẩn Cổng Thông tin điện tử (Nghị định 42/2022/NĐ-CP) */}
+        <div className="rounded-xl bg-white/[0.03] border border-white/10 p-3.5 sm:p-4 grid grid-cols-1 md:grid-cols-3 gap-3 text-[11px] text-slate-400">
+          <div className="space-y-0.5">
+            <p className="font-bold text-amber-200/90 uppercase text-[10.5px]">Cơ quan chủ quản &amp; Trụ sở</p>
+            <p>Đảng ủy – Ủy ban Nhân dân Phường Thủ Dầu Một, TP. Hồ Chí Minh</p>
+            <p>Phụ trách nội dung: Ban Tuyên giáo và Dân vận Đảng ủy Phường</p>
+          </div>
+          <div className="space-y-0.5">
+            <p className="font-bold text-amber-200/90 uppercase text-[10.5px]">Chuẩn chính xác tư liệu &amp; Bản quyền</p>
+            <p>100% tư liệu đối chiếu Bảo tàng Hồ Chí Minh, Hồ Chí Minh Toàn tập &amp; nguồn chính thống (Chuẩn 5,0/5,0).</p>
+            <p>Ghi rõ nguồn “Không gian Văn hóa Hồ Chí Minh — Phường Thủ Dầu Một, TP.HCM” khi trích dẫn.</p>
+          </div>
+          <div className="space-y-0.5">
+            <p className="font-bold text-amber-200/90 uppercase text-[10.5px]">Tiếp nhận góp ý &amp; Bảo mật dữ liệu</p>
+            <p>Tiếp nhận đăng ký Trạm QR doanh nghiệp/khu phố &amp; phản ánh đính chính tư liệu qua Cổng Tuyên giáo Phường.</p>
+            <p>Dữ liệu cá nhân người dân tham gia Hội thi/Sổ vàng được bảo vệ, chỉ phục vụ công tác tuyên giáo cơ sở.</p>
+          </div>
+        </div>
+
         {/* Bottom Section: Copyright */}
         <div className="pt-4 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between text-[11px] text-slate-500 gap-2">
           <p className="text-center sm:text-left">
-            © 2026 Đảng bộ phường Thủ Dầu Một — TP. Hồ Chí Minh · Không Gian Văn Hóa Hồ Chí Minh Trực Tuyến.
-            <br className="sm:hidden" /> Bản quyền nội dung và dữ liệu số hóa thuộc Đảng bộ Phường Thủ Dầu Một — TP. Hồ Chí Minh.
+            © 2026 Đảng bộ Phường Thủ Dầu Một — TP. Hồ Chí Minh · Không Gian Văn Hóa Hồ Chí Minh Trực Tuyến.
+            <br className="sm:hidden" /> Phiên bản chuẩn hóa đưa lên Cổng Thông tin điện tử.
           </p>
           <div className="flex items-center gap-3 text-[10.5px]">
-            <span className="text-amber-200/70">Phiên bản 2.5 (Chuẩn hóa Chỉ thị 07 &amp; QĐ 144)</span>
+            <span className="text-amber-200/70">Phiên bản 3.0 (Chuẩn Cổng TTĐT · KH 157/KH-UBND &amp; 52 Tiêu chí)</span>
             {onOpenAdminLogin && (
               <button
                 type="button"

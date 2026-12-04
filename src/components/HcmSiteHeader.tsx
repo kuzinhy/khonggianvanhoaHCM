@@ -9,10 +9,10 @@ import './HcmHomeExhibitionView.css';
 const ASSETS = '/assets/hcm-space/';
 export const HCM_MENU_GROUPS: { label: string; items: { label: string; tab: SpaceTab }[] }[] = [
   { label: 'Học tập', items: [{ label: 'Chuyên đề toàn khóa A–Z (06 Đại chuyên đề)', tab: 'MASTER_COMPENDIUM' }, { label: 'Cuộc đời & sự nghiệp', tab: 'BIO' }, { label: 'Dòng thời gian', tab: 'TIMELINE' }, { label: 'Hành trình & bản đồ', tab: 'FOOTPRINTS' }, { label: 'Tư tưởng & lời dạy', tab: 'QUOTES' }] },
-  { label: 'Thực hành', items: [{ label: 'Thực hành Chỉ thị 07 (6 Rõ)', tab: 'PRACTICE_07' }, { label: 'Tự đánh giá QĐ 144 & Nêu gương', tab: 'EVALUATION' }, { label: 'Mô hình tiêu biểu tại Phường', tab: 'MODELS' }, { label: 'Gương sáng tiêu biểu Đất Thủ', tab: 'EXEMPLARY_PEOPLE' }] },
+  { label: 'Thực hành', items: [{ label: 'Thực hành Chỉ thị 07 (6 Rõ)', tab: 'PRACTICE_07' }, { label: 'Bộ 52 Tiêu chí TP.HCM · Trạm QR · QĐ 144', tab: 'EVALUATION' }, { label: 'Mô hình tiêu biểu TP.HCM & Phường', tab: 'MODELS' }, { label: 'Gương sáng tiêu biểu Đất Thủ', tab: 'EXEMPLARY_PEOPLE' }] },
   { label: 'Thư viện', items: [{ label: 'Tư liệu hình ảnh Bác Hồ', tab: 'PHOTO_ARCHIVE' }, { label: 'Tác phẩm & tủ sách', tab: 'BOOKS' }, { label: 'Âm thanh & phim tư liệu', tab: 'MEDIA' }, { label: 'Hiện vật & lưu trữ số', tab: 'ARCHIVE' }, { label: 'Tra cứu hồ sơ', tab: 'EXPLORER' }, { label: 'Nguồn tư liệu tham khảo', tab: 'OFFICIAL_PORTALS' }] },
   { label: 'Di sản Đất Thủ', items: [{ label: 'Di tích & nhà truyền thống', tab: 'TDM_HOUSE' }, { label: 'Lịch sử Đảng bộ', tab: 'PARTY_HISTORY' }, { label: 'Biên niên sử phường', tab: 'TDM_CHRONOLOGY' }] },
-  { label: 'Hội thi', items: [{ label: 'Hội thi trực tuyến lời Bác', tab: 'CONTEST' }, { label: 'Bảng xếp hạng Chi, Đảng bộ', tab: 'CONTEST' }, { label: 'Đề cương & Quản lý đề thi', tab: 'CONTEST' }] },
+  { label: 'Hội thi', items: [{ label: 'Hội thi trực tuyến lời Bác', tab: 'CONTEST' }, { label: 'Học tập suốt đời & Ôn thi', tab: 'LEARNING' }] },
   { label: 'Trải nghiệm', items: [{ label: 'Radio Podcast · Thế giới · Check-in số', tab: 'CREATIVE_HUB' }, { label: 'Góc khám phá & thực hành', tab: 'DISCOVERY' }, { label: 'Bảo tàng số 3D', tab: 'EXHIBIT' }, { label: 'Chuyện kể học Bác', tab: 'STORIES_LEARNING' }, { label: 'Không gian thiếu nhi', tab: 'KIDS' }, { label: 'Trợ lý học tập', tab: 'AI_STUDIO' }] },
   { label: 'Hoạt động địa phương', items: [{ label: 'Tin tức & hoạt động', tab: 'NEWS' }, { label: 'Bài viết & Báo cáo địa phương', tab: 'LOCAL_REPORTS' }] },
 ];

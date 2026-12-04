@@ -269,7 +269,7 @@ export const YOUTH_SHORT_VIDEOS: YouthShortVideo[] = [
     duration: '01:10',
     viewsCount: '520K',
     likesCount: '64.8K',
-    thumbnailUrl: '/assets/hcm-space/chan-dung-bac.png',
+    thumbnailUrl: '/assets/hcm-space/chandungbac.png',
     videoUrl: 'https://www.tiktok.com/@depnhattennguoi_ussh',
     youtubeId: 'kiV65do4zD4',
     category: 'GEN_Z_NOI_GUONG',

@@ -7,11 +7,10 @@ import {
   EyeOff,
   X,
   KeyRound,
-  Building2,
-  CheckCircle2,
   AlertCircle,
 } from 'lucide-react';
 import { useApp, type CurrentUser } from '../AppContext';
+import { hcmAdminLogin } from '../hcmSpaceClient';
 import { HoaSenIcon } from './TraditionalMotifs';
 
 interface HcmAdminLoginModalProps {
@@ -20,112 +19,57 @@ interface HcmAdminLoginModalProps {
   onLoginSuccess?: (user: CurrentUser) => void;
 }
 
-const PRESET_ACCOUNTS: Array<{
-  username: string;
-  name: string;
-  role: 'ADMIN' | 'EDITOR';
-  unit: string;
-  desc: string;
-}> = [
-  {
-    username: 'nguyenhuy.thudaumot@gmail.com',
-    name: 'Đ/c Nguyễn Minh Huy',
-    role: 'ADMIN',
-    unit: 'Ban Quản trị Không gian Văn hóa HCM · Phường Thủ Dầu Một',
-    desc: 'Quản trị viên trưởng: Toàn quyền cấu hình, quản trị web và kết nối tin tức Fanpage',
-  },
-  {
-    username: 'admin',
-    name: 'Đ/c Nguyễn Minh Huy',
-    role: 'ADMIN',
-    unit: 'Ban Quản trị Không gian Văn hóa HCM · Phường Thủ Dầu Một',
-    desc: 'Toàn quyền quản trị, duyệt tin, phân quyền và cấu hình hệ thống',
-  },
-  {
-    username: 'tuyengiao',
-    name: 'Đ/c Trần Thị Mai',
-    role: 'ADMIN',
-    unit: 'Tổ Thư ký Không gian Văn hóa HCM',
-    desc: 'Quản trị nội dung, thêm sửa xóa bài viết, mô hình và tác phẩm',
-  },
-  {
-    username: 'chibo',
-    name: 'Đ/c Lê Hoàng Nam',
-    role: 'EDITOR',
-    unit: 'Bí thư Chi bộ Khu phố 1',
-    desc: 'Đăng tải bài viết cơ sở, sinh hoạt chi bộ, tự đánh giá QĐ 144',
-  },
-];
-
 export const HcmAdminLoginModal: React.FC<HcmAdminLoginModalProps> = ({
   isOpen,
   onClose,
   onLoginSuccess,
 }) => {
-  const { currentUser, setCurrentUser } = useApp();
-  const [username, setUsername] = useState('admin');
-  const [password, setPassword] = useState('123456');
+  const { setCurrentUser } = useApp();
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
   if (!isOpen) return null;
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg(null);
 
-    if (!username.trim()) {
-      setErrorMsg('Vui lòng nhập tên tài khoản quản trị.');
-      return;
-    }
-
-    if (!password || password.trim() !== '123456') {
-      setErrorMsg('Mật khẩu không chính xác. (Mật khẩu chuẩn hóa ban đầu là: 123456)');
+    if (!username.trim() || !password) {
+      setErrorMsg('Vui lòng nhập đầy đủ tài khoản và mật khẩu quản trị.');
       return;
     }
 
     setIsLoading(true);
-
-    setTimeout(() => {
-      setIsLoading(false);
-      // Tìm tài khoản phù hợp trong danh mục hoặc tạo tài khoản hợp lệ
-      const cleanU = username.trim().toLowerCase();
-      const matched = PRESET_ACCOUNTS.find((acc) => acc.username.toLowerCase() === cleanU);
-      const isAdminU = cleanU === 'nguyenhuy.thudaumot@gmail.com' || cleanU === 'admin';
-
-      const loggedUser: CurrentUser = matched
-        ? {
-            id: `usr-${matched.username}`,
-            name: matched.name,
-            email: cleanU.includes('@') ? cleanU : 'nguyenhuy.thudaumot@gmail.com',
-            role: matched.role,
-            unit: matched.unit,
-            affiliation: 'Quản trị viên',
-          }
-        : {
-            id: `usr-${Date.now()}`,
-            name: username.trim(),
-            email: cleanU.includes('@') ? cleanU : undefined,
-            role: isAdminU ? 'ADMIN' : 'EDITOR',
-            unit: isAdminU ? 'Ban Quản trị Không gian Văn hóa HCM · Phường Thủ Dầu Một' : 'Chi bộ / Đơn vị trực thuộc',
-            affiliation: isAdminU ? 'Quản trị viên' : 'Đảng viên',
-          };
+    try {
+      const { actor } = await hcmAdminLogin(username.trim(), password);
+      const isAdminRole = actor.role === 'admin' || actor.role === 'approver';
+      const loggedUser: CurrentUser = {
+        id: actor.uid || `usr-${Date.now()}`,
+        name: actor.name || username.trim(),
+        email: actor.email || undefined,
+        role: isAdminRole ? 'ADMIN' : 'EDITOR',
+        unit: isAdminRole
+          ? 'Ban Quản trị Không gian Văn hóa HCM · Phường Thủ Dầu Một'
+          : 'Ban Biên tập / Chi bộ trực thuộc · Phường Thủ Dầu Một',
+        affiliation: isAdminRole ? 'Quản trị viên' : 'Đảng viên',
+      };
 
       setCurrentUser(loggedUser);
       try {
         localStorage.setItem('hcm_logged_user', JSON.stringify(loggedUser));
       } catch {}
 
+      setPassword('');
       if (onLoginSuccess) onLoginSuccess(loggedUser);
       onClose();
-    }, 400);
-  };
-
-  const handleSelectPreset = (acc: typeof PRESET_ACCOUNTS[0]) => {
-    setUsername(acc.username);
-    setPassword('123456');
-    setErrorMsg(null);
+    } catch (err: any) {
+      setErrorMsg(err?.message || 'Tài khoản hoặc mật khẩu không chính xác. Vui lòng liên hệ Ban Quản trị.');
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -137,11 +81,11 @@ export const HcmAdminLoginModal: React.FC<HcmAdminLoginModalProps> = ({
         className="relative w-full max-w-md bg-white rounded-3xl border-2 border-[#C59A55] shadow-2xl overflow-hidden animate-in zoom-in-95"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Header trang trọng phong cách Đảng & Chính quyền */}
         <div className="bg-gradient-to-r from-[#751D2C] via-[#651724] to-[#54121E] px-6 py-5 text-white relative">
           <button
             type="button"
             onClick={onClose}
+            aria-label="Đóng cửa sổ đăng nhập"
             className="absolute top-4 right-4 p-1.5 rounded-full text-[#E5D3B2] hover:bg-white/10 transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
@@ -153,19 +97,18 @@ export const HcmAdminLoginModal: React.FC<HcmAdminLoginModalProps> = ({
             </div>
             <div>
               <div className="text-[10.5px] font-bold text-[#E5D3B2] tracking-[0.16em] uppercase">
-                HỆ THỐNG XÁC THỰC QUẢN TRỊ
+                XÁC THỰC MÁY CHỦ · CHUẨN AN TOÀN CỔNG TTĐT
               </div>
               <h3 className="font-serif text-lg font-bold text-white tracking-wide">
                 Đăng Nhập Cổng Biên Tập
               </h3>
               <p className="text-[11px] text-[#E5D3B2]/80">
-                Không Gian Văn Hóa HCM • Phường Thủ Dầu Một
+                Không Gian Văn Hóa HCM · Phường Thủ Dầu Một, TP.HCM
               </p>
             </div>
           </div>
         </div>
 
-        {/* Nội dung Form */}
         <div className="p-6 space-y-5">
           {errorMsg && (
             <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold flex items-center gap-2">
@@ -177,16 +120,17 @@ export const HcmAdminLoginModal: React.FC<HcmAdminLoginModalProps> = ({
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
               <label className="block text-xs font-bold text-[#262321] uppercase tracking-wider mb-1.5">
-                Tài khoản / Tên đồng chí *
+                Tài khoản hoặc Email công vụ *
               </label>
               <div className="relative">
                 <User className="w-4 h-4 text-[#67615B] absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   required
+                  autoComplete="username"
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
-                  placeholder="admin, tuyengiao, chibo..."
+                  placeholder="Nhập tài khoản được cấp..."
                   className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#E5D3B2] bg-[#FAF7F0] focus:bg-white focus:border-[#751D2C] focus:ring-2 focus:ring-[#751D2C]/20 text-sm font-medium text-[#262321] outline-hidden transition-all"
                 />
               </div>
@@ -201,6 +145,7 @@ export const HcmAdminLoginModal: React.FC<HcmAdminLoginModalProps> = ({
                 <input
                   type={showPassword ? 'text' : 'password'}
                   required
+                  autoComplete="current-password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Nhập mật khẩu..."
@@ -209,6 +154,7 @@ export const HcmAdminLoginModal: React.FC<HcmAdminLoginModalProps> = ({
                 <button
                   type="button"
                   onClick={() => setShowPassword((p) => !p)}
+                  aria-label={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
                   className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#67615B] hover:text-[#262321] cursor-pointer"
                 >
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -219,45 +165,18 @@ export const HcmAdminLoginModal: React.FC<HcmAdminLoginModalProps> = ({
             <button
               type="submit"
               disabled={isLoading}
-              className="w-full py-3 rounded-xl bg-[#751D2C] hover:bg-[#5B1522] text-white font-bold text-sm tracking-wide shadow-md transition-all cursor-pointer flex items-center justify-center gap-2"
+              className="w-full py-3 rounded-xl bg-[#751D2C] hover:bg-[#5B1522] text-white font-bold text-sm tracking-wide shadow-md transition-all cursor-pointer flex items-center justify-center gap-2 disabled:opacity-60"
             >
               <KeyRound className="w-4 h-4" />
-              <span>{isLoading ? 'Đang xác thực...' : 'Đăng nhập vào hệ thống'}</span>
+              <span>{isLoading ? 'Đang xác thực máy chủ...' : 'Đăng nhập quản trị'}</span>
             </button>
           </form>
 
-          {/* Tài khoản mẫu tiện dụng cho Ban Tuyên giáo & Chi bộ */}
-          <div className="pt-2 border-t border-[#E5D3B2]/60">
-            <div className="text-[11px] font-bold text-[#67615B] uppercase tracking-wider mb-2 flex items-center gap-1.5">
-              <ShieldCheck className="w-3.5 h-3.5 text-[#C59A55]" />
-              <span>Chọn nhanh tài khoản phân quyền:</span>
-            </div>
-
-            <div className="space-y-1.5">
-              {PRESET_ACCOUNTS.map((acc) => (
-                <button
-                  key={acc.username}
-                  type="button"
-                  onClick={() => handleSelectPreset(acc)}
-                  className={`w-full text-left p-2.5 rounded-xl border transition-all text-xs flex items-center justify-between cursor-pointer ${
-                    username === acc.username
-                      ? 'border-[#751D2C] bg-rose-50/70 font-semibold text-[#751D2C]'
-                      : 'border-[#E5D3B2]/50 hover:bg-[#FAF7F0] text-[#262321]'
-                  }`}
-                >
-                  <div>
-                    <div className="font-bold flex items-center gap-1.5">
-                      <span>{acc.name}</span>
-                      <span className="text-[10px] px-1.5 py-0.2 rounded-md bg-[#C59A55]/20 text-[#751D2C]">
-                        {acc.role === 'ADMIN' ? 'Toàn quyền' : 'Chi bộ'}
-                      </span>
-                    </div>
-                    <div className="text-[10.5px] text-[#67615B]">{acc.unit}</div>
-                  </div>
-                  <span className="text-[10px] text-[#67615B] font-mono">@{acc.username}</span>
-                </button>
-              ))}
-            </div>
+          <div className="rounded-2xl border border-[#E5D3B2]/80 bg-[#FAF7F0] p-3 text-[11px] text-[#5C544D] flex items-start gap-2">
+            <ShieldCheck className="w-4 h-4 text-[#751D2C] shrink-0 mt-0.5" />
+            <p className="leading-relaxed">
+              Khu vực này dành riêng cho <strong>Ban Tuyên giáo &amp; Dân vận Đảng ủy Phường Thủ Dầu Một</strong> và các biên tập viên được phân quyền. Phiên đăng nhập được ký xác thực HMAC-SHA256 an toàn trên máy chủ.
+            </p>
           </div>
         </div>
       </div>

@@ -327,7 +327,7 @@ export const HO_CHI_MINH_VIETNAM_JOURNEY: VietnamJourneyPoint[] = [
     quote: 'Nước Việt Nam có quyền hưởng tự do và độc lập, và sự thật đã thành một nước tự do độc lập. Toàn thể dân tộc Việt Nam quyết đem tất cả tinh thần và lực lượng, tính mạng và của cải để giữ vững quyền tự do, độc lập ấy!',
     actionLesson: 'Kiên quyết bảo vệ vững chắc độc lập chủ quyền, thống nhất và toàn vẹn lãnh thổ; phụng sự Tổ quốc và hạnh phúc của nhân dân.',
     audioNarrative: 'Mùa thu năm 1945, giọng nói ấm áp của Bác Hồ vang vọng khắp Quảng trường Ba Đình lịch sử. Tuyên ngôn Độc lập không chỉ mở ra trang sử tự do chói lọi cho dân tộc Việt Nam mà còn là bản anh hùng ca bất diệt cổ vũ các dân tộc bị áp bức trên toàn thế giới.',
-    imageUrl: '/assets/hcm-space/tuyen-ngon-doc-lap.jpg',
+    imageUrl: '/assets/hcm-space/tuyen-ngon-1945-manuscript.jpg',
   },
   {
     id: 'vn-step-9',
@@ -354,7 +354,7 @@ export const HO_CHI_MINH_VIETNAM_JOURNEY: VietnamJourneyPoint[] = [
     quote: 'Kháng chiến tất thắng, kiến quốc tất thành. Ta thà hy sinh tất cả chứ nhất định không chịu mất nước, nhất định không chịu làm nô lệ!',
     actionLesson: 'Ý chí vượt qua muôn vàn gian khổ, phát huy nội lực và tinh thần tự cường; xây dựng thế trận lòng dân vững chắc trong thời bình.',
     audioNarrative: 'Giữa núi rừng Việt Bắc ngút ngàn gió lộng, bóng hình Người cha già dân tộc trong bộ áo nâu giản dị soi đường chỉ lối cho toàn quân toàn dân ta. Nơi đây đã nuôi dưỡng ý chí kiên cường và những chiến lược thiên tài để đưa dân tộc đến ngày toàn thắng.',
-    imageUrl: '/assets/hcm-space/tieusu4-1930.png',
+    imageUrl: '/assets/hcm-space/bac-ho-chien-khu-viet-bac.jpg',
   },
   {
     id: 'vn-step-10',

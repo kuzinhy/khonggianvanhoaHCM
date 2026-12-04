@@ -1,4 +1,14 @@
+import { getHcmAuthToken } from '../hcmSpaceClient';
+
 const API_BASE = '/api/community';
+
+function buildAdminHeaders(json = true): Record<string, string> {
+  const headers: Record<string, string> = {};
+  if (json) headers['Content-Type'] = 'application/json';
+  const token = getHcmAuthToken();
+  if (token) headers['Authorization'] = `Bearer ${token}`;
+  return headers;
+}
 
 export interface Directive07PracticeTaskDto {
   id: string;
@@ -276,7 +286,7 @@ export async function createLocalReport(payload: {
   try {
     const res = await fetch(`${API_BASE}/local-reports`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: buildAdminHeaders(true),
       body: JSON.stringify(payload),
     });
     if (!res.ok) return null;
@@ -294,7 +304,7 @@ export async function updateLocalReport(
   try {
     const res = await fetch(`${API_BASE}/local-reports/${encodeURIComponent(id)}`, {
       method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
+      headers: buildAdminHeaders(true),
       body: JSON.stringify(payload),
     });
     if (!res.ok) return null;
@@ -318,7 +328,7 @@ export async function uploadAdminFile(
     });
     const res = await fetch(`${API_BASE}/upload-file`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: buildAdminHeaders(true),
       body: JSON.stringify({ fileName: file.name, base64Data, extractText }),
     });
     const data = await res.json();
@@ -346,7 +356,7 @@ export async function saveSiteNavigation(payload: {
   try {
     const res = await fetch(`${API_BASE}/site-navigation`, {
       method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
+      headers: buildAdminHeaders(true),
       body: JSON.stringify(payload),
     });
     if (!res.ok) return null;
@@ -362,7 +372,10 @@ export async function saveSiteNavigation(payload: {
 
 export async function resetSiteNavigation(): Promise<SiteNavigationConfigDto | null> {
   try {
-    const res = await fetch(`${API_BASE}/site-navigation/reset`, { method: 'POST' });
+    const res = await fetch(`${API_BASE}/site-navigation/reset`, {
+      method: 'POST',
+      headers: buildAdminHeaders(false),
+    });
     if (!res.ok) return null;
     const data = await res.json();
     if (typeof window !== 'undefined') {
@@ -378,6 +391,7 @@ export async function deleteLocalReport(id: string): Promise<boolean> {
   try {
     const res = await fetch(`${API_BASE}/local-reports/${encodeURIComponent(id)}`, {
       method: 'DELETE',
+      headers: buildAdminHeaders(false),
     });
     return res.ok;
   } catch {
@@ -574,7 +588,7 @@ export async function reviewCuratedPhotoSubmission(
   try {
     const res = await fetch(`${API_BASE}/photos/${encodeURIComponent(id)}/review`, {
       method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
+      headers: buildAdminHeaders(true),
       body: JSON.stringify(payload),
     });
     if (!res.ok) return null;
@@ -587,7 +601,10 @@ export async function reviewCuratedPhotoSubmission(
 
 export async function deleteCuratedPhotoSubmission(id: string): Promise<boolean> {
   try {
-    const res = await fetch(`${API_BASE}/photos/${encodeURIComponent(id)}`, { method: 'DELETE' });
+    const res = await fetch(`${API_BASE}/photos/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+      headers: buildAdminHeaders(false),
+    });
     return res.ok;
   } catch {
     return false;

@@ -455,3 +455,24 @@
     }
   }
 }
+
+/* Chuẩn in ấn hành chính A4 (Biên bản 52 tiêu chí, Poster QR, Bản cam kết QĐ 144) */
+@media print {
+  header,
+  footer,
+  nav,
+  .hcm-site-header,
+  .hcm-interior-heading,
+  .hcm-compact-footer,
+  .hcm-skip,
+  .print\:hidden {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+  * {
+    box-shadow: none !important;
+  }
+}

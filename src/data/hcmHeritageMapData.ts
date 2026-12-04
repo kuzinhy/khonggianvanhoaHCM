@@ -640,7 +640,7 @@ export const HCM_REGIONAL_HERITAGE_SITES: HcmRegionalHeritageSite[] = [
       ticket: 'Tự do',
       highlights: ['Phố đi bộ Nguyễn Huệ', 'Tòa nhà trụ sở HĐND & UBND TP', 'Địa điểm sinh hoạt chính trị, dâng hoa báo công của Đảng bộ thành phố'],
     },
-    imageUrl: '/assets/hcm-space/chan-dung-bac.png',
+    imageUrl: '/assets/hcm-space/chandungbac.png',
     audioNarrative: 'Tượng đài Bác Hồ đứng uy nghiêm giữa lòng thành phố mang tên Người, giơ tay chào đón đồng bào và bạn bè quốc tế.',
   },
   {
@@ -661,7 +661,7 @@ export const HCM_REGIONAL_HERITAGE_SITES: HcmRegionalHeritageSite[] = [
       ticket: 'Có bán vé theo quy định',
       highlights: ['Hầm chỉ huy ngầm', 'Trải nghiệm chui địa đạo thực tế', 'Đền Bến Dược thắp hương tưởng niệm Bác và các anh hùng liệt sĩ'],
     },
-    imageUrl: '/assets/hcm-space/dia-dao-cu-chi.jpg',
+    imageUrl: '/assets/hcm-space/bac-ho-chien-khu-viet-bac.jpg',
     audioNarrative: 'Địa đạo Củ Chi huyền thoại - minh chứng cho ý chí sắt đá và lòng trung kiên của quân dân miền Nam quyết tâm giải phóng quê hương theo lời Bác.',
   },
   {
@@ -682,7 +682,7 @@ export const HCM_REGIONAL_HERITAGE_SITES: HcmRegionalHeritageSite[] = [
       ticket: 'Vé tham quan KDL Sinh thái Cần Giờ',
       highlights: ['Tái hiện sinh hoạt ngầm trong rừng đước', 'Tượng đài Đặc công Rừng Sác', 'Hệ sinh thái rừng ngập mặn UNESCO'],
     },
-    imageUrl: '/assets/hcm-space/rung-sac.jpg',
+    imageUrl: '/assets/hcm-space/ben-nha-rong-06.jpg',
     audioNarrative: 'Rừng Sác Cần Giờ, bản hùng ca bất tử của các chiến sĩ đặc công kiên cường bám rễ đước, bảo vệ cửa ngõ cách mạng phương Nam.',
   },
   {
@@ -703,7 +703,7 @@ export const HCM_REGIONAL_HERITAGE_SITES: HcmRegionalHeritageSite[] = [
       ticket: 'Tự do cho giảng viên, sinh viên và khách tham quan',
       highlights: ['Bản đồ 10 chặng bôn ba của Bác', 'Tủ sách hơn 500 tư liệu số', 'Kênh sáng tạo số TikTok Đẹp Nhất Tên Người'],
     },
-    imageUrl: '/assets/hcm-space/ussh-kgvh.jpg',
+    imageUrl: '/assets/hcm-space/ueh-3d.jpg',
     audioNarrative: 'Không gian văn hóa Hồ Chí Minh tại trường Nhân văn - nơi lan tỏa tư tưởng, phong cách của Người tới các thế hệ sinh viên.',
   },
   {
@@ -724,7 +724,7 @@ export const HCM_REGIONAL_HERITAGE_SITES: HcmRegionalHeritageSite[] = [
       ticket: 'Thẻ bạn đọc thư viện / Tra cứu trực tuyến tự do',
       highlights: ['Khu tra cứu sách điện tử Ebook', 'Tủ sách quý xuất bản trước 1975', 'Triển lãm chuyên đề theo các ngày lễ lớn'],
     },
-    imageUrl: '/assets/hcm-space/thu-vien-tphcm.jpg',
+    imageUrl: '/assets/hcm-space/duong-sach.jpg',
     audioNarrative: 'Thư viện Khoa học Tổng hợp TP.HCM lưu giữ kho tàng tri thức về Bác Hồ cho các nhà nghiên cứu và thế hệ trẻ tương lai.',
   },
   {
