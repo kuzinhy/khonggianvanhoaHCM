@@ -748,6 +748,7 @@ export interface FanpageConnectionStatusDto {
   fanpageItems: number;
   manualItems: number;
   isConfigured: boolean;
+  apifyConfigured?: boolean;
 }
 
 export async function fetchFanpageStatus(): Promise<FanpageConnectionStatusDto | null> {

@@ -96,7 +96,7 @@ export const DIGITIZED_FORMAT_INFO: Record<DigitizedFormat, string> = {
 };
 
 // ============================================================================
-// 18 HIỆN VẬT & TƯ LIỆU TRONG BỘ SƯU TẬP SỐ
+// HIỆN VẬT & TƯ LIỆU TRONG BỘ SƯU TẬP SỐ (hiện có 23 bản ghi, HV-001 → HV-023)
 // ============================================================================
 export const ARTIFACT_ITEMS: ArtifactItem[] = [
   {
@@ -241,8 +241,9 @@ export const ARTIFACT_ITEMS: ArtifactItem[] = [
     category: 'ANH_TU_LIEU',
     summary: 'Ảnh tư liệu Chùa Hội Khánh thời xưa — nơi cụ Phó bảng Nguyễn Sinh Sắc từng tu hành.',
     description:
-      'Chùa Hội Khánh là di tích lịch sử gắn với cụ Phó bảng Nguyễn Sinh Sắc (thân phụ Chủ tịch Hồ Chí Minh) từng tu hành tại đây. Những bức ảnh xưa về chùa và khu vực Thủ Dầu Một là tư liệu quý về lịch sử địa phương.',
-    provenance: 'Lưu trữ tại Di tích Chùa Hội Khánh & tư liệu gia đình địa phương',
+      'Chùa Hội Khánh (Tổ đình Chùa Hội Khánh) là di tích lịch sử gắn với cụ Phó bảng Nguyễn Sinh Sắc — thân phụ Chủ tịch Hồ Chí Minh — từng tu hành và giảng đạo tại đây. Các bức ảnh đen trắng chụp khoảng 1930–1940 ghi lại kiến trúc gỗ ba gian, khuôn viên đình chùa và sinh hoạt tín ngưỡng của cư dân Đất Thủ thời thuộc Pháp. Đây là tư liệu quý để tái hiện diện mạo chùa xưa trước các lần trùng tu.',
+    provenance:
+      'Di tích Tổ đình Chùa Hội Khánh (phường Thủ Dầu Một) & tư liệu gia đình địa phương — trích dẫn nguồn: hồ sơ di tích lưu trữ tại UBND phường và Ban Quản lý di tích địa phương',
     digitizedAs: ['ANH_SCAN'],
     keywords: ['Chùa Hội Khánh', 'Nguyễn Sinh Sắc', 'ảnh xưa', 'di tích địa phương'],
     relatedSection: 'TDM_HOUSE',
@@ -298,8 +299,9 @@ export const ARTIFACT_ITEMS: ArtifactItem[] = [
     category: 'TAC_PHAM',
     summary: 'Các cơ quan báo chí, truyền thông đưa tin về phong trào xây dựng Không gian VH HCM tại địa phương.',
     description:
-      'Bộ sưu tập báo chí và tư liệu truyền thông đưa tin về hoạt động học tập, thực hành theo Bác tại Phường Thủ Dầu Một, TP. Hồ Chí Minh qua các năm.',
-    provenance: 'Thư viện báo chí các cơ quan — bản scan số',
+      'Bộ sưu tập báo chí và tư liệu truyền thông đưa tin về hoạt động học tập, thực hành theo Bác tại Phường Thủ Dầu Một, TP. Hồ Chí Minh qua các năm — gồm các bài viết, tin ngắn, hình ảnh hoạt động trên báo địa phương (như báo Đất Thủ, các cơ quan thông tấn), trang thông tin điện tử của Đảng ủy – UBND phường và các kỷ yếu sơ kết phong trào. Một số số báo cũ được scan lưu trữ dạng PDF.',
+    provenance:
+      'Thư viện báo chí các cơ quan — bản scan số; trích dẫn nguồn: Thư viện Khoa học Kỹ thuật tỉnh/thành phố và kho lưu trữ báo chí địa phương',
     digitizedAs: ['ANH_SCAN', 'PDF'],
     keywords: ['báo chí', 'Phường Thủ Dầu Một', 'TP. Hồ Chí Minh', 'KGVH', 'tin tức'],
     relatedSection: 'NEWS',
@@ -317,8 +319,9 @@ export const ARTIFACT_ITEMS: ArtifactItem[] = [
     category: 'DO_CHI_TU_PHAT',
     summary: 'Sổ lưu niệm, bút tích, thư cảm ơn của cán bộ, đảng viên gửi đến Bác và các địa chỉ đỏ.',
     description:
-      'Những cuốn sổ lưu niệm, bút tích và thư cảm ơn do cán bộ, đảng viên, nhân dân viết gửi đến Bác và các địa chỉ đỏ được lưu giữ như hiện vật tinh thần, thể hiện lòng biết ơn và quyết tâm học tập.',
-    provenance: 'Lưu trữ tại các di tích, bảo tàng và gia đình cán bộ lão thành',
+      'Những cuốn sổ lưu niệm, bút tích, thiệp viết tay và thư cảm ơn do cán bộ, đảng viên, nhân dân gửi đến Bác Hồ và các địa chỉ đỏ (Nhà lưu niệm, Bảo tàng, di tích lịch sử) được lưu giữ như hiện vật tinh thần. Tại phường, hiện vật tương tự đang được sưu tầm qua phong trào "Góp tư liệu học tập theo Bác" — mỗi cuốn sổ ghi lại lời hứa, việc làm cụ thể của người viết. Thông tin niên đại, kích thước, người tặng sẽ được bổ sung khi hiện vật gốc được tiếp nhận và thẩm định.',
+    provenance:
+      'Lưu trữ tại các di tích, bảo tàng và gia đình cán bộ lão thành; trích dẫn nguồn: quy trình tiếp nhận hiện vật tại Ban Tuyên giáo Phường Thủ Dầu Một (xem mục Hướng dẫn góp tư liệu)',
     digitizedAs: ['ANH_SCAN', 'PDF'],
     keywords: ['sổ lưu niệm', 'bút tích', 'thư cảm ơn', 'kỷ vật'],
     relatedSection: 'EXEMPLARY_PEOPLE',
@@ -336,8 +339,9 @@ export const ARTIFACT_ITEMS: ArtifactItem[] = [
     category: 'ANH_TU_LIEU',
     summary: 'Ảnh, tài liệu, hiện vật kỷ niệm 90 năm thành lập Đảng Cộng sản Việt Nam tại Phường Thủ Dầu Một, TP. Hồ Chí Minh.',
     description:
-      'Bộ sưu tập ảnh và tài liệu về quá trình thành lập, phát triển của Đảng bộ Bình Dương và Thủ Dầu Một qua các thời kỳ, đặc biệt trong dịp kỷ niệm 90 năm thành lập Đảng (2020).',
-    provenance: 'Lưu trữ tại Đảng ủy và Ban Lưu trữ tỉnh',
+      'Bộ sưu tập ảnh và tài liệu về quá trình thành lập, phát triển của Đảng bộ Bình Dương và Thủ Dầu Một qua các thời kỳ — từ giai đoạn tiền khởi nghĩa, kháng chiến chống Pháp (Đảng bộ huyện Thủ Dầu Một hoạt động trong vùng kháng chiến), đến 90 năm thành lập Đảng (1930–2020). Bao gồm ảnh đen trắng các kỳ đại hội, trang phục lịch sử, bản thảo nghị quyết và kỷ yếu sơ kết.',
+    provenance:
+      'Lưu trữ tại Đảng ủy và Ban Lưu trữ tỉnh (nay là lưu trữ cấp phường); trích dẫn nguồn: kỷ yếu và tài liệu kỷ niệm 90 năm thành lập Đảng Cộng sản Việt Nam tại Bình Dương',
     digitizedAs: ['ANH_SCAN', 'PDF'],
     keywords: ['90 năm Đảng', 'Bình Dương', 'lịch sử Đảng', 'kỷ niệm'],
     relatedSection: 'PARTY_HISTORY',
@@ -374,8 +378,9 @@ export const ARTIFACT_ITEMS: ArtifactItem[] = [
     category: 'DO_CHI_TU_PHAT',
     summary: 'Những món quà mây tre giản dị Bác tặng cho đồng chí, đồng bào — biểu tượng tình cảm khiêm tốn.',
     description:
-      'Bác thường tặng quà mây tre, thiệp viết tay cho đồng chí, đồng bào. Những hiện vật này lưu giữ tại các bảo tàng và gia đình nhân chứng lịch sử, là biểu tượng của lối sống giản dị và tình cảm sâu nặng.',
-    provenance: 'Bảo tàng Hồ Chí Minh & gia đình nhân chứng lịch sử',
+      'Những món quà mây tre — chiếu cói, mành, túi xách — giản dị Bác tặng cho đồng chí, đồng bào, thể hiện lối sống cần kiệm, gần gũi. Phần lớn hiện vật này được lưu giữ tại Bảo tàng Hồ Chí Minh và các bảo tàng địa phương; một số hiện vật tương tự do người dân Đất Thủ tặng lại trong các đợt sưu tầm hiện vật học theo Bác. Thông tin kích thước, chất liệu chi tiết sẽ bổ sung sau khi có hồ sơ thẩm định gốc.',
+    provenance:
+      'Bảo tàng Hồ Chí Minh & gia đình nhân chứng lịch sử; trích dẫn nguồn: hồ sơ hiện vật trưng bày tại Bảo tàng Hồ Chí Minh',
     digitizedAs: ['ANH_SCAN'],
     keywords: ['mây tre', 'quà tặng', 'hiện vật', 'giản dị'],
     relatedSection: 'EXHIBIT',
@@ -393,8 +398,9 @@ export const ARTIFACT_ITEMS: ArtifactItem[] = [
     category: 'ANH_TU_LIEU',
     summary: 'Ảnh tư liệu Bác Hồ thăm hoặc gặp gỡ nhân dân miền Đông Nam Bộ — đang được nghiên cứu bổ sung.',
     description:
-      'Một số bức ảnh và tư liệu về Bác Hồ liên quan đến miền Đông Nam Bộ và Bình Dương đang được các cơ quan nghiên cứu, lưu trữ bổ sung. KGVH phường cam kết cập nhật khi có tư liệu xác thực.',
-    provenance: 'Đang nghiên cứu — các cơ quan lưu trữ trung ương và địa phương',
+      'Một số bức ảnh và tư liệu về Bác Hồ liên quan đến miền Đông Nam Bộ và Bình Dương đang được các cơ quan nghiên cứu, lưu trữ bổ sung. Các nguồn đang được đối chiếu gồm: tư liệu của các cơ quan lưu trữ trung ương và địa phương, ảnh tư liệu gia đình các nhân chứng lịch sử từng gặp Bác, và ấn phẩm của Viện Hồ Chí Minh. KGVH phường cam kết cập nhật khi có tư liệu xác thực, không đăng tải hình ảnh chưa thẩm định.',
+    provenance:
+      'Đang nghiên cứu — các cơ quan lưu trữ trung ương và địa phương; trích dẫn nguồn: Viện Hồ Chí Minh và Ban Lưu trữ phường',
     digitizedAs: ['ANH_SCAN'],
     keywords: ['Bác và nhân dân', 'Bình Dương', 'miền Đông', 'đang nghiên cứu'],
     relatedSection: 'TDM_HOUSE',
@@ -412,8 +418,9 @@ export const ARTIFACT_ITEMS: ArtifactItem[] = [
     category: 'HIEN_VAT',
     summary: 'Kỷ vật gia đình các cán bộ lão thành, chiến sĩ cách mạng từng hoạt động tại Đất Thủ.',
     description:
-      'Những kỷ vật gia đình: huân chương, ảnh chiến đấu, thư từ, dụng cụ lao động của các cán bộ lão thành, chiến sĩ cách mạng từng hoạt động trên địa bàn Thủ Dầu Một qua các thời kỳ.',
-    provenance: 'Gia đình cán bộ lão thành & Di tích lịch sử phường',
+      'Những kỷ vật gia đình: huân chương, ảnh chiến đấu, thư từ, dụng cụ lao động, bút tích của các cán bộ lão thành, chiến sĩ cách mạng từng hoạt động trên địa bàn Thủ Dầu Một qua các thời kỳ — từ thời kỳ kháng chiến chống Pháp, chống Mỹ đến công cuộc xây dựng và đổi mới. Hiện vật được tiếp nhận thông qua phong trào sưu tầm "Hiện vật học theo Bác" do Đảng ủy phường phát động, sau đó thẩm định, số hóa trước khi đưa vào bộ sưu tập.',
+    provenance:
+      'Gia đình cán bộ lão thành & Di tích lịch sử phường; trích dẫn nguồn: danh sách hiện vật tiếp nhận qua phong trào sưu tầm của Ban Tuyên giáo Phường Thủ Dầu Một',
     digitizedAs: ['ANH_SCAN', 'PDF'],
     keywords: ['kỷ vật gia đình', 'cán bộ lão thành', 'chiến sĩ cách mạng', 'Đất Thủ'],
     relatedSection: 'PARTY_HISTORY',
@@ -440,6 +447,109 @@ export const ARTIFACT_ITEMS: ArtifactItem[] = [
     verification: 'DA_THAM_DINH',
     mediaHint: 'image',
     imageUrl: '/assets/hcm-space/card-khong-gian-3d.jpg',
+  },
+  // ========================================================================
+  // BỔ SUNG HIỆN VẬT ĐỊA PHƯƠNG THỦ DẦU MỘT / BÌNH DƯƠNG (sưu tầm, dự kiến)
+  // ========================================================================
+  {
+    id: 'HV-019',
+    code: 'HS-019',
+    name: 'Đồ gốm sứ làng nghề truyền thống Phú Cường',
+    era: 'Thời kỳ truyền thống đến hiện đại',
+    year: 'Thế kỷ 20–21',
+    category: 'HIEN_VAT',
+    summary: 'Chậu, bình, đồ trang trí bằng gốm sứ do nghệ nhân làng nghề truyền thống vùng Phú Cường – Thủ Dầu Một sản xuất.',
+    description:
+      'Vùng Thủ Dầu Một (Bình Dương cũ) có nghề gốm sứ truyền thống lâu đời, gắn với đời sống sinh hoạt và tín ngưỡng của cư dân Đất Thủ. Các hiện vật gồm bình hoa, chậu cảnh, đồ thờ bằng gốm sứ sẽ được sưu tầm từ nghệ nhân, gia đình làng nghề và đưa vào trưng bày tại Không gian Văn hóa Hồ Chí Minh để minh họa bản sắc văn hóa địa phương. Thông tin kích thước, chất liệu cụ thể sẽ được ghi nhận khi tiếp nhận hiện vật gốc và thẩm định.',
+    provenance: 'Sưu tầm dự kiến — nghệ nhân làng nghề gốm sứ truyền thống vùng Phú Cường; phối hợp Ban Tuyên giáo Phường Thủ Dầu Một',
+    donor: 'Sưu tầm cộng đồng (dự kiến)',
+    digitizedAs: ['ANH_SCAN'],
+    keywords: ['gốm sứ', 'làng nghề', 'Phú Cường', 'bản sắc địa phương', 'đồ thờ'],
+    relatedSection: 'TDM_HOUSE',
+    addedAt: '2026-01-10',
+    verification: 'CHO_BO_SUNG',
+    mediaHint: 'object',
+    imageUrl: '/assets/hcm-space/nha-viec-phu-cuong-chinh-dien.jpg',
+  },
+  {
+    id: 'HV-020',
+    code: 'HS-020',
+    name: 'Ảnh Đảng bộ Thủ Dầu Một thời kỳ đầu thành lập và kháng chiến',
+    era: 'Thời kỳ 1930–1975',
+    year: '1930–1975',
+    category: 'ANH_TU_LIEU',
+    summary: 'Ảnh tư liệu các kỳ đại hội Đảng bộ, sinh hoạt chi bộ và hoạt động cách mạng trên địa bàn Thủ Dầu Một thời thuộc Pháp.',
+    description:
+      'Bộ sưu tập ảnh đen trắng ghi lại quá trình thành lập, phát triển của Đảng bộ huyện Thủ Dầu Một trong vùng kháng chiến, các kỳ đại hội Đảng bộ, hoạt động của các chi bộ cơ sở và đoàn thể cách mạng trên địa bàn. Ảnh được sưu tầm từ nguồn lưu trữ chính thống và gia đình nhân chứng lịch sử, đang trong quá trình đối chiếu, xác thực niên đại và chú thích trước khi đưa lên số.',
+    provenance: 'Sưu tầm dự kiến — nguồn lưu trữ chính thống (Đảng ủy, Ban Lưu trữ) & gia đình nhân chứng lịch sử; trích dẫn nguồn: hồ sơ sưu tầm của Ban Xây dựng Đảng phường',
+    donor: 'Sưu tầm cộng đồng (dự kiến)',
+    digitizedAs: ['ANH_SCAN', 'PDF'],
+    keywords: ['Đảng bộ Thủ Dầu Một', 'kháng chiến', 'đại hội Đảng', 'ảnh lịch sử', 'Đất Thủ'],
+    relatedSection: 'PARTY_HISTORY',
+    addedAt: '2026-01-12',
+    verification: 'DANG_SO_HOA',
+    mediaHint: 'image',
+    imageUrl: '/assets/hcm-space/bao-tang-tdt.jpg',
+  },
+  {
+    id: 'HV-021',
+    code: 'HS-021',
+    name: 'Sổ lưu niệm các ngày lễ lớn tại Phường Thủ Dầu Một',
+    era: 'Thời kỳ 2020–2026',
+    year: '2020–2026',
+    category: 'DO_CHI_TU_PHAT',
+    summary: 'Sổ lưu niệm, bút tích của cán bộ, đảng viên, nhân dân ghi lại các hoạt động kỷ niệm ngày lễ Bác tại phường.',
+    description:
+      'Tại các sự kiện kỷ niệm 19/5, 2/9, ngày Thành lập Quân đội, ngày Văn hóa Việt Nam tại Nhà Truyền thống phường, cán bộ và nhân dân thường lưu bút tích, lời cảm tưởng vào sổ lưu niệm. Những trang sổ này là hiện vật tinh thần phản ánh sinh hoạt văn hóa của cộng đồng Đất Thủ. Đang trong quá trình sưu tầm và số hóa từng trang.',
+    provenance: 'Sưu tầm dự kiến — Nhà Truyền thống Phường Thủ Dầu Một & các cơ quan đoàn thể; phối hợp Ban Tuyên giáo phường',
+    donor: 'Sưu tầm cộng đồng (dự kiến)',
+    digitizedAs: ['ANH_SCAN', 'PDF'],
+    keywords: ['sổ lưu niệm', 'bút tích', 'ngày lễ Bác', 'hiện vật tinh thần', 'Nhà Truyền thống'],
+    relatedSection: 'EXEMPLARY_PEOPLE',
+    addedAt: '2026-01-15',
+    verification: 'CHO_BO_SUNG',
+    mediaHint: 'document',
+    imageUrl: '/assets/hcm-space/duong-sach.jpg',
+  },
+  {
+    id: 'HV-022',
+    code: 'HS-022',
+    name: 'Ảnh chợ Thủ Dầu Một và tháp đồng hồ trước 1975',
+    era: 'Thời kỳ thuộc Pháp đến trước 1975',
+    year: '~1940–1970',
+    category: 'ANH_TU_LIEU',
+    summary: 'Ảnh tư liệu khu chợ Thủ Dầu Một xưa, tháp đồng hồ và hoạt động thương mại sầm uất của trung tâm Đất Thủ.',
+    description:
+      'Chợ Thủ Dầu Một từng là trung tâm thương mại sầm uất nhất vùng, nơi tập trung hoạt động mua bán của các thương nhân Đất Thủ. Bộ sưu tập ảnh gồm toàn cảnh chợ, tháp đồng hồ, các sạp hàng, xe xích lô và hoạt động buôn bán sôi động — tư liệu quý để tái hiện đời sống kinh tế – văn hóa địa phương trước khi đô thị hóa. Đang đối chiếu nguồn lưu trữ và xác thực niên đại.',
+    provenance: 'Sưu tầm dự kiến — nguồn: tư liệu gia đình thương nhân, ảnh lưu trữ địa phương; phối hợp Ban Tuyên giáo Phường Thủ Dầu Một',
+    donor: 'Sưu tầm cộng đồng (dự kiến)',
+    digitizedAs: ['ANH_SCAN'],
+    keywords: ['chợ Thủ Dầu Một', 'tháp đồng hồ', 'thương mại', 'ảnh xưa', 'Đất Thủ'],
+    relatedSection: 'TDM_HOUSE',
+    addedAt: '2026-01-18',
+    verification: 'DANG_SO_HOA',
+    mediaHint: 'image',
+    imageUrl: '/assets/hcm-space/nha-truyen-thong-mat-tien-chuan.jpg',
+  },
+  {
+    id: 'HV-023',
+    code: 'HS-023',
+    name: 'Kỷ vật lưu niệm gắn với cụ Phó bảng Nguyễn Sinh Sắc tại Hội Khánh',
+    era: 'Cuối thế kỷ 19 – đầu thế kỷ 20',
+    year: '1890–1910',
+    category: 'HIEN_VAT',
+    summary: 'Kỷ vật, tư liệu lưu niệm liên quan cụ Phó bảng Nguyễn Sinh Sắc — thân phụ Chủ tịch Hồ Chí Minh — tại Tổ đình Chùa Hội Khánh.',
+    description:
+      'Cụ Phó bảng Nguyễn Sinh Sắc từng tu hành, giảng đạo tại Hội Khánh, Thủ Dầu Một. Các kỷ vật lưu niệm gồm câu đối, hoành phi, tư liệu về cuộc đời cụ và gia đình họ Nguyễn Sinh được lưu giữ tại di tích và nhà thờ/nhà lưu niệm địa phương. Đây là hiện vật quý gắn với cội nguồn gia đình Bác Hồ tại Đất Thủ. Đang khảo sát và sưu tầm, thông tin chi tiết sẽ bổ sung sau khi có hồ sơ thẩm định.',
+    provenance: 'Sưu tầm dự kiến — Di tích Tổ đình Chùa Hội Khánh và cơ quan lưu trữ địa phương; phối hợp Ban Tuyên giáo phường',
+    donor: 'Sưu tầm cộng đồng (dự kiến)',
+    digitizedAs: ['ANH_SCAN'],
+    keywords: ['Nguyễn Sinh Sắc', 'Hội Khánh', 'Phó bảng', 'cội nguồn Bác Hồ', 'di tích địa phương'],
+    relatedSection: 'TDM_HOUSE',
+    addedAt: '2026-01-20',
+    verification: 'CHO_BO_SUNG',
+    mediaHint: 'object',
+    imageUrl: '/assets/hcm-space/nha-viec-phu-cuong-goc.jpg',
   },
 ];
 

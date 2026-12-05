@@ -207,7 +207,7 @@ export const HcmNewsEventsView: React.FC<{
       imageUrl: fa.avatarUrl || '/assets/hcm-space/khu-pho.jpg',
       views: fa.likesCount || 340 + idx * 15,
       sourceOrigin: 'FANPAGE_DAT_THU',
-      externalUrl: (fa.sourceUrl && fa.sourceUrl.includes('facebook.com')) ? fa.sourceUrl : 'https://www.facebook.com/335855053717536',
+      externalUrl: (fa.sourceUrl && fa.sourceUrl.includes('facebook.com')) ? fa.sourceUrl : 'https://www.facebook.com/datthuquehuongtoi',
     }));
   }, [fanpageArticles]);
 
@@ -290,7 +290,7 @@ export const HcmNewsEventsView: React.FC<{
             )}
 
             <a
-              href={fanpageStatus?.pageConfig?.url || 'https://www.facebook.com/335855053717536'}
+              href={fanpageStatus?.pageConfig?.url || 'https://www.facebook.com/datthuquehuongtoi'}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 px-2.5 py-1.5 text-xs font-bold text-slate-700 shadow-2xs transition-all"

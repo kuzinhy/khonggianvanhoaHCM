@@ -9,6 +9,11 @@
  * - Hồi ký đồng chí Vũ Kỳ (Thư ký Bác Hồ), Đại tướng Võ Nguyên Giáp, Đại tướng Nguyễn Chí Thanh
  */
 
+import { HCM_STORIES_BATCH_1 } from './hcmStoriesBatch1';
+import { HCM_STORIES_BATCH_2 } from './hcmStoriesBatch2';
+import { HCM_STORIES_BATCH_3 } from './hcmStoriesBatch3';
+import { HCM_STORIES_BATCH_4 } from './hcmStoriesBatch4';
+
 export type StoryAudience = 'ALL' | 'CADRE' | 'YOUTH' | 'CITIZEN';
 
 export type StoryPillar =
@@ -980,4 +985,9 @@ export const GENERAL_STORIES: GeneralStoryItem[] = [
     tags: ['Thi đua ái quốc', '11/6/1948', 'Yêu nước', 'Báo Cứu Quốc', 'Phong trào thi đua'],
     imageUrl: '/assets/hcm-space/bac-ho-chien-khu-viet-bac.jpg',
   },
+  // Bổ sung 92 mẩu chuyện (gen_story_31 → gen_story_122) để đạt bộ sưu tập 120+ truyện
+  ...HCM_STORIES_BATCH_1,
+  ...HCM_STORIES_BATCH_2,
+  ...HCM_STORIES_BATCH_3,
+  ...HCM_STORIES_BATCH_4,
 ];

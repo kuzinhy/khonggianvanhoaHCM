@@ -470,6 +470,90 @@ const SEED_LOCAL_REPORTS: LocalReportEntry[] = [
       'Năm 2026, hưởng ứng phong trào thực hành theo Bác về lòng nhân ái và tinh thần tương thân tương ái, Mặt trận và các đoàn thể Phường Thủ Dầu Một, TP. Hồ Chí Minh đã triển khai đồng bộ nhiều mô hình an sinh thiết thực:\n\n1. Mô hình Bếp cơm 0 đồng thiện nguyện tại Khu phố 5 tiếp tục duy trì đều đặn, trao hàng nghìn suất ăn sáng miễn phí cho lao động nghèo, người bán vé số và bệnh nhân khó khăn.\n2. Phong trào "60 phút vì cộng đồng" sáng thứ Bảy hằng tuần thu hút đông đảo cán bộ, đảng viên và Nhân dân các khu phố cùng chỉnh trang tuyến hẻm Sáng – Xanh – Sạch – Đẹp, xóa điểm rác tồn đọng và gắn bảng trích lời Bác dạy.\n3. Đang tiếp tục mở rộng mô hình "Bản đồ nhân ái" và "Ngân hàng thiết bị y tế cộng đồng" cho mượn miễn phí xe lăn, máy đo huyết áp tại nhà văn hóa các khu phố.',
     createdAt: '2026-11-30T15:30:00.000Z',
   },
+  {
+    id: 'lr-seed-7',
+    title: 'Báo cáo sơ kết quý III/2026 công tác học tập, thực hành tư tưởng Hồ Chí Minh tại các chi bộ Phường Thủ Dầu Một',
+    category: 'BAO_CAO_SO_TONG_KET',
+    docNumber: 'Số 21-BC/TG',
+    issuedDate: '05/10/2026',
+    unit: 'Ban Tuyên giáo Phường Thủ Dầu Một, TP.HCM',
+    author: 'Ban Tuyên giáo Phường Thủ Dầu Một',
+    summary:
+      'Tổng kết kết quả sinh hoạt chi bộ, phong trào học tập Bác, thi đua yêu nước và việc đưa nguyên tắc "6 Rõ" vào công tác cơ sở trong 9 tháng đầu năm 2026.',
+    content:
+      'I. KẾT QUẢ ĐẠT ĐƯỢC\n1. 26/26 chi bộ trực thuộc tổ chức sinh hoạt chuyên đề đúng quy định, tỷ lệ đảng viên tham dự đạt trên 90%; 100% chi bộ cập nhật phần việc cụ thể theo Phiếu Thực hành "6 Rõ" trên hệ thống trực tuyến của phường.\n2. Phong trào học tập "Đọc sách Bác Hồ – làm theo lời Bác" duy trì ổn định: 12 lượt sinh hoạt tại tủ sách cộng đồng các khu phố, thu hút hơn 1.800 lượt bạn đọc.\n3. Thi đua "60 phút vì cộng đồng" triển khai đều đặn 13 tuần, chỉnh trang trên 40 tuyến hẻm, trồng 350 cây xanh tại các khu dân cư.\n\nII. TỒN TẠI, HẠN CHẾ\nMột số chi bộ còn hình thức trong sinh hoạt; việc ứng dụng mã QR Không gian Văn hóa Hồ Chí Minh số tại khu phố chưa đồng đều.\n\nIII. PHƯƠNG HƯỚNG\nQuý IV/2026 tập trung nâng cao chất lượng sinh hoạt chi bộ thực chất, nhân rộng mô hình tủ sách và đánh giá hiệu quả phục vụ Nhân dân theo 5 tiêu chí Không gian Văn hóa HCM.',
+    createdAt: '2026-10-05T09:00:00.000Z',
+  },
+  {
+    id: 'lr-seed-8',
+    title: 'Kế hoạch tuyên truyền kỷ niệm các ngày lễ lớn và Ngày Văn hóa Việt Nam năm 2026 tại Phường Thủ Dầu Một',
+    category: 'KE_HOACH_VAN_BAN',
+    docNumber: 'Số 77/KH-TG',
+    issuedDate: '02/01/2026',
+    unit: 'Ban Tuyên giáo Phường Thủ Dầu Một, TP.HCM',
+    author: 'Văn phòng Đảng ủy Phường Thủ Dầu Một',
+    summary:
+      'Kế hoạch tổ chức các hoạt động tuyên truyền, giáo dục về Bác nhân dịp kỷ niệm 19/5, Quốc khánh 2/9, Ngày thành lập Quân đội 22/12 và Ngày Văn hóa Việt Nam 24/11.',
+    content:
+      'I. MỤC TIÊU\nGóp phần giáo dục truyền thống cách mạng, tình cảm yêu nước, kính yêu Bác trong cán bộ, đảng viên và Nhân dân phường; phát huy vai trò của Không gian Văn hóa Hồ Chí Minh tại cơ sở.\n\nII. NỘI DUNG CHỦ YẾU\n1. Trước 19/5/2026: tổ chức báo cáo chính trị, sinh hoạt chi bộ chuyên đề về Di chúc và sự nghiệp của Bác; phát động thi viết thư cảm ơn, vẽ tranh thiếu nhi.\n2. Trước 02/9/2026: lễ chào cờ tại Nhà Truyền thống, trưng bày ảnh tư liệu Bác đọc Tuyên ngôn Độc lập, phát động phong trào "Cùng hát Quốc ca".\n3. Trước 22/12/2026: giao lưu với cựu chiến binh, phong trào "Đền ơn đáp nghĩa" chăm sóc gia đình chính sách, thương binh, liệt sĩ.\n4. Ngày Văn hóa Việt Nam 24/11/2026: chuỗi hoạt động văn hóa – nghệ thuật, triển lãm sản phẩm thủ công và ẩm thực truyền thống của Nhân dân các khu phố.\n\nIII. TỔ CHỨC THỰC HIỆN\nBan Tuyên giáo phối hợp UBND, MTTQ và các đoàn thể; mỗi khu phố lập kế hoạch cụ thể, báo cáo trước 15 ngày.',
+    createdAt: '2026-01-02T08:30:00.000Z',
+  },
+  {
+    id: 'lr-seed-9',
+    title: 'Tài liệu sinh hoạt chuyên đề Chi bộ: Phương pháp điều tra thực tiễn của Bác trong công tác giải quyết kiến nghị tại khu phố',
+    category: 'TAI_LIEU_CHI_BO',
+    docNumber: 'Chuyên đề Quý I/2027',
+    issuedDate: '18/02/2027',
+    unit: 'Ban Xây dựng Đảng · Đảng ủy Phường Thủ Dầu Một',
+    author: 'Tổ Biên tập Tài liệu Sinh hoạt Chi bộ Phường',
+    summary:
+      'Hướng dẫn sinh hoạt chi bộ 60 phút: trích đoạn bài "Phương pháp làm việc của Bác", thảo luận 02 kiến nghị dân sinh và đăng ký việc làm cụ thể.',
+    content:
+      '1. CĂN CỨ\nChỉ thị 07-CT/TW nhấn mạnh yếu tố "Phương pháp" trong học tập, thực hành theo Bác: điều tra thực tiễn, nói đi đôi với làm, lắng nghe dân.\n\n2. GỢI Ý SINH HOẠT (60 PHÚT)\n- Phần 1 (15 phút): đọc trích đoạn bài viết về phương pháp điều tra của Bác và nghe 01 câu chuyện ngắn trên Không gian Văn hóa Hồ Chí Minh số.\n- Phần 2 (25 phút): chi bộ chọn 01–02 kiến nghị thực tế của khu phố (vệ sinh môi trường, chiếu sáng, hỗ trợ người dân nộp hồ sơ trực tuyến) và phân công đảng viên phụ trách xử lý.\n- Phần 3 (20 phút): mỗi đảng viên cập nhật tiến độ hoặc đăng ký 01 phần việc theo Phiếu Thực hành "6 Rõ"; chi bộ trưởng tổng kết, rút kinh nghiệm.\n\n3. YÊU CẦU\nSinh hoạt phải có sản phẩm cụ thể, tránh hình thức; kết quả xử lý kiến nghị được báo cáo tại sinh hoạt chi bộ tháng sau.',
+    createdAt: '2027-02-18T07:45:00.000Z',
+  },
+  {
+    id: 'lr-seed-10',
+    title: 'Bài viết: Mô hình "Tủ sách Bác Hồ" tại các khu phố — Điểm sáng văn hóa đọc trong xây dựng Không gian Văn hóa Hồ Chí Minh',
+    category: 'BAI_VIET_THAM_LUAN',
+    docNumber: 'Bài viết chuyên đề 03',
+    issuedDate: '12/03/2027',
+    unit: 'Ban Tuyên giáo Phường Thủ Dầu Một, TP.HCM',
+    author: 'Ban Tuyên giáo Phường Thủ Dầu Một',
+    summary:
+      'Ghi nhận hiệu quả mô hình tủ sách cộng đồng tại 05 khu phố, kết hợp sách giấy, mã QR truy cập tư liệu số và hoạt động sinh hoạt chuyên đề hằng tháng.',
+    content:
+      'Tủ sách Bác Hồ tại các khu phố phường Thủ Dầu Một là mô hình văn hóa đọc cộng đồng được hình thành từ năm 2025, mang tinh thần "Bình dân học vụ" do Bác Hồ phát động năm 1945. Mỗi tủ sách trang bị bộ sách về tư tưởng, đạo đức, phong cách Hồ Chí Minh; kỷ yếu lịch sử Đảng bộ địa phương; và mã QR dẫn đến Không gian Văn hóa Hồ Chí Minh số.\n\nTrong 6 tháng qua, các tủ sách đã tổ chức 18 buổi sinh hoạt chuyên đề, thu hút hơn 2.000 lượt bạn đọc, trong đó có nhiều người cao tuổi và tiểu thương. Mô hình được đánh giá là điểm tựa tinh thần quan trọng, giúp Nhân dân tiếp cận tri thức cách mạng ngay tại khu dân cư. Ban Tuyên giáo đề xuất nhân rộng thêm tủ sách lưu động cho các tuyến chợ và khu nhà trọ.',
+    createdAt: '2027-03-12T10:15:00.000Z',
+  },
+  {
+    id: 'lr-seed-11',
+    title: 'Báo cáo tổng kết năm 2026 phong trào "Dân vận khéo" và các mô hình thực hành theo lời Bác tại cơ sở',
+    category: 'BAO_CAO_SO_TONG_KET',
+    docNumber: 'Số 09-BC/ĐU',
+    issuedDate: '28/12/2026',
+    unit: 'Đảng ủy Phường Thủ Dầu Một, TP.HCM',
+    author: 'Ban Tuyên giáo và Dân vận Đảng ủy Phường',
+    summary:
+      'Tổng kết một năm triển khai phong trào "Dân vận khéo", các mô hình an sinh và kết quả đánh giá 5 tiêu chí Không gian Văn hóa Hồ Chí Minh tại các chi bộ.',
+    content:
+      'Năm 2026, Đảng ủy Phường Thủ Dầu Một ghi nhận những kết quả nổi bật trong phong trào học tập và làm theo Bác:\n\n1. Phong trào "Dân vận khéo": tuyên dương 15 tập thể, 28 cá nhân tiêu biểu với các mô hình thiết thực như tuyến hẻm văn minh, tủ sách khu phố, hỗ trợ thủ tục hành chính tại nhà cho người cao tuổi.\n2. Công tác dân vận: tiếp nhận, xử lý trên 95% kiến nghị của Nhân dân trong thời hạn quy định; mô hình "Số hóa song hành cùng chứng thực" tại Bộ phận Một cửa đạt chỉ số hài lòng trên 90%.\n3. Xây dựng Không gian Văn hóa Hồ Chí Minh: hoàn thiện bộ 5 tiêu chí tự đánh giá, 26 chi bộ đều có góc trưng bày và mã QR tra cứu; ra mắt phiên bản nâng cấp Không gian số tích hợp bản đồ di sản Đất Thủ.\n\nĐề nghị cấp trên tiếp tục quan tâm, hỗ trợ kinh phí và nhân lực cho công tác tuyên giáo, dân vận tại phường trong năm 2027.',
+    createdAt: '2026-12-28T16:00:00.000Z',
+  },
+  {
+    id: 'lr-seed-12',
+    title: 'Tài liệu sinh hoạt Chi bộ: Học tập bài "Đạo đức cách mạng" của Chủ tịch Hồ Chí Minh và thực hành chuẩn mực 144-QĐ/TW',
+    category: 'TAI_LIEU_CHI_BO',
+    docNumber: 'Chuyên đề Quý II/2027',
+    issuedDate: '09/04/2027',
+    unit: 'Ban Xây dựng Đảng · Đảng ủy Phường Thủ Dầu Một',
+    author: 'Tổ Biên tập Tài liệu Sinh hoạt Chi bộ Phường',
+    summary:
+      'Gợi ý nội dung sinh hoạt chi bộ gắn với 5 chuẩn mực đạo đức cách mạng theo Quy định 144-QĐ/TW và bài học "Cần, Kiệm, Liêm, Chính" của Bác.',
+    content:
+      '1. ĐẶT VẤN ĐỀ\nQuy định 144-QĐ/TW xác định 5 chuẩn mực đạo đức cách mạng cốt lõi của cán bộ, đảng viên; bài viết "Đạo đức cách mạng" của Chủ tịch Hồ Chí Minh là căn cứ quan trọng để chi bộ thảo luận, tự phê bình và phê bình.\n\n2. GỢI Ý SINH HOẠT CHI BỘ (60 PHÚT)\n- Phần 1 (15 phút): đọc bài "Đạo đức cách mạng" và trích đoạn Di chúc về việc giữ gìn đoàn kết trong Đảng.\n- Phần 2 (25 phút): mỗi đảng viên tự đối chiếu bản thân với 5 chuẩn mực; chi bộ thảo luận 01–02 biểu hiện chưa tốt trong công tác cơ sở và biện pháp khắc phục.\n- Phần 3 (20 phút): cam kết việc làm cụ thể của từng đảng viên trong quý, báo cáo tiến độ ở sinh hoạt tháng sau; khen thưởng chi bộ có đảng viên nêu gương.\n\n3. LƯU Ý\nSinh hoạt phải thực chất, cá nhân tự giác; không để hình thức, tránh né tránh vấn đề.',
+    createdAt: '2027-04-09T07:45:00.000Z',
+  },
 ];
 
 const SEED_DATA: CommunityStore = {

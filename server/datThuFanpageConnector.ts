@@ -61,6 +61,113 @@ export const FANPAGE_CONFIG = {
 
 export const FANPAGE_CONFIG_META_KEY = 'hcm_fanpage_dat_thu_config';
 
+// =========================================================================
+// APIFY INTEGRATION — Đồng bộ bài viết Fanpage qua Apify Store actors
+// (Không yêu cầu Facebook Page Access Token; dùng APIFY_TOKEN từ Apify Console)
+// =========================================================================
+export const APIFY_DEFAULT_ACTOR = 'apify~facebook-posts-scraper';
+export const APIFY_DEFAULT_URL = FANPAGE_CONFIG.url;
+
+export function getApifyConfig(): {
+  token: string;
+  actor: string;
+  targetUrl: string;
+  limit: number;
+} {
+  return {
+    token: (process.env.APIFY_TOKEN || process.env.APIFY_API_TOKEN || '').trim(),
+    actor: (process.env.APIFY_FACEBOOK_ACTOR || APIFY_DEFAULT_ACTOR).trim(),
+    targetUrl: (process.env.APIFY_FACEBOOK_URL || APIFY_DEFAULT_URL).trim(),
+    limit: Math.min(100, Math.max(1, Number(process.env.APIFY_FACEBOOK_LIMIT || 30) || 30)),
+  };
+}
+
+function hashApifyItemId(raw: string): string {
+  let h = 0;
+  for (let i = 0; i < raw.length; i++) {
+    h = (h * 31 + raw.charCodeAt(i)) >>> 0;
+  }
+  return h.toString(36);
+}
+
+function normalizeApifyDate(raw: unknown): string | undefined {
+  if (raw === null || raw === undefined || raw === '') return undefined;
+  if (typeof raw === 'number') {
+    const ms = raw > 1e12 ? raw : raw * 1000;
+    const d = new Date(ms);
+    return Number.isNaN(d.getTime()) ? undefined : d.toISOString();
+  }
+  const s = String(raw).trim();
+  const parsed = new Date(s);
+  return Number.isNaN(parsed.getTime()) ? undefined : parsed.toISOString();
+}
+
+function extractApifyImage(it: any): string {
+  const media = it?.media;
+  if (Array.isArray(media) && media.length > 0) {
+    const m0 = media[0];
+    if (typeof m0 === 'string') return m0;
+    return m0?.thumbnailUrl || m0?.thumbnail || m0?.url || m0?.imageUrl || '';
+  }
+  if (media && typeof media === 'object') {
+    return media.thumbnailUrl || media.url || media.imageUrl || '';
+  }
+  return String(it?.fullPicture || it?.full_picture || it?.image || it?.thumbnail || '');
+}
+
+/**
+ * Gọi Apify actor (mặc định apify/facebook-posts-scraper) để lấy bài viết
+ * công khai của Fanpage. Trả về mảng bài viết đã chuẩn hóa theo shape của
+ * Facebook Graph API ({ id, message, created_time, full_picture, permalink_url, likes })
+ * để tái sử dụng pipeline lưu trữ hiện có.
+ */
+export async function fetchApifyFanpagePosts(): Promise<any[]> {
+  const cfg = getApifyConfig();
+  if (!cfg.token) return [];
+
+  const endpoint =
+    `https://api.apify.com/v2/acts/${encodeURIComponent(cfg.actor)}` +
+    `/run-sync-get-dataset-items?token=${encodeURIComponent(cfg.token)}&timeout=180`;
+
+  const resp = await fetch(endpoint, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      startUrls: [{ url: cfg.targetUrl }],
+      resultsLimit: cfg.limit,
+    }),
+  });
+
+  if (!resp.ok) {
+    const errText = await resp.text().catch(() => '');
+    throw new Error(`Apify actor ${cfg.actor} trả về HTTP ${resp.status}: ${errText.slice(0, 200)}`);
+  }
+
+  const items = (await resp.json()) as any[];
+  if (!Array.isArray(items)) return [];
+
+  const normalized: any[] = [];
+  for (let idx = 0; idx < items.length; idx++) {
+    const it = items[idx] || {};
+    const text = String(it.text || it.message || it.postText || it.caption || it.description || '').trim();
+    if (!text) continue;
+
+    const postUrl = String(it.url || it.postUrl || it.postURL || it.permalink_url || it.permalinkUrl || '').trim();
+    const likes = Number(it.likes ?? it.likesCount ?? it.reactionsCount ?? it.numLikes ?? 0) || undefined;
+    const idSeed = postUrl || `${text.slice(0, 80)}_${idx}`;
+
+    normalized.push({
+      id: `apify_${hashApifyItemId(idSeed)}`,
+      message: text,
+      created_time: normalizeApifyDate(it.time || it.date || it.timestamp || it.created_time || it.createdTime),
+      full_picture: extractApifyImage(it) || undefined,
+      permalink_url: postUrl || undefined,
+      likes,
+    });
+  }
+  return normalized;
+}
+
 export interface FacebookFanpageStoredConfig {
   pageId: string;
   accessToken?: string;
@@ -1145,6 +1252,149 @@ export async function triggerFanpageSync(): Promise<{
   let newItemsCount = 0;
   let updatedItemsCount = 0;
   let isLiveMeta = false;
+  let liveProvider: 'GRAPH_API' | 'APIFY' | null = null;
+
+  // Lưu/cập nhật bài viết đã chuẩn hóa — dùng chung cho Facebook Graph API & Apify
+  const ingestFanpagePosts = (posts: any[]) => {
+    const checkStmt = db.prepare('SELECT id FROM dat_thu_exemplary_items WHERE id = ?');
+    const insertStmt = db.prepare(`
+      INSERT INTO dat_thu_exemplary_items (
+        id, title, full_name, birth_year, gender, khu_pho, role, unit,
+        theme, theme_label, category, category_label, source, source_label, source_url,
+        post_date, period_label, honor_title, avatar_url, good_deed_summary, story_content,
+        community_impact, quote_or_motto, hcm_lesson_applied, likes_count, tags_json,
+        is_synced_from_fanpage, synced_at, created_at, updated_at
+      ) VALUES (
+        ?, ?, ?, ?, ?, ?, ?, ?,
+        ?, ?, ?, ?, ?, ?, ?,
+        ?, ?, ?, ?, ?, ?,
+        ?, ?, ?, ?, ?,
+        ?, ?, ?, ?
+      )
+    `);
+    const updateStmt = db.prepare(`
+      UPDATE dat_thu_exemplary_items
+      SET title = ?, good_deed_summary = ?, story_content = ?, avatar_url = ?, source_url = ?,
+          theme = ?, theme_label = ?, category = ?, category_label = ?, tags_json = ?,
+          synced_at = ?, updated_at = ?
+      WHERE id = ?
+    `);
+
+    withSqliteTransaction(db, () => {
+      for (const p of posts) {
+        const rawMsg = (p.message || p.story || '').trim();
+        if (!rawMsg) continue;
+        const itemId = `fb_${p.id}`;
+        const lines = rawMsg.split('\n').map((l: string) => l.trim()).filter(Boolean);
+        const firstLine = lines[0] || 'Bản tin Fanpage Đất Thủ Quê Hương Tôi';
+        const title = firstLine.length > 95 ? firstLine.slice(0, 92) + '...' : firstLine;
+        const summary = lines.slice(0, 3).join(' ').slice(0, 260);
+        const imageUrl = p.full_picture || p.attachments?.data?.[0]?.media?.image?.src || '/assets/hcm-space/khu-pho.jpg';
+        const postDate = p.created_time ? String(p.created_time).slice(0, 10) : now.slice(0, 10);
+        const sourceUrl = p.permalink_url || `https://www.facebook.com/${p.id}`;
+
+        // Phân loại tự động nội dung bài viết
+        const lower = rawMsg.toLowerCase();
+        let theme: ExemplaryTheme = 'NGUOI_TOT_VIEC_TOT';
+        let themeLabel = 'Gương người tốt việc tốt';
+        let category = 'FANPAGE_POST';
+        let categoryLabel = 'Bản tin Fanpage';
+        const tags = ['Đất Thủ Quê Hương Tôi', 'Thủ Dầu Một'];
+
+        if (
+          lower.includes('hồ chí minh') ||
+          lower.includes('bác hồ') ||
+          lower.includes('di chúc') ||
+          lower.includes('lời bác') ||
+          lower.includes('học tập và làm theo') ||
+          lower.includes('đạo đức cách mạng') ||
+          lower.includes('144-qđ') ||
+          lower.includes('chi bộ')
+        ) {
+          theme = 'HOC_TAP_LAM_THEO_BAC';
+          themeLabel = 'Học tập & thực hành theo Bác';
+          category = 'HOC_TAP_THEO_BAC';
+          categoryLabel = 'Gương sáng học Bác';
+          tags.push('Học tập theo Bác', 'Tư tưởng Hồ Chí Minh');
+        } else if (
+          lower.includes('an sinh') ||
+          lower.includes('môi trường') ||
+          lower.includes('thiên tai') ||
+          lower.includes('nghĩa tình') ||
+          lower.includes('từ thiện') ||
+          lower.includes('bếp cơm') ||
+          lower.includes('hộ nghèo') ||
+          lower.includes('khó khăn') ||
+          lower.includes('tặng quà') ||
+          lower.includes('bảo trợ') ||
+          lower.includes('phát thanh')
+        ) {
+          theme = 'AN_SINH_XA_HOI';
+          themeLabel = 'An sinh xã hội & Nghĩa tình';
+          category = 'MO_HINH_AN_SINH';
+          categoryLabel = 'Mô hình an sinh';
+          tags.push('An sinh xã hội', 'Vì cộng đồng');
+        } else {
+          tags.push('Người tốt việc tốt', 'Tin tức Đất Thủ');
+        }
+
+        const exists = checkStmt.get(itemId);
+        const likesCount = Number(p.likes ?? p.likesCount ?? 0) || (245 + Math.floor(Math.random() * 80));
+        if (!exists) {
+          insertStmt.run(
+            itemId,
+            title,
+            stored.pageName,
+            null,
+            null,
+            'Toàn phường',
+            'Ban Tuyên giáo Phường & Fanpage',
+            'Trang thông tin Đất Thủ Quê Hương Tôi',
+            theme,
+            themeLabel,
+            category,
+            categoryLabel,
+            'FANPAGE_DAT_THU',
+            'Fanpage Đất Thủ Quê Hương Tôi',
+            sourceUrl,
+            postDate,
+            `Tháng ${postDate.slice(5, 7)}/${postDate.slice(0, 4)}`,
+            'Tin nổi bật từ Fanpage',
+            imageUrl,
+            summary,
+            rawMsg,
+            'Lan tỏa thông tin tích cực và giá trị văn hóa Hồ Chí Minh trong cộng đồng.',
+            'Đoàn kết, trách nhiệm, vì quê hương Đất Thủ ngày càng giàu đẹp.',
+            'Học tập và làm theo tấm gương đạo đức, phương pháp, phong cách Hồ Chí Minh.',
+            likesCount,
+            JSON.stringify(tags),
+            1,
+            now,
+            now,
+            now
+          );
+          newItemsCount++;
+        } else {
+          updateStmt.run(
+            title,
+            summary,
+            rawMsg,
+            imageUrl,
+            sourceUrl,
+            theme,
+            themeLabel,
+            category,
+            categoryLabel,
+            JSON.stringify(tags),
+            now,
+            now,
+            itemId
+          );
+          updatedItemsCount++;
+        }
+      }
+    });
+  };
 
   // 1. Nếu có Facebook Page ID & Access Token, gọi trực tiếp Graph API v21.0
   if (hasLiveCredentials) {
@@ -1175,146 +1425,28 @@ export async function triggerFanpageSync(): Promise<{
 
       if (resp.ok && Array.isArray(data.data) && data.data.length > 0) {
         isLiveMeta = true;
-        const checkStmt = db.prepare('SELECT id FROM dat_thu_exemplary_items WHERE id = ?');
-        const insertStmt = db.prepare(`
-          INSERT INTO dat_thu_exemplary_items (
-            id, title, full_name, birth_year, gender, khu_pho, role, unit,
-            theme, theme_label, category, category_label, source, source_label, source_url,
-            post_date, period_label, honor_title, avatar_url, good_deed_summary, story_content,
-            community_impact, quote_or_motto, hcm_lesson_applied, likes_count, tags_json,
-            is_synced_from_fanpage, synced_at, created_at, updated_at
-          ) VALUES (
-            ?, ?, ?, ?, ?, ?, ?, ?,
-            ?, ?, ?, ?, ?, ?, ?,
-            ?, ?, ?, ?, ?, ?,
-            ?, ?, ?, ?, ?,
-            ?, ?, ?, ?
-          )
-        `);
-        const updateStmt = db.prepare(`
-          UPDATE dat_thu_exemplary_items
-          SET title = ?, good_deed_summary = ?, story_content = ?, avatar_url = ?, source_url = ?,
-              theme = ?, theme_label = ?, category = ?, category_label = ?, tags_json = ?,
-              synced_at = ?, updated_at = ?
-          WHERE id = ?
-        `);
-
-        withSqliteTransaction(db, () => {
-          for (const p of data.data) {
-            const rawMsg = (p.message || p.story || '').trim();
-            if (!rawMsg) continue;
-            const itemId = `fb_${p.id}`;
-            const lines = rawMsg.split('\n').map((l: string) => l.trim()).filter(Boolean);
-            const firstLine = lines[0] || 'Bản tin Fanpage Đất Thủ Quê Hương Tôi';
-            const title = firstLine.length > 95 ? firstLine.slice(0, 92) + '...' : firstLine;
-            const summary = lines.slice(0, 3).join(' ').slice(0, 260);
-            const imageUrl = p.full_picture || p.attachments?.data?.[0]?.media?.image?.src || '/assets/hcm-space/khu-pho.jpg';
-            const postDate = p.created_time ? p.created_time.slice(0, 10) : now.slice(0, 10);
-            const sourceUrl = p.permalink_url || `https://www.facebook.com/${p.id}`;
-
-            // Phân loại tự động nội dung bài viết
-            const lower = rawMsg.toLowerCase();
-            let theme: ExemplaryTheme = 'NGUOI_TOT_VIEC_TOT';
-            let themeLabel = 'Gương người tốt việc tốt';
-            let category = 'FANPAGE_POST';
-            let categoryLabel = 'Bản tin Fanpage';
-            const tags = ['Đất Thủ Quê Hương Tôi', 'Thủ Dầu Một'];
-
-            if (
-              lower.includes('hồ chí minh') ||
-              lower.includes('bác hồ') ||
-              lower.includes('di chúc') ||
-              lower.includes('lời bác') ||
-              lower.includes('học tập và làm theo') ||
-              lower.includes('đạo đức cách mạng') ||
-              lower.includes('144-qđ') ||
-              lower.includes('chi bộ')
-            ) {
-              theme = 'HOC_TAP_LAM_THEO_BAC';
-              themeLabel = 'Học tập & thực hành theo Bác';
-              category = 'HOC_TAP_THEO_BAC';
-              categoryLabel = 'Gương sáng học Bác';
-              tags.push('Học tập theo Bác', 'Tư tưởng Hồ Chí Minh');
-            } else if (
-              lower.includes('an sinh') ||
-              lower.includes('môi trường') ||
-              lower.includes('thiên tai') ||
-              lower.includes('nghĩa tình') ||
-              lower.includes('từ thiện') ||
-              lower.includes('bếp cơm') ||
-              lower.includes('hộ nghèo') ||
-              lower.includes('khó khăn') ||
-              lower.includes('tặng quà') ||
-              lower.includes('bảo trợ') ||
-              lower.includes('phát thanh')
-            ) {
-              theme = 'AN_SINH_XA_HOI';
-              themeLabel = 'An sinh xã hội & Nghĩa tình';
-              category = 'MO_HINH_AN_SINH';
-              categoryLabel = 'Mô hình an sinh';
-              tags.push('An sinh xã hội', 'Vì cộng đồng');
-            } else {
-              tags.push('Người tốt việc tốt', 'Tin tức Đất Thủ');
-            }
-
-            const exists = checkStmt.get(itemId);
-            if (!exists) {
-              insertStmt.run(
-                itemId,
-                title,
-                stored.pageName,
-                null,
-                null,
-                'Toàn phường',
-                'Ban Tuyên giáo Phường & Fanpage',
-                'Trang thông tin Đất Thủ Quê Hương Tôi',
-                theme,
-                themeLabel,
-                category,
-                categoryLabel,
-                'FANPAGE_DAT_THU',
-                'Fanpage Đất Thủ Quê Hương Tôi',
-                sourceUrl,
-                postDate,
-                `Tháng ${postDate.slice(5, 7)}/${postDate.slice(0, 4)}`,
-                'Tin nổi bật từ Fanpage',
-                imageUrl,
-                summary,
-                rawMsg,
-                'Lan tỏa thông tin tích cực và giá trị văn hóa Hồ Chí Minh trong cộng đồng.',
-                'Đoàn kết, trách nhiệm, vì quê hương Đất Thủ ngày càng giàu đẹp.',
-                'Học tập và làm theo tấm gương đạo đức, phương pháp, phong cách Hồ Chí Minh.',
-                245 + Math.floor(Math.random() * 80),
-                JSON.stringify(tags),
-                1,
-                now,
-                now,
-                now
-              );
-              newItemsCount++;
-            } else {
-              updateStmt.run(
-                title,
-                summary,
-                rawMsg,
-                imageUrl,
-                sourceUrl,
-                theme,
-                themeLabel,
-                category,
-                categoryLabel,
-                JSON.stringify(tags),
-                now,
-                now,
-                itemId
-              );
-              updatedItemsCount++;
-            }
-          }
-        });
+        liveProvider = 'GRAPH_API';
+        ingestFanpagePosts(data.data);
       }
     } catch (e) {
       console.warn('Lỗi khi gọi Facebook Graph API trực tiếp, chuyển sang nạp bộ đệm chuẩn:', e);
+    }
+  }
+
+  // 1b. Nếu chưa kết nối được Graph API nhưng có APIFY_TOKEN → đồng bộ qua Apify Store
+  if (!isLiveMeta) {
+    const apifyCfg = getApifyConfig();
+    if (apifyCfg.token) {
+      try {
+        const apifyPosts = await fetchApifyFanpagePosts();
+        if (apifyPosts.length > 0) {
+          isLiveMeta = true;
+          liveProvider = 'APIFY';
+          ingestFanpagePosts(apifyPosts);
+        }
+      } catch (e) {
+        console.warn('Lỗi khi đồng bộ Fanpage qua Apify Store:', e);
+      }
     }
   }
 
@@ -1382,11 +1514,12 @@ export async function triggerFanpageSync(): Promise<{
 
   const totalCount: any = db.prepare('SELECT count(*) as cnt FROM dat_thu_exemplary_items WHERE is_synced_from_fanpage = 1').get();
 
+  const providerLabel = liveProvider === 'APIFY' ? 'Apify Store' : liveProvider === 'GRAPH_API' ? 'Meta Graph API' : '';
   const msg = isLiveMeta
-    ? `Đã kết nối và đồng bộ trực tiếp ${newItemsCount + updatedItemsCount} bài viết từ Meta Graph API (${stored.pageName}). (Thêm mới ${newItemsCount}, cập nhật ${updatedItemsCount}).`
-    : hasLiveCredentials
+    ? `Đã kết nối và đồng bộ trực tiếp ${newItemsCount + updatedItemsCount} bài viết từ ${providerLabel} (${stored.pageName}). (Thêm mới ${newItemsCount}, cập nhật ${updatedItemsCount}).`
+    : hasLiveCredentials || getApifyConfig().token
       ? `Đã cập nhật bài viết từ Fanpage "${stored.pageName}".`
-      : `Đã đồng bộ thành công ${totalCount?.cnt || 0} bài viết từ bộ đệm Fanpage "${stored.pageName}". (Sẵn sàng tiếp nhận Facebook Page Access Token để đồng bộ trực tiếp).`;
+      : `Đã đồng bộ thành công ${totalCount?.cnt || 0} bài viết từ bộ đệm Fanpage "${stored.pageName}". (Sẵn sàng tiếp nhận Facebook Page Access Token hoặc APIFY_TOKEN để đồng bộ trực tiếp).`;
 
   db.prepare(`
     INSERT INTO dat_thu_sync_logs (id, source_name, synced_count, status, synced_at, details)
@@ -1434,6 +1567,7 @@ export function getFanpageConnectionStatus(): {
   fanpageItems: number;
   manualItems: number;
   isConfigured: boolean;
+  apifyConfigured?: boolean;
 } {
   const db = getSqliteDb();
   ensureDatThuTable(db);
@@ -1462,7 +1596,8 @@ export function getFanpageConnectionStatus(): {
     totalItems: totalRow?.cnt || 0,
     fanpageItems: fanpageRow?.cnt || 0,
     manualItems: manualRow?.cnt || 0,
-    isConfigured: Boolean(stored.pageId && stored.accessToken),
+    isConfigured: Boolean((stored.pageId && stored.accessToken) || getApifyConfig().token),
+    apifyConfigured: Boolean(getApifyConfig().token),
   };
 }
 

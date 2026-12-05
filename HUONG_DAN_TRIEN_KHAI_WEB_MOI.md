@@ -113,7 +113,9 @@ Dự án đã được cấu hình chạy **full-stack trên Vercel** (không ch
    - Lần deploy đầu: function dùng `data/hcm_space.db` nhúng sẵn (bản đã commit trong git).
    - Sau mỗi request ghi (POST/PUT/DELETE): file DB được upload lên Blob; cold start sau đó restore từ Blob → **dữ liệu persist giữa các lần gọi**.
 3. **Biến môi trường** (Settings → Environment Variables):
-   - `FB_PAGE_ID`, `FB_PAGE_ACCESS_TOKEN`: để đồng bộ bài viết Fanpage "Đất Thủ Quê Hương Tôi" trực tiếp.
+   - `FB_PAGE_ID`, `FB_PAGE_ACCESS_TOKEN`: để đồng bộ bài viết Fanpage "Đất Thủ Quê Hương Tôi" trực tiếp qua Facebook Graph API.
+   - `APIFY_TOKEN` (khuyên dùng): đồng bộ Fanpage qua Apify Store mà không cần Facebook token — lấy token tại https://console.apify.com/account/integrations. Các biến tùy chọn: `APIFY_FACEBOOK_ACTOR` (mặc định `apify~facebook-posts-scraper`), `APIFY_FACEBOOK_URL` (mặc định `https://www.facebook.com/datthuquehuongtoi`), `APIFY_FACEBOOK_LIMIT` (mặc định 30 bài).
+   - Ưu tiên đồng bộ: Graph API (nếu có FB_PAGE_ID + FB_PAGE_ACCESS_TOKEN) → Apify (nếu có APIFY_TOKEN) → bộ đệm seed có sẵn.
    - `CIT_VOICE_STUDIO_URL` (tùy chọn): URL CIT Voice Studio nếu chạy public.
 4. **Node version**: yêu cầu Node ≥ 22.13 (do `node:sqlite`); Vercel mặc định Node 22.x mới nhất là đủ.
 

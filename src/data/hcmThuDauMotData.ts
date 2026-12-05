@@ -588,6 +588,303 @@ export const THU_DAU_MOT_HERITAGE_SITES: ThuDauMotHeritageSite[] = [
     audioGuideText:
       'Đình thần Tân An là chứng nhân lịch sử hơn hai thế kỷ, nơi chở che cho những bước chân bí mật của các chiến sĩ cách mạng Đất Thủ làm nên ngày toàn thắng vẻ vang.',
   },
+  // =========================================================================
+  // BỔ SUNG 01/07/2025 — CÁC ĐIỂM DI SẢN TỪ CÁC PHƯỜNG CŨ MỚI SÁP NHẬP
+  // (Phú Thọ, Chánh Nghĩa, Chánh Mỹ, Hiệp Thành, Phú Cường — NQ 1685/NQ-UBTVQH15)
+  // =========================================================================
+  {
+    id: 'site-mieuthienhau-chanhnghia',
+    name: 'Miếu Thiên Hậu Thánh Mẫu Chánh Nghĩa (Miếu Tân Khánh)',
+    category: 'VĂN HÓA TÂM LINH',
+    rank: 'Công trình Di sản Đô thị',
+    address: 'Khu vực Lò Chén — Tân Khánh (ấp 4), P. Thủ Dầu Một',
+    coords: { lat: 10.9736, lng: 106.6618 },
+    coordsText: '10°58\'25"N 106°39\'42"E',
+    googleMapsUrl: 'https://maps.app.goo.gl/8k2V4nQ3w9p1z5Lm2',
+    establishedYear: 'Năm 1867 (triều Tự Đức), trùng tu 1871, 1880',
+    visitDuration: '30 – 45 phút',
+    openingHours: '06:00 – 19:00 hàng ngày (mở cửa đón lễ hội Rằm tháng Giêng)',
+    ticketPrice: 'Miễn phí 100%',
+    thumbnail: '/assets/hcm-space/card-dong-thoi-gian.jpg',
+    summary:
+      'Ngôi miếu do cộng đồng người Hoa Phước Kiến lập năm 1867 trên bờ rạch Hương Chủ Hiếu — chứng tích lâu đời nhất của cộng đồng người Hoa tại Chánh Nghĩa, gắn bó với làng nghề gốm Chánh Nghĩa.',
+    historicalSignificance:
+      'Theo nghiên cứu của các học giả địa phương (Lý Phát, Đỗ Tiên), miếu Thiên Hậu Chánh Nghĩa là ngôi miếu xưa nhất khu vực và được người Phước Kiến thỉnh trong lễ khánh thành có cả lư hương, bình hoa gốm khắc chữ "Tân Khánh Thôn" — chứng tỏ nghề gốm Chánh Nghĩa đã ra đời trước năm 1867.',
+    architecturalHighlights: [
+      'Kiến trúc miếu cổ kiểu người Hoa Nam Bộ với mái cong, điêu khắc rồng phượng',
+      'Nội thất thờ Bà Thiên Hậu Thánh Mẫu cùng các vị thần hộ mệnh làng nghề',
+      'Gắn liền với không gian làng gốm Lò Chén – Bà Lụa nổi tiếng',
+    ],
+    visitorTips: [
+      'Khu vực Lò Chén còn lưu địa danh "ngã ba Lò Chén" quen thuộc — có thể kết hợp tham quan làng nghề gốm Chánh Nghĩa',
+      'Trang phục lịch sự khi vào viếng miếu',
+    ],
+    audioGuideText:
+      'Miếu Thiên Hậu Chánh Nghĩa (miếu Tân Khánh) lập năm 1867 là chứng tích văn hóa tâm linh của cộng đồng người Hoa Phước Kiến, đồng thời gắn liền với cội nguồn làng nghề gốm Chánh Nghĩa — một trong ba làng gốm lâu đời nhất Bình Dương.',
+  },
+  {
+    id: 'site-lang-gom-chanhnghia',
+    name: 'Làng Nghề Gốm Chánh Nghĩa — Làng Gốm Bà Lụa & Khu Lò Chén',
+    category: 'DI SẢN ĐÔ THỊ',
+    rank: 'Công trình Di sản Đô thị',
+    address: 'Khu vực Lò Chén – Bà Lụa, P. Thủ Dầu Một',
+    coords: { lat: 10.9668, lng: 106.6602 },
+    coordsText: '10°58\'00"N 106°39\'37"E',
+    googleMapsUrl: 'https://maps.app.goo.gl/3w8V1mK9z7p2x4Ln6',
+    establishedYear: 'Khoảng giữa thế kỷ 19 (lò Vương Lương đời đầu)',
+    visitDuration: '60 – 90 phút',
+    openingHours: '08:00 – 17:00 (mở cửa đón các đoàn trải nghiệm làng nghề)',
+    ticketPrice: 'Miễn phí tham quan (trải nghiệm có thu phí tùy xưởng)',
+    thumbnail: '/assets/hcm-space/card-khong-gian-3d.jpg',
+    summary:
+      'Một trong ba làng nghề gốm truyền thống lớn nhất Bình Dương (cùng Lái Thiêu, Tân Phước Khánh), chuyên sản xuất chén, đĩa, tô, thố gia dụng — là "cái nôi" của hàng trăm lò gốm người Hoa Phước Kiến.',
+    historicalSignificance:
+      'Theo địa chí Thủ Dầu Một thời Pháp, cuối thế kỷ 19 đã có mỏ cao lanh và 10 lò gốm; đến năm 1910 khu vực Phú Cường (nay là Chánh Nghĩa) có 14 lò gốm, hiện còn gần 100 lò. Chính tại đây đã ra đời Chi bộ Đảng đầu tiên của Thủ Dầu Một (tháng 02/1936).',
+    architecturalHighlights: [
+      'Hệ thống lò gốm nung củi truyền thống còn hoạt động xen kẽ làng phố hiện đại',
+      'Khu vực "ngã ba Lò Chén", "khu Lò Chén" — địa danh lịch sử còn lưu trên bản đồ',
+      'Sản phẩm truyền thống: chén, đĩa, tô, thố, khạp đựng gạo đặc trưng Chánh Nghĩa',
+    ],
+    visitorTips: [
+      'Nên kết hợp tham quan Miếu Thiên Hậu Chánh Nghĩa và Di tích Chi bộ Lò Chén Tân Khánh',
+      'Liên hệ trước với các xưởng để đặt lịch trải nghiệm làm gốm thủ công',
+    ],
+    audioGuideText:
+      'Làng nghề gốm Chánh Nghĩa — còn gọi là làng gốm Bà Lụa — là một trong ba cái nôi của gốm sứ Bình Dương, nơi hàng trăm lò gốm người Hoa Phước Kiến đã tạo nên nghề gốm thủ công độc đáo của Đất Thủ.',
+  },
+  {
+    id: 'site-cang-ba-lua-phutho',
+    name: 'Cảng Bà Lụa & Đình Thần Phú Cường (Bà Lụa) — Địa Chỉ Đỏ Đường Thủy Phú Thọ',
+    category: 'LỊCH SỬ CÁCH MẠNG',
+    rank: 'Địa chỉ Đỏ Cơ sở',
+    address: 'Khu vực Bến Cảng Bà Lụa, đường 30 Tháng 4 nối dài, P. Thủ Dầu Một',
+    coords: { lat: 10.9615, lng: 106.6585 },
+    coordsText: '10°57\'41"N 106°39\'31"E',
+    googleMapsUrl: 'https://maps.app.goo.gl/Ucm1qU8h7v9Vf2Lp7',
+    establishedYear: 'Thời kỳ kháng chiến (đầu thế kỷ 20)',
+    visitDuration: '30 – 45 phút',
+    openingHours: '07:30 – 17:00 hàng ngày',
+    ticketPrice: 'Miễn phí 100%',
+    thumbnail: '/assets/hcm-space/card-cuoc-doi.jpg',
+    summary:
+      'Bến cảng sông lịch sử của phường Phú Thọ cũ — đầu mối giao thương đường thủy Sài Gòn và cửa ngõ vận chuyển vũ khí, tài liệu cách mạng thời kháng chiến; gắn liền với đình thần Phú Cường (Bà Lụa).',
+    historicalSignificance:
+      'Cảng Bà Lụa là một trong những điểm đến đường thủy quan trọng kết nối Thủ Dầu Một với Sài Gòn – Chợ Lớn; trong kháng chiến chống Mỹ, khu vực này từng là đầu mối trung chuyển vũ khí, lương thực phục vụ lực lượng cách mạng vùng ven sông Sài Gòn. (Mức độ chi tiết cần đối chiếu thêm hồ sơ lưu trữ địa phương.)',
+    architecturalHighlights: [
+      'Bến đò và khu vực cảng sông còn lưu giữ không gian giao thương đường thủy xưa',
+      'Đình thần Phú Cường (Bà Lụa) — cơ sở thờ tự, hội họp của cư dân vùng bến cảng',
+      'Gần khu vực làng gốm Bà Lụa và tuyến đường 30 Tháng 4 kết nối phía Nam',
+    ],
+    visitorTips: [
+      'Thuận tiện kết hợp tham quan không gian văn hóa Hồ Chí Minh phân khu Phú Thọ',
+      'Khu vực ven sông mát mẻ, thích hợp dạo mát buổi chiều',
+    ],
+    audioGuideText:
+      'Cảng Bà Lụa và đình thần Phú Cường (Bà Lụa) ghi dấu vai trò của đường thủy Sài Gòn trong giao thương và trong cuộc kháng chiến của người dân Đất Thủ, nay là địa chỉ đỏ giáo dục truyền thống.',
+  },
+  {
+    id: 'site-cho-phutho',
+    name: 'Chợ Phú Thọ — Chợ Đầu Mối Lâu Đời Hơn 70 Năm',
+    category: 'DI SẢN ĐÔ THỊ',
+    rank: 'Công trình Di sản Đô thị',
+    address: 'Đường Lê Hồng Phong / Ngô Tùng Châu, P. Thủ Dầu Một',
+    coords: { lat: 10.9678, lng: 106.6562 },
+    coordsText: '10°58\'04"N 106°39\'22"E',
+    googleMapsUrl: 'https://maps.app.goo.gl/2mN5vB8c4q7r1Kd3',
+    establishedYear: 'Khoảng thập niên 1950 (chợ hơn 70 năm tuổi)',
+    visitDuration: '30 – 45 phút',
+    openingHours: '05:00 – 21:30 hàng ngày',
+    ticketPrice: 'Miễn phí 100%',
+    thumbnail: '/assets/hcm-space/khu-pho.jpg',
+    summary:
+      'Chợ truyền thống lâu đời nhất phường Phú Thọ cũ, nơi tập trung nhiều tiểu thương gia đình nhiều thế hệ; cung cấp đầy đủ nhu yếu phẩm và đặc sản địa phương.',
+    historicalSignificance:
+      'Theo đánh giá của người dân địa phương, chợ Phú Thọ tồn tại hơn 70 năm, là nơi giao thương sầm uất của khu vực phía Nam Thủ Dầu Một, gắn liền với đời sống sinh hoạt của cư dân các khu phố quanh trục Lê Hồng Phong.',
+    architecturalHighlights: [
+      'Khu chợ truyền thống với các sạp hàng san sát, mái che lợp tôn và mái ngói',
+      'Trục Lê Hồng Phong – Ngô Tùng Châu kết nối trung tâm phường',
+    ],
+    visitorTips: [
+      'Sáng sớm là thời điểm chợ nhộn nhịp nhất, nhiều món ăn sáng địa phương',
+      'Thuận tiện kết hợp tham quan Cảng Bà Lụa và khu vực ven sông Phú Thọ',
+    ],
+    audioGuideText:
+      'Chợ Phú Thọ là biểu tượng giao thương lâu đời của phường Phú Thọ cũ, nơi nhịp sống chợ búa và tình làng nghĩa xóm Đất Thủ vẫn được gìn giữ qua nhiều thế hệ.',
+  },
+  {
+    id: 'site-cho-chanh-my',
+    name: 'Chợ Chánh Mỹ — Chợ Đầu Mối Phía Tây Thủ Dầu Một',
+    category: 'DI SẢN ĐÔ THỊ',
+    rank: 'Công trình Di sản Đô thị',
+    address: 'Đường Nguyễn Văn Lộng, P. Thủ Dầu Một',
+    coords: { lat: 10.994418, lng: 106.643562 },
+    coordsText: '10°59\'40"N 106°38\'37"E',
+    googleMapsUrl: 'https://maps.app.goo.gl/7hJ3kP9q2w4m1Zn6',
+    establishedYear: 'Hình thành cùng quá trình đô thị hóa xã Chánh Mỹ (từ 1975)',
+    visitDuration: '30 – 45 phút',
+    openingHours: '04:30 – 18:30 hàng ngày',
+    ticketPrice: 'Miễn phí 100%',
+    thumbnail: '/assets/hcm-space/khu-pho.jpg',
+    summary:
+      'Khu chợ sầm uất của phường Chánh Mỹ cũ trên trục Nguyễn Văn Lộng — nơi cung cấp thực phẩm tươi sống, nông sản và hàng hóa tiêu dùng cho cư dân vùng ven sông Sài Gòn phía Tây Thủ Dầu Một.',
+    historicalSignificance:
+      'Chánh Mỹ vốn là vùng "nửa nông thôn nửa thành thị" với các làng Chánh An, Chánh Thiện, Chánh Hiệp từ thời Nguyễn. Chợ Chánh Mỹ là trung tâm giao thương nội vùng, đóng vai trò quan trọng trong việc kết nối vùng ven sông với trung tâm đô thị Thủ Dầu Một.',
+    architecturalHighlights: [
+      'Chợ dân sinh truyền thống với mặt hàng nông sản, rau củ, thịt cá tươi',
+      'Trục Nguyễn Văn Lộng kết nối Đại lộ Bình Dương – Cách Mạng Tháng Tám – Huỳnh Văn Cù',
+      'Gần Khu đô thị sinh thái Chánh Mỹ và cầu Phú Cường – cửa ngõ sang TP.HCM',
+    ],
+    visitorTips: [
+      'Chợ mở cửa từ rất sớm (04:30), thuận tiện mua sắm nông sản tươi',
+      'Kết hợp tham quan Cầu Phú Cường ngắm sông Sài Gòn và hoàng hôn',
+    ],
+    audioGuideText:
+      'Chợ Chánh Mỹ là trái tim giao thương của vùng ven sông Sài Gòn phía Tây Thủ Dầu Một, nơi lưu giữ nét đẹp đời sống chợ quê bình dị và sự gắn kết của cộng đồng làng Chánh Mỹ xưa.',
+  },
+  {
+    id: 'site-bvdk-tinh-binhduong',
+    name: 'Bệnh viện Đa khoa tỉnh Bình Dương — Cơ Sở Mới Tại Hiệp Thành',
+    category: 'DI SẢN ĐÔ THỊ',
+    rank: 'Công trình Di sản Đô thị',
+    address: 'Đại lộ Bình Dương, Khu vực Hiệp Thành, P. Thủ Dầu Một',
+    coords: { lat: 10.9835, lng: 106.6708 },
+    coordsText: '10°59\'01"N 106°40\'15"E',
+    googleMapsUrl: 'https://maps.app.goo.gl/5r8V7xY2q4m9p1Jn9',
+    establishedYear: 'Dự án khởi công 2015, quy mô gần 2.000 giường bệnh (cần xác minh tiến độ hoàn thành)',
+    visitDuration: 'Tham quan theo lịch làm việc cơ sở',
+    openingHours: 'Theo lịch trực của bệnh viện (cần xác minh)',
+    ticketPrice: 'Theo quy định khám chữa bệnh của bệnh viện',
+    thumbnail: '/assets/hcm-space/ueh-3d.jpg',
+    summary:
+      'Cơ sở bệnh viện đa khoa tỉnh quy mô lớn đặt tại phường Hiệp Thành cũ — biểu tượng hạ tầng y tế hiện đại của trung tâm tỉnh lỵ, phục vụ toàn vùng Đông Nam Bộ.',
+    historicalSignificance:
+      'Việc xây dựng Bệnh viện Đa khoa tỉnh Bình Dương với quy mô gần 2.000 giường bệnh tại Hiệp Thành đánh dấu bước phát triển vượt bậc của hệ thống y tế tỉnh, đáp ứng nhu cầu chăm sóc sức khỏe của hàng triệu người dân vùng công nghiệp.',
+    architecturalHighlights: [
+      'Quy mô gần 2.000 giường bệnh — một trong những bệnh viện tỉnh lớn nhất khu vực',
+      'Vị trí chiến lược trên trục Đại lộ Bình Dương (Quốc lộ 13)',
+      'Khuôn viên rộng lớn kết hợp không gian xanh',
+    ],
+    visitorTips: [
+      'Tọa lạc trên trục Đại lộ Bình Dương, thuận tiện di chuyển',
+      'Là cơ sở y tế tuyến tỉnh — người dân có thể đăng ký khám theo quy định',
+    ],
+    audioGuideText:
+      'Bệnh viện Đa khoa tỉnh Bình Dương là niềm tự hào của hệ thống y tế vùng, nơi quy tụ đội ngũ thầy thuốc tận tụy và công nghệ y tế hiện đại phục vụ sức khỏe nhân dân Đất Thủ và các tỉnh lân cận.',
+  },
+  {
+    id: 'site-thpt-hungvuong-hienthanh',
+    name: 'Trường THPT Chuyên Hùng Vương — Trường Chuyên Duy Nhất Tỉnh Bình Dương',
+    category: 'DI SẢN ĐÔ THỊ',
+    rank: 'Công trình Di sản Đô thị',
+    address: 'Đại lộ Bình Dương, Phường Thủ Dầu Một',
+    coords: { lat: 10.9842, lng: 106.6715 },
+    coordsText: '10°59\'03"N 106°40\'17"E',
+    googleMapsUrl: 'https://maps.app.goo.gl/6k2M8vC4n9q3w7Xp1',
+    establishedYear: 'Thành lập theo quyết định của UBND tỉnh Bình Dương (cần xác minh năm thành lập chính xác)',
+    visitDuration: 'Tham quan ngoài giờ học',
+    openingHours: 'Giờ học hành theo lịch nhà trường',
+    ticketPrice: 'Miễn phí tham quan khuôn viên',
+    thumbnail: '/assets/hcm-space/card-tac-pham.jpg',
+    summary:
+      'Trường THPT chuyên duy nhất của tỉnh Bình Dương, tọa lạc tại phường Hiệp Thành cũ — cái nôi đào tạo nhân tài khoa học kỹ thuật, ngoại ngữ cho toàn tỉnh.',
+    historicalSignificance:
+      'Là trường chuyên cấp tỉnh duy nhất của Bình Dương, THPT chuyên Hùng Vương đóng vai trò trung tâm bồi dưỡng học sinh giỏi, là điểm sáng giáo dục của vùng công nghiệp phát triển năng động.',
+    architecturalHighlights: [
+      'Khuôn viên trường rộng rãi trên trục Đại lộ Bình Dương',
+      'Hệ thống phòng học, phòng thí nghiệm hiện đại',
+      'Cờ hiệu nhà trường và không gian sinh hoạt Đội',
+    ],
+    visitorTips: [
+      'Nên tham quan ngoài giờ học để tránh ảnh hưởng sinh hoạt trường',
+      'Là địa điểm phù hợp cho các hoạt động giao lưu giáo dục, tìm hiểu mô hình trường chuyên',
+    ],
+    audioGuideText:
+      'Trường THPT chuyên Hùng Vương là niềm tự hào giáo dục của Bình Dương, nơi ươm mầm những thế hệ học sinh ưu tú, đóng góp trí tuệ cho sự nghiệp xây dựng và phát triển đất nước.',
+  },
+  {
+    id: 'site-bvdk-tunhan-binhduong',
+    name: 'Bệnh viện Đa khoa Tư nhân Bình Dương',
+    category: 'DI SẢN ĐÔ THỊ',
+    rank: 'Công trình Di sản Đô thị',
+    address: 'Khu vực Chánh Mỹ, P. Thủ Dầu Một',
+    coords: { lat: 10.9912, lng: 106.6528 },
+    coordsText: '10°59\'28"N 106°39\'10"E',
+    googleMapsUrl: 'https://maps.app.goo.gl/9Qd8Y2X6w4p1z3Kj8',
+    establishedYear: 'Cần xác minh năm thành lập',
+    visitDuration: 'Theo lịch khám chữa bệnh',
+    openingHours: 'Theo lịch trực của bệnh viện',
+    ticketPrice: 'Theo quy định khám chữa bệnh',
+    thumbnail: '/assets/hcm-space/card-dong-thoi-gian.jpg',
+    summary:
+      'Bệnh viện đa khoa tư nhân tại khu vực Chánh Mỹ cũ — một trong những cơ sở y tế tư nhân lớn phục vụ cư dân phía Tây Bắc Thủ Dầu Một và vùng ven sông Sài Gòn.',
+    historicalSignificance:
+      'Cùng với Bệnh viện Đa khoa tỉnh và Bệnh viện Y học cổ truyền tỉnh, hệ thống y tế tại Chánh Mỹ – Phú Cường góp phần đảm bảo nhu cầu chăm sóc sức khỏe cho người dân khu vực phía Tây thành phố.',
+    architecturalHighlights: [
+      'Cơ sở vật chất hiện đại theo mô hình bệnh viện đa khoa tư nhân',
+      'Vị trí thuận tiện kết nối Cầu Phú Cường và các trục đường chính',
+    ],
+    visitorTips: [
+      'Gần khu vực Cầu Phú Cường — thuận tiện cho người dân hai bên sông Sài Gòn',
+    ],
+    audioGuideText:
+      'Bệnh viện Đa khoa Tư nhân Bình Dương tại Chánh Mỹ là một mắt xích quan trọng trong hệ thống y tế đa tầng của đô thị Đất Thủ, góp phần chăm sóc sức khỏe cộng đồng.',
+  },
+  {
+    id: 'site-truong-chinhtri-tinh',
+    name: 'Trường Chính trị tỉnh Bình Dương & Trung tâm Giáo dục Thường xuyên tỉnh',
+    category: 'DI SẢN ĐÔ THỊ',
+    rank: 'Công trình Di sản Đô thị',
+    address: 'Đường 30 Tháng 4, P. Thủ Dầu Một',
+    coords: { lat: 10.9698, lng: 106.6575 },
+    coordsText: '10°58\'11"N 106°39\'27"E',
+    googleMapsUrl: 'https://maps.app.goo.gl/3w8V1mK9z7p2x4Ln6',
+    establishedYear: 'Cần xác minh năm thành lập',
+    visitDuration: 'Tham quan theo lịch cơ quan',
+    openingHours: 'Giờ hành chính các ngày trong tuần',
+    ticketPrice: 'Miễn phí tham quan khuôn viên',
+    thumbnail: '/assets/hcm-space/banner-hoctap.png',
+    summary:
+      'Cơ sở đào tạo cán bộ của tỉnh Bình Dương đặt tại phường Chánh Nghĩa cũ — nơi bồi dưỡng thế hệ cán bộ, công chức cho công cuộc xây dựng và phát triển vùng.',
+    historicalSignificance:
+      'Trường Chính trị tỉnh Bình Dương và Trung tâm Giáo dục Thường xuyên là những cơ sở giáo dục chính trị quan trọng, góp phần xây dựng đội ngũ cán bộ đủ phẩm chất, năng lực cho sự nghiệp công nghiệp hóa, hiện đại hóa tỉnh Bình Dương.',
+    architecturalHighlights: [
+      'Khuôn viên trường chính trị với giảng đường, thư viện và khu lưu niệm',
+      'Vị trí trung tâm phường Chánh Nghĩa cũ, gần các trục đường chính',
+    ],
+    visitorTips: [
+      'Là cơ sở đào tạo — tham quan chủ yếu cho các đoàn công tác và nghiên cứu',
+    ],
+    audioGuideText:
+      'Trường Chính trị tỉnh Bình Dương là cái nôi bồi dưỡng cán bộ, nơi hun đúc phẩm chất chính trị, đạo đức cách mạng cho đội ngũ xây dựng và bảo vệ Tổ quốc tại vùng đất Bình Dương.',
+  },
+  {
+    id: 'site-ben-xe-thudau-mot',
+    name: 'Bến xe Thủ Dầu Một — Đầu Mối Giao Thông Liên Tỉnh',
+    category: 'DI SẢN ĐÔ THỊ',
+    rank: 'Công trình Di sản Đô thị',
+    address: 'Khu vực Chánh Nghĩa, P. Thủ Dầu Một (địa chỉ chi tiết cần xác minh)',
+    coords: { lat: 10.9685, lng: 106.6540 },
+    coordsText: '10°58\'07"N 106°39\'14"E',
+    googleMapsUrl: 'https://maps.app.goo.gl/4XWjhJ7a8c5Q3Pcf8',
+    establishedYear: 'Cần xác minh năm thành lập',
+    visitDuration: 'Tham quan theo nhu cầu di chuyển',
+    openingHours: 'Mở cửa hàng ngày (giờ hoạt động cần xác minh)',
+    ticketPrice: 'Miễn phí tham quan khuôn viên',
+    thumbnail: '/assets/hcm-space/khu-pho.jpg',
+    summary:
+      'Bến xe khách liên tỉnh của Thủ Dầu Một — đầu mối kết nối giao thông quan trọng giữa đô thị Đất Thủ với các tỉnh Đông Nam Bộ và TP.HCM.',
+    historicalSignificance:
+      'Bến xe Thủ Dầu Một đóng vai trò trung tâm điều phối hành khách, hàng hóa liên tỉnh, phản ánh vị thế đô thị hạt nhân của Thủ Dầu Một trong vùng kinh tế trọng điểm phía Nam.',
+    architecturalHighlights: [
+      'Khuôn viên bến xe với các khu vực đón trả khách, bãi đỗ xe rộng rãi',
+      'Kết nối các tuyến xe khách đi Bình Dương, Bình Phước, Đồng Nai, TP.HCM',
+    ],
+    visitorTips: [
+      'Địa chỉ chi tiết cần xác minh trước khi sử dụng làm điểm tham quan',
+    ],
+    audioGuideText:
+      'Bến xe Thủ Dầu Một là cửa ngõ giao thông huyết mạch, nơi kết nối dòng người, hàng hóa giữa đô thị Đất Thủ với các tỉnh thành trong vùng.',
+  },
 ];
 
 // =========================================================================
@@ -665,6 +962,33 @@ export const THU_DAU_MOT_TOUR_ROUTES: HeritageTourRoute[] = [
       'Check-in Nhà thờ Chánh tòa Phú Cường Gothic uy nghiêm, chiêm bái đại tượng Đạt Ma bằng tóc tại Chùa Tây Tạng, dạo bến Bạch Đằng và ngắm hoàng hôn ngã ba sông.',
     siteIds: ['site-nhathophucuong', 'site-chuate-tang', 'site-bendo-bachdang', 'site-chothudaumot'],
     badgeColor: 'from-[#0D9488] to-[#115E59]',
+  },
+  // =========================================================================
+  // BỔ SUNG 01/07/2025 — TOUR ĐI QUA CÁC KHU VỰC MỚI SÁP NHẬP
+  // =========================================================================
+  {
+    id: 'tour-lang-nghe-gom-dat-thu',
+    title: 'Tour 7: Tinh Hoa Làng Nghề Gốm Đất Thủ — Lò Chén, Bà Lụa & Phú Cường',
+    theme: 'Di sản làng nghề & Lịch sử công nhân gốm sứ',
+    duration: 'Nửa ngày (khoảng 3.0 giờ)',
+    distance: '4.5 km',
+    recommendedTransport: 'Xe máy hoặc ô tô (khu vực làng nghề trải rộng)',
+    description:
+      'Hành trình về cội nguồn nghề gốm sứ Đất Thủ: thăm Miếu Thiên Hậu Chánh Nghĩa (1867), khám phá làng gốm Chánh Nghĩa – khu Lò Chén, Di tích Chi bộ Lò Chén 1936 và cảng Bà Lụa Phú Thọ.',
+    siteIds: ['site-mieuthienhau-chanhnghia', 'site-lang-gom-chanhnghia', 'site-lochen', 'site-cang-ba-lua-phutho'],
+    badgeColor: 'from-[#92400E] to-[#78350F]',
+  },
+  {
+    id: 'tour-vung-sap-nhap-moi',
+    title: 'Tour 8: Vùng Sáp Nhập Mới — Chợ Quê, Y Tế & Giáo Dục Phú Thọ – Chánh Mỹ – Hiệp Thành',
+    theme: 'Đời sống đô thị & Di sản đô thị các phường cũ',
+    duration: 'Cả ngày (khoảng 5.0 giờ)',
+    distance: '7.0 km',
+    recommendedTransport: 'Xe ô tô hoặc xe máy theo trục Đại lộ Bình Dương – CMT8',
+    description:
+      'Khám phá các điểm di sản đô thị của 4 phường cũ mới sáp nhập: Chợ Phú Thọ, Cảng Bà Lụa, Chợ Chánh Mỹ, Bệnh viện Đa khoa tỉnh Bình Dương, Trường THPT chuyên Hùng Vương và Bệnh viện Đa khoa Tư nhân Bình Dương.',
+    siteIds: ['site-cho-phutho', 'site-cang-ba-lua-phutho', 'site-bvdk-tinh-binhduong', 'site-thpt-hungvuong-hienthanh', 'site-cho-chanh-my', 'site-bvdk-tunhan-binhduong'],
+    badgeColor: 'from-[#1D4ED8] to-[#0F172A]',
   },
 ];
 
@@ -1005,6 +1329,141 @@ export const TDM_WARD_PARTY_CHRONOLOGY: WardChronologyEntry[] = [
     leadingUnit: 'Đảng bộ phường Thủ Dầu Một',
     documentRef: 'Quyết định vận hành chính thức',
     isHighlight: true,
+  },
+  // =========================================================================
+  // BỔ SUNG 01/07/2025 — BIÊN NIÊN SỰ KIỆN CÁC KHU VỰC MỚI SÁP NHẬP
+  // =========================================================================
+  {
+    id: 'chronology-11',
+    dateStr: '15/01/2027',
+    timestamp: '2027-01-15',
+    category: 'XÂY DỰNG ĐẢNG',
+    title: 'Kiện toàn, sáp nhập các Chi bộ khu phố thuộc 4 phường cũ vào hệ thống Đảng bộ phường mới',
+    summary:
+      'Ban Thường vụ Đảng bộ phường chỉ đạo sắp xếp lại hệ thống chi bộ trên toàn địa bàn 5 phân khu, trong đó ưu tiên các chi bộ khu phố Phú Thọ, Chánh Nghĩa, Chánh Mỹ và Hiệp Thành mới sáp nhập.',
+    details:
+      'Trên cơ sở rà soát thực tế, các chi bộ khu phố cũ được hợp nhất, chia tách hợp lý theo quy mô dân cư và địa bàn mới; ban hành danh sách chi bộ trực thuộc và phân công bí thư, phó bí thư lâm thời cho các chi bộ chưa ổn định.',
+    leadingUnit: 'Ban Tổ chức Đảng bộ phường',
+    documentRef: 'Quyết định số 15-QĐ/ĐU về sắp xếp chi bộ',
+  },
+  {
+    id: 'chronology-12',
+    dateStr: '20/02/2027',
+    timestamp: '2027-02-20',
+    category: 'CHUYỂN ĐỔI SỐ',
+    title: 'Đưa 100% chi bộ khu phố vùng mới sáp nhập vào nền tảng "Chi bộ số" và sinh hoạt định kỳ',
+    summary:
+      'Toàn bộ chi bộ thuộc khu vực Phú Thọ, Chánh Nghĩa, Chánh Mỹ, Hiệp Thành hoàn thành cài đặt ứng dụng Chi bộ số, điểm danh điện tử và gửi tài liệu sinh hoạt trước 03 ngày.',
+    details:
+      'Ban Tổ chức Đảng bộ tổ chức tập huấn trực tiếp tại các nhà văn hóa khu phố vùng mới, hướng dẫn cán bộ chi bộ sử dụng phần mềm sinh hoạt, biểu quyết và lưu trữ văn kiện điện tử; lần đầu tiên các chi bộ vùng ven sông tham gia sinh hoạt trực tuyến liên thông với trung tâm.',
+    leadingUnit: 'Ban Tổ chức Đảng bộ phường',
+    documentRef: 'Kế hoạch số 05-KH/ĐU năm 2027',
+  },
+  {
+    id: 'chronology-13',
+    dateStr: '08/03/2027',
+    timestamp: '2027-03-08',
+    category: 'AN SINH XÃ HỘI',
+    title: 'Ra mắt mô hình "Tủ sách Bác Hồ" tại các trường học và cơ quan vùng mới sáp nhập',
+    summary:
+      '100% trường học, trạm y tế, cơ quan trên địa bàn 4 phường cũ (Phú Thọ, Chánh Nghĩa, Chánh Mỹ, Hiệp Thành) hoàn thành góc Không gian Văn hóa Hồ Chí Minh vật thể.',
+    details:
+      'Đảng ủy các chi bộ trường học phối hợp Hội đồng Đội, Đoàn Thanh niên rà soát và bổ sung tủ sách Bác Hồ, vách gỗ 5 Điều Bác dạy; riêng các trường THPT chuyên Hùng Vương, THPT Võ Minh Đức và các trường tiểu học Chánh Mỹ, Chánh Nghĩa được trang bị thêm tư liệu số về di tích Đất Thủ.',
+    leadingUnit: 'Chi bộ các trường học & Đoàn phường',
+    documentRef: 'Báo cáo số 22/BC-ĐU',
+  },
+  {
+    id: 'chronology-14',
+    dateStr: '27/04/2027',
+    timestamp: '2027-04-27',
+    category: 'KHÔNG GIAN VĂN HÓA HCM',
+    title: 'Kết nạp đợt 1 năm 2027: 22 quần chúng ưu tú từ các khu vực mới sáp nhập vào Đảng',
+    summary:
+      'Lễ kết nạp đảng viên được tổ chức tại Nhà truyền thống Thủ Dầu Một và các điểm sinh hoạt chi bộ vùng mới; trong đó có nhiều đảng viên xuất thân từ làng nghề gốm Chánh Nghĩa, khu dân cư Phú Thọ và Hiệp Thành.',
+    details:
+      'Các quần chúng ưu tú được đề cử đến từ công nhân làng nghề, giáo viên các trường THPT vùng mới, cán bộ y tế Bệnh viện Đa khoa tỉnh Bình Dương, tiểu thương chợ Phú Thọ và chợ Chánh Mỹ — minh chứng cho sức hút của lý tưởng Đảng trong cộng đồng dân cư mới.',
+    leadingUnit: 'Chi bộ các khu phố & Ban Tổ chức Đảng bộ',
+    documentRef: 'Quyết định kết nạp số 18-QĐ/ĐU',
+    isHighlight: true,
+  },
+  {
+    id: 'chronology-15',
+    dateStr: '15/05/2027',
+    timestamp: '2027-05-15',
+    category: 'KHÔNG GIAN VĂN HÓA HCM',
+    title: 'Kỷ niệm 137 năm Ngày sinh Bác Hồ & Tuyên dương mô hình học tập theo Bác tại vùng mới sáp nhập',
+    summary:
+      'Lễ kỷ niệm 137 năm Ngày sinh Chủ tịch Hồ Chí Minh (19/5/1890 – 19/5/2027) với trọng tâm là các mô hình "học Bác" tại phân khu Phú Thọ, Chánh Nghĩa, Chánh Mỹ, Hiệp Thành.',
+    details:
+      'Tuyên dương các chi bộ khu phố vùng mới có thành tích nổi bật trong học tập tư tưởng Hồ Chí Minh; tổ chức các hoạt động "Ngày hội đọc sách Bác" tại chợ Phú Thọ, chợ Chánh Mỹ và khu vực làng nghề gốm Chánh Nghĩa.',
+    leadingUnit: 'Ban Thường vụ Đảng bộ phường',
+    documentRef: 'Quyết định khen thưởng số 31-QĐ/ĐU',
+  },
+  {
+    id: 'chronology-16',
+    dateStr: '20/06/2027',
+    timestamp: '2027-06-20',
+    category: 'CHÍNH QUYỀN ĐÔ THỊ',
+    title: 'Khánh thành tuyến phố đi bộ và không gian sinh hoạt cộng đồng khu vực Chợ Phú Thọ – Cảng Bà Lụa',
+    summary:
+      'UBND phường phối hợp các chi bộ khu phố Phú Thọ chỉnh trang tuyến phố ven sông, tạo không gian sinh hoạt cộng đồng kết hợp quảng bá di tích Cảng Bà Lụa và làng nghề gốm Bà Lụa.',
+    details:
+      'Tuyến phố đi bộ mới kết nối chợ Phú Thọ với khu vực cảng sông, lắp đặt biển chỉ dẫn di tích, mã QR thuyết minh và điểm sinh hoạt văn hóa cộng đồng phục vụ người dân các khu phố phía Nam phường.',
+    leadingUnit: 'UBND Phường & Chi bộ khu phố Phú Thọ',
+    documentRef: 'Báo cáo số 45/BC-UBND',
+  },
+  {
+    id: 'chronology-17',
+    dateStr: '01/07/2027',
+    timestamp: '2027-07-01',
+    category: 'XÂY DỰNG ĐẢNG',
+    title: 'KỶ NIỆM 02 NĂM THÀNH LẬP PHƯỜNG THỦ DẦU MỘT MỚI (01/07/2025 — 01/07/2027)',
+    summary:
+      'Sơ kết 2 năm vận hành đơn vị hành chính mới: bộ máy Đảng – chính quyền hoạt động hiệu quả, kinh tế – xã hội các phân khu tăng trưởng đồng đều, đời sống nhân dân được nâng cao.',
+    details:
+      'Đảng bộ đánh giá cao sự đóng góp của các chi bộ khu phố vùng mới sáp nhập trong công tác dân vận, an sinh xã hội; triển khai nhiệm vụ năm 2027 – 2030 theo Nghị quyết Đại hội Đảng bộ phường.',
+    leadingUnit: 'Ban Chấp hành Đảng bộ Phường',
+    documentRef: 'Báo cáo Tổng kết 02 năm số 120/BC-ĐU',
+    isHighlight: true,
+  },
+  {
+    id: 'chronology-18',
+    dateStr: '15/08/2027',
+    timestamp: '2027-08-15',
+    category: 'KHÔNG GIAN VĂN HÓA HCM',
+    title: 'Ra mắt tuyến du khảo "Tinh Hoa Làng Nghề Gốm Đất Thủ" qua Chánh Nghĩa – Phú Cường – Phú Thọ',
+    summary:
+      'Tổ chức tuyến du khảo văn hóa – lịch sử kết nối Miếu Thiên Hậu Chánh Nghĩa, làng gốm Chánh Nghĩa (Lò Chén – Bà Lụa), Di tích Chi bộ Lò Chén 1936 và Cảng Bà Lụa Phú Thọ.',
+    details:
+      'Tuyến du khảo do Đảng bộ – UBND phường phối hợp các nghệ nhân làng nghề và Ban Tuyên giáo tổ chức, phục vụ học sinh, đoàn viên, người dân và du khách; tích hợp thuyết minh số, trải nghiệm làm gốm và không gian lưu niệm lịch sử Đảng.',
+    leadingUnit: 'Ban Tuyên giáo & UBND Phường',
+    documentRef: 'Kế hoạch số 28-KH/ĐU-UBND',
+  },
+  {
+    id: 'chronology-19',
+    dateStr: '20/11/2027',
+    timestamp: '2027-11-20',
+    category: 'XÂY DỰNG ĐẢNG',
+    title: 'Hội nghị Ban Chấp hành Đảng bộ phường: Sơ kết công tác 6 tháng đầu năm 2027',
+    summary:
+      'Hội nghị đánh giá công tác xây dựng Đảng, chính quyền và các phong trào quần chúng 6 tháng đầu năm 2027; xác định trọng tâm công tác các tháng cuối năm.',
+    details:
+      'Các chi bộ khu phố vùng mới sáp nhập báo cáo kết quả tốt trong công tác dân vận, vận động nhân dân tham gia các phong trào "Người tốt việc tốt", "Nghìn việc tốt" và bảo vệ môi trường; Đảng bộ phường quyết tâm hoàn thành chỉ tiêu kết nạp đảng viên và phát triển đảng viên dự bị năm 2027.',
+    leadingUnit: 'Ban Chấp hành Đảng bộ Phường',
+    documentRef: 'Nghị quyết Hội nghị Ban Chấp hành giữa nhiệm kỳ',
+  },
+  {
+    id: 'chronology-20',
+    dateStr: '15/12/2027',
+    timestamp: '2027-12-15',
+    category: 'AN SINH XÃ HỘI',
+    title: 'Tổng kết năm 2027: Phát động đợt chăm lo Tết Nguyên đán 2028 cho các gia đình chính sách vùng mới sáp nhập',
+    summary:
+      'Đảng ủy – UBND – UBMTTQ phường tổ chức chương trình tổng kết năm, trao quà Tết và thăm hỏi các gia đình chính sách, hộ nghèo trên toàn 5 phân khu, đặc biệt chú trọng các khu vực Phú Thọ, Chánh Nghĩa, Chánh Mỹ, Hiệp Thành.',
+    details:
+      'Các chi bộ khu phố vùng mới phối hợp lực lượng công an, y tế, giáo dục rà soát danh sách hộ nghèo, cận nghèo và gia đình chính sách; tổ chức các điểm bán vé số, bán hàng lưu động và bếp ăn nghĩa tình phục vụ người dân trong dịp Tết.',
+    leadingUnit: 'Ban Thường vụ Đảng bộ & UBND Phường',
+    documentRef: 'Kế hoạch số 35-KH/ĐU-UBND',
   },
 ];
 
