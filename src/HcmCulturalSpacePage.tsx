@@ -93,7 +93,8 @@ const HcmFlipbookReaderView = React.lazy(() =>
 const HcmUnityAndMultilingualView = React.lazy(() =>
   import('./components/HcmUnityAndMultilingualView').then((m) => ({ default: m.HcmUnityAndMultilingualView }))
 );
-import { HcmAccessibilityToolbar } from './components/HcmAccessibilityToolbar';
+import { applyA11yPrefs, loadA11yPrefs } from './components/HcmAccessibilityToolbar';
+if (typeof window !== 'undefined') applyA11yPrefs(loadA11yPrefs());
 const HcmArticleManagerModal = React.lazy(() => import('./components/HcmArticleManagerModal').then((m) => ({ default: m.HcmArticleManagerModal })));
 const HcmDigitalGoldenBookModal = React.lazy(() => import('./components/HcmDigitalGoldenBookModal').then((m) => ({ default: m.HcmDigitalGoldenBookModal })));
 const HcmFlowerTributeModal = React.lazy(() => import('./components/HcmFlowerTributeModal').then((m) => ({ default: m.HcmFlowerTributeModal })));
@@ -1844,9 +1845,6 @@ export const HcmCulturalSpacePage: React.FC = () => {
           />
         )}
       </React.Suspense>
-
-      {/* Thanh Trợ năng Toàn diện (Cỡ chữ lớn, Tương phản cao, Đọc giọng nói) */}
-      <HcmAccessibilityToolbar />
 
       {/* Trình phát đĩa than thu nhỏ nổi góc màn hình (Floating Mini Player) */}
       <HcmFloatingMiniPlayer
