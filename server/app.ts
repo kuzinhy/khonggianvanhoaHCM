@@ -1,5 +1,7 @@
 import express from 'express';
 import cors from 'cors';
+import helmet from 'helmet';
+import rateLimit from 'express-rate-limit';
 import path from 'node:path';
 import { createHcmSpaceRouter } from './hcmSpaceRouter.js';
 import { createVoiceStudioProxyRouter } from './voiceStudioRouter.js';
@@ -25,14 +27,42 @@ if (isVercelServerless()) {
   });
 }
 
-app.use(cors());
-app.use((_req, res, next) => {
-  res.setHeader('X-Content-Type-Options', 'nosniff');
-  res.setHeader('X-Frame-Options', 'SAMEORIGIN');
-  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
-  res.setHeader('Permissions-Policy', 'camera=(), microphone=(self), geolocation=(self)');
-  next();
+// Chống clickjacking, XSS, MIME sniff: helmet thay cho các header tự viết
+app.use(
+  helmet({
+    contentSecurityPolicy: false, // trang React và bản đồ/3D nhúng nhiều tài nguyên ngoài; bật CSP riêng sau khi rà
+    crossOriginEmbedderPolicy: false,
+  })
+);
+
+// Giới hạn request: 300 lần/phút/IP cho toàn API
+app.use(
+  '/api',
+  rateLimit({
+    windowMs: 60_000,
+    limit: 300,
+    standardHeaders: 'draft-8',
+    legacyHeaders: false,
+    message: { error: 'Quá nhiều request. Vui lòng thử lại sau.' },
+  })
+);
+
+// Login: 5 lần/phút/IP để chặn dò mật khẩu
+const loginLimiter = rateLimit({
+  windowMs: 60_000,
+  limit: 5,
+  standardHeaders: 'draft-8',
+  legacyHeaders: false,
+  message: { error: 'Bạn đã thử đăng nhập quá nhiều lần. Thử lại sau 1 phút.' },
 });
+app.use('/api/hcm-space/auth/login', loginLimiter);
+
+// CORS: mặc định mở (môi trường dev), thu hẹp qua biến CORS_ORIGINS (danh sách cách nhau bằng dấu phẩy)
+const corsOrigins = (process.env.CORS_ORIGINS || '')
+  .split(',')
+  .map((o) => o.trim())
+  .filter(Boolean);
+app.use(cors(corsOrigins.length ? { origin: corsOrigins, credentials: true } : {}));
 app.use(express.json({ limit: '25mb' }));
 
 // Health check endpoint
