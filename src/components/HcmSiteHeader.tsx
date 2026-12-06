@@ -3,6 +3,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { ChevronDown, Menu, Search, X, Flame, Award, BookOpen, LogOut, ShieldCheck, LayoutDashboard, Key, FileText, Settings, Sparkles, Compass } from 'lucide-react';
 import type { SpaceTab } from './ProfessionalNavbar';
 import { useApp } from '../AppContext';
+import { isKnownAdminEmail } from '../services/adminConfig';
 import { HCM_DOMAINS } from '../utils/hcmNavigation';
 import { fetchSiteNavigation, type SiteMenuGroupConfig } from '../services/communitySyncService';
 import './HcmHomeExhibitionView.css';
@@ -34,7 +35,7 @@ export interface HcmSiteHeaderProps {
 }
 export const HcmSiteHeader: React.FC<HcmSiteHeaderProps> = (props) => {
   const { currentUser, logout } = useApp();
-  const isAdmin = currentUser.role === 'ADMIN' || currentUser.email?.toLowerCase().trim() === 'nguyenhuy.thudaumot@gmail.com';
+  const isAdmin = currentUser.role === 'ADMIN' || isKnownAdminEmail(currentUser.email);
   const [menuOpen, setMenuOpen] = useState(false);
   const [openGroup, setOpenGroup] = useState<number | null>(null);
   const [userMenuOpen, setUserMenuOpen] = useState(false);

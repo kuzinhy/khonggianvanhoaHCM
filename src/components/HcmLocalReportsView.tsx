@@ -18,6 +18,7 @@ import {
   X,
 } from 'lucide-react';
 import { useApp } from '../AppContext';
+import { isKnownAdminEmail } from '../services/adminConfig';
 import {
   createLocalReport,
   deleteLocalReport,
@@ -57,7 +58,7 @@ export const HcmLocalReportsView: React.FC<{
   const { currentUser } = useApp();
   const isAdmin =
     currentUser.role === 'ADMIN' ||
-    currentUser.email?.toLowerCase().trim() === 'nguyenhuy.thudaumot@gmail.com';
+    isKnownAdminEmail(currentUser.email);
 
   const [reports, setReports] = useState<LocalReportDto[]>([]);
   const [dynamicCategories, setDynamicCategories] = useState<ReportCategoryConfig[]>([]);

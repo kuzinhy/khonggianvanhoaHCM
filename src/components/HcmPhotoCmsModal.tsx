@@ -10,6 +10,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import { useApp } from '../AppContext';
+import { isKnownAdminEmail } from '../services/adminConfig';
 import {
   createCuratedPhotoSubmission,
   deleteCuratedPhotoSubmission,
@@ -28,7 +29,7 @@ export const HcmPhotoCmsModal: React.FC<{
   const canApprove =
     currentUser.role === 'ADMIN' ||
     currentUser.role === 'EDITOR' ||
-    currentUser.email?.toLowerCase().trim() === 'nguyenhuy.thudaumot@gmail.com';
+    isKnownAdminEmail(currentUser.email);
 
   const [tab, setTab] = useState<'SUBMIT' | 'QUEUE'>('SUBMIT');
   const [items, setItems] = useState<CuratedPhotoSubmissionDto[]>([]);

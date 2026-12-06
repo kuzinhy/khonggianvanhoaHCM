@@ -3,7 +3,8 @@ import { onAuthStateChanged } from 'firebase/auth';
 import { auth } from './firebase';
 import { hcmVisitorService, type VisitorStats } from './services/hcmVisitorService';
 import { formatFirebaseUser, logoutUser } from './services/hcmAuthService';
-import { getHcmAuthToken, hcmAdminLogout } from './hcmSpaceClient';
+import { isKnownAdminEmail } from './services/adminConfig';
+import { getHcmAuthToken, hcmAdminLogout, setHcmAuthToken } from './hcmSpaceClient';
 import { type HistoricalSpeechAudio, HISTORICAL_SPEECHES_AUDIO } from './data/hcmMultimediaData';
 
 export interface CurrentUser {
@@ -43,14 +44,12 @@ interface AppContextType {
   setIsGlobalAudioPlaying: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
-export const HCM_ADMIN_EMAIL = 'nguyenhuy.thudaumot@gmail.com';
-
+// Xác định quản trị: chỉ tin vai trò ADMIN kèm token máy chủ, hoặc email nằm trong
+// danh sách VITE_ADMIN_EMAILS (email do Firebase xác minh). Không còn email cứng trong mã.
 export function isUserAdminAccount(user?: CurrentUser | null): boolean {
   if (!user) return false;
-  // Chỉ tin cậy vai trò ADMIN khi có phiên đăng nhập kèm token xác thực hoặc email quản trị được Firebase xác minh
   if (user.role === 'ADMIN' && Boolean(getHcmAuthToken())) return true;
-  if (user.email && user.email.toLowerCase().trim() === HCM_ADMIN_EMAIL.toLowerCase()) return true;
-  return false;
+  return isKnownAdminEmail(user.email);
 }
 
 const defaultUser: CurrentUser = {
@@ -90,9 +89,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       if (saved) {
         const parsed = JSON.parse(saved);
         if (parsed && parsed.role && parsed.role !== 'VIEWER') {
-          if (isUserAdminAccount(parsed)) {
-            parsed.role = 'ADMIN';
-            parsed.email = parsed.email || HCM_ADMIN_EMAIL;
+          // Không giữ quyền quản trị khi không kèm token hợp lệ hoặc email cấu hình
+          if ((parsed.role === 'ADMIN' || parsed.role === 'EDITOR') && !isUserAdminAccount(parsed) && !getHcmAuthToken()) {
+            parsed.role = 'CITIZEN';
+          }
+          if (parsed.role === 'ADMIN') {
             parsed.unit = 'Ban Quản trị Không gian Văn hóa HCM · Phường Thủ Dầu Một';
             parsed.affiliation = 'Quản trị viên';
           }
@@ -102,6 +103,58 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     } catch {}
     return defaultUser;
   });
+
+  // =========================================================================
+  // XÁC MINH PHIÊN MÁY CHỦ KHI MỞ TRANG (/auth/me)
+  // Có token trong localStorage -> hỏi máy chủ phiên còn hiệu lực không.
+  // Hết hạn / sai -> xóa token và hạ quyền. Không tin vai trò tự khai báo.
+  // =========================================================================
+  useEffect(() => {
+    const token = getHcmAuthToken();
+    if (!token) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await fetch('/api/hcm-space/auth/me', {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        const json = await res.json().catch(() => null);
+        const actor = json?.data;
+        if (cancelled) return;
+        if (!res.ok || !actor || actor.provider === 'guest' || !actor.email) {
+          // Token không còn hiệu lực: đăng xuất khỏi phiên quản trị
+          setHcmAuthToken('');
+          setCurrentUser((prev) =>
+            prev.role === 'ADMIN'
+              ? { ...defaultUser, lastVisitedSection: prev.lastVisitedSection }
+              : prev
+          );
+          return;
+        }
+        // Máy chủ xác minh xong: cập nhật vai trò theo dữ liệu máy chủ
+        const serverRole = String(actor.role || 'viewer').toLowerCase();
+        if (serverRole === 'admin' || serverRole === 'editor' || serverRole === 'verifier' || serverRole === 'approver') {
+          const mappedRole: CurrentUser['role'] = serverRole === 'admin' ? 'ADMIN' : 'EDITOR';
+          setCurrentUser((prev) => ({
+            ...prev,
+            name: actor.name || prev.name,
+            email: actor.email,
+            role: mappedRole,
+            unit:
+              mappedRole === 'ADMIN'
+                ? 'Ban Quản trị Không gian Văn hóa HCM · Phường Thủ Dầu Một'
+                : 'Ban Biên tập & Thẩm định',
+            affiliation: mappedRole === 'ADMIN' ? 'Quản trị viên' : prev.affiliation,
+          }));
+        }
+      } catch {
+        /* Máy chủ không phản hồi: giữ nguyên trạng thái hiện tại */
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   // Tự động ghi nhớ chuyên mục và chặng người dân đang theo dõi
   const updateCitizenProgress = useCallback((section: string, stageId?: string, title?: string) => {

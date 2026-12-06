@@ -18,6 +18,8 @@ export interface AuthResult {
 /**
  * Định dạng thông tin từ tài khoản Google Firebase Auth thành CurrentUser chuẩn
  */
+import { isKnownAdminEmail } from './adminConfig';
+
 export function formatFirebaseUser(fbUser: FirebaseUser): CurrentUser {
   const cleanId = `google-${fbUser.uid}`;
   let resumeData: any = {};
@@ -26,8 +28,7 @@ export function formatFirebaseUser(fbUser: FirebaseUser): CurrentUser {
     if (savedResume) resumeData = JSON.parse(savedResume);
   } catch {}
 
-  const emailLower = (fbUser.email || '').toLowerCase().trim();
-  const isAdmin = emailLower === 'nguyenhuy.thudaumot@gmail.com';
+  const isAdmin = isKnownAdminEmail(fbUser.email || '');
 
   const displayName =
     (isAdmin ? 'Huy Nguyễn Minh' : (fbUser.displayName || (fbUser.email ? fbUser.email.split('@')[0] : 'Công dân Google')));
@@ -140,27 +141,26 @@ export function loginWithQuickGmail(email: string, name?: string): CurrentUser {
     if (savedResume) resumeData = JSON.parse(savedResume);
   } catch {}
 
-  const isAdmin = cleanEmail.toLowerCase() === 'nguyenhuy.thudaumot@gmail.com';
+  // Đăng nhập nhanh KHÔNG xác thực danh tính: không bao giờ cấp quyền quản trị.
+  // Quản trị phải đăng nhập bằng tài khoản máy chủ (mật khẩu) hoặc Google được Firebase xác minh.
   const formattedName =
     name ||
-    (isAdmin
-      ? 'Huy Nguyễn Minh'
-      : (username
-          .replace(/[._]/g, ' ')
-          .split(' ')
-          .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
-          .join(' ') ||
-        'Công dân Gmail'));
+    (username
+      .replace(/[._]/g, ' ')
+      .split(' ')
+      .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+      .join(' ') ||
+      'Công dân Gmail');
 
   const loggedUser: CurrentUser = {
     id: cleanId,
     name: formattedName,
     email: cleanEmail,
-    role: isAdmin ? 'ADMIN' : 'CITIZEN',
-    unit: isAdmin ? 'Ban Quản trị Không gian Văn hóa HCM · Phường Thủ Dầu Một' : 'Cư dân Không gian Văn hóa HCM (Gmail)',
+    role: 'CITIZEN',
+    unit: 'Cư dân Không gian Văn hóa HCM (Gmail)',
     phone: '',
     khuPho: resumeData.khuPho || 'Cư dân',
-    affiliation: isAdmin ? 'Quản trị viên' : (resumeData.affiliation || 'Nhân dân'),
+    affiliation: resumeData.affiliation || 'Nhân dân',
     registeredAt: resumeData.registeredAt || new Date().toISOString(),
     lastVisitedSection: resumeData.lastVisitedSection || 'BIO',
     lastVisitedStageId: resumeData.lastVisitedStageId || 'stage_1_tuoitho',

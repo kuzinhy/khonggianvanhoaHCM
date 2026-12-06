@@ -65,7 +65,10 @@ function hashPassword(pass: string): string {
 function getManagedAccounts(): ManagedAccount[] {
   const envAdminPass = process.env.HCM_ADMIN_PASSWORD?.trim();
   const envEditorPass = process.env.HCM_EDITOR_PASSWORD?.trim();
-  return [
+  // Email quản trị cá nhân đọc từ biến môi trường HCM_ADMIN_EMAIL (không nằm cứng trong mã).
+  // Bỏ trống -> chỉ dùng tài khoản quản trị hệ thống admin@tuyengiao.hcm.gov.vn.
+  const personalAdminEmail = process.env.HCM_ADMIN_EMAIL?.trim().toLowerCase();
+  const accounts: ManagedAccount[] = [
     {
       uid: 'acc_editor_01',
       email: 'editor@tuyengiao.hcm.gov.vn',
@@ -94,15 +97,6 @@ function getManagedAccounts(): ManagedAccount[] {
       isActive: true,
     },
     {
-      uid: 'acc_admin_nguyenhuy',
-      email: 'nguyenhuy.thudaumot@gmail.com',
-      aliases: ['admin'],
-      name: 'Đ/c Nguyễn Minh Huy',
-      role: 'admin',
-      passwordHash: hashPassword(envAdminPass || 'Admin@HCM2026'),
-      isActive: true,
-    },
-    {
       uid: 'acc_admin_01',
       email: 'admin@tuyengiao.hcm.gov.vn',
       name: 'Quản trị viên Hệ thống Số',
@@ -111,6 +105,18 @@ function getManagedAccounts(): ManagedAccount[] {
       isActive: true,
     },
   ];
+  if (personalAdminEmail) {
+    accounts.push({
+      uid: 'acc_admin_personal',
+      email: personalAdminEmail,
+      aliases: ['admin'],
+      name: process.env.HCM_ADMIN_NAME?.trim() || 'Quản trị viên Không gian Văn hóa HCM',
+      role: 'admin',
+      passwordHash: hashPassword(envAdminPass || 'Admin@HCM2026'),
+      isActive: true,
+    });
+  }
+  return accounts;
 }
 
 export const MANAGED_ACCOUNTS: ManagedAccount[] = getManagedAccounts();
