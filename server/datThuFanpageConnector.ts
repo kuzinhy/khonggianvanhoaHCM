@@ -1387,7 +1387,10 @@ export async function triggerFanpageSync(): Promise<{
         const firstLine = lines[0] || 'Bản tin Fanpage Đất Thủ Quê Hương Tôi';
         const title = firstLine.length > 95 ? firstLine.slice(0, 92) + '...' : firstLine;
         const summary = lines.slice(0, 3).join(' ').slice(0, 260);
-        const imageUrl = p.full_picture || p.attachments?.data?.[0]?.media?.image?.src || '/assets/hcm-space/khu-pho.jpg';
+        // Nếu bài viết nhiều hình (album), ưu tiên tuyệt đối hình đầu tiên của bài viết
+        const firstSubattachmentImg = p.attachments?.data?.[0]?.subattachments?.data?.[0]?.media?.image?.src;
+        const firstAttachmentImg = p.attachments?.data?.[0]?.media?.image?.src;
+        const imageUrl = firstSubattachmentImg || firstAttachmentImg || p.full_picture || '/assets/hcm-space/khu-pho.jpg';
         const postDate = p.created_time ? String(p.created_time).slice(0, 10) : now.slice(0, 10);
         const sourceUrl = p.permalink_url || `https://www.facebook.com/${p.id}`;
 
