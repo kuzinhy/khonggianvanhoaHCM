@@ -117,72 +117,68 @@ function isLikelyImageUrl(raw: unknown): raw is string {
   return false;
 }
 
-function pickImageFromMediaNode(node: any): string {
-  if (!node) return '';
-  if (typeof node === 'string') return isLikelyImageUrl(node) ? node.trim() : '';
-  if (typeof node !== 'object') return '';
+function findImageUrlDeep(node: any, depth = 0, seen = new Set<any>()): string {
+  if (!node || depth > 6) return '';
+  if (typeof node === 'string') {
+    return isLikelyImageUrl(node) ? node.trim() : '';
+  }
+  if (typeof node !== 'object' || seen.has(node)) return '';
+  seen.add(node);
 
-  const directCandidates = [
-    node.photo_image?.uri,
-    node.photo_image?.url,
-    node.image?.uri,
-    node.image?.url,
-    node.thumbnail,
-    node.thumbnailUrl,
-    node.imageUrl,
-    node.previewImage?.uri,
-    node.previewImage?.url,
-    node.media?.image?.uri,
-    node.media?.photo_image?.uri,
-    node.full_picture,
-    node.fullPicture,
-    node.src,
-    node.uri,
-    node.url,
-  ];
-  for (const c of directCandidates) {
-    if (isLikelyImageUrl(c)) return c.trim();
+  if (Array.isArray(node)) {
+    for (const el of node) {
+      const found = findImageUrlDeep(el, depth + 1, seen);
+      if (found) return found;
+    }
+    return '';
   }
 
-  // Kiểm tra subattachments / medias lồng nhau (bài đăng nhiều ảnh / album)
-  const nestedArrays = [node.medias, node.subattachments?.data, node.attachments?.data, node.media];
-  for (const arr of nestedArrays) {
-    if (Array.isArray(arr)) {
-      for (const child of arr) {
-        const found = pickImageFromMediaNode(child);
-        if (found) return found;
-      }
+  // Ưu tiên các trường ảnh bài viết trước khi duyệt các trường còn lại
+  const priorityKeys = ['photo_image', 'image', 'thumbnail', 'thumbnailUrl', 'imageUrl', 'previewImage', 'full_picture', 'fullPicture', 'media', 'medias', 'subattachments', 'attachments', 'uri', 'src', 'url'];
+  for (const k of priorityKeys) {
+    if (k in node && node[k]) {
+      const found = findImageUrlDeep(node[k], depth + 1, seen);
+      if (found) return found;
     }
+  }
+
+  // Quét các trường còn lại nhưng bỏ qua ảnh đại diện trang / tác giả
+  for (const [k, v] of Object.entries(node)) {
+    if (!v || priorityKeys.includes(k)) continue;
+    if (/profile|avatar|author|actor|user|owner|pagePic/i.test(k)) continue;
+    const found = findImageUrlDeep(v, depth + 1, seen);
+    if (found) return found;
   }
   return '';
 }
 
 function extractApifyImage(it: any): string {
-  const media = it?.media;
-  if (Array.isArray(media) && media.length > 0) {
-    for (const m of media) {
-      const found = pickImageFromMediaNode(m);
-      if (found) return found;
-    }
-  } else if (media && typeof media === 'object') {
-    const found = pickImageFromMediaNode(media);
+  // 1. Ưu tiên mảng/đối tượng media trực tiếp của bài viết
+  if (it?.media) {
+    const found = findImageUrlDeep(it.media);
     if (found) return found;
   }
 
-  const topCandidates = [
+  // 2. Bài chia sẻ lại (sharedPost / attachments)
+  const secondarySources = [
+    it?.sharedPost,
+    it?.shared_post,
+    it?.attachments,
     it?.fullPicture,
     it?.full_picture,
     it?.thumbnail,
     it?.thumbnailUrl,
     it?.imageUrl,
-    it?.image?.uri,
     it?.image,
-    it?.previewImage?.uri,
+    it?.previewImage,
   ];
-  for (const c of topCandidates) {
-    if (isLikelyImageUrl(c)) return c.trim();
+  for (const src of secondarySources) {
+    const found = findImageUrlDeep(src);
+    if (found) return found;
   }
-  return '';
+
+  // 3. Quét toàn bộ object bài viết (đã loại trừ avatar trang / user)
+  return findImageUrlDeep(it);
 }
 
 /**
