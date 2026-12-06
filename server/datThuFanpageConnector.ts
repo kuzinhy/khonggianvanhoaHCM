@@ -103,17 +103,86 @@ function normalizeApifyDate(raw: unknown): string | undefined {
   return Number.isNaN(parsed.getTime()) ? undefined : parsed.toISOString();
 }
 
+function isLikelyImageUrl(raw: unknown): raw is string {
+  if (typeof raw !== 'string') return false;
+  const s = raw.trim();
+  if (!/^https?:\/\//i.test(s)) return false;
+  // Loại bỏ link trang HTML Facebook (posts, photo page, reel, watch...) — không phải file ảnh
+  if (/^https?:\/\/(www\.|m\.|mbasic\.|web\.)?(facebook\.com|fb\.com|fb\.watch)\//i.test(s)) {
+    return false;
+  }
+  // Chấp nhận CDN ảnh Facebook (fbcdn.net, fbsbx.com) hoặc URL có đuôi ảnh phổ biến
+  if (/(fbcdn\.net|fbsbx\.com|cdninstagram\.com)/i.test(s)) return true;
+  if (/\.(jpe?g|png|webp|avif|gif)(\?|$)/i.test(s)) return true;
+  return false;
+}
+
+function pickImageFromMediaNode(node: any): string {
+  if (!node) return '';
+  if (typeof node === 'string') return isLikelyImageUrl(node) ? node.trim() : '';
+  if (typeof node !== 'object') return '';
+
+  const directCandidates = [
+    node.photo_image?.uri,
+    node.photo_image?.url,
+    node.image?.uri,
+    node.image?.url,
+    node.thumbnail,
+    node.thumbnailUrl,
+    node.imageUrl,
+    node.previewImage?.uri,
+    node.previewImage?.url,
+    node.media?.image?.uri,
+    node.media?.photo_image?.uri,
+    node.full_picture,
+    node.fullPicture,
+    node.src,
+    node.uri,
+    node.url,
+  ];
+  for (const c of directCandidates) {
+    if (isLikelyImageUrl(c)) return c.trim();
+  }
+
+  // Kiểm tra subattachments / medias lồng nhau (bài đăng nhiều ảnh / album)
+  const nestedArrays = [node.medias, node.subattachments?.data, node.attachments?.data, node.media];
+  for (const arr of nestedArrays) {
+    if (Array.isArray(arr)) {
+      for (const child of arr) {
+        const found = pickImageFromMediaNode(child);
+        if (found) return found;
+      }
+    }
+  }
+  return '';
+}
+
 function extractApifyImage(it: any): string {
   const media = it?.media;
   if (Array.isArray(media) && media.length > 0) {
-    const m0 = media[0];
-    if (typeof m0 === 'string') return m0;
-    return m0?.thumbnailUrl || m0?.thumbnail || m0?.url || m0?.imageUrl || '';
+    for (const m of media) {
+      const found = pickImageFromMediaNode(m);
+      if (found) return found;
+    }
+  } else if (media && typeof media === 'object') {
+    const found = pickImageFromMediaNode(media);
+    if (found) return found;
   }
-  if (media && typeof media === 'object') {
-    return media.thumbnailUrl || media.url || media.imageUrl || '';
+
+  const topCandidates = [
+    it?.fullPicture,
+    it?.full_picture,
+    it?.thumbnail,
+    it?.thumbnailUrl,
+    it?.imageUrl,
+    it?.image?.uri,
+    it?.image,
+    it?.previewImage?.uri,
+  ];
+  for (const c of topCandidates) {
+    if (isLikelyImageUrl(c)) return c.trim();
   }
-  return String(it?.fullPicture || it?.full_picture || it?.image || it?.thumbnail || '');
+  return '';
 }
 
 /**
@@ -1044,6 +1113,12 @@ export function ensureDatThuTable(db: DatabaseSync): void {
     for (const [oldUrl, newUrl] of brokenAvatarMap) {
       fixAvatarStmt.run(newUrl, oldUrl);
     }
+    // Dọn các bản ghi trước đây bị lưu nhầm link HTML trang Facebook làm ảnh đại diện
+    db.prepare(`
+      UPDATE dat_thu_exemplary_items
+      SET avatar_url = '/assets/hcm-space/khu-pho.jpg'
+      WHERE avatar_url LIKE 'https://www.facebook.com/%' OR avatar_url LIKE 'https://facebook.com/%' OR avatar_url LIKE 'https://m.facebook.com/%'
+    `).run();
   });
 }
 
