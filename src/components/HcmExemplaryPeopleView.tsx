@@ -218,15 +218,26 @@ export const HcmExemplaryPeopleView: React.FC<HcmExemplaryPeopleViewProps> = ({
     fetchApiItems();
   }, []);
 
-  // Xử lý kích hoạt đồng bộ từ Fanpage "Đất Thủ Quê Hương Tôi"
+  // Xử lý kích hoạt đồng bộ từ Fanpage "Đất Thủ Quê Hương Tôi" (chỉ Ban biên tập/Quản trị)
   const handleTriggerSync = async () => {
     setIsSyncing(true);
     setSyncFeedback(null);
     try {
+      const token = getHcmAuthToken();
+      const headers: Record<string, string> = {
+        'Content-Type': 'application/json',
+      };
+      if (token) {
+        headers['Authorization'] = `Bearer ${token}`;
+      }
       const res = await fetch('/api/hcm-space/fanpage-dat-thu/sync', {
         method: 'POST',
+        headers,
+        body: JSON.stringify({ force: true }),
       });
-      if (res.ok) {
+      if (res.status === 401 || res.status === 403) {
+        setSyncFeedback('Chức năng quét đồng bộ trực tiếp chỉ dành cho Quản trị viên/Ban biên tập (hệ thống tự động lưu trữ & cập nhật định kỳ mỗi ngày).');
+      } else if (res.ok) {
         const json = await res.json();
         setSyncFeedback(json.message || 'Đã đồng bộ thành công các bài viết mới từ Fanpage Đất Thủ Quê Hương Tôi!');
         setLastSyncTime(new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }));

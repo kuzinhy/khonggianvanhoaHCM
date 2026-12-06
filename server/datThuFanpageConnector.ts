@@ -79,7 +79,7 @@ export function getApifyConfig(): {
     token: (process.env.APIFY_TOKEN || process.env.APIFY_API_TOKEN || '').trim(),
     actor: (process.env.APIFY_FACEBOOK_ACTOR || APIFY_DEFAULT_ACTOR).trim(),
     targetUrl: (process.env.APIFY_FACEBOOK_URL || APIFY_DEFAULT_URL).trim(),
-    limit: Math.min(100, Math.max(1, Number(process.env.APIFY_FACEBOOK_LIMIT || 30) || 30)),
+    limit: Math.min(100, Math.max(1, Number(process.env.APIFY_FACEBOOK_LIMIT || 15) || 15)),
   };
 }
 
@@ -416,8 +416,8 @@ export async function verifyAndSaveFacebookFanpageConfig(input: {
     `).run(FANPAGE_CONFIG_META_KEY, JSON.stringify(stored), now);
     await persistRemoteDbNow();
 
-    // Kích hoạt đồng bộ bài viết tức thì
-    const syncRes = await triggerFanpageSync();
+    // Kích hoạt đồng bộ bài viết tức thì (bỏ qua cooldown vì vừa lưu cấu hình mới)
+    const syncRes = await triggerFanpageSync({ force: true });
 
     return {
       success: true,
@@ -1331,10 +1331,14 @@ export function addManualDatThuItem(data: {
   return item;
 }
 
+// Khoảng thời gian tối thiểu giữa 2 lần quét Apify tự động (12 giờ) để tiết kiệm tối đa token & chi phí
+const SYNC_COOLDOWN_MS = 12 * 60 * 60 * 1000;
+
 // Kích hoạt đồng bộ tức thời từ Fanpage Đất Thủ Quê Hương Tôi
-export async function triggerFanpageSync(): Promise<{
+export async function triggerFanpageSync(options?: { force?: boolean }): Promise<{
   success: boolean;
   syncedCount: number;
+  skippedByCache?: boolean;
   message: string;
   lastSyncedAt: string;
   isLiveMetaApi: boolean;
@@ -1345,6 +1349,32 @@ export async function triggerFanpageSync(): Promise<{
 
   const now = new Date().toISOString();
   const stored = getFanpageConfigStored(db);
+
+  // Chống quét lặp gây tốn token: nếu không phải Admin ép đồng bộ (force) và vừa đồng bộ < 12 giờ, trả luôn dữ liệu đã lưu trong DB
+  if (!options?.force) {
+    const lastLog: any = db.prepare('SELECT synced_at FROM dat_thu_sync_logs ORDER BY synced_at DESC LIMIT 1').get();
+    const lastTs = lastLog?.synced_at ? Date.parse(lastLog.synced_at) : 0;
+    if (lastTs > 0 && Date.now() - lastTs < SYNC_COOLDOWN_MS) {
+      const totalRow: any = db.prepare('SELECT count(*) as cnt FROM dat_thu_exemplary_items WHERE is_synced_from_fanpage = 1').get();
+      return {
+        success: true,
+        syncedCount: totalRow?.cnt || 0,
+        skippedByCache: true,
+        message: `Dữ liệu Fanpage vừa được cập nhật lúc ${new Date(lastTs).toLocaleString('vi-VN')} (đang dùng bộ nhớ lưu trữ sẵn có để tiết kiệm token).`,
+        lastSyncedAt: lastLog.synced_at,
+        isLiveMetaApi: false,
+        source: {
+          ...FANPAGE_CONFIG,
+          name: stored.pageName,
+          url: stored.pageUrl,
+          avatarUrl: stored.avatarUrl,
+          followersCount: stored.followersCount,
+          pageId: stored.pageId,
+        },
+      };
+    }
+  }
+
   const hasLiveCredentials = Boolean(stored.pageId && stored.accessToken);
 
   let newItemsCount = 0;

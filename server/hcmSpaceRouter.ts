@@ -1157,10 +1157,11 @@ export function createHcmSpaceRouter(dbPath?: string): Router {
     }
   });
 
-  // 2. Kích hoạt đồng bộ tức thời từ Fanpage Đất Thủ Quê Hương Tôi
-  router.post('/fanpage-dat-thu/sync', async (_req, res) => {
+  // 2. Kích hoạt đồng bộ tức thời từ Fanpage Đất Thủ Quê Hương Tôi (chỉ Admin/Biên tập viên — tránh người ngoài/bot gọi đốt token)
+  router.post('/fanpage-dat-thu/sync', requireApiRoles(...EDITOR_ROLES), async (req, res) => {
     try {
-      const result = await triggerFanpageSync();
+      const force = Boolean(req.body?.force !== false);
+      const result = await triggerFanpageSync({ force });
       res.json({ success: true, ...result });
     } catch (err: any) {
       res.status(500).json({ success: false, error: err?.message || 'Không thể đồng bộ từ Fanpage.' });
@@ -1168,9 +1169,16 @@ export function createHcmSpaceRouter(dbPath?: string): Router {
   });
 
   // 2b. Endpoint cho Vercel Cron Job tự động đồng bộ bài viết Fanpage hằng ngày (06:00 sáng VN)
-  router.get('/fanpage-dat-thu/cron-sync', async (_req, res) => {
+  // Có khóa chống spam 12 giờ (không tốn token nếu bị gọi lặp trong ngày)
+  router.get('/fanpage-dat-thu/cron-sync', async (req, res) => {
     try {
-      const result = await triggerFanpageSync();
+      const cronSecret = process.env.CRON_SECRET;
+      const isVercelCronHeader = Boolean(req.headers['x-vercel-cron']);
+      const isSecretValid = cronSecret && req.headers.authorization === `Bearer ${cronSecret}`;
+      if (cronSecret && !isSecretValid && !isVercelCronHeader) {
+        return res.status(401).json({ success: false, error: 'Unauthorized cron trigger.' });
+      }
+      const result = await triggerFanpageSync({ force: false });
       res.json({ success: true, scheduled: true, ...result });
     } catch (err: any) {
       res.status(500).json({ success: false, error: err?.message || 'Cron đồng bộ Fanpage gặp lỗi.' });
