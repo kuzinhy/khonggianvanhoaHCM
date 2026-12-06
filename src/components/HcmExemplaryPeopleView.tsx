@@ -48,6 +48,7 @@ import {
   type ExemplarySource,
 } from '../data/hcmExemplaryPeopleData';
 import { hcmVoiceService } from '../services/hcmVoiceService';
+import { getHcmAuthToken } from '../hcmSpaceClient';
 
 interface HcmExemplaryPeopleViewProps {
   onBackToFoyer?: () => void;
@@ -117,9 +118,12 @@ export const HcmExemplaryPeopleView: React.FC<HcmExemplaryPeopleViewProps> = ({
     setFbConfigLoading(true);
     setFbConfigFeedback(null);
     try {
+      const token = getHcmAuthToken();
+      const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+      if (token) headers['Authorization'] = `Bearer ${token}`;
       const res = await fetch('/api/hcm-space/fanpage-dat-thu/config', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers,
         body: JSON.stringify({
           pageId: fbConfigForm.pageId.trim(),
           accessToken: fbConfigForm.accessToken.trim(),
@@ -127,6 +131,13 @@ export const HcmExemplaryPeopleView: React.FC<HcmExemplaryPeopleViewProps> = ({
           pageUrl: 'https://www.facebook.com/datthuquehuongtoi',
         }),
       });
+      if (res.status === 401 || res.status === 403) {
+        setFbConfigFeedback({
+          type: 'error',
+          text: 'Vui lòng đăng nhập tài khoản Quản trị viên (admin) trước khi lưu cấu hình kết nối Fanpage.',
+        });
+        return;
+      }
       const data = await res.json();
       if (data.success) {
         setFbConfigFeedback({ type: 'success', text: data.message || 'Kết nối Fanpage thành công!' });
@@ -303,9 +314,12 @@ export const HcmExemplaryPeopleView: React.FC<HcmExemplaryPeopleViewProps> = ({
 
     // Gọi API lưu vào SQLite backend
     try {
+      const token = getHcmAuthToken();
+      const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+      if (token) headers['Authorization'] = `Bearer ${token}`;
       await fetch('/api/hcm-space/fanpage-dat-thu/manual', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers,
         body: JSON.stringify(newPerson),
       });
     } catch {}

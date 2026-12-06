@@ -529,6 +529,14 @@ export async function fetchHcmSpaceState(): Promise<{
   return { ...local, checklist: localChecklist, syncedFromServer: false };
 }
 
+function buildHcmAuthHeaders(includeJson = true): Record<string, string> {
+  const headers: Record<string, string> = {};
+  if (includeJson) headers['Content-Type'] = 'application/json';
+  const token = getHcmAuthToken();
+  if (token) headers['Authorization'] = `Bearer ${token}`;
+  return headers;
+}
+
 export async function saveHcmChecklist(
   unitName: string,
   checked: Record<string, boolean>
@@ -542,7 +550,7 @@ export async function saveHcmChecklist(
   try {
     const res = await fetch('/api/hcm-space/checklist', {
       method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
+      headers: buildHcmAuthHeaders(true),
       body: JSON.stringify({ unitName, checked }),
     });
     if (res.ok) {
@@ -565,7 +573,7 @@ export async function saveHcmSpaceSettings(
   try {
     const res = await fetch('/api/hcm-space/settings', {
       method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
+      headers: buildHcmAuthHeaders(true),
       body: JSON.stringify(settings),
     });
     if (res.ok) {
@@ -587,7 +595,7 @@ export async function createHcmEntry(
   try {
     const res = await fetch('/api/hcm-space/entries', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: buildHcmAuthHeaders(true),
       body: JSON.stringify(payload),
     });
     if (res.ok) {
@@ -614,7 +622,7 @@ export async function updateHcmEntry(
   try {
     const res = await fetch(`/api/hcm-space/entries/${encodeURIComponent(id)}`, {
       method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
+      headers: buildHcmAuthHeaders(true),
       body: JSON.stringify(patch),
     });
     if (res.ok) {
@@ -642,6 +650,7 @@ export async function deleteHcmEntry(id: string): Promise<{ syncedFromServer: bo
   try {
     const res = await fetch(`/api/hcm-space/entries/${encodeURIComponent(id)}`, {
       method: 'DELETE',
+      headers: buildHcmAuthHeaders(false),
     });
     if (res.ok) {
       const cache = readLocalCache();
@@ -771,9 +780,16 @@ export async function saveFanpageCredentials(payload: {
   try {
     const res = await fetch('/api/hcm-space/fanpage-dat-thu/config', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: buildHcmAuthHeaders(true),
       body: JSON.stringify(payload),
     });
+    if (res.status === 401 || res.status === 403) {
+      return {
+        success: false,
+        message: 'Phiên đăng nhập Quản trị viên đã hết hạn hoặc bạn chưa đăng nhập Admin.',
+        error: 'Vui lòng đăng nhập tài khoản Quản trị (admin) trước khi lưu cấu hình kết nối Fanpage.',
+      };
+    }
     const json = await res.json();
     return json;
   } catch (err: any) {
@@ -789,7 +805,10 @@ export async function syncFanpageFeed(): Promise<{
   isLiveMetaApi?: boolean;
 }> {
   try {
-    const res = await fetch('/api/hcm-space/fanpage-dat-thu/sync', { method: 'POST' });
+    const res = await fetch('/api/hcm-space/fanpage-dat-thu/sync', {
+      method: 'POST',
+      headers: buildHcmAuthHeaders(false),
+    });
     const json = await res.json();
     return json;
   } catch (err: any) {

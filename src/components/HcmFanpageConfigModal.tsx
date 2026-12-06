@@ -275,7 +275,7 @@ export const HcmFanpageConfigModal: React.FC<HcmFanpageConfigModalProps> = ({
                 />
               </div>
               <p className="text-[11px] text-slate-500 mt-1">
-                Mã định danh duy nhất của Trang Fanpage "Đất Thủ Quê Hương Tôi" trên Facebook.
+                Mã định danh, tên rút gọn hoặc dán nguyên đường dẫn Fanpage Facebook (hệ thống tự tách Page ID).
               </p>
             </div>
 

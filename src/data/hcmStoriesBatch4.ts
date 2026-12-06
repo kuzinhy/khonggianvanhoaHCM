@@ -195,7 +195,7 @@ export const HCM_STORIES_BATCH_4: GeneralStoryItem[] = [
       'Tham gia các phong trào "Vì em vui học tập", hỗ trợ trẻ em nghèo, khuyến khích các em có hoàn cảnh khó khăn không bỏ học.',
     readingTime: '3 phút',
     tags: ['Trẻ em', 'Thư từ', 'Miền núi', 'Tương lai', 'Động viên'],
-    imageUrl: '/assets/hcm-space/bac-thieu-nhi-khan-quang.jpg',
+    imageUrl: '/assets/hcm-space/bac-ho-thieu-nhi-khan-quang.jpg',
   },
   {
     id: 'gen_story_106',

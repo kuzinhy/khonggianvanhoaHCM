@@ -1,6 +1,7 @@
 import crypto from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
 import { getSqliteDb, withSqliteTransaction } from './db/sqliteClient.js';
+import { persistRemoteDb } from './db/remoteDb.js';
 
 export type ExemplaryTheme = 'NGUOI_TOT_VIEC_TOT' | 'AN_SINH_XA_HOI' | 'HOC_TAP_LAM_THEO_BAC';
 export type ExemplarySource = 'FANPAGE_DAT_THU' | 'MANUAL_LOCAL';
@@ -291,7 +292,12 @@ export async function verifyAndSaveFacebookFanpageConfig(input: {
   const db = getSqliteDb();
   ensureDatThuTable(db);
 
-  const cleanPageId = (input.pageId || '').trim();
+  const rawPageInput = (input.pageId || '').trim();
+  const cleanPageId = rawPageInput
+    .replace(/^https?:\/\/(www\.|m\.)?facebook\.com\//i, '')
+    .replace(/^profile\.php\?id=/i, '')
+    .replace(/[/?#].*$/, '')
+    .trim();
   const cleanToken = (input.accessToken || '').trim();
 
   if (!cleanPageId) {
@@ -343,6 +349,7 @@ export async function verifyAndSaveFacebookFanpageConfig(input: {
       INSERT OR REPLACE INTO workspace_meta (key, value, updated_at)
       VALUES (?, ?, ?)
     `).run(FANPAGE_CONFIG_META_KEY, JSON.stringify(stored), now);
+    persistRemoteDb();
 
     // Kích hoạt đồng bộ bài viết tức thì
     const syncRes = await triggerFanpageSync();
@@ -392,7 +399,7 @@ const SEED_FANPAGE_ARTICLES: Omit<DatThuExemplaryItem, 'createdAt' | 'updatedAt'
     postDate: '2025-09-12',
     periodLabel: 'Tháng 9/2025',
     honorTitle: 'Mô hình An sinh Xã hội tiêu biểu cấp Phường năm 2025',
-    avatarUrl: '/assets/hcm-space/nguoi-tot-le-thi-mai.jpg',
+    avatarUrl: '/assets/hcm-space/bac-tham-gia-dinh-ngheo-dem-giao-thua.jpg',
     goodDeedSummary:
       'Duy trì đều đặn hơn 350 suất cơm chay miễn phí mỗi tuần gửi tới bà con bán vé số, lao động nghèo và người già neo đơn dọc tuyến bờ sông Bạch Đằng.',
     storyContent:
@@ -426,7 +433,7 @@ const SEED_FANPAGE_ARTICLES: Omit<DatThuExemplaryItem, 'createdAt' | 'updatedAt'
     postDate: '2025-08-19',
     periodLabel: 'Tháng 8/2025',
     honorTitle: 'Điển hình “Dân vận khéo” học tập và thực hành theo Bác năm 2025',
-    avatarUrl: '/assets/hcm-space/nguoi-tot-nguyen-van-an.jpg',
+    avatarUrl: '/assets/hcm-space/khu-pho.jpg',
     goodDeedSummary:
       'Gia đình đi đầu hiến 45m² đất mặt tiền và vận động 100% hộ dân hiến hơn 420m² đất mở rộng đường hẻm liên thông rạch Bạch Đằng.',
     storyContent:
@@ -460,7 +467,7 @@ const SEED_FANPAGE_ARTICLES: Omit<DatThuExemplaryItem, 'createdAt' | 'updatedAt'
     postDate: '2025-10-05',
     periodLabel: 'Tháng 10/2025',
     honorTitle: 'Gương sáng Dũng cảm & Vì nhân dân phục vụ',
-    avatarUrl: '/assets/hcm-space/nguoi-tot-tran-minh-quan.jpg',
+    avatarUrl: '/assets/hcm-space/nha-viec-phu-cuong-chinh-dien.jpg',
     goodDeedSummary:
       'Kịp thời lao xuống dòng nước sông Sài Gòn cứu vớt nam thanh niên chới với, đồng thời tận tụy đến từng nhà kích hoạt VNeID cho hơn 400 cụ già neo đơn.',
     storyContent:
@@ -494,7 +501,7 @@ const SEED_FANPAGE_ARTICLES: Omit<DatThuExemplaryItem, 'createdAt' | 'updatedAt'
     postDate: '2025-11-20',
     periodLabel: 'Tháng 11/2025',
     honorTitle: 'Khu nhà trọ Xanh - Sạch - Nghĩa tình tiêu biểu cấp Tỉnh',
-    avatarUrl: '/assets/hcm-space/nguoi-tot-hoang-thi-cuc.jpg',
+    avatarUrl: '/assets/hcm-space/duong-sach.jpg',
     goodDeedSummary:
       'Không tăng giá phòng suốt 3 năm, miễn giảm 30% tiền thuê cho lao động mang thai và bệnh tật, lắp đặt wifi miễn phí và tủ sách pháp luật cho 65 phòng trọ.',
     storyContent:
@@ -528,7 +535,7 @@ const SEED_FANPAGE_ARTICLES: Omit<DatThuExemplaryItem, 'createdAt' | 'updatedAt'
     postDate: '2025-12-10',
     periodLabel: 'Tháng 12/2025',
     honorTitle: 'Huy hiệu "Tuổi trẻ dũng cảm - Nghìn việc tốt" năm 2025',
-    avatarUrl: '/assets/hcm-space/nguoi-tot-nguyen-hoang-nam.jpg',
+    avatarUrl: '/assets/hcm-space/bac-ho-thieu-nhi-khan-quang.jpg',
     goodDeedSummary:
       'Nhặt được bọc tiền 25 triệu đồng cùng nhiều giấy tờ tùy thân của người buôn bán nhỏ đánh rơi gần Chợ Thủ, ngay lập tức đem đến Công an Phường bàn giao trả lại.',
     storyContent:
@@ -562,7 +569,7 @@ const SEED_FANPAGE_ARTICLES: Omit<DatThuExemplaryItem, 'createdAt' | 'updatedAt'
     postDate: '2026-02-27',
     periodLabel: 'Tháng 2/2026',
     honorTitle: 'Thầy thuốc tiêu biểu Học tập và thực hành theo lời Bác dạy năm 2026',
-    avatarUrl: '/assets/hcm-space/nguoi-tot-pham-hoang-long.jpg',
+    avatarUrl: '/assets/hcm-space/bac-trong-cay-card.jpg',
     goodDeedSummary:
       'Khám bệnh, phát thuốc bổ định kỳ và lập hồ sơ sức khỏe điện tử tại nhà cho 100% Mẹ VNAH, thương bệnh binh nặng và người già neo đơn trên toàn phường.',
     storyContent:
@@ -596,7 +603,7 @@ const SEED_FANPAGE_ARTICLES: Omit<DatThuExemplaryItem, 'createdAt' | 'updatedAt'
     postDate: '2026-03-15',
     periodLabel: 'Tháng 3/2026',
     honorTitle: 'Kỷ niệm chương "Vì sự nghiệp thế hệ trẻ" & Điển hình Học tập Bác cấp Tỉnh',
-    avatarUrl: '/assets/hcm-space/nguoi-tot-nguyen-van-an.jpg',
+    avatarUrl: '/assets/hcm-space/khu-pho.jpg',
     goodDeedSummary:
       'Hơn 30 năm tình nguyện chăm sóc phần mộ đồng đội, thắp hương tri ân và tổ chức hơn 120 buổi nói chuyện truyền thống lịch sử, truyền ngọn lửa lý tưởng cho học sinh, đoàn viên Đất Thủ.',
     storyContent:
@@ -630,7 +637,7 @@ const SEED_FANPAGE_ARTICLES: Omit<DatThuExemplaryItem, 'createdAt' | 'updatedAt'
     postDate: '2026-03-26',
     periodLabel: 'Tháng 3/2026',
     honorTitle: 'Công trình Thanh niên thực hành theo lời Bác tiêu biểu năm 2026',
-    avatarUrl: '/assets/hcm-space/nguoi-tot-le-thi-mai.jpg',
+    avatarUrl: '/assets/hcm-space/bac-tham-gia-dinh-ngheo-dem-giao-thua.jpg',
     goodDeedSummary:
       'Thiết kế bảng mica mã QR tương tác, số hóa hơn 200 đầu sách, truyện tranh lịch sử và audio lời Bác dạy, lắp đặt tại 45 khu nhà trọ có đông công nhân lao động.',
     storyContent:
@@ -664,7 +671,7 @@ const SEED_FANPAGE_ARTICLES: Omit<DatThuExemplaryItem, 'createdAt' | 'updatedAt'
     postDate: '2025-11-20',
     periodLabel: 'Tháng 11/2025',
     honorTitle: 'Gương sáng học tập và thực hành theo Bác được Thủ tướng Chính phủ tặng Bằng khen',
-    avatarUrl: '/assets/hcm-space/nguoi-tot-le-thi-mai.jpg',
+    avatarUrl: '/assets/hcm-space/bac-tham-gia-dinh-ngheo-dem-giao-thua.jpg',
     goodDeedSummary:
       'Dù tuổi cao sức yếu, ban ngày miệt mài đi bán vé số mưu sinh, ban đêm cô Ba lại thắp sáng ngọn đèn lớp học tình thương dạy chữ miễn phí cho hàng trăm lượt con em lao động nghèo, trẻ cơ nhỡ.',
     storyContent:
@@ -699,7 +706,7 @@ const SEED_FANPAGE_ARTICLES: Omit<DatThuExemplaryItem, 'createdAt' | 'updatedAt'
     postDate: '2026-02-15',
     periodLabel: 'Tháng 2/2026',
     honorTitle: 'Chiến sĩ Dân quân tiêu biểu thực hành theo lời Bác năm 2026',
-    avatarUrl: '/assets/hcm-space/nguoi-tot-dang-huu-tai.jpg',
+    avatarUrl: '/assets/hcm-space/bao-tang-tdt.jpg',
     goodDeedSummary:
       'Trong lúc làm nhiệm vụ tuần tra an ninh trật tự, nhặt được chiếc ví chứa hơn 45 triệu đồng cùng trang sức vàng và giấy tờ tùy thân, chủ động báo cáo đơn vị liên hệ trao trả lại nguyên vẹn cho người đánh rơi.',
     storyContent:
@@ -769,7 +776,7 @@ const SEED_FANPAGE_ARTICLES: Omit<DatThuExemplaryItem, 'createdAt' | 'updatedAt'
     postDate: '2025-09-05',
     periodLabel: 'Tháng 9/2025',
     honorTitle: 'Tập thể có thành tích xuất sắc trong công tác khuyến học, khuyến tài',
-    avatarUrl: '/assets/hcm-space/bac-ho-thieu-nhi-card.jpg',
+    avatarUrl: '/assets/hcm-space/bac-voi-thieu-nhi-card.jpg',
     goodDeedSummary:
       'Vận động các nhà hảo tâm, cựu giáo chức và doanh nghiệp Đất Thủ trao tặng 120 suất học bổng, 45 chiếc xe đạp và đỡ đầu học phí dài hạn cho học sinh mồ côi, có hoàn cảnh đặc biệt khó khăn.',
     storyContent:
@@ -804,7 +811,7 @@ const SEED_FANPAGE_ARTICLES: Omit<DatThuExemplaryItem, 'createdAt' | 'updatedAt'
     postDate: '2025-11-18',
     periodLabel: 'Tháng 11/2025',
     honorTitle: 'Cựu chiến binh gương mẫu học tập và thực hành theo Bác năm 2025',
-    avatarUrl: '/assets/hcm-space/nguoi-tot-dang-huu-tai.jpg',
+    avatarUrl: '/assets/hcm-space/bao-tang-tdt.jpg',
     goodDeedSummary:
       'Trích lương hưu đỡ đầu thường xuyên 3 học sinh mồ côi nghèo vượt khó đến trường, đồng thời vận động xây dựng Tủ sách Bác Hồ tại văn phòng khu phố.',
     storyContent:
@@ -837,7 +844,7 @@ const SEED_FANPAGE_ARTICLES: Omit<DatThuExemplaryItem, 'createdAt' | 'updatedAt'
     postDate: '2025-12-05',
     periodLabel: 'Tháng 12/2025',
     honorTitle: 'Thanh niên tiên tiến thực hành theo lời Bác năm 2025',
-    avatarUrl: '/assets/hcm-space/nguoi-tot-phan-quynh-nhu.jpg',
+    avatarUrl: '/assets/hcm-space/nha-truyen-thong-mat-tien-chuan.jpg',
     goodDeedSummary:
       'Sáng lập Đội hình “Áo xanh số hóa dịch vụ công”, trực tiếp hướng dẫn hơn 2.800 lượt công dân thực hiện nộp thủ tục hành chính trực tuyến tại Trung tâm Hành chính công phường mới.',
     storyContent:
@@ -870,7 +877,7 @@ const SEED_FANPAGE_ARTICLES: Omit<DatThuExemplaryItem, 'createdAt' | 'updatedAt'
     postDate: '2026-01-12',
     periodLabel: 'Tháng 1/2026',
     honorTitle: 'Nghệ nhân giữ hồn di sản văn hóa Đất Thủ năm 2026',
-    avatarUrl: '/assets/hcm-space/nguoi-tot-nguyen-van-thuan.jpg',
+    avatarUrl: '/assets/hcm-space/hoasen.png',
     goodDeedSummary:
       'Gìn giữ và trao truyền kỹ thuật gốm thủ công cổ 160 năm; mở các lớp trải nghiệm di sản miễn phí cho hơn 1.200 học sinh và chế tác hàng trăm tác phẩm gốm Bác Hồ tặng các thiết chế văn hóa.',
     storyContent:
@@ -903,7 +910,7 @@ const SEED_FANPAGE_ARTICLES: Omit<DatThuExemplaryItem, 'createdAt' | 'updatedAt'
     postDate: '2026-02-27',
     periodLabel: 'Tháng 2/2026',
     honorTitle: 'Gương giáo viên tiêu biểu “Viên phấn vàng Thủ Dầu Một”',
-    avatarUrl: '/assets/hcm-space/nguoi-tot-tran-thi-anh-tuyet.jpg',
+    avatarUrl: '/assets/hcm-space/bac-doc-sach-card.jpg',
     goodDeedSummary:
       'Sáng tạo mô hình “Tiết học kể chuyện Bác Hồ dưới cờ” và số hóa bài giảng lịch sử địa phương 3D VR, truyền cảm hứng sống đẹp, sống có lý tưởng cho hơn 1.500 đội viên thiếu nhi.',
     storyContent:
@@ -1017,6 +1024,25 @@ export function ensureDatThuTable(db: DatabaseSync): void {
         now,
         now
       );
+    }
+
+    // Tự động sửa các đường dẫn ảnh cũ bị 404 trong SQLite đã lưu từ phiên bản trước
+    const brokenAvatarMap: Array<[string, string]> = [
+      ['/assets/hcm-space/nguoi-tot-le-thi-mai.jpg', '/assets/hcm-space/bac-tham-gia-dinh-ngheo-dem-giao-thua.jpg'],
+      ['/assets/hcm-space/nguoi-tot-nguyen-van-an.jpg', '/assets/hcm-space/khu-pho.jpg'],
+      ['/assets/hcm-space/nguoi-tot-tran-minh-quan.jpg', '/assets/hcm-space/nha-viec-phu-cuong-chinh-dien.jpg'],
+      ['/assets/hcm-space/nguoi-tot-hoang-thi-cuc.jpg', '/assets/hcm-space/duong-sach.jpg'],
+      ['/assets/hcm-space/nguoi-tot-nguyen-hoang-nam.jpg', '/assets/hcm-space/bac-ho-thieu-nhi-khan-quang.jpg'],
+      ['/assets/hcm-space/nguoi-tot-pham-hoang-long.jpg', '/assets/hcm-space/bac-trong-cay-card.jpg'],
+      ['/assets/hcm-space/nguoi-tot-dang-huu-tai.jpg', '/assets/hcm-space/bao-tang-tdt.jpg'],
+      ['/assets/hcm-space/bac-ho-thieu-nhi-card.jpg', '/assets/hcm-space/bac-voi-thieu-nhi-card.jpg'],
+      ['/assets/hcm-space/nguoi-tot-phan-quynh-nhu.jpg', '/assets/hcm-space/nha-truyen-thong-mat-tien-chuan.jpg'],
+      ['/assets/hcm-space/nguoi-tot-nguyen-van-thuan.jpg', '/assets/hcm-space/hoasen.png'],
+      ['/assets/hcm-space/nguoi-tot-tran-thi-anh-tuyet.jpg', '/assets/hcm-space/bac-doc-sach-card.jpg'],
+    ];
+    const fixAvatarStmt = db.prepare('UPDATE dat_thu_exemplary_items SET avatar_url = ? WHERE avatar_url = ?');
+    for (const [oldUrl, newUrl] of brokenAvatarMap) {
+      fixAvatarStmt.run(newUrl, oldUrl);
     }
   });
 }
@@ -1229,6 +1255,7 @@ export function addManualDatThuItem(data: {
     item.createdAt,
     item.updatedAt
   );
+  persistRemoteDb();
 
   return item;
 }
@@ -1532,6 +1559,7 @@ export async function triggerFanpageSync(): Promise<{
     now,
     msg
   );
+  persistRemoteDb();
 
   return {
     success: true,
