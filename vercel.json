@@ -2,9 +2,16 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "functions": {
     "api/index.ts": {
-      "includeFiles": "data/{hcm_space.db,community-submissions.json,site-navigation.json}"
+      "includeFiles": "data/{hcm_space.db,community-submissions.json,site-navigation.json}",
+      "maxDuration": 60
     }
   },
+  "crons": [
+    {
+      "path": "/api/hcm-space/fanpage-dat-thu/cron-sync",
+      "schedule": "0 23 * * *"
+    }
+  ],
   "headers": [
     {
       "source": "/(.*)",

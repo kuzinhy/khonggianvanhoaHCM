@@ -1,7 +1,7 @@
 import crypto from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
 import { getSqliteDb, withSqliteTransaction } from './db/sqliteClient.js';
-import { persistRemoteDb } from './db/remoteDb.js';
+import { persistRemoteDb, persistRemoteDbNow } from './db/remoteDb.js';
 
 export type ExemplaryTheme = 'NGUOI_TOT_VIEC_TOT' | 'AN_SINH_XA_HOI' | 'HOC_TAP_LAM_THEO_BAC';
 export type ExemplarySource = 'FANPAGE_DAT_THU' | 'MANUAL_LOCAL';
@@ -349,7 +349,7 @@ export async function verifyAndSaveFacebookFanpageConfig(input: {
       INSERT OR REPLACE INTO workspace_meta (key, value, updated_at)
       VALUES (?, ?, ?)
     `).run(FANPAGE_CONFIG_META_KEY, JSON.stringify(stored), now);
-    persistRemoteDb();
+    await persistRemoteDbNow();
 
     // Kích hoạt đồng bộ bài viết tức thì
     const syncRes = await triggerFanpageSync();
@@ -1559,7 +1559,7 @@ export async function triggerFanpageSync(): Promise<{
     now,
     msg
   );
-  persistRemoteDb();
+  await persistRemoteDbNow();
 
   return {
     success: true,

@@ -135,6 +135,17 @@ export function persistRemoteDb(): void {
     });
 }
 
+/** Đợi đồng bộ xong lên Vercel Blob trước khi đóng HTTP response (tránh serverless freeze). */
+export async function persistRemoteDbNow(): Promise<void> {
+  if (!isVercelServerless()) return;
+  if (!process.env.BLOB_READ_WRITE_TOKEN) return;
+  try {
+    await doPersistAllRemoteFiles();
+  } catch (err) {
+    console.error('[remoteDb] persistNow failed:', err);
+  }
+}
+
 async function persistFileIfChanged(filename: string, contentType: string): Promise<void> {
   const file = path.join(os.tmpdir(), filename);
   if (!fs.existsSync(file) || fs.statSync(file).size === 0) return;

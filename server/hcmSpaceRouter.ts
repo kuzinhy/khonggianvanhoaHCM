@@ -1167,6 +1167,16 @@ export function createHcmSpaceRouter(dbPath?: string): Router {
     }
   });
 
+  // 2b. Endpoint cho Vercel Cron Job tự động đồng bộ bài viết Fanpage hằng ngày (06:00 sáng VN)
+  router.get('/fanpage-dat-thu/cron-sync', async (_req, res) => {
+    try {
+      const result = await triggerFanpageSync();
+      res.json({ success: true, scheduled: true, ...result });
+    } catch (err: any) {
+      res.status(500).json({ success: false, error: err?.message || 'Cron đồng bộ Fanpage gặp lỗi.' });
+    }
+  });
+
   // 3. Thêm mới / Cập nhật thủ công gương người tốt việc tốt hoặc mô hình an sinh
   router.post('/fanpage-dat-thu/manual', requireApiRoles(...EDITOR_ROLES), (req, res) => {
     try {
