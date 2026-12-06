@@ -36,9 +36,12 @@ import { HcmInteriorHeader } from './components/HcmInteriorHeader';
 import './components/HcmInterior.css';
 import { HcmPresentationEffects } from './components/HcmPresentationEffects';
 import './components/HcmPresentationMotion.css';
-import { HcmSmartCompanion } from './components/HcmSmartCompanion';
 import './components/HcmModernWhite.css';
 import { InstitutionalFooter } from './components/InstitutionalFooter';
+// Trợ lý đồng hành: tải sau (code-split) — không cần ở lần vẽ đầu
+const HcmSmartCompanion = React.lazy(() =>
+  import('./components/HcmSmartCompanion').then((m) => ({ default: m.HcmSmartCompanion }))
+);
 import { type SpaceTab } from './components/ProfessionalNavbar';
 import { HcmHomeExhibitionView } from './components/HcmHomeExhibitionView';
 import { HcmPageLoader } from './components/HcmPageLoader';
@@ -1630,7 +1633,9 @@ export const HcmCulturalSpacePage: React.FC = () => {
       />
 
       {/* Lucian UX/UI Prompt #046 Command Palette & Quick Search */}
-      <HcmSmartCompanion activeTab={activeTab} isOpen={searchOpen} onOpen={() => setSearchOpen(true)} onClose={() => setSearchOpen(false)} onNavigate={handleSelectTab} />
+      <React.Suspense fallback={null}>
+        <HcmSmartCompanion activeTab={activeTab} isOpen={searchOpen} onOpen={() => setSearchOpen(true)} onClose={() => setSearchOpen(false)} onNavigate={handleSelectTab} />
+      </React.Suspense>
 
       <React.Suspense fallback={null}>
         {datThuQuizOpen && <HcmDatThuMiniQuizModal isOpen={datThuQuizOpen} onClose={() => setDatThuQuizOpen(false)} />}

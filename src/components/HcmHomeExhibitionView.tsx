@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowRight, BookOpen, Bookmark, Box, Calendar, Check, ChevronDown, ChevronLeft, ChevronRight, Clock, Compass, FileText, Headphones, Heart, Landmark, MapPin, Menu, Search, Share2, ShieldCheck, Sparkles, Trophy, Users, Volume2, X } from 'lucide-react';
 import type { SpaceTab } from './ProfessionalNavbar';
 import { useApp } from '../AppContext';
-import { GENERAL_STORIES } from '../data/hcmGeneralStoriesData';
+import type { GeneralStoryItem } from '../data/hcmGeneralStoriesData';
 import { HCM_DOMAINS } from '../utils/hcmNavigation';
 import { HCM_NEWS_ARTICLES_6, BIO_CHAPTERS, HISTORICAL_EVENTS_30, CLASSIC_WORKS_15, VERIFIED_QUOTES_12 } from '../hcmCoreDataset';
 import { fetchFanpageArticles } from '../hcmSpaceClient';
@@ -72,6 +72,19 @@ export const HcmHomeExhibitionView: React.FC<HcmHomeExhibitionViewProps> = (prop
   const { currentUser } = useApp();
   const canEdit = currentUser.role === 'ADMIN' || currentUser.role === 'EDITOR';
   const [saved, setSaved] = useState<SpaceTab[]>(loadSaved);
+  // Câu chuyện gợi ý: tải dữ liệu truyện (kho ~400 KB) sau khi trang đã vẽ xong
+  const [featuredStory, setFeaturedStory] = useState<GeneralStoryItem | null>(null);
+  useEffect(() => {
+    let mounted = true;
+    import('../data/hcmGeneralStoriesData')
+      .then((m) => {
+        if (mounted) setFeaturedStory(m.GENERAL_STORIES[0] || null);
+      })
+      .catch(() => {});
+    return () => {
+      mounted = false;
+    };
+  }, []);
   const [playing, setPlaying] = useState(false);
   const [status, setStatus] = useState('');
   const [audience, setAudience] = useState<'CITIZEN' | 'YOUTH' | 'CADRE' | 'VISITOR'>('CITIZEN');
@@ -117,7 +130,7 @@ export const HcmHomeExhibitionView: React.FC<HcmHomeExhibitionViewProps> = (prop
   const quickRef = useRef<HTMLDialogElement>(null);
   const quickOpener = useRef<HTMLElement | null>(null);
   const voiceOwner = useRef(false);
-  const story = GENERAL_STORIES[0];
+  const story = featuredStory;
   const ICONIC_QUOTES = [
     {
       id: 'q10',
@@ -436,8 +449,12 @@ export const HcmHomeExhibitionView: React.FC<HcmHomeExhibitionViewProps> = (prop
     </section>
 
     <section className="hcm-home-story-wrap" aria-labelledby="home-story-title"><div className="hcm-home-shell hcm-home-story-grid">
+      {story ? (<>
       <div className="hcm-home-story-image"><img src={story.imageUrl || `${ASSETS}bac-doc-sach-card.jpg`} alt={`Hình ảnh minh họa câu chuyện: ${story.title}`} loading="lazy" width="650" height="450" className="object-cover w-full h-full" /><span><BookOpen size={17} />MỖI LẦN ĐỌC, MỘT ĐIỀU SUY NGẪM</span></div>
       <div className="hcm-home-story-copy"><p className="hcm-home-eyebrow">CÂU CHUYỆN GỢI Ý</p><h2 id="home-story-title">{story.title}</h2><p>{story.subtitle}</p><div className="hcm-home-story-meta"><Clock size={15} /><span>{story.readingTime}</span><span>·</span><span>{story.pillarTitle.split('&')[0].trim()}</span></div><p className="hcm-home-story-source">Nguồn ghi trong kho: {story.witnessOrSource}</p><div className="hcm-home-actions"><button className="hcm-home-button primary" onClick={() => navigate('STORIES_LEARNING')}>Đọc câu chuyện</button><button className="hcm-home-button quiet" aria-pressed={saved.includes('STORIES_LEARNING')} onClick={() => toggleSaved('STORIES_LEARNING')}><Bookmark size={17} />{saved.includes('STORIES_LEARNING') ? 'Đã lưu' : 'Đọc sau'}</button></div></div>
+      </>) : (
+        <div className="hcm-home-story-copy"><p className="hcm-home-eyebrow">CÂU CHUYỆN GỢI Ý</p><h2 id="home-story-title">Đang mở kho câu chuyện…</h2></div>
+      )}
     </div></section>
 
     <section className="hcm-home-section hcm-home-shell" aria-labelledby="home-experience-title"><div className="hcm-home-section-heading"><div><p className="hcm-home-eyebrow">TRẢI NGHIỆM NỔI BẬT</p><h2 id="home-experience-title">Đến gần hơn với không gian di sản.</h2></div></div>
