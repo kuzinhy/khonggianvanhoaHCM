@@ -52,6 +52,7 @@ import {
 } from '../data/hcmContestData';
 import { hcmSfx } from '../services/hcmSoundEffects';
 import { fetchCommunitySummary, syncContestSubmission } from '../services/communitySyncService';
+import { emitLucianToast } from './LucianToastAndProgress';
 
 export const HcmContestView: React.FC<{ onBackToFoyer?: () => void }> = ({ onBackToFoyer }) => {
   // Navigation tabs
@@ -179,7 +180,7 @@ export const HcmContestView: React.FC<{ onBackToFoyer?: () => void }> = ({ onBac
   // Bắt đầu thi
   const handleStartExam = () => {
     if (!candidateName.trim()) {
-      alert('Vui lòng nhập Họ và tên cán bộ/đảng viên dự thi!');
+      emitLucianToast('Vui lòng nhập Họ và tên thí sinh trước khi vào phòng thi.', 'warning');
       return;
     }
     hcmSfx.playFanfare();
@@ -296,7 +297,7 @@ export const HcmContestView: React.FC<{ onBackToFoyer?: () => void }> = ({ onBac
   };
 
   const handleAutoSubmit = () => {
-    alert('Đã hết thời gian làm bài! Hệ thống đang tự động nộp bài thi của bạn.');
+    emitLucianToast('Đã hết thời gian làm bài! Hệ thống đang tự động nộp bài thi của bạn.', 'info');
     handleSubmitExam();
   };
 

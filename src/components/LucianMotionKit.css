@@ -1,0 +1,189 @@
+/* ============================================================================
+ * Lucian Motion Kit — Adapted for Không Gian Văn Hóa Hồ Chí Minh
+ * Dignified heritage micro-interactions: crimson (#751D2C), gold (#C59B27),
+ * warm parchment (#FAF6EE), full prefers-reduced-motion compliance.
+ * ============================================================================ */
+
+/* 1. GPU-accelerated Hairline Reading Progress Bar */
+.hcm-reading-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 3px;
+  z-index: 95;
+  pointer-events: none;
+  background: rgba(117, 29, 44, 0.08);
+}
+
+.hcm-reading-progress__fill {
+  height: 100%;
+  width: 100%;
+  transform-origin: left center;
+  transform: scaleX(0);
+  background: linear-gradient(90deg, #751D2C 0%, #B45309 55%, #D4A634 100%);
+  box-shadow: 0 0 8px rgba(212, 166, 52, 0.45);
+  will-change: transform;
+}
+
+/* 2. Refined Primary CTA Gold Sheen & Tactile Press */
+.hcm-btn-sheen {
+  position: relative;
+  overflow: hidden;
+  transition: transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 220ms ease, background-color 180ms ease;
+}
+
+.hcm-btn-sheen::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translateX(-115%) skewX(-20deg);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 232, 163, 0.22) 50%,
+    transparent 100%
+  );
+  pointer-events: none;
+  transition: transform 620ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.hcm-btn-sheen:hover::after {
+  transform: translateX(115%) skewX(-20deg);
+}
+
+.hcm-btn-sheen:active {
+  transform: scale(0.98);
+}
+
+/* 3. Warm Heritage Skeleton Shimmer */
+@keyframes hcmShimmerSlide {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.hcm-shimmer {
+  background: linear-gradient(
+    90deg,
+    #f3ece0 25%,
+    #fbf7ef 50%,
+    #f3ece0 75%
+  );
+  background-size: 200% 100%;
+  animation: hcmShimmerSlide 1.45s ease-in-out infinite;
+}
+
+/* 4. Lucian Stateful Icon Keyframes */
+@keyframes lucianHeartPop {
+  0% { transform: scale(1); }
+  35% { transform: scale(1.28); }
+  65% { transform: scale(0.92); }
+  100% { transform: scale(1); }
+}
+
+@keyframes lucianHeartBurst {
+  0% { transform: scale(0.4); opacity: 0.9; }
+  100% { transform: scale(1.7); opacity: 0; }
+}
+
+.lucian-icon-heart.is-active svg {
+  animation: lucianHeartPop 380ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.lucian-icon-heart__ring {
+  position: absolute;
+  inset: -3px;
+  border-radius: 9999px;
+  border: 1.5px solid #D4A634;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.lucian-icon-heart.is-active .lucian-icon-heart__ring {
+  animation: lucianHeartBurst 480ms ease-out forwards;
+}
+
+@keyframes lucianCheckDraw {
+  from { stroke-dashoffset: 24; }
+  to { stroke-dashoffset: 0; }
+}
+
+.lucian-check-path {
+  stroke-dasharray: 24;
+  stroke-dashoffset: 0;
+  animation: lucianCheckDraw 280ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes lucianEqBar1 {
+  0%, 100% { height: 5px; y: 15px; }
+  50% { height: 15px; y: 5px; }
+}
+
+@keyframes lucianEqBar2 {
+  0%, 100% { height: 14px; y: 6px; }
+  50% { height: 6px; y: 14px; }
+}
+
+@keyframes lucianEqBar3 {
+  0%, 100% { height: 8px; y: 12px; }
+  50% { height: 16px; y: 4px; }
+}
+
+.lucian-eq-playing .lucian-eq-1 {
+  animation: lucianEqBar1 760ms ease-in-out infinite;
+}
+
+.lucian-eq-playing .lucian-eq-2 {
+  animation: lucianEqBar2 620ms ease-in-out infinite;
+}
+
+.lucian-eq-playing .lucian-eq-3 {
+  animation: lucianEqBar3 840ms ease-in-out infinite;
+}
+
+/* 5. Lucian Toast Notification */
+@keyframes lucianToastIn {
+  0% {
+    opacity: 0;
+    transform: translateY(14px) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes lucianToastProgress {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(0); }
+}
+
+.lucian-toast-card {
+  animation: lucianToastIn 240ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.lucian-toast-bar {
+  transform-origin: left center;
+  animation: lucianToastProgress var(--toast-ms, 3400ms) linear forwards;
+}
+
+/* 6. Respect User Reduced Motion Preference */
+@media (prefers-reduced-motion: reduce) {
+  .hcm-btn-sheen::after,
+  .hcm-shimmer,
+  .lucian-icon-heart.is-active svg,
+  .lucian-icon-heart.is-active .lucian-icon-heart__ring,
+  .lucian-check-path,
+  .lucian-eq-playing .lucian-eq-1,
+  .lucian-eq-playing .lucian-eq-2,
+  .lucian-eq-playing .lucian-eq-3,
+  .lucian-toast-card,
+  .lucian-toast-bar {
+    animation: none !important;
+    transition: none !important;
+  }
+}

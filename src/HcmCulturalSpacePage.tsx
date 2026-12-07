@@ -36,6 +36,8 @@ import { HcmInteriorHeader } from './components/HcmInteriorHeader';
 import './components/HcmInterior.css';
 import { HcmPresentationEffects } from './components/HcmPresentationEffects';
 import './components/HcmPresentationMotion.css';
+import './components/LucianMotionKit.css';
+import { LucianReadingProgressBar, LucianToastHost } from './components/LucianToastAndProgress';
 import './components/HcmModernWhite.css';
 import { InstitutionalFooter } from './components/InstitutionalFooter';
 // Trợ lý đồng hành: tải sau (code-split) — không cần ở lần vẽ đầu
@@ -710,6 +712,8 @@ export const HcmCulturalSpacePage: React.FC = () => {
   return (
     <div data-section={activeTab} data-text-level={fontSizeLevel} className={`hcm-app min-h-screen bg-gradient-to-b from-[#FDF7F8] via-[#FAF5F2] to-[#FCF6F7] flex flex-col font-sans selection:bg-[#751D2C] selection:text-white ${fontSizeClass}`}>
       <HcmPresentationEffects section={activeTab} />
+      <LucianReadingProgressBar active={activeTab !== 'FOYER'} />
+      <LucianToastHost />
       {/* Nano Loading Bar khi chuyển tab hoặc tải dữ liệu */}
       {isPageNavigating && <div className="hcm-nano-progress" />}
 

@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
-import { Download, FileText, Printer, CheckCircle2, BookMarked } from 'lucide-react';
+import { FileText, Printer, BookMarked } from 'lucide-react';
+import { LucianDownloadCheckIcon } from './LucianAnimatedIcons';
+import { emitLucianToast } from './LucianToastAndProgress';
 
 interface ChiBoDocumentKit {
   id: string;
@@ -153,6 +155,7 @@ export const HcmChiBoStudyKitSection: React.FC = () => {
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
     setDownloadedId(kit.id);
+    emitLucianToast(`Đã tải tài liệu “${kit.docType}” (.doc) về máy!`, 'success');
     setTimeout(() => setDownloadedId(null), 3500);
   };
 
@@ -212,9 +215,9 @@ export const HcmChiBoStudyKitSection: React.FC = () => {
               <button
                 type="button"
                 onClick={() => handleDownloadWord(kit)}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-[#751D2C] text-white hover:bg-[#5E1623] transition-colors"
+                className="hcm-btn-sheen inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-[#751D2C] text-white hover:bg-[#5E1623] transition-colors cursor-pointer"
               >
-                {downloadedId === kit.id ? <CheckCircle2 size={14} /> : <Download size={14} />}
+                <LucianDownloadCheckIcon downloaded={downloadedId === kit.id} size={14} />
                 {downloadedId === kit.id ? 'Đã tải file Word' : 'Tải file Word (.doc)'}
               </button>
               <button

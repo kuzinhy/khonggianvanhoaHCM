@@ -771,8 +771,14 @@ export const HcmNewsEventsView: React.FC<{
               {portalDetail?.summary || readingItem.snippet}
             </p>
             {loadingDetail ? (
-              <div className="rounded-2xl border border-blue-100 bg-[#F8FBFF] p-4 text-xs font-semibold text-blue-700">
-                Đang tải toàn văn bài viết từ Cổng TTĐT hochiminhcity.gov.vn...
+              <div className="rounded-2xl border border-amber-200/80 bg-[#FFFDF9] p-4 space-y-2.5" aria-busy="true">
+                <div className="h-3.5 w-2/3 rounded-md hcm-shimmer" />
+                <div className="h-3.5 w-full rounded-md hcm-shimmer" />
+                <div className="h-3.5 w-11/12 rounded-md hcm-shimmer" />
+                <div className="h-3.5 w-4/5 rounded-md hcm-shimmer" />
+                <p className="text-[11px] font-semibold text-amber-800 pt-1">
+                  Đang tải toàn văn bài viết từ Cổng TTĐT hochiminhcity.gov.vn...
+                </p>
               </div>
             ) : portalDetail && portalDetail.paragraphs.length > 0 ? (
               <div className="space-y-3">

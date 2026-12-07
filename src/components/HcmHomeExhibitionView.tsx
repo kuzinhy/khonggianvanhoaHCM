@@ -8,6 +8,7 @@ import { HCM_NEWS_ARTICLES_6, BIO_CHAPTERS, HISTORICAL_EVENTS_30, CLASSIC_WORKS_
 import { fetchFanpageArticles } from '../hcmSpaceClient';
 import { hcmVoiceService } from '../services/hcmVoiceService';
 import { HcmCitizenResumeBanner } from './HcmCitizenResumeBanner';
+import { LucianCountUp } from './LucianToastAndProgress';
 const HcmCitizenNominationModal = React.lazy(() => import('./HcmCitizenNominationModal').then((m) => ({ default: m.HcmCitizenNominationModal })));
 const HcmDatThuMiniQuizModal = React.lazy(() => import('./HcmDatThuMiniQuizModal').then((m) => ({ default: m.HcmDatThuMiniQuizModal })));
 const HcmFlowerTributeModal = React.lazy(() => import('./HcmFlowerTributeModal').then((m) => ({ default: m.HcmFlowerTributeModal })));
@@ -251,7 +252,7 @@ export const HcmHomeExhibitionView: React.FC<HcmHomeExhibitionViewProps> = (prop
           <p className="hcm-home-tagline">Di sản sống trong từng điều tốt đẹp.</p>
           <p className="hcm-home-description">Một hành trình tìm hiểu cuộc đời, tư tưởng và những giá trị di sản của Bác. Từ trang tư liệu đến trải nghiệm số, từ câu chuyện hôm qua đến việc làm đẹp hôm nay.</p>
           <div className="hcm-home-actions">
-            <a className="hcm-home-button primary" href="#home-explore"><Compass size={18} />Bắt đầu khám phá</a>
+            <a className="hcm-home-button primary hcm-btn-sheen" href="#home-explore"><Compass size={18} />Bắt đầu khám phá</a>
             <button
               className="hcm-home-button"
               onClick={() => props.onSelectTab('CONTEST')}
@@ -289,7 +290,7 @@ export const HcmHomeExhibitionView: React.FC<HcmHomeExhibitionViewProps> = (prop
       { count: HISTORICAL_EVENTS_30.length, name: 'Dấu mốc lịch sử', note: 'Kết nối các thời kỳ', tab: 'TIMELINE' as SpaceTab },
       { count: CLASSIC_WORKS_15.length, name: 'Tác phẩm kinh điển', note: 'Đọc để hiểu sâu hơn', tab: 'BOOKS' as SpaceTab },
       { count: VERIFIED_QUOTES_12.length, name: 'Lời dạy cốt lõi', note: 'Suy ngẫm & thực hành', tab: 'QUOTES' as SpaceTab },
-    ].map(item => <a key={item.tab} href={HCM_DOMAINS[item.tab].path} onClick={e => { e.preventDefault(); navigate(item.tab); }}><strong>{String(item.count).padStart(2, '0')}</strong><span><b>{item.name}</b><small>{item.note}</small></span></a>)}</div></nav>
+    ].map(item => <a key={item.tab} href={HCM_DOMAINS[item.tab].path} onClick={e => { e.preventDefault(); navigate(item.tab); }}><strong><LucianCountUp value={item.count} /></strong><span><b>{item.name}</b><small>{item.note}</small></span></a>)}</div></nav>
 
     {props.onOpenGuidedJourney && <div className="hcm-home-shell hcm-home-resume"><HcmCitizenResumeBanner onOpenGuidedJourney={props.onOpenGuidedJourney} onNavigateToSection={navigate} /></div>}
 

@@ -16,6 +16,8 @@ import {
   Volume2,
 } from 'lucide-react';
 import { hcmVoiceService } from '../services/hcmVoiceService';
+import { LucianCopyCheckIcon, LucianEqualizerIcon } from './LucianAnimatedIcons';
+import { emitLucianToast } from './LucianToastAndProgress';
 
 interface DailyTeachingEntry {
   id: string;
@@ -1027,6 +1029,7 @@ export const HcmDailyTeachingPodcastView: React.FC = () => {
     try {
       await navigator.clipboard.writeText(text);
       setCopiedId(item.id);
+      emitLucianToast('Đã sao chép Lời Bác dạy vào bộ nhớ tạm!', 'success');
       window.setTimeout(() => setCopiedId(null), 2200);
     } catch {
       // Ignore
@@ -1063,10 +1066,10 @@ export const HcmDailyTeachingPodcastView: React.FC = () => {
             <button
               type="button"
               onClick={handleTogglePlay}
-              className="inline-flex items-center gap-2 rounded-2xl bg-amber-400 hover:bg-amber-300 px-5 py-2.5 text-xs sm:text-sm font-black text-rose-950 shadow-sm cursor-pointer"
+              className="hcm-btn-sheen inline-flex items-center gap-2 rounded-2xl bg-amber-400 hover:bg-amber-300 px-5 py-2.5 text-xs sm:text-sm font-black text-rose-950 shadow-sm cursor-pointer"
             >
-              {isPlaying ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
-              {isPlaying ? 'Tạm dừng phát' : 'Phát Radio ngay'}
+              {isPlaying ? <LucianEqualizerIcon playing size={16} /> : <Play className="h-4 w-4" />}
+              {isPlaying ? 'Đang phát Radio...' : 'Phát Radio ngay'}
             </button>
             <button
               type="button"
@@ -1105,7 +1108,11 @@ export const HcmDailyTeachingPodcastView: React.FC = () => {
                 <Clock className="h-3 w-3 text-amber-300" />
                 <select
                   value={sleepMinutes}
-                  onChange={(e) => setSleepMinutes(Number(e.target.value))}
+                  onChange={(e) => {
+                    const mins = Number(e.target.value);
+                    setSleepMinutes(mins);
+                    if (mins > 0) emitLucianToast(`Đã bật hẹn giờ tắt Radio sau ${mins} phút.`, 'info');
+                  }}
                   aria-label="Hẹn giờ tắt đài phát thanh"
                   className="bg-transparent text-[10.5px] font-bold text-white outline-none cursor-pointer"
                 >
@@ -1253,7 +1260,7 @@ export const HcmDailyTeachingPodcastView: React.FC = () => {
                       className="rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 p-1.5 text-slate-700 cursor-pointer"
                       title="Sao chép lời Bác dạy"
                     >
-                      {copiedId === item.id ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <Copy className="h-3.5 w-3.5" />}
+                      <LucianCopyCheckIcon copied={copiedId === item.id} size={14} />
                     </button>
                   </div>
                 </div>

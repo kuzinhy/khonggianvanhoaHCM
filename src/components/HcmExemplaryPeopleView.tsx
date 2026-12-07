@@ -49,6 +49,8 @@ import {
 } from '../data/hcmExemplaryPeopleData';
 import { hcmVoiceService } from '../services/hcmVoiceService';
 import { getHcmAuthToken } from '../hcmSpaceClient';
+import { LucianHeartIcon } from './LucianAnimatedIcons';
+import { emitLucianToast } from './LucianToastAndProgress';
 
 interface HcmExemplaryPeopleViewProps {
   onBackToFoyer?: () => void;
@@ -772,7 +774,10 @@ export const HcmExemplaryPeopleView: React.FC<HcmExemplaryPeopleViewProps> = ({
                       {/* Nút Tri ân (Like) */}
                       <button
                         type="button"
-                        onClick={(e) => handleToggleLike(person.id, e)}
+                        onClick={(e) => {
+                          if (!isLiked) emitLucianToast('Cảm ơn bạn đã bày tỏ tri ân tấm gương tiêu biểu!', 'success', 2600);
+                          void handleToggleLike(person.id, e);
+                        }}
                         className={`p-1.5 rounded-xl border transition-all cursor-pointer shrink-0 ${
                           isLiked
                             ? 'bg-rose-100 border-rose-300 text-rose-600'
@@ -780,7 +785,7 @@ export const HcmExemplaryPeopleView: React.FC<HcmExemplaryPeopleViewProps> = ({
                         }`}
                         title="Bày tỏ tri ân tấm gương người tốt việc tốt"
                       >
-                        <Heart className={`w-3.5 h-3.5 ${isLiked ? 'fill-current' : ''}`} />
+                        <LucianHeartIcon active={isLiked} size={15} />
                       </button>
                     </div>
 
