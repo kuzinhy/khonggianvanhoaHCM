@@ -2,7 +2,9 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Calendar,
   Check,
+  Clock,
   Copy,
+  ExternalLink,
   Headphones,
   Pause,
   Play,
@@ -847,6 +849,59 @@ const DAILY_TEACHINGS_36: DailyTeachingEntry[] = [
   },
 ];
 
+interface OfficialAudioArchiveItem {
+  id: string;
+  date: string;
+  title: string;
+  provider: string;
+  summary: string;
+  url: string;
+  readScript: string;
+}
+
+const OFFICIAL_VOV_AUDIO_ARCHIVES: OfficialAudioArchiveItem[] = [
+  {
+    id: 'vov-tuyen-ngon-1945',
+    date: '02/09/1945',
+    title: 'Giọng nói Chủ tịch Hồ Chí Minh đọc Tuyên ngôn Độc lập tại Quảng trường Ba Đình',
+    provider: 'Đài Tiếng nói Việt Nam (VOV) & Trang tin Điện tử Ban Quản lý Lăng',
+    summary: 'Âm bản lịch sử thiêng liêng khai sinh nước Việt Nam Dân chủ Cộng hòa, với câu hỏi ấm áp vang vọng: “Tôi nói đồng bào nghe rõ không?”.',
+    url: 'https://hochiminh.vn/',
+    readScript:
+      'Tư liệu âm thanh lịch sử ngày 2 tháng 9 năm 1945. Tại Quảng trường Ba Đình lịch sử, Chủ tịch Hồ Chí Minh trịnh trọng đọc Tuyên ngôn Độc lập, khẳng định: Nước Việt Nam có quyền hưởng tự do và độc lập, và sự thật đã thành một nước tự do độc lập.',
+  },
+  {
+    id: 'vov-khang-chien-1946',
+    date: '19/12/1946',
+    title: 'Lời kêu gọi Toàn quốc kháng chiến — “Chúng ta thà hy sinh tất cả...”',
+    provider: 'Kho lưu trữ âm thanh Đài Tiếng nói Việt Nam (VOV)',
+    summary: 'Lời hiệu triệu đanh thép, sục sôi ý chí bảo vệ nền độc lập tự do của toàn thể dân tộc Việt Nam.',
+    url: 'https://tulieuvankien.dangcongsan.vn/',
+    readScript:
+      'Lời kêu gọi Toàn quốc kháng chiến ngày 19 tháng 12 năm 1946: Chúng ta muốn hòa bình, chúng ta phải nhân nhượng. Nhưng chúng ta càng nhân nhượng, thực dân Pháp càng lấn tới. Không! Chúng ta thà hy sinh tất cả, chứ nhất định không chịu mất nước, nhất định không chịu làm nô lệ.',
+  },
+  {
+    id: 'vov-chuc-tet-1969',
+    date: '01/01/1969',
+    title: 'Thơ chúc Tết cuối cùng Xuân Kỷ Dậu 1969 của Chủ tịch Hồ Chí Minh',
+    provider: 'Ban Quản lý Lăng Chủ tịch Hồ Chí Minh & VOV',
+    summary: 'Bản thu âm giọng Bác Hồ ấm áp gửi đồng bào và chiến sĩ cả nước dịp giao thừa Xuân Kỷ Dậu 1969.',
+    url: 'https://bqllang.gov.vn/',
+    readScript:
+      'Thơ chúc Tết Xuân Kỷ Dậu năm 1969 của Chủ tịch Hồ Chí Minh: Năm qua thắng lợi vẻ vang, năm nay tiền tuyến chắc càng thắng to. Vì độc lập, vì tự do, đánh cho Mỹ cút, đánh cho ngụy nhào. Tiến lên chiến sĩ đồng bào, Bắc Nam sum họp xuân nào vui hơn.',
+  },
+  {
+    id: 'vov-dan-van-dao-duc',
+    date: '15/10/1949',
+    title: 'Chuyên đề phát thanh: Tác phẩm “Dân vận” & 5 chuẩn mực đạo đức cách mạng',
+    provider: 'Cổng Thông tin Điện tử Đảng Cộng sản Việt Nam',
+    summary: 'Phân tích phương châm “Óc nghĩ, mắt trông, tai nghe, chân đi, miệng nói, tay làm” gắn với thực tiễn công vụ tại cơ sở.',
+    url: 'https://dangcongsan.vn/',
+    readScript:
+      'Chuyên đề phát thanh tác phẩm Dân vận ngày 15 tháng 10 năm 1949. Chủ tịch Hồ Chí Minh căn dặn: Bao nhiêu lợi ích đều vì dân. Bao nhiêu quyền hạn đều của dân. Dân vận kém thì việc gì cũng kém. Dân vận khéo thì việc gì cũng thành công.',
+  },
+];
+
 export const HcmDailyTeachingPodcastView: React.FC = () => {
   const now = new Date();
   const [selectedMonth, setSelectedMonth] = useState<number>(now.getMonth() + 1);
@@ -862,8 +917,37 @@ export const HcmDailyTeachingPodcastView: React.FC = () => {
   });
   const [isPlaying, setIsPlaying] = useState(false);
   const [autoAdvance, setAutoAdvance] = useState(true);
+  const [playbackSpeed, setPlaybackSpeed] = useState<number>(1.0);
+  const [sleepMinutes, setSleepMinutes] = useState<number>(0);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const playSessionRef = useRef(0);
+  const sleepTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    if (sleepTimerRef.current) {
+      window.clearTimeout(sleepTimerRef.current);
+      sleepTimerRef.current = null;
+    }
+    if (sleepMinutes > 0 && isPlaying) {
+      sleepTimerRef.current = window.setTimeout(() => {
+        playSessionRef.current += 1;
+        hcmVoiceService.stop();
+        setIsPlaying(false);
+        setSleepMinutes(0);
+      }, sleepMinutes * 60 * 1000);
+    }
+    return () => {
+      if (sleepTimerRef.current) {
+        window.clearTimeout(sleepTimerRef.current);
+        sleepTimerRef.current = null;
+      }
+    };
+  }, [sleepMinutes, isPlaying]);
+
+  const handleSpeedChange = (speed: number) => {
+    setPlaybackSpeed(speed);
+    hcmVoiceService.setSpeed(speed);
+  };
 
   const monthItems = useMemo(
     () => DAILY_TEACHINGS_36.filter((t) => t.month === selectedMonth),
@@ -1001,16 +1085,100 @@ export const HcmDailyTeachingPodcastView: React.FC = () => {
           </p>
           <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-rose-100/90">
             <span>— {activeItem.source}</span>
-            <label className="inline-flex items-center gap-1.5 cursor-pointer font-bold">
-              <input
-                type="checkbox"
-                checked={autoAdvance}
-                onChange={(e) => setAutoAdvance(e.target.checked)}
-                className="accent-amber-400"
-              />
-              Tự động chuyển số tiếp theo (Playlist Radio)
-            </label>
+            <div className="flex flex-wrap items-center gap-3">
+              <div className="inline-flex items-center gap-1 bg-white/10 rounded-lg p-0.5">
+                <span className="px-1.5 text-[10px] font-bold text-amber-200">Tốc độ:</span>
+                {[0.85, 1.0, 1.15].map((spd) => (
+                  <button
+                    key={spd}
+                    type="button"
+                    onClick={() => handleSpeedChange(spd)}
+                    className={`px-2 py-0.5 rounded-md text-[10.5px] font-extrabold cursor-pointer ${
+                      playbackSpeed === spd ? 'bg-amber-400 text-rose-950' : 'text-white/90 hover:bg-white/15'
+                    }`}
+                  >
+                    {spd}x
+                  </button>
+                ))}
+              </div>
+              <label className="inline-flex items-center gap-1 bg-white/10 rounded-lg px-2 py-0.5 font-bold">
+                <Clock className="h-3 w-3 text-amber-300" />
+                <select
+                  value={sleepMinutes}
+                  onChange={(e) => setSleepMinutes(Number(e.target.value))}
+                  aria-label="Hẹn giờ tắt đài phát thanh"
+                  className="bg-transparent text-[10.5px] font-bold text-white outline-none cursor-pointer"
+                >
+                  <option value={0} className="text-slate-900">Hẹn tắt: Không</option>
+                  <option value={15} className="text-slate-900">Tắt sau 15 phút</option>
+                  <option value={30} className="text-slate-900">Tắt sau 30 phút</option>
+                </select>
+              </label>
+              <label className="inline-flex items-center gap-1.5 cursor-pointer font-bold">
+                <input
+                  type="checkbox"
+                  checked={autoAdvance}
+                  onChange={(e) => setAutoAdvance(e.target.checked)}
+                  className="accent-amber-400"
+                />
+                Tự chuyển số (Playlist)
+              </label>
+            </div>
           </div>
+        </div>
+      </section>
+
+      {/* Kho Tư liệu Âm bản gốc VOV & Giọng nói Chủ tịch Hồ Chí Minh */}
+      <section className="rounded-2xl border border-amber-200 bg-[#FFFDF7] p-4 sm:p-5 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 className="text-sm font-extrabold text-rose-950 flex items-center gap-1.5">
+              <Headphones className="h-4 w-4 text-rose-700" /> Kho Tư liệu Âm thanh Chính thống &amp; Âm bản lịch sử VOV
+            </h3>
+            <p className="text-xs text-slate-600">
+              Nghe bản thuyết minh nhanh trực tiếp hoặc mở lưu trữ giọng nói gốc Chủ tịch Hồ Chí Minh tại các cổng chính thống.
+            </p>
+          </div>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          {OFFICIAL_VOV_AUDIO_ARCHIVES.map((rec) => (
+            <div
+              key={rec.id}
+              className="rounded-2xl border border-amber-200/80 bg-white p-3.5 flex flex-col justify-between gap-2.5"
+            >
+              <div>
+                <div className="flex items-center justify-between gap-2 mb-1">
+                  <span className="px-2 py-0.5 rounded-full text-[10.5px] font-extrabold bg-rose-50 text-rose-800 border border-rose-200">
+                    {rec.date}
+                  </span>
+                  <span className="text-[10.5px] font-semibold text-amber-800 truncate">{rec.provider}</span>
+                </div>
+                <h4 className="text-xs sm:text-sm font-extrabold text-slate-900 leading-snug">{rec.title}</h4>
+                <p className="text-xs text-slate-600 mt-1 leading-relaxed">{rec.summary}</p>
+              </div>
+              <div className="flex flex-wrap items-center gap-2 pt-1.5 border-t border-slate-100">
+                <button
+                  type="button"
+                  onClick={() => {
+                    hcmVoiceService.setSpeed(playbackSpeed);
+                    setIsPlaying(true);
+                    void hcmVoiceService.speak(rec.readScript, () => setIsPlaying(false));
+                  }}
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-rose-700 hover:bg-rose-800 text-white text-[11px] font-bold cursor-pointer"
+                >
+                  <Volume2 className="h-3.5 w-3.5" /> Nghe thuyết minh
+                </button>
+                <a
+                  href={rec.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-950 border border-amber-200 text-[11px] font-bold"
+                >
+                  Mở nguồn VOV / Lưu trữ <ExternalLink className="h-3 w-3" />
+                </a>
+              </div>
+            </div>
+          ))}
         </div>
       </section>
 

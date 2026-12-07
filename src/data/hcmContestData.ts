@@ -29,12 +29,53 @@ export interface ContestConfig {
   certificateSignerName: string;
 }
 
+export type ContestBracket = 'CAN_BO' | 'DOAN_VIEN' | 'HOC_SINH';
+
+export const CONTEST_BRACKETS: Array<{
+  id: ContestBracket;
+  code: string;
+  label: string;
+  subtitle: string;
+  defaultRole: string;
+  preferredCategories: Array<ContestQuestion['category']>;
+  preferredDifficulties: Array<ContestQuestion['difficulty']>;
+}> = [
+  {
+    id: 'CAN_BO',
+    code: 'Bảng A',
+    label: 'Cán bộ – Đảng viên',
+    subtitle: 'Trọng tâm Quy định 144-QĐ/TW, Chỉ thị 07-CT/TW, tư tưởng lãnh đạo & tác phẩm lớn',
+    defaultRole: 'Đảng viên',
+    preferredCategories: ['IDEOLOGY_144', 'LEADERSHIP', 'WORKS_LEGACY'],
+    preferredDifficulties: ['MEDIUM', 'HARD'],
+  },
+  {
+    id: 'DOAN_VIEN',
+    code: 'Bảng B',
+    label: 'Đoàn viên – Thanh niên',
+    subtitle: 'Trọng tâm hành trình cứu nước, rèn luyện thanh niên, tác phẩm & thực hành theo Bác',
+    defaultRole: 'Đoàn viên thanh niên',
+    preferredCategories: ['JOURNEY', 'WORKS_LEGACY', 'IDEOLOGY_144'],
+    preferredDifficulties: ['EASY', 'MEDIUM'],
+  },
+  {
+    id: 'HOC_SINH',
+    code: 'Bảng C',
+    label: 'Học sinh – Thiếu nhi',
+    subtitle: 'Trọng tâm thân thế quê hương, 5 Điều Bác Hồ dạy, hành trình tuổi trẻ của Bác',
+    defaultRole: 'Giáo viên / Học sinh',
+    preferredCategories: ['ORIGIN', 'JOURNEY', 'WORKS_LEGACY'],
+    preferredDifficulties: ['EASY', 'MEDIUM'],
+  },
+];
+
 export interface ContestSubmission {
   id: string;
   fullName: string;
   unitId: string;
   unitName: string;
   roleTitle: string; // Cán bộ / Đảng viên / Đoàn viên / Hội viên / Quần chúng
+  bracket?: ContestBracket;
   phone?: string;
   submittedAt: string; // ISO date string
   score: number; // Số câu đúng

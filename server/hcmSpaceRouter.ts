@@ -54,6 +54,7 @@ import {
   getFanpageConnectionStatus,
   verifyAndSaveFacebookFanpageConfig,
   likeDatThuItem,
+  readFanpageMediaFromBlob,
   type ExemplaryTheme,
 } from './datThuFanpageConnector.js';
 
@@ -1285,6 +1286,21 @@ export function createHcmSpaceRouter(dbPath?: string): Router {
       res.json(result);
     } catch (err: any) {
       res.status(500).json({ success: false, error: err?.message || 'Không thể lưu và kết nối Fanpage.' });
+    }
+  });
+
+  // 5b. Phục vụ ảnh đại diện Fanpage đã sao lưu vĩnh viễn trên Vercel Blob (tránh hết hạn link fbcdn)
+  router.get('/fanpage-dat-thu/media/:key', async (req, res) => {
+    try {
+      const media = await readFanpageMediaFromBlob(req.params.key);
+      if (!media) {
+        return res.redirect(302, '/assets/hcm-space/khu-pho.jpg');
+      }
+      res.setHeader('Content-Type', media.contentType);
+      res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+      res.send(media.buffer);
+    } catch {
+      res.redirect(302, '/assets/hcm-space/khu-pho.jpg');
     }
   });
 

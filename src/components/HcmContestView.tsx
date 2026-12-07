@@ -38,11 +38,13 @@ import {
   XCircle,
 } from 'lucide-react';
 import {
+  ContestBracket,
   ContestConfig,
   ContestQuestion,
   ContestSubmission,
   UnitInfo,
   CATEGORY_LABELS,
+  CONTEST_BRACKETS,
   DEFAULT_CONTEST_CONFIG,
   DEFAULT_CONTEST_QUESTIONS,
   DEFAULT_UNITS,
@@ -116,11 +118,13 @@ export const HcmContestView: React.FC<{ onBackToFoyer?: () => void }> = ({ onBac
   const [examStep, setExamStep] = useState<'REGISTER' | 'TESTING' | 'RESULT'>('REGISTER');
 
   // Thông tin thí sinh
+  const [candidateBracket, setCandidateBracket] = useState<ContestBracket>('CAN_BO');
   const [candidateName, setCandidateName] = useState('');
   const [candidateUnitId, setCandidateUnitId] = useState(DEFAULT_UNITS[0].id);
   const [candidateCustomUnit, setCandidateCustomUnit] = useState('');
   const [candidateRole, setCandidateRole] = useState('Đảng viên');
   const [candidatePhone, setCandidatePhone] = useState('');
+  const [leaderboardBracketFilter, setLeaderboardBracketFilter] = useState<'ALL' | ContestBracket>('ALL');
 
   // Đề thi hiện tại
   const [activeQuestions, setActiveQuestions] = useState<ContestQuestion[]>([]);
@@ -180,9 +184,25 @@ export const HcmContestView: React.FC<{ onBackToFoyer?: () => void }> = ({ onBac
     }
     hcmSfx.playFanfare();
 
-    // Lựa chọn ngẫu nhiên các câu hỏi theo số lượng cấu hình
-    const shuffled = [...questions].sort(() => Math.random() - 0.5);
-    const selected = shuffled.slice(0, Math.min(config.totalQuestionsPerAttempt, questions.length));
+    // Lựa chọn ngẫu nhiên các câu hỏi ưu tiên theo Bảng thi đã chọn
+    const bracketMeta = CONTEST_BRACKETS.find((b) => b.id === candidateBracket) || CONTEST_BRACKETS[0];
+    const targetCount = Math.min(config.totalQuestionsPerAttempt, questions.length);
+    const preferred = questions
+      .filter(
+        (q) =>
+          bracketMeta.preferredCategories.includes(q.category) &&
+          bracketMeta.preferredDifficulties.includes(q.difficulty)
+      )
+      .sort(() => Math.random() - 0.5);
+    const preferredIds = new Set(preferred.map((q) => q.id));
+    const secondary = questions
+      .filter((q) => !preferredIds.has(q.id) && bracketMeta.preferredCategories.includes(q.category))
+      .sort(() => Math.random() - 0.5);
+    const secondaryIds = new Set(secondary.map((q) => q.id));
+    const others = questions
+      .filter((q) => !preferredIds.has(q.id) && !secondaryIds.has(q.id))
+      .sort(() => Math.random() - 0.5);
+    const selected = [...preferred, ...secondary, ...others].slice(0, targetCount).sort(() => Math.random() - 0.5);
 
     setActiveQuestions(selected);
     setCurrentIndex(0);
@@ -243,6 +263,7 @@ export const HcmContestView: React.FC<{ onBackToFoyer?: () => void }> = ({ onBac
       unitId: candidateUnitId,
       unitName: finalUnitName,
       roleTitle: candidateRole,
+      bracket: candidateBracket,
       phone: candidatePhone.trim(),
       submittedAt: new Date().toISOString(),
       score: correctCount,
@@ -292,10 +313,20 @@ export const HcmContestView: React.FC<{ onBackToFoyer?: () => void }> = ({ onBac
   const [filterUnitId, setFilterUnitId] = useState<string>('ALL');
   const [searchCandidate, setSearchCandidate] = useState('');
 
-  // Thống kê theo Chi bộ
+  const matchesBracket = (s: ContestSubmission, filter: 'ALL' | ContestBracket) => {
+    if (filter === 'ALL') return true;
+    if (s.bracket) return s.bracket === filter;
+    const role = (s.roleTitle || '').toLowerCase();
+    if (filter === 'DOAN_VIEN') return role.includes('đoàn viên') || role.includes('thanh niên');
+    if (filter === 'HOC_SINH') return role.includes('học sinh') || role.includes('thiếu nhi') || role.includes('giáo viên');
+    return !role.includes('đoàn viên') && !role.includes('học sinh');
+  };
+
+  // Thống kê theo Chi bộ (lọc theo Bảng thi nếu đang chọn)
   const unitStats = useMemo(() => {
+    const scopedSubs = submissions.filter((s) => matchesBracket(s, leaderboardBracketFilter));
     return units.map((unit) => {
-      const unitSubs = submissions.filter((s) => s.unitId === unit.id || s.unitName === unit.name);
+      const unitSubs = scopedSubs.filter((s) => s.unitId === unit.id || s.unitName === unit.name);
       const participantCount = unitSubs.length;
       const totalScore = unitSubs.reduce((acc, cur) => acc + cur.scorePercent, 0);
       const avgScore = participantCount > 0 ? Math.round(totalScore / participantCount) : 0;
@@ -310,19 +341,20 @@ export const HcmContestView: React.FC<{ onBackToFoyer?: () => void }> = ({ onBac
         participationRate,
       };
     }).sort((a, b) => b.avgScore - a.avgScore || b.participantCount - a.participantCount);
-  }, [units, submissions]);
+  }, [units, submissions, leaderboardBracketFilter]);
 
   // Lọc danh sách bài thi cá nhân
   const filteredSubmissions = useMemo(() => {
     return submissions.filter((s) => {
+      const matchBracket = matchesBracket(s, leaderboardBracketFilter);
       const matchUnit = filterUnitId === 'ALL' || s.unitId === filterUnitId;
       const matchName =
         !searchCandidate.trim() ||
         s.fullName.toLowerCase().includes(searchCandidate.toLowerCase()) ||
         s.unitName.toLowerCase().includes(searchCandidate.toLowerCase());
-      return matchUnit && matchName;
+      return matchBracket && matchUnit && matchName;
     });
-  }, [submissions, filterUnitId, searchCandidate]);
+  }, [submissions, leaderboardBracketFilter, filterUnitId, searchCandidate]);
 
   // Xuất file CSV danh sách kết quả
   const handleExportCSV = () => {
@@ -624,6 +656,42 @@ export const HcmContestView: React.FC<{ onBackToFoyer?: () => void }> = ({ onBac
                 </div>
 
                 <div className="space-y-4">
+                  {/* Chọn 1 trong 3 Bảng thi theo nhóm đối tượng */}
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 uppercase mb-2">
+                      Chọn Bảng thi theo đối tượng <span className="text-rose-600">*</span>
+                    </label>
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                      {CONTEST_BRACKETS.map((b) => {
+                        const active = candidateBracket === b.id;
+                        return (
+                          <button
+                            key={b.id}
+                            type="button"
+                            onClick={() => {
+                              setCandidateBracket(b.id);
+                              setCandidateRole(b.defaultRole);
+                            }}
+                            className={`text-left p-3 rounded-2xl border-2 transition-all cursor-pointer ${
+                              active
+                                ? 'bg-rose-50 border-rose-600 shadow-sm ring-2 ring-rose-200'
+                                : 'bg-white border-slate-200 hover:border-amber-400'
+                            }`}
+                          >
+                            <div className="flex items-center justify-between gap-1 mb-1">
+                              <span className={`text-[11px] font-black uppercase px-2 py-0.5 rounded-full ${active ? 'bg-rose-700 text-white' : 'bg-slate-100 text-slate-700'}`}>
+                                {b.code}
+                              </span>
+                              {active && <CheckCircle2 className="w-4 h-4 text-rose-700" />}
+                            </div>
+                            <div className="text-sm font-extrabold text-slate-900">{b.label}</div>
+                            <p className="text-[11px] text-slate-600 leading-snug mt-0.5">{b.subtitle}</p>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
                   <div>
                     <label className="block text-xs font-bold text-slate-700 uppercase mb-1">
                       Họ và tên thí sinh <span className="text-rose-600">*</span>
@@ -1181,6 +1249,42 @@ export const HcmContestView: React.FC<{ onBackToFoyer?: () => void }> = ({ onBac
                   <span>Xuất Báo Cáo Excel / CSV</span>
                 </button>
               </div>
+            </div>
+
+            {/* THỐNG KÊ THEO 3 BẢNG THI */}
+            <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
+              {([
+                { id: 'ALL' as const, code: 'Tổng hợp', label: 'Tất cả bảng thi' },
+                ...CONTEST_BRACKETS.map((b) => ({ id: b.id, code: b.code, label: b.label })),
+              ]).map((item) => {
+                const count =
+                  item.id === 'ALL'
+                    ? submissions.length
+                    : submissions.filter((s) => {
+                        if (s.bracket) return s.bracket === item.id;
+                        const role = (s.roleTitle || '').toLowerCase();
+                        if (item.id === 'DOAN_VIEN') return role.includes('đoàn viên') || role.includes('thanh niên');
+                        if (item.id === 'HOC_SINH') return role.includes('học sinh') || role.includes('thiếu nhi') || role.includes('giáo viên');
+                        return !role.includes('đoàn viên') && !role.includes('học sinh');
+                      }).length;
+                const active = leaderboardBracketFilter === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => setLeaderboardBracketFilter(item.id)}
+                    className={`p-3.5 rounded-2xl border-2 text-left transition-all cursor-pointer ${
+                      active
+                        ? 'bg-rose-50 border-rose-600 shadow-sm'
+                        : 'bg-white border-slate-200 hover:border-amber-300'
+                    }`}
+                  >
+                    <div className="text-[11px] font-bold uppercase text-rose-700">{item.code}</div>
+                    <div className="text-sm font-extrabold text-slate-900">{item.label}</div>
+                    <div className="text-xs font-semibold text-slate-600 mt-1">{count} lượt dự thi</div>
+                  </button>
+                );
+              })}
             </div>
 
             {/* BẢNG XẾP HẠNG TẬP THỂ (CHI BỘ DẪN ĐẦU) */}

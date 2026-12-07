@@ -34,6 +34,8 @@ interface LocalCulturalSpace {
   highlights: string[];
   description: string;
   qrSlug: string;
+  unitInCharge?: string;
+  criteriaCode?: string;
 }
 
 const LOCAL_SPACES_TDM: LocalCulturalSpace[] = [
@@ -219,11 +221,115 @@ const LOCAL_SPACES_TDM: LocalCulturalSpace[] = [
     description:
       'Mô hình phối hợp giữa Công đoàn và doanh nghiệp chăm lo đời sống tinh thần người lao động, phát huy văn hóa doanh nghiệp nghĩa tình.',
     qrSlug: 'doanh-nghiep-tdm',
+    unitInCharge: 'Công đoàn cơ sở & Hội Doanh nghiệp Phường Thủ Dầu Một',
+    criteriaCode: 'Tiêu chí 38–44 (Khối Doanh nghiệp)',
+  },
+  {
+    id: 'tdm-dinh-phu-cuong',
+    name: 'Đình Phú Cường — Không gian Văn hóa Di sản & Lịch sử Đất Thủ',
+    category: 'DI_TICH',
+    categoryLabel: 'Di tích & Nhà truyền thống',
+    address: 'Khu phố 2, Đường Cách Mạng Tháng Tám, Phường Thủ Dầu Một, TP. Hồ Chí Minh',
+    lat: 10.9791,
+    lng: 106.6493,
+    hours: '06:30 – 18:00 hằng ngày',
+    imageUrl: '/assets/hcm-space/nha-viec-phu-cuong-chinh-dien.jpg',
+    highlights: [
+      'Di tích kiến trúc nghệ thuật truyền thống tiêu biểu gắn liền lịch sử hình thành Thủ Dầu Một',
+      'Trưng bày bảng chuyên đề “Bác Hồ với văn hóa dân tộc” và mã QR thuyết minh tự động',
+      'Địa điểm tổ chức Lễ hội Kỳ yên gắn tuyên truyền nếp sống văn minh đô thị',
+    ],
+    description:
+      'Kết nối giá trị di sản đình làng Nam Bộ với tư tưởng Hồ Chí Minh về giữ gìn bản sắc văn hóa dân tộc và cố kết cộng đồng dân cư.',
+    qrSlug: 'dinh-phu-cuong-tdm',
+    unitInCharge: 'Ban Quản lý Di tích & Chi bộ Khu phố 2',
+    criteriaCode: 'Tiêu chí 12–18 (Di tích & Thiết chế văn hóa)',
+  },
+  {
+    id: 'tdm-chi-bo-khu-pho-1',
+    name: 'Nhà Văn hóa Khu phố 1 — Mô hình “Chi bộ 4 tốt & Tủ sách Hồ Chí Minh”',
+    category: 'KHU_PHO',
+    categoryLabel: 'Khu phố & Đường sách',
+    address: 'Trụ sở Ban Điều hành Khu phố 1, Phường Thủ Dầu Một, TP. Hồ Chí Minh',
+    lat: 10.9848,
+    lng: 106.6524,
+    hours: '07:30 – 20:30 hằng ngày',
+    imageUrl: '/assets/hcm-space/khu-pho.jpg',
+    highlights: [
+      'Tủ sách hơn 150 đầu sách về Chủ tịch Hồ Chí Minh và pháp luật cho người dân mượn miễn phí',
+      'Tổ Công nghệ số cộng đồng hỗ trợ người cao tuổi sử dụng dịch vụ công trực tuyến mỗi thứ Bảy',
+      'Bảng tuyên dương gương “Người tốt – Việc tốt” cập nhật định kỳ theo quý',
+    ],
+    description:
+      'Điểm sinh hoạt Chi bộ kiểu mẫu gắn xây dựng khu phố văn hóa, lan tỏa tinh thần “gần dân, trọng dân, học dân” ngay tại địa bàn dân cư.',
+    qrSlug: 'khu-pho-1-tdm',
+    unitInCharge: 'Chi bộ & Ban Công tác Mặt trận Khu phố 1',
+    criteriaCode: 'Tiêu chí 01–11 (Khối Chi bộ – Khu phố)',
+  },
+  {
+    id: 'tdm-chi-bo-khu-pho-3-bep-com',
+    name: 'Không gian Nghĩa tình Khu phố 3 — Mô hình “Bếp cơm 0 đồng & Cà phê sáng cùng dân”',
+    category: 'KHU_PHO',
+    categoryLabel: 'Khu phố & Đường sách',
+    address: 'Nhà Văn hóa Khu phố 3, Phường Thủ Dầu Một, TP. Hồ Chí Minh',
+    lat: 10.9752,
+    lng: 106.6516,
+    hours: '06:30 – 19:00 hằng ngày',
+    imageUrl: '/assets/hcm-space/bac-tham-gia-dinh-ngheo-dem-giao-thua.jpg',
+    highlights: [
+      'Duy trì phát hàng trăm suất ăn nghĩa tình mỗi tuần cho lao động tự do và người già neo đơn',
+      'Góc trao đổi “Cà phê sáng lắng nghe Nhân dân” kết hợp QR đóng góp ý kiến trực tuyến',
+    ],
+    description:
+      'Cụ thể hóa tư tưởng nhân ái của Bác bằng các hoạt động an sinh xã hội thiết thực, huy động sức dân chăm lo cho dân.',
+    qrSlug: 'khu-pho-3-nghia-tinh',
+    unitInCharge: 'Chi bộ, Hội Phụ nữ & Ban Điều hành Khu phố 3',
+    criteriaCode: 'Tiêu chí 25–31 (Dân vận khéo & An sinh)',
+  },
+  {
+    id: 'tdm-thcs-nguyen-du',
+    name: 'Trường Tiểu học Nguyễn Du — Mô hình “Tiết học kể chuyện Bác Hồ dưới cờ & VR 3D”',
+    category: 'TRUONG_HOC',
+    categoryLabel: 'Trường học',
+    address: 'Khu phố 4, Phường Thủ Dầu Một, TP. Hồ Chí Minh',
+    lat: 10.9816,
+    lng: 106.6572,
+    hours: '07:00 – 17:00 (Thứ 2 – Thứ 6)',
+    imageUrl: '/assets/hcm-space/bac-voi-thieu-nhi-card.jpg',
+    highlights: [
+      'Liên đội tổ chức kể chuyện Bác Hồ đầu tuần gắn với phong trào “Nghìn việc tốt”',
+      'Ứng dụng trình chiếu Bảo tàng 3D Bến Nhà Rồng & Nhà Truyền thống ngay tại phòng học thông minh',
+    ],
+    description:
+      'Điểm sáng giáo dục đạo đức học sinh tiểu học thông qua kể chuyện, trải nghiệm số và rèn luyện 5 Điều Bác Hồ dạy.',
+    qrSlug: 'tieu-hoc-nguyen-du-tdm',
+    unitInCharge: 'Chi bộ & Liên đội Trường Tiểu học Nguyễn Du',
+    criteriaCode: 'Tiêu chí 19–24 (Khối Trường học)',
+  },
+  {
+    id: 'tdm-lang-nghe-gom-dai-hung',
+    name: 'Không gian Di sản Làng nghề Gốm Đất Thủ — Trải nghiệm Văn hóa truyền thống',
+    category: 'DI_TICH',
+    categoryLabel: 'Di tích & Nhà truyền thống',
+    address: 'Khu phố 5, Phường Thủ Dầu Một, TP. Hồ Chí Minh',
+    lat: 10.9718,
+    lng: 106.6544,
+    hours: '08:00 – 17:00 hằng ngày',
+    imageUrl: '/assets/hcm-space/hoasen.png',
+    highlights: [
+      'Gìn giữ nghề gốm thủ công hơn 160 năm tuổi, tổ chức tour trải nghiệm cho học sinh',
+      'Trưng bày các tác phẩm gốm nghệ thuật hoa sen và chân dung Bác Hồ do nghệ nhân chế tác',
+    ],
+    description:
+      'Gắn bảo tồn di sản văn hóa phi vật thể Đất Thủ với lời dạy của Chủ tịch Hồ Chí Minh: “Văn hóa soi đường cho quốc dân đi”.',
+    qrSlug: 'gom-dat-thu-tdm',
+    unitInCharge: 'Nghệ nhân Làng nghề & Chi bộ Khu phố 5',
+    criteriaCode: 'Tiêu chí 45–52 (Bản sắc & Lan tỏa cộng đồng)',
   },
 ];
 
 const CATEGORY_META: Array<{ id: SpaceCategory; label: string; color: string }> = [
-  { id: 'ALL', label: 'Tất cả điểm (10)', color: '#1D4ED8' },
+  { id: 'ALL', label: `Tất cả điểm (${LOCAL_SPACES_TDM.length})`, color: '#1D4ED8' },
   { id: 'DI_TICH', label: 'Di tích & Nhà truyền thống', color: '#BE123C' },
   { id: 'HANH_CHINH', label: 'Cơ quan Hành chính', color: '#B45309' },
   { id: 'TON_GIAO', label: 'Cơ sở Tôn giáo', color: '#7C3AED' },
@@ -437,6 +543,20 @@ export const HcmLocalSpacesMapView: React.FC = () => {
                   <p className="text-xs font-semibold text-blue-800 flex items-start gap-1">
                     <MapPin className="h-3.5 w-3.5 shrink-0 mt-0.5" /> {activeSpace.address}
                   </p>
+                  {(activeSpace.unitInCharge || activeSpace.criteriaCode) && (
+                    <div className="flex flex-wrap gap-1.5 pt-0.5">
+                      {activeSpace.unitInCharge && (
+                        <span className="inline-flex items-center gap-1 rounded-md bg-amber-50 border border-amber-200 px-2 py-0.5 text-[10.5px] font-bold text-amber-900">
+                          <Building2 className="h-3 w-3" /> {activeSpace.unitInCharge}
+                        </span>
+                      )}
+                      {activeSpace.criteriaCode && (
+                        <span className="inline-flex items-center gap-1 rounded-md bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-[10.5px] font-bold text-emerald-800">
+                          {activeSpace.criteriaCode}
+                        </span>
+                      )}
+                    </div>
+                  )}
                   <p className="text-xs text-slate-700 leading-relaxed">{activeSpace.description}</p>
                 </div>
               </div>

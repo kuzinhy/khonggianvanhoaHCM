@@ -1115,7 +1115,117 @@ export function ensureDatThuTable(db: DatabaseSync): void {
       SET avatar_url = '/assets/hcm-space/khu-pho.jpg'
       WHERE avatar_url LIKE 'https://www.facebook.com/%' OR avatar_url LIKE 'https://facebook.com/%' OR avatar_url LIKE 'https://m.facebook.com/%'
     `).run();
+
+    // Lọc bỏ các bài Fanpage bị trùng lặp (cùng ngày + tiêu đề chuẩn hóa) khi Facebook đổi định dạng URL
+    db.prepare(`
+      DELETE FROM dat_thu_exemplary_items
+      WHERE id LIKE 'fb_%'
+        AND rowid NOT IN (
+          SELECT MAX(rowid)
+          FROM dat_thu_exemplary_items
+          WHERE id LIKE 'fb_%'
+          GROUP BY post_date, lower(trim(title))
+        )
+    `).run();
   });
+}
+
+const FANPAGE_MEDIA_BLOB_PREFIX = 'hcm-space-media/';
+const FANPAGE_MEDIA_API_PREFIX = '/api/hcm-space/fanpage-dat-thu/media/';
+const SAFE_MEDIA_KEY_RE = /^fanpage_[a-f0-9]{16}\.(jpg|jpeg|png|webp|gif)$/i;
+
+function normalizeFacebookPostUrl(rawUrl: string): string {
+  const trimmed = (rawUrl || '').trim();
+  if (!trimmed) return '';
+  try {
+    const u = new URL(trimmed);
+    u.hostname = u.hostname.replace(/^m\.facebook\.com$/i, 'www.facebook.com');
+    u.search = '';
+    u.hash = '';
+    return u.toString().replace(/\/+$/, '');
+  } catch {
+    return trimmed.replace(/\?.*$/, '').replace(/\/+$/, '');
+  }
+}
+
+function extFromContentType(contentType: string): string {
+  const ct = (contentType || '').toLowerCase();
+  if (ct.includes('png')) return 'png';
+  if (ct.includes('webp')) return 'webp';
+  if (ct.includes('gif')) return 'gif';
+  return 'jpg';
+}
+
+async function mirrorFanpageImageToBlob(sourceUrl: string, dedupeKey: string): Promise<string> {
+  if (!sourceUrl || !/^https?:\/\//i.test(sourceUrl)) return sourceUrl;
+  if (sourceUrl.startsWith(FANPAGE_MEDIA_API_PREFIX)) return sourceUrl;
+  const token = process.env.BLOB_READ_WRITE_TOKEN;
+  if (!token) return sourceUrl;
+
+  try {
+    const resp = await fetch(sourceUrl, {
+      signal: AbortSignal.timeout(8000),
+      headers: { 'User-Agent': 'Mozilla/5.0 (compatible; HCMCulturalSpaceBot/1.0)' },
+    });
+    if (!resp.ok) return sourceUrl;
+    const contentType = resp.headers.get('content-type') || 'image/jpeg';
+    if (!contentType.toLowerCase().startsWith('image/')) return sourceUrl;
+    const arrBuf = await resp.arrayBuffer();
+    if (arrBuf.byteLength < 512 || arrBuf.byteLength > 8 * 1024 * 1024) return sourceUrl;
+
+    const ext = extFromContentType(contentType);
+    const hash = crypto.createHash('sha1').update(dedupeKey).digest('hex').slice(0, 16);
+    const mediaKey = `fanpage_${hash}.${ext}`;
+    const { put } = await import('@vercel/blob');
+    await put(`${FANPAGE_MEDIA_BLOB_PREFIX}${mediaKey}`, Buffer.from(arrBuf), {
+      access: 'private',
+      token,
+      addRandomSuffix: false,
+      allowOverwrite: true,
+      contentType,
+    });
+    return `${FANPAGE_MEDIA_API_PREFIX}${mediaKey}`;
+  } catch {
+    return sourceUrl;
+  }
+}
+
+export async function readFanpageMediaFromBlob(
+  key: string
+): Promise<{ buffer: Buffer; contentType: string } | null> {
+  if (!SAFE_MEDIA_KEY_RE.test(key)) return null;
+  const token = process.env.BLOB_READ_WRITE_TOKEN;
+  if (!token) return null;
+
+  try {
+    const { get } = await import('@vercel/blob');
+    const result = await get(`${FANPAGE_MEDIA_BLOB_PREFIX}${key}`, {
+      access: 'private',
+      token,
+      useCache: true,
+    });
+    if (!result || result.statusCode !== 200 || !result.stream) return null;
+    const chunks: Buffer[] = [];
+    const reader = result.stream.getReader();
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (value) chunks.push(Buffer.from(value));
+    }
+    const ext = key.split('.').pop()?.toLowerCase() || 'jpg';
+    const contentType =
+      result.blob?.contentType ||
+      (ext === 'png'
+        ? 'image/png'
+        : ext === 'webp'
+          ? 'image/webp'
+          : ext === 'gif'
+            ? 'image/gif'
+            : 'image/jpeg');
+    return { buffer: Buffer.concat(chunks), contentType };
+  } catch {
+    return null;
+  }
 }
 
 function mapRowToItem(row: any): DatThuExemplaryItem {
@@ -1383,8 +1493,13 @@ export async function triggerFanpageSync(options?: { force?: boolean }): Promise
   let liveProvider: 'GRAPH_API' | 'APIFY' | null = null;
 
   // Lưu/cập nhật bài viết đã chuẩn hóa — dùng chung cho Facebook Graph API & Apify
-  const ingestFanpagePosts = (posts: any[]) => {
-    const checkStmt = db.prepare('SELECT id FROM dat_thu_exemplary_items WHERE id = ?');
+  // Tích hợp lưu trữ vĩnh viễn ảnh đại diện lên Vercel Blob + lọc trùng theo URL & tiêu đề
+  const ingestFanpagePosts = async (posts: any[]) => {
+    const checkByIdStmt = db.prepare('SELECT id, avatar_url FROM dat_thu_exemplary_items WHERE id = ?');
+    const checkByUrlStmt = db.prepare('SELECT id, avatar_url FROM dat_thu_exemplary_items WHERE source_url = ? LIMIT 1');
+    const checkByTitleDateStmt = db.prepare(
+      'SELECT id, avatar_url FROM dat_thu_exemplary_items WHERE post_date = ? AND lower(trim(title)) = lower(trim(?)) LIMIT 1'
+    );
     const insertStmt = db.prepare(`
       INSERT INTO dat_thu_exemplary_items (
         id, title, full_name, birth_year, gender, khu_pho, role, unit,
@@ -1408,21 +1523,73 @@ export async function triggerFanpageSync(options?: { force?: boolean }): Promise
       WHERE id = ?
     `);
 
+    // Tiền xử lý & sao lưu ảnh đại diện song song theo nhóm nhỏ (5 ảnh/lượt) để ảnh không bị hết hạn fbcdn
+    const prepared: Array<{
+      p: any;
+      rawMsg: string;
+      itemId: string;
+      title: string;
+      summary: string;
+      postDate: string;
+      sourceUrl: string;
+      imageUrl: string;
+      existingId: string | null;
+    }> = [];
+
+    for (const p of posts) {
+      const rawMsg = (p.message || p.story || '').trim();
+      if (!rawMsg) continue;
+      const itemId = `fb_${p.id}`;
+      const lines = rawMsg.split('\n').map((l: string) => l.trim()).filter(Boolean);
+      const firstLine = lines[0] || 'Bản tin Fanpage Đất Thủ Quê Hương Tôi';
+      const title = firstLine.length > 95 ? firstLine.slice(0, 92) + '...' : firstLine;
+      const summary = lines.slice(0, 3).join(' ').slice(0, 260);
+      const firstSubattachmentImg = p.attachments?.data?.[0]?.subattachments?.data?.[0]?.media?.image?.src;
+      const firstAttachmentImg = p.attachments?.data?.[0]?.media?.image?.src;
+      const rawImageUrl = firstSubattachmentImg || firstAttachmentImg || p.full_picture || '/assets/hcm-space/khu-pho.jpg';
+      const postDate = p.created_time ? String(p.created_time).slice(0, 10) : now.slice(0, 10);
+      const sourceUrl = normalizeFacebookPostUrl(p.permalink_url || `https://www.facebook.com/${p.id}`);
+
+      const existingRow: any =
+        checkByIdStmt.get(itemId) ||
+        (sourceUrl && sourceUrl.length > 35 ? checkByUrlStmt.get(sourceUrl) : null) ||
+        checkByTitleDateStmt.get(postDate, title);
+
+      // Nếu bản ghi đã có ảnh lưu vĩnh viễn trên Blob thì giữ nguyên, không tải lại
+      const finalImg =
+        existingRow?.avatar_url && String(existingRow.avatar_url).startsWith(FANPAGE_MEDIA_API_PREFIX)
+          ? String(existingRow.avatar_url)
+          : rawImageUrl;
+
+      prepared.push({
+        p,
+        rawMsg,
+        itemId: existingRow?.id || itemId,
+        title,
+        summary,
+        postDate,
+        sourceUrl,
+        imageUrl: finalImg,
+        existingId: existingRow?.id || null,
+      });
+    }
+
+    // Sao lưu ảnh mới lên Vercel Blob (tối đa 5 luồng song song)
+    const BATCH_SIZE = 5;
+    for (let i = 0; i < prepared.length; i += BATCH_SIZE) {
+      const slice = prepared.slice(i, i + BATCH_SIZE);
+      await Promise.all(
+        slice.map(async (entry) => {
+          if (/^https?:\/\//i.test(entry.imageUrl)) {
+            entry.imageUrl = await mirrorFanpageImageToBlob(entry.imageUrl, entry.itemId);
+          }
+        })
+      );
+    }
+
     withSqliteTransaction(db, () => {
-      for (const p of posts) {
-        const rawMsg = (p.message || p.story || '').trim();
-        if (!rawMsg) continue;
-        const itemId = `fb_${p.id}`;
-        const lines = rawMsg.split('\n').map((l: string) => l.trim()).filter(Boolean);
-        const firstLine = lines[0] || 'Bản tin Fanpage Đất Thủ Quê Hương Tôi';
-        const title = firstLine.length > 95 ? firstLine.slice(0, 92) + '...' : firstLine;
-        const summary = lines.slice(0, 3).join(' ').slice(0, 260);
-        // Nếu bài viết nhiều hình (album), ưu tiên tuyệt đối hình đầu tiên của bài viết
-        const firstSubattachmentImg = p.attachments?.data?.[0]?.subattachments?.data?.[0]?.media?.image?.src;
-        const firstAttachmentImg = p.attachments?.data?.[0]?.media?.image?.src;
-        const imageUrl = firstSubattachmentImg || firstAttachmentImg || p.full_picture || '/assets/hcm-space/khu-pho.jpg';
-        const postDate = p.created_time ? String(p.created_time).slice(0, 10) : now.slice(0, 10);
-        const sourceUrl = p.permalink_url || `https://www.facebook.com/${p.id}`;
+      for (const entry of prepared) {
+        const { p, rawMsg, itemId, title, summary, postDate, sourceUrl, imageUrl, existingId } = entry;
 
         // Phân loại tự động nội dung bài viết
         const lower = rawMsg.toLowerCase();
@@ -1469,9 +1636,8 @@ export async function triggerFanpageSync(options?: { force?: boolean }): Promise
           tags.push('Người tốt việc tốt', 'Tin tức Đất Thủ');
         }
 
-        const exists = checkStmt.get(itemId);
         const likesCount = Number(p.likes ?? p.likesCount ?? 0) || (245 + Math.floor(Math.random() * 80));
-        if (!exists) {
+        if (!existingId) {
           insertStmt.run(
             itemId,
             title,
@@ -1557,7 +1723,7 @@ export async function triggerFanpageSync(options?: { force?: boolean }): Promise
       if (resp.ok && Array.isArray(data.data) && data.data.length > 0) {
         isLiveMeta = true;
         liveProvider = 'GRAPH_API';
-        ingestFanpagePosts(data.data);
+        await ingestFanpagePosts(data.data);
       }
     } catch (e) {
       console.warn('Lỗi khi gọi Facebook Graph API trực tiếp, chuyển sang nạp bộ đệm chuẩn:', e);
@@ -1573,7 +1739,7 @@ export async function triggerFanpageSync(options?: { force?: boolean }): Promise
         if (apifyPosts.length > 0) {
           isLiveMeta = true;
           liveProvider = 'APIFY';
-          ingestFanpagePosts(apifyPosts);
+          await ingestFanpagePosts(apifyPosts);
         }
       } catch (e) {
         console.warn('Lỗi khi đồng bộ Fanpage qua Apify Store:', e);
