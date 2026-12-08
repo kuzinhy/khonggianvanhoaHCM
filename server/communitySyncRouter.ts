@@ -1057,10 +1057,10 @@ export function createCommunitySyncRouter(): Router {
       };
     }
 
-    // Truy xuất Top 5 mô hình tiêu biểu từ Bộ não Tri thức Liên đơn vị làm ngữ cảnh RAG
-    const retrievedBrainModels = retrieveRelevantModels(q, String(unitType || ''), 5);
+    // Truy xuất Top 3 mô hình tiêu biểu từ Bộ não Tri thức Liên đơn vị làm ngữ cảnh RAG
+    const retrievedBrainModels = retrieveRelevantModels(q, String(unitType || ''), 3);
     const brainContextText = formatModelsForAiContext(retrievedBrainModels);
-    const inspiredByModels = retrievedBrainModels.slice(0, 4).map((m) => ({
+    const inspiredByModels = retrievedBrainModels.map((m) => ({
       id: m.id,
       name: m.name,
       originUnit: m.originUnit,
@@ -1118,7 +1118,7 @@ Hãy trả về DUY NHẤT JSON hợp lệ (không markdown) theo cấu trúc:
 }
 Trả về đúng 2 mô hình chất lượng nhất, mang tính tham khảo thực tế cao, được bản địa hóa cho Phường Thủ Dầu Một.`;
 
-        const modelChain = ['gemini-3.1-flash-lite', 'gemini-2.5-flash', 'gemini-2.5-flash-lite'];
+        const modelChain = ['gemini-3.1-flash-lite', 'gemini-2.5-flash'];
         for (const modelName of modelChain) {
           try {
             const geminiRes = await fetch(
@@ -1126,9 +1126,10 @@ Trả về đúng 2 mô hình chất lượng nhất, mang tính tham khảo th�
               {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
+                signal: AbortSignal.timeout(9000),
                 body: JSON.stringify({
                   contents: [{ parts: [{ text: prompt }] }],
-                  generationConfig: { temperature: 0.4, responseMimeType: 'application/json' },
+                  generationConfig: { temperature: 0.4, maxOutputTokens: 1300, responseMimeType: 'application/json' },
                 }),
               }
             );
@@ -1387,7 +1388,8 @@ Trả về đúng 2 mô hình chất lượng nhất, mang tính tham khảo th�
     res.json({
       ok: true,
       engine: 'KNOWLEDGE_ADVISOR',
-      analysis: `Căn cứ vấn đề thực tiễn bạn đặt ra tại ${unitLabel}, hệ thống đối chiếu Chỉ thị 07-CT/TW (13/7/2026), Chỉ thị 21-CT/TU (22/8/2026), Quy định 144-QĐ/TW và Kỷ yếu Hội thảo TP.HCM (12/2026) để đề xuất 02 mô hình khả thi theo phương châm “6 Rõ” và triết lý “Thấm sâu: Tri → Tình → Hành”.`,
+      inspiredByModels,
+      analysis: `Căn cứ vấn đề thực tiễn bạn đặt ra tại ${unitLabel}, hệ thống đối chiếu Bộ não Tri thức Liên đơn vị, Chỉ thị 07-CT/TW (13/7/2026), Chỉ thị 21-CT/TU (22/8/2026), Quy định 144-QĐ/TW và Kỷ yếu Hội thảo TP.HCM (12/2026) để đề xuất 02 mô hình khả thi theo phương châm “6 Rõ” và triết lý “Thấm sâu: Tri → Tình → Hành”.`,
       suggestions: top2,
       disclaimer:
         'Các mô hình trên mang tính chất gợi ý tham khảo dựa trên hệ thống văn bản chỉ đạo 2026 và thực tiễn TP. Hồ Chí Minh. Đề nghị Chi bộ/Đơn vị thảo luận, điều chỉnh chỉ tiêu và cách làm phù hợp điều kiện cụ thể tại Phường Thủ Dầu Một.',
