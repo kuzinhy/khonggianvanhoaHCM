@@ -154,8 +154,21 @@ export const HcmNewsEventsView: React.FC<{
     void syncPortalFeed(portalChannel, false);
   }, [portalChannel, syncPortalFeed]);
 
+  const [hcmVnNews, setHcmVnNews] = useState<
+    Array<{ id: string; title: string; url: string; section: string; sectionLabel: string }>
+  >([]);
+  const [hcmVnFilter, setHcmVnFilter] = useState<string>('ALL');
+
   useEffect(() => {
     void loadFanpageData();
+    fetch('/api/hcm-space/hochiminh-vn-news')
+      .then((r) => r.json())
+      .then((json) => {
+        if (json?.success && Array.isArray(json.data)) {
+          setHcmVnNews(json.data);
+        }
+      })
+      .catch(() => {});
   }, [loadFanpageData]);
 
   const handleSyncFanpage = async () => {
@@ -617,6 +630,76 @@ export const HcmNewsEventsView: React.FC<{
               <ArrowRight className="h-3.5 w-3.5" />
             </div>
           </button>
+
+          {/* 1b. Điểm tin Chính thống Trung ương từ hochiminh.vn (Báo Nhân Dân) */}
+          <div className="rounded-2xl border border-amber-300 bg-gradient-to-br from-[#FFFDF7] to-rose-50/40 p-4 shadow-2xs space-y-3">
+            <div className="flex items-center justify-between gap-2 border-b border-amber-200 pb-2.5">
+              <div>
+                <div className="text-[10px] font-black uppercase tracking-wider text-rose-800 flex items-center gap-1">
+                  <Globe className="h-3.5 w-3.5" />
+                  <span>Liên thông Trung ương · hochiminh.vn</span>
+                </div>
+                <h3 className="font-serif text-sm font-black text-rose-950">
+                  Điểm tin Chính thống (Báo Nhân Dân)
+                </h3>
+              </div>
+              <a
+                href="https://hochiminh.vn/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-[11px] font-bold text-rose-800 hover:underline inline-flex items-center gap-0.5 shrink-0"
+              >
+                Trang gốc <ExternalLink className="h-3 w-3" />
+              </a>
+            </div>
+
+            <div className="flex flex-wrap gap-1">
+              {[
+                { key: 'ALL', label: 'Tất cả' },
+                { key: 'HOC_LAM_THEO_BAC', label: 'Học theo Bác' },
+                { key: 'TU_TUONG', label: 'Tư tưởng' },
+                { key: 'MULTIMEDIA', label: 'Ảnh & Video' },
+              ].map((tab) => (
+                <button
+                  key={tab.key}
+                  type="button"
+                  onClick={() => setHcmVnFilter(tab.key)}
+                  className={`px-2 py-0.5 rounded-full text-[10.5px] font-bold cursor-pointer transition ${
+                    hcmVnFilter === tab.key
+                      ? 'bg-rose-900 text-amber-200'
+                      : 'bg-white border border-amber-200 text-slate-700 hover:bg-amber-50'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+
+            <div className="space-y-2 max-h-72 overflow-y-auto pr-0.5">
+              {hcmVnNews
+                .filter((it) => hcmVnFilter === 'ALL' || it.section === hcmVnFilter)
+                .slice(0, 8)
+                .map((it) => (
+                  <a
+                    key={it.id}
+                    href={it.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="block rounded-xl bg-white border border-amber-100 hover:border-rose-300 p-2.5 transition group"
+                  >
+                    <span className="inline-block text-[9.5px] font-black uppercase px-1.5 py-0.5 rounded bg-rose-50 text-rose-800 mb-1">
+                      {it.sectionLabel}
+                    </span>
+                    <div className="text-xs font-bold text-slate-900 group-hover:text-rose-900 leading-snug line-clamp-2">
+                      {it.title}
+                    </div>
+                  </a>
+                ))}
+              {hcmVnNews.length === 0 && (
+                <div className="text-xs text-slate-500 text-center py-3">Đang tải điểm tin từ hochiminh.vn...</div>
+              )}
+            </div>
+          </div>
 
           {/* 2. VIDEO Widget (Populated with real documentary shortcut!) */}
           <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs space-y-2.5">

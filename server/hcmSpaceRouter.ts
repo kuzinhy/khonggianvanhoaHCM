@@ -1395,6 +1395,153 @@ export function createHcmSpaceRouter(dbPath?: string): Router {
     }
   });
 
+  // =========================================================================
+  // ĐIỂM TIN CHÍNH THỐNG TRUNG ƯƠNG TỪ TRANG THÔNG TIN ĐIỆN TỬ HỒ CHÍ MINH (hochiminh.vn)
+  // =========================================================================
+  let hcmVnCache: {
+    fetchedAt: number;
+    items: Array<{ id: string; title: string; url: string; section: string; sectionLabel: string }>;
+    live: boolean;
+  } | null = null;
+  const HCM_VN_CACHE_TTL_MS = 2 * 60 * 60 * 1000; // 2 giờ
+
+  const HCM_VN_FALLBACK = [
+    {
+      id: 'hcmvn-01',
+      title: 'Chỉ thị 07-CT/TW, từ "học tập" đến "thực hành" theo Bác',
+      url: 'https://hochiminh.vn/hoc-va-lam-theo-bac/chi-thi-07-ct-tw-tu-hoc-tap-den-thuc-hanh-theo-bac2.html',
+      section: 'HOC_LAM_THEO_BAC',
+      sectionLabel: 'Học & làm theo Bác',
+    },
+    {
+      id: 'hcmvn-02',
+      title: 'Lan tỏa tinh thần gần dân, trọng dân',
+      url: 'https://hochiminh.vn/hoc-va-lam-theo-bac/lan-toa-tinh-than-gan-dan-trong-dan.html',
+      section: 'HOC_LAM_THEO_BAC',
+      sectionLabel: 'Học & làm theo Bác',
+    },
+    {
+      id: 'hcmvn-03',
+      title: 'Tuyên ngôn Độc lập năm 1945 và lời thề bảo vệ Tổ quốc',
+      url: 'https://hochiminh.vn/tu-tuong-dao-duc-ho-chi-minh/tuyen-ngon-doc-lap-nam-1945-va-loi-the-bao-ve-to-quoc.html',
+      section: 'TU_TUONG',
+      sectionLabel: 'Tư tưởng – Đạo đức',
+    },
+    {
+      id: 'hcmvn-04',
+      title: 'Đưa những tấm gương học và làm theo Bác đến gần hơn với công chúng',
+      url: 'https://hochiminh.vn/tin-tuc/dua-nhung-tam-guong-hoc-va-lam-theo-bac-den-gan-hon-voi-cong-chung.html',
+      section: 'TIN_TUC',
+      sectionLabel: 'Tin tức Trung ương',
+    },
+    {
+      id: 'hcmvn-05',
+      title: 'Tư liệu ảnh Chủ tịch Hồ Chí Minh từ năm 1954 - 1969',
+      url: 'https://hochiminh.vn/tu-lieu-anh/tu-lieu-anh-chu-tich-ho-chi-minh-tu-nam-1954-1969.html',
+      section: 'MULTIMEDIA',
+      sectionLabel: 'Tư liệu Ảnh & Video',
+    },
+    {
+      id: 'hcmvn-06',
+      title: 'Tư liệu ảnh Chủ tịch Hồ Chí Minh với Tân Trào',
+      url: 'https://hochiminh.vn/tu-lieu-anh/tu-lieu-anh-chu-tich-ho-chi-minh-voi-tan-trao.html',
+      section: 'MULTIMEDIA',
+      sectionLabel: 'Tư liệu Ảnh & Video',
+    },
+    {
+      id: 'hcmvn-07',
+      title: 'Việt Nam Hồ Chí Minh giữ trọn một con đường (Video tư liệu)',
+      url: 'https://hochiminh.vn/tu-lieu-video/viet-nam-ho-chi-minh-giu-tron-mot-con-duong.html',
+      section: 'MULTIMEDIA',
+      sectionLabel: 'Tư liệu Ảnh & Video',
+    },
+  ];
+
+  router.get('/hochiminh-vn-news', async (_req, res) => {
+    try {
+      if (hcmVnCache && Date.now() - hcmVnCache.fetchedAt < HCM_VN_CACHE_TTL_MS) {
+        return res.json({
+          success: true,
+          cached: true,
+          live: hcmVnCache.live,
+          source: 'https://hochiminh.vn/',
+          fetchedAt: new Date(hcmVnCache.fetchedAt).toISOString(),
+          data: hcmVnCache.items,
+        });
+      }
+
+      const resp = await fetch('https://hochiminh.vn/', {
+        signal: AbortSignal.timeout(8000),
+        headers: {
+          'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36',
+          Accept: 'text/html,application/xhtml+xml',
+        },
+      });
+
+      if (resp.ok) {
+        const html = await resp.text();
+        const linkRegex = /<a[^>]+href="(\/(?:hoc-va-lam-theo-bac|tu-tuong-dao-duc-ho-chi-minh|tin-tuc|tinh-thanh-uy|tu-lieu-anh|tu-lieu-video)\/[^"]+\.html[^"]*)"[^>]*>([^<]{12,180})<\/a>/gi;
+        const seen = new Set<string>();
+        const parsed: Array<{ id: string; title: string; url: string; section: string; sectionLabel: string }> = [];
+        let match: RegExpExecArray | null;
+        while ((match = linkRegex.exec(html)) !== null && parsed.length < 18) {
+          const relPath = match[1].trim();
+          const title = match[2].replace(/\s+/g, ' ').replace(/&quot;/g, '"').replace(/&amp;/g, '&').trim();
+          if (!title || seen.has(title.toLowerCase())) continue;
+          seen.add(title.toLowerCase());
+
+          let section = 'TIN_TUC';
+          let sectionLabel = 'Tin tức Trung ương';
+          if (relPath.startsWith('/hoc-va-lam-theo-bac/')) {
+            section = 'HOC_LAM_THEO_BAC';
+            sectionLabel = 'Học & làm theo Bác';
+          } else if (relPath.startsWith('/tu-tuong-dao-duc-ho-chi-minh/')) {
+            section = 'TU_TUONG';
+            sectionLabel = 'Tư tưởng – Đạo đức';
+          } else if (relPath.startsWith('/tinh-thanh-uy/')) {
+            section = 'TINH_THANH_UY';
+            sectionLabel = 'Tỉnh / Thành ủy';
+          } else if (relPath.startsWith('/tu-lieu-anh/') || relPath.startsWith('/tu-lieu-video/')) {
+            section = 'MULTIMEDIA';
+            sectionLabel = relPath.startsWith('/tu-lieu-video/') ? 'Video tư liệu' : 'Tư liệu ảnh';
+          }
+
+          parsed.push({
+            id: `hcmvn-live-${parsed.length + 1}`,
+            title,
+            url: `https://hochiminh.vn${relPath}`,
+            section,
+            sectionLabel,
+          });
+        }
+
+        if (parsed.length >= 4) {
+          hcmVnCache = { fetchedAt: Date.now(), items: parsed, live: true };
+          return res.json({
+            success: true,
+            cached: false,
+            live: true,
+            source: 'https://hochiminh.vn/',
+            fetchedAt: new Date(hcmVnCache.fetchedAt).toISOString(),
+            data: parsed,
+          });
+        }
+      }
+    } catch {
+      // Fallback cleanly to curated official links below
+    }
+
+    hcmVnCache = { fetchedAt: Date.now(), items: HCM_VN_FALLBACK, live: false };
+    return res.json({
+      success: true,
+      cached: false,
+      live: false,
+      source: 'https://hochiminh.vn/',
+      fetchedAt: new Date(hcmVnCache.fetchedAt).toISOString(),
+      data: HCM_VN_FALLBACK,
+    });
+  });
+
   return router;
 }
 

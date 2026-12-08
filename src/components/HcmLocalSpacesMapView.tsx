@@ -19,6 +19,11 @@ import {
 } from 'lucide-react';
 import { vietnameseMatch } from '../utils/vietnameseSearch';
 import { emitLucianToast } from './LucianToastAndProgress';
+import {
+  NATIONAL_HCM_VR_SITES,
+  NATIONAL_VR_REGIONS,
+  type NationalVrRegion,
+} from '../data/hcmNationalVrNetworkData';
 
 type SpaceCategory = 'ALL' | 'DI_TICH' | 'HANH_CHINH' | 'TON_GIAO' | 'TRUONG_HOC' | 'KHU_PHO' | 'Y_TE_DN';
 
@@ -344,6 +349,7 @@ const CHECKIN_STORAGE_KEY = 'hcm_tdm_local_space_checkins_v1';
 export const HcmLocalSpacesMapView: React.FC = () => {
   const [catFilter, setCatFilter] = useState<SpaceCategory>('ALL');
   const [query, setQuery] = useState('');
+  const [vrRegionFilter, setVrRegionFilter] = useState<NationalVrRegion | 'ALL'>('NAM_BO');
   const [selectedId, setSelectedId] = useState<string>(LOCAL_SPACES_TDM[0].id);
   const [qrDataUrl, setQrDataUrl] = useState<string>('');
   const [checkins, setCheckins] = useState<Record<string, number>>(() => {
@@ -800,6 +806,77 @@ export const HcmLocalSpacesMapView: React.FC = () => {
               </button>
             </div>
           )}
+        </div>
+      </div>
+
+      {/* Mạng lưới 22 Bảo tàng & Di tích Quốc gia VR 360° liên kết chính thức từ hochiminh.vn */}
+      <div className="rounded-3xl border-2 border-amber-300/80 bg-gradient-to-br from-[#FFFDF7] via-white to-rose-50/40 p-5 sm:p-6 shadow-sm space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-rose-900 text-amber-200 text-[10.5px] font-black uppercase tracking-wider">
+              🌐 Liên kết Quốc gia · hochiminh.vn
+            </span>
+            <h3 className="font-serif text-lg sm:text-xl font-black text-rose-950 mt-1">
+              Mạng lưới 22 Bảo tàng &amp; Khu Di tích Quốc gia VR 360°
+            </h3>
+            <p className="text-xs text-slate-600">
+              Kết nối trực tiếp từ 18 Địa chỉ Đỏ Phường Thủ Dầu Một tới hệ thống bảo tàng và di tích Hồ Chí Minh trên toàn quốc.
+            </p>
+          </div>
+          <a
+            href="https://hochiminh.vn/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-amber-300 text-xs font-bold text-rose-900 hover:bg-amber-50"
+          >
+            <span>Cổng Quốc gia hochiminh.vn</span>
+            <ExternalLink className="h-3.5 w-3.5" />
+          </a>
+        </div>
+
+        <div className="flex flex-wrap gap-1.5">
+          {NATIONAL_VR_REGIONS.map((reg) => (
+            <button
+              key={reg.key}
+              type="button"
+              onClick={() => setVrRegionFilter(reg.key)}
+              className={`px-3 py-1.5 rounded-full text-xs font-bold cursor-pointer transition ${
+                vrRegionFilter === reg.key
+                  ? 'bg-rose-900 text-amber-200 shadow-xs'
+                  : 'bg-white border border-slate-200 text-slate-700 hover:bg-rose-50'
+              }`}
+            >
+              {reg.label}
+            </button>
+          ))}
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
+          {NATIONAL_HCM_VR_SITES.filter((s) => vrRegionFilter === 'ALL' || s.region === vrRegionFilter).map((site) => (
+            <a
+              key={site.id}
+              href={site.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="rounded-2xl border border-amber-200/80 bg-white p-3.5 hover:border-rose-400 hover:shadow-sm transition flex flex-col justify-between gap-2 group"
+            >
+              <div className="space-y-1">
+                <div className="flex items-center justify-between gap-1 text-[10px] font-bold">
+                  <span className="px-2 py-0.5 rounded-full bg-amber-50 text-amber-900 border border-amber-200">
+                    {site.province}
+                  </span>
+                  <span className="text-rose-700 font-black">VR 360° ↗</span>
+                </div>
+                <h4 className="font-serif text-xs sm:text-[13px] font-black text-slate-900 group-hover:text-rose-900 leading-snug">
+                  {site.name}
+                </h4>
+                <p className="text-[11px] text-slate-600 line-clamp-2">{site.highlight}</p>
+              </div>
+              <div className="text-[11px] font-bold text-rose-800 pt-1 border-t border-slate-100">
+                Tham quan trực tuyến →
+              </div>
+            </a>
+          ))}
         </div>
       </div>
     </div>

@@ -1,0 +1,251 @@
+export type NationalVrRegion = 'NAM_BO' | 'MIEN_TRUNG' | 'MIEN_BAC';
+
+export interface NationalVrSite {
+  id: string;
+  name: string;
+  region: NationalVrRegion;
+  regionLabel: string;
+  province: string;
+  url: string;
+  highlight: string;
+  period: '1890_1945' | '1945_1954' | '1954_1969' | 'DI_SAN_HOM_NAY';
+}
+
+export const NATIONAL_VR_REGIONS: Array<{ key: NationalVrRegion | 'ALL'; label: string }> = [
+  { key: 'ALL', label: 'Tất cả 22 Di tích Quốc gia' },
+  { key: 'NAM_BO', label: 'TP.HCM & Nam Bộ (8)' },
+  { key: 'MIEN_TRUNG', label: 'Miền Trung & Tây Nguyên (5)' },
+  { key: 'MIEN_BAC', label: 'Hà Nội & Miền Bắc (9)' },
+];
+
+/**
+ * Mạng lưới 22 Bảo tàng & Khu Di tích VR 360° Quốc gia liên kết chính thức
+ * từ Trang thông tin điện tử Hồ Chí Minh (https://hochiminh.vn — Báo Nhân Dân).
+ */
+export const NATIONAL_HCM_VR_SITES: NationalVrSite[] = [
+  // === CỤM TP.HCM & NAM BỘ ===
+  {
+    id: 'vr-bennharong',
+    name: 'Khu Di tích Bến Nhà Rồng — Bảo tàng HCM Chi nhánh TP.HCM',
+    region: 'NAM_BO',
+    regionLabel: 'TP.HCM & Nam Bộ',
+    province: 'TP. Hồ Chí Minh',
+    url: 'https://bennharong.hochiminh.vn/',
+    highlight: 'Nơi ngày 05/6/1911 người thanh niên Nguyễn Tất Thành ra đi tìm đường cứu nước.',
+    period: '1890_1945',
+  },
+  {
+    id: 'vr-5chauvanliem',
+    name: 'Di tích Nhà số 5 Châu Văn Liêm',
+    region: 'NAM_BO',
+    regionLabel: 'TP.HCM & Nam Bộ',
+    province: 'TP. Hồ Chí Minh',
+    url: 'https://so5chauvanliem.hochiminh.vn/',
+    highlight: 'Nơi Nguyễn Tất Thành lưu trú những ngày cuối cùng trước khi xuống tàu Amiral Latouche-Tréville.',
+    period: '1890_1945',
+  },
+  {
+    id: 'vr-khuuymiendong',
+    name: 'Khu Ủy Miền Đông Nam Bộ',
+    region: 'NAM_BO',
+    regionLabel: 'TP.HCM & Nam Bộ',
+    province: 'Đông Nam Bộ',
+    url: 'https://khuuymiendong.hochiminh.vn/',
+    highlight: 'Căn cứ cách mạng đầu não lãnh đạo phong trào đấu tranh vùng Đông Nam Bộ.',
+    period: '1954_1969',
+  },
+  {
+    id: 'vr-trunguongcuc',
+    name: 'Căn cứ Trung ương Cục Miền Nam',
+    region: 'NAM_BO',
+    regionLabel: 'TP.HCM & Nam Bộ',
+    province: 'Tây Ninh',
+    url: 'https://trunguongcuc.hochiminh.vn/',
+    highlight: 'Di tích Quốc gia đặc biệt — Thủ đô kháng chiến của cách mạng miền Nam.',
+    period: '1954_1969',
+  },
+  {
+    id: 'vr-tucucmiennam61',
+    name: 'Trung ương Cục Miền Nam (1961 – 1962)',
+    region: 'NAM_BO',
+    regionLabel: 'TP.HCM & Nam Bộ',
+    province: 'Đồng Nai',
+    url: 'https://tucucmiennam.hochiminh.vn/',
+    highlight: 'Chiến khu Đ lịch sử — địa bàn gắn bó mật thiết với quân dân Thủ Dầu Một – Bình Dương.',
+    period: '1954_1969',
+  },
+  {
+    id: 'vr-bochihuymien',
+    name: 'Căn cứ Bộ Chỉ huy Miền (Tà Thiết)',
+    region: 'NAM_BO',
+    regionLabel: 'TP.HCM & Nam Bộ',
+    province: 'Bình Phước',
+    url: 'https://bochihuymien.hochiminh.vn/',
+    highlight: 'Nơi thành lập Bộ Chỉ huy Chiến dịch Hồ Chí Minh lịch sử mùa Xuân 1975.',
+    period: 'DI_SAN_HOM_NAY',
+  },
+  {
+    id: 'vr-cantho',
+    name: 'Bảo tàng Hồ Chí Minh — Chi nhánh Đồng bằng sông Cửu Long',
+    region: 'NAM_BO',
+    regionLabel: 'TP.HCM & Nam Bộ',
+    province: 'TP. Cần Thơ',
+    url: 'https://cantho.hochiminh.vn/',
+    highlight: 'Lưu giữ tình cảm sâu nặng của Bác Hồ với đồng bào, chiến sĩ miền Tây Nam Bộ.',
+    period: '1954_1969',
+  },
+  {
+    id: 'vr-camau',
+    name: 'Khu Tưởng niệm Chủ tịch Hồ Chí Minh tại TP. Cà Mau',
+    region: 'NAM_BO',
+    regionLabel: 'TP.HCM & Nam Bộ',
+    province: 'Cà Mau',
+    url: 'https://camau.hochiminh.vn/',
+    highlight: 'Không gian tưởng niệm Bác Hồ nơi cực Nam thiêng liêng của Tổ quốc.',
+    period: 'DI_SAN_HOM_NAY',
+  },
+
+  // === CỤM MIỀN TRUNG & TÂY NGUYÊN ===
+  {
+    id: 'vr-langsen',
+    name: 'Khu Di tích Quốc gia đặc biệt Kim Liên (Làng Sen)',
+    region: 'MIEN_TRUNG',
+    regionLabel: 'Miền Trung & Tây Nguyên',
+    province: 'Nghệ An',
+    url: 'https://langsenkimlien.hochiminh.vn/',
+    highlight: 'Quê nội Làng Sen và quê ngoại Hoàng Trù — nơi Bác Hồ sinh ra và lớn lên.',
+    period: '1890_1945',
+  },
+  {
+    id: 'vr-hue',
+    name: 'Bảo tàng Hồ Chí Minh — Thừa Thiên Huế',
+    region: 'MIEN_TRUNG',
+    regionLabel: 'Miền Trung & Tây Nguyên',
+    province: 'TP. Huế',
+    url: 'https://baotanghcmtthue.hochiminh.vn/',
+    highlight: 'Ghi dấu 10 năm tuổi trẻ của Nguyễn Tất Thành tại Kinh đô Huế và Trường Quốc Học.',
+    period: '1890_1945',
+  },
+  {
+    id: 'vr-binhdinh',
+    name: 'Tượng đài Nguyễn Sinh Sắc – Nguyễn Tất Thành',
+    region: 'MIEN_TRUNG',
+    regionLabel: 'Miền Trung & Tây Nguyên',
+    province: 'Bình Định',
+    url: 'https://binhdinh.hochiminh.vn/',
+    highlight: 'Biểu tượng tình phụ tử thiêng liêng gắn với hành trình vào Nam của Bác và Cụ Phó bảng.',
+    period: '1890_1945',
+  },
+  {
+    id: 'vr-binhthuan',
+    name: 'Bảo tàng Hồ Chí Minh — Chi nhánh Bình Thuận (Trường Dục Thanh)',
+    region: 'MIEN_TRUNG',
+    regionLabel: 'Miền Trung & Tây Nguyên',
+    province: 'Bình Thuận',
+    url: 'https://binhthuan.hochiminh.vn/',
+    highlight: 'Nơi thầy giáo Nguyễn Tất Thành dạy học (1910–1911) trước khi vào Sài Gòn.',
+    period: '1890_1945',
+  },
+  {
+    id: 'vr-qk5',
+    name: 'Bảo tàng Hồ Chí Minh — Chi nhánh Quân khu 5',
+    region: 'MIEN_TRUNG',
+    regionLabel: 'Miền Trung & Tây Nguyên',
+    province: 'TP. Đà Nẵng',
+    url: 'https://baotanghcmqk5.hochiminh.vn/',
+    highlight: 'Trưng bày hiện vật quý về Bác Hồ với lực lượng vũ trang và nhân dân miền Trung – Tây Nguyên.',
+    period: '1945_1954',
+  },
+
+  // === CỤM HÀ NỘI & MIỀN BẮC ===
+  {
+    id: 'vr-baotanghcm',
+    name: 'Bảo tàng Hồ Chí Minh (Trung ương)',
+    region: 'MIEN_BAC',
+    regionLabel: 'Hà Nội & Miền Bắc',
+    province: 'TP. Hà Nội',
+    url: 'https://baotang.hochiminh.vn/',
+    highlight: 'Thiết chế bảo tàng lớn nhất quốc gia lưu giữ hàng trăm nghìn tài liệu, hiện vật về Bác.',
+    period: 'DI_SAN_HOM_NAY',
+  },
+  {
+    id: 'vr-phuchutich',
+    name: 'Khu Di tích Chủ tịch Hồ Chí Minh tại Phủ Chủ tịch',
+    region: 'MIEN_BAC',
+    regionLabel: 'Hà Nội & Miền Bắc',
+    province: 'TP. Hà Nội',
+    url: 'http://phuchutich.egal.vn/',
+    highlight: 'Nhà sàn, Ao cá Bác Hồ và con đường Xoài — nơi Người sống và làm việc 15 năm cuối đời (1954–1969).',
+    period: '1954_1969',
+  },
+  {
+    id: 'vr-pacbo',
+    name: 'Khu Di tích Quốc gia đặc biệt Pác Bó',
+    region: 'MIEN_BAC',
+    regionLabel: 'Hà Nội & Miền Bắc',
+    province: 'Cao Bằng',
+    url: 'https://pacbo.hochiminh.vn/',
+    highlight: 'Cột mốc 108, Hang Cốc Bó, Suối Lê-nin — nơi Bác trở về Tổ quốc năm 1941 sau 30 năm bôn ba.',
+    period: '1890_1945',
+  },
+  {
+    id: 'vr-tantrao',
+    name: 'Khu Di tích Quốc gia đặc biệt Tân Trào',
+    region: 'MIEN_BAC',
+    regionLabel: 'Hà Nội & Miền Bắc',
+    province: 'Tuyên Quang',
+    url: 'https://tantrao.hochiminh.vn/',
+    highlight: 'Lán Nà Nưa, Cây đa Tân Trào, Đình Tân Trào — Thủ đô Khu giải phóng Cách mạng Tháng Tám 1945.',
+    period: '1890_1945',
+  },
+  {
+    id: 'vr-48hangngang',
+    name: 'Di tích lịch sử 48 Hàng Ngang',
+    region: 'MIEN_BAC',
+    regionLabel: 'Hà Nội & Miền Bắc',
+    province: 'TP. Hà Nội',
+    url: 'https://48hangngang.hochiminh.vn/',
+    highlight: 'Nơi Chủ tịch Hồ Chí Minh viết bản Tuyên ngôn Độc lập khai sinh nước Việt Nam Dân chủ Cộng hòa.',
+    period: '1945_1954',
+  },
+  {
+    id: 'vr-vanphuc',
+    name: 'Di tích Nhà lưu niệm Bác Hồ ở Vạn Phúc',
+    region: 'MIEN_BAC',
+    regionLabel: 'Hà Nội & Miền Bắc',
+    province: 'TP. Hà Nội',
+    url: 'https://vanphuc.hochiminh.vn/',
+    highlight: 'Nơi Bác Hồ viết “Lời kêu gọi Toàn quốc kháng chiến” ngày 19/12/1946.',
+    period: '1945_1954',
+  },
+  {
+    id: 'vr-atkdinhhoa',
+    name: 'Khu Di tích lịch sử ATK Định Hóa',
+    region: 'MIEN_BAC',
+    regionLabel: 'Hà Nội & Miền Bắc',
+    province: 'Thái Nguyên',
+    url: 'https://atkdinhhoa.hochiminh.vn/',
+    highlight: 'Thủ đô gió ngàn — nơi Bác và Trung ương lãnh đạo 9 năm kháng chiến chống thực dân Pháp.',
+    period: '1945_1954',
+  },
+  {
+    id: 'vr-k9dachong',
+    name: 'Khu Di tích lịch sử Đá Chông (K9)',
+    region: 'MIEN_BAC',
+    regionLabel: 'Hà Nội & Miền Bắc',
+    province: 'TP. Hà Nội',
+    url: 'https://k9dachong.hochiminh.vn/',
+    highlight: 'Căn cứ làm việc thời chiến của Bác Hồ và nơi giữ gìn thi hài Người (1969–1975).',
+    period: '1954_1969',
+  },
+  {
+    id: 'vr-taybac',
+    name: 'Quảng trường Tây Bắc và Tượng đài Bác Hồ',
+    region: 'MIEN_BAC',
+    regionLabel: 'Hà Nội & Miền Bắc',
+    province: 'Sơn La',
+    url: 'https://taybac.hochiminh.vn/',
+    highlight: 'Biểu tượng đoàn kết các dân tộc Tây Bắc khắc ghi lời Bác dạy.',
+    period: 'DI_SAN_HOM_NAY',
+  },
+];
