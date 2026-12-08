@@ -3,21 +3,6 @@ import { Router } from 'express';
 
 const AUDIO_BLOB_PREFIX = 'hcm-space-audio/';
 
-const FPT_VOICE_MAP: Record<string, string> = {
-  builtin_nam_chinhluan: 'leminh',
-  builtin_nu_truyencam: 'banmai',
-  builtin_nam_nambo: 'minhquang',
-  builtin_nu_nambo: 'lannhi',
-};
-
-function mapSpeedToFpt(speed: number): string {
-  // FPT.AI speed: -3 (chậm) đến 3 (nhanh), 0 là mặc định
-  const clamped = Math.max(0.7, Math.min(1.4, Number(speed) || 1.0));
-  if (clamped <= 0.85) return '-1';
-  if (clamped >= 1.15) return '1';
-  return '0';
-}
-
 async function readCachedAudioFromBlob(cacheKey: string): Promise<Buffer | null> {
   const token = process.env.BLOB_READ_WRITE_TOKEN;
   if (!token) return null;
@@ -60,51 +45,7 @@ async function saveAudioToBlobCache(cacheKey: string, buffer: Buffer): Promise<v
   }
 }
 
-/** Synthesize natural Vietnamese broadcast voice via FPT.AI TTS v5 (Ban Mai, Lê Minh, Minh Quang, Lan Nhi) */
-async function synthesizeWithFptAi(text: string, voiceId: string, speed: number): Promise<Buffer | null> {
-  const apiKey = (process.env.FPT_AI_API_KEY || '').trim();
-  if (!apiKey) return null;
-
-  const fptVoice = FPT_VOICE_MAP[voiceId] || 'banmai';
-  const fptSpeed = mapSpeedToFpt(speed);
-  const clean = text.slice(0, 4500);
-
-  try {
-    const resp = await fetch('https://api.fpt.ai/hmi/tts/v5', {
-      method: 'POST',
-      headers: {
-        'api-key': apiKey,
-        voice: fptVoice,
-        speed: fptSpeed,
-        format: 'mp3',
-        'Content-Type': 'text/plain; charset=utf-8',
-      },
-      body: clean,
-      signal: AbortSignal.timeout(10000),
-    });
-    if (!resp.ok) return null;
-    const json = (await resp.json()) as any;
-    const asyncUrl = String(json?.async || '').trim();
-    if (!asyncUrl) return null;
-
-    // FPT.AI renders MP3 asynchronously within 0.8s–4s: poll cleanly up to 7 attempts
-    for (let attempt = 0; attempt < 7; attempt++) {
-      await new Promise((r) => setTimeout(r, attempt === 0 ? 750 : 900));
-      const audioResp = await fetch(asyncUrl, { signal: AbortSignal.timeout(8000) }).catch(() => null);
-      if (audioResp && audioResp.ok) {
-        const ab = await audioResp.arrayBuffer();
-        if (ab.byteLength > 512) {
-          return Buffer.from(ab);
-        }
-      }
-    }
-    return null;
-  } catch {
-    return null;
-  }
-}
-
-/** Synthesize natural Vietnamese Neural2 voice via Google Cloud TTS API */
+/** Provider 1: Google Cloud Text-to-Speech Neural2 (1,000,000 free chars/month) */
 async function synthesizeWithGoogleNeural2(text: string, voiceId: string, speed: number): Promise<Buffer | null> {
   const apiKey = (process.env.GOOGLE_TTS_API_KEY || '').trim();
   if (!apiKey) return null;
@@ -138,46 +79,107 @@ async function synthesizeWithGoogleNeural2(text: string, voiceId: string, speed:
   }
 }
 
-// Proxy & Multi-Engine Vietnamese Neural TTS Service (FPT.AI + Google Neural2 + Built-in MP3 + Vercel Blob Cache)
+/** Provider 2: ElevenLabs Multilingual v2 / Flash v2.5 (natural Vietnamese, https://elevenlabs.io) */
+async function synthesizeWithElevenLabs(text: string, voiceId: string): Promise<Buffer | null> {
+  const apiKey = (process.env.ELEVENLABS_API_KEY || '').trim();
+  if (!apiKey) return null;
+
+  // Default ElevenLabs pre-made voices supporting Multilingual v2 Vietnamese
+  const isFemale = voiceId.includes('_nu_');
+  const targetVoiceId =
+    (isFemale ? process.env.ELEVENLABS_FEMALE_VOICE_ID : process.env.ELEVENLABS_MALE_VOICE_ID) ||
+    (isFemale ? '21m00Tcm4TlvDq8ikWAM' : 'pNInz6obpgDQGcFmaJgB'); // Rachel (female) / Adam (male)
+
+  try {
+    const resp = await fetch(
+      `https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(targetVoiceId)}`,
+      {
+        method: 'POST',
+        headers: {
+          'xi-api-key': apiKey,
+          'Content-Type': 'application/json',
+          Accept: 'audio/mpeg',
+        },
+        body: JSON.stringify({
+          text: text.slice(0, 4000),
+          model_id: 'eleven_flash_v2_5',
+          voice_settings: { stability: 0.55, similarity_boost: 0.78 },
+        }),
+        signal: AbortSignal.timeout(12000),
+      }
+    );
+    if (!resp.ok) return null;
+    const ab = await resp.arrayBuffer();
+    return ab.byteLength > 512 ? Buffer.from(ab) : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Provider 3: OpenAI TTS (tts-1, https://platform.openai.com) */
+async function synthesizeWithOpenAi(text: string, voiceId: string, speed: number): Promise<Buffer | null> {
+  const apiKey = (process.env.OPENAI_API_KEY || '').trim();
+  if (!apiKey) return null;
+
+  const isFemale = voiceId.includes('_nu_');
+  const voice = isFemale ? 'nova' : 'onyx';
+  const clampedSpeed = Math.max(0.7, Math.min(1.4, Number(speed) || 1.0));
+
+  try {
+    const resp = await fetch('https://api.openai.com/v1/audio/speech', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        model: 'tts-1',
+        voice,
+        input: text.slice(0, 4000),
+        speed: clampedSpeed,
+        response_format: 'mp3',
+      }),
+      signal: AbortSignal.timeout(12000),
+    });
+    if (!resp.ok) return null;
+    const ab = await resp.arrayBuffer();
+    return ab.byteLength > 512 ? Buffer.from(ab) : null;
+  } catch {
+    return null;
+  }
+}
+
+// Multi-Engine Vietnamese Neural TTS Service (Google Neural2 + ElevenLabs + OpenAI + Built-in MP3 + Vercel Blob Cache)
 export function createVoiceStudioProxyRouter(): Router {
   const router = Router();
-  const CIT_BASE_URL = process.env.CIT_VOICE_STUDIO_URL || 'http://127.0.0.1:8001';
 
   // 1. Kiểm tra trạng thái máy chủ giọng đọc
   router.get('/health', async (_req, res) => {
-    const fptAiConfigured = Boolean((process.env.FPT_AI_API_KEY || '').trim());
     const googleTtsConfigured = Boolean((process.env.GOOGLE_TTS_API_KEY || '').trim());
+    const elevenLabsConfigured = Boolean((process.env.ELEVENLABS_API_KEY || '').trim());
+    const openAiTtsConfigured = Boolean((process.env.OPENAI_API_KEY || '').trim());
     const blobCacheEnabled = Boolean((process.env.BLOB_READ_WRITE_TOKEN || '').trim());
 
-    let citOnline = false;
-    if (!process.env.VERCEL) {
-      try {
-        const citRes = await fetch(`${CIT_BASE_URL}/health`, { signal: AbortSignal.timeout(1000) }).catch(() => null);
-        citOnline = Boolean(citRes && citRes.ok);
-      } catch {
-        citOnline = false;
-      }
-    }
-
-    const activeEngine = fptAiConfigured
-      ? 'FPT.AI Neural TTS (Ban Mai · Lê Minh · Minh Quang)'
-      : googleTtsConfigured
-        ? 'Google Cloud Neural2 TTS (vi-VN-Neural2)'
-        : citOnline
-          ? 'CIT Voice Studio (VieNeu-TTS)'
+    const activeEngine = googleTtsConfigured
+      ? 'Google Cloud Neural2 TTS (vi-VN-Neural2-A/D)'
+      : elevenLabsConfigured
+        ? 'ElevenLabs Neural Multilingual (Flash v2.5)'
+        : openAiTtsConfigured
+          ? 'OpenAI Neural TTS (nova / onyx)'
           : 'Built-in In-Web MP3 TTS + Broadcast EQ';
 
     return res.json({
       online: true,
       builtinReady: true,
-      citStudioOnline: citOnline,
-      fptAiConfigured,
       googleTtsConfigured,
+      elevenLabsConfigured,
+      openAiTtsConfigured,
       blobCacheEnabled,
       activeEngine,
       availableModes: [
-        'FPT_AI_NEURAL (Giọng phát thanh viên Bắc/Nam tự nhiên + Cache Blob)',
-        'GOOGLE_NEURAL2 (vi-VN-Neural2-A/D + Cache Blob)',
+        'GOOGLE_NEURAL2 (vi-VN-Neural2-A/D · 1 triệu ký tự/tháng miễn phí + Cache Blob)',
+        'ELEVENLABS_NEURAL (Giọng AI truyền cảm + Cache Blob)',
+        'OPENAI_TTS (tts-1 nova/onyx + Cache Blob)',
         'IN_WEB_STUDIO (MP3 tích hợp sẵn 0đ + Cache Blob)',
       ],
       timestamp: new Date().toISOString(),
@@ -188,30 +190,31 @@ export function createVoiceStudioProxyRouter(): Router {
   router.get('/voices', async (_req, res) => {
     return res.json({
       success: true,
-      fptAiConfigured: Boolean((process.env.FPT_AI_API_KEY || '').trim()),
       googleTtsConfigured: Boolean((process.env.GOOGLE_TTS_API_KEY || '').trim()),
+      elevenLabsConfigured: Boolean((process.env.ELEVENLABS_API_KEY || '').trim()),
+      openAiTtsConfigured: Boolean((process.env.OPENAI_API_KEY || '').trim()),
       builtinVoices: [
         {
           id: 'builtin_nam_chinhluan',
-          name: 'Phát Thanh Viên Nam (Lê Minh · Chính Luận & Lịch Sử)',
+          name: 'Phát Thanh Viên Nam (Chính Luận & Lịch Sử)',
           gender: 'male',
           lang: 'vi-VN',
-          accent: 'Bắc Bộ',
+          accent: 'Chuẩn Bắc Bộ',
           description: 'Giọng đọc chuẩn chính luận, trầm hùng, truyền cảm, thích hợp cho lời dạy của Bác và nghị quyết Chi bộ.',
           isBuiltin: true,
         },
         {
           id: 'builtin_nu_truyencam',
-          name: 'Phát Thanh Viên Nữ (Ban Mai · Truyền Cảm & Dịu Dàng)',
+          name: 'Phát Thanh Viên Nữ (Truyền Cảm & Dịu Dàng)',
           gender: 'female',
           lang: 'vi-VN',
-          accent: 'Hà Nội',
+          accent: 'Chuẩn Việt Nam',
           description: 'Giọng đọc trong trẻo, thanh lịch, thích hợp cho thuyết minh bảo tàng ảo và câu chuyện di sản.',
           isBuiltin: true,
         },
         {
           id: 'builtin_nam_nambo',
-          name: 'Phát Thanh Viên Nam Bộ (Minh Quang · Ấm Áp & Nghĩa Tình)',
+          name: 'Phát Thanh Viên Nam Bộ (Ấm Áp & Nghĩa Tình)',
           gender: 'male',
           lang: 'vi-VN',
           accent: 'Nam Bộ',
@@ -224,7 +227,7 @@ export function createVoiceStudioProxyRouter(): Router {
     });
   });
 
-  // 3. API Tạo âm thanh TTS chất lượng cao + Cache vĩnh viễn trên Vercel Blob (tiết kiệm tối đa quota)
+  // 3. API Tạo âm thanh TTS chất lượng cao + Cache vĩnh viễn trên Vercel Blob
   router.post('/generate', async (req, res) => {
     try {
       const { text, voice_id = 'builtin_nam_chinhluan', speed = 1.0 } = req.body || {};
@@ -233,9 +236,16 @@ export function createVoiceStudioProxyRouter(): Router {
       }
 
       const cleanText = text.replace(/[\r\n]+/g, ' ').replace(/\s+/g, ' ').trim();
-      const hasFpt = Boolean((process.env.FPT_AI_API_KEY || '').trim());
       const hasGoogle = Boolean((process.env.GOOGLE_TTS_API_KEY || '').trim());
-      const providerTag = hasFpt ? 'fpt_v5' : hasGoogle ? 'g_neural2' : 'builtin_v1';
+      const hasEleven = Boolean((process.env.ELEVENLABS_API_KEY || '').trim());
+      const hasOpenAi = Boolean((process.env.OPENAI_API_KEY || '').trim());
+      const providerTag = hasGoogle
+        ? 'g_neural2'
+        : hasEleven
+          ? 'eleven_v25'
+          : hasOpenAi
+            ? 'openai_tts1'
+            : 'builtin_v1';
       const speedTag = Number(speed || 1.0).toFixed(2);
       const cacheKey = crypto
         .createHash('sha1')
@@ -243,7 +253,7 @@ export function createVoiceStudioProxyRouter(): Router {
         .digest('hex')
         .slice(0, 24);
 
-      // Bước 0: Kiểm tra Vercel Blob Audio Cache — nếu đã tạo trước đó thì trả ngay (0 tốn quota, siêu nhanh)
+      // Bước 0: Kiểm tra Vercel Blob Audio Cache — trả ngay tức thì (0 tốn quota)
       const cached = await readCachedAudioFromBlob(cacheKey);
       if (cached) {
         res.setHeader('Content-Type', 'audio/mpeg');
@@ -254,21 +264,7 @@ export function createVoiceStudioProxyRouter(): Router {
         return res.send(cached);
       }
 
-      // Bước 1: Ưu tiên FPT.AI Neural TTS (Ban Mai / Lê Minh / Minh Quang) nếu đã cấu hình FPT_AI_API_KEY
-      if (hasFpt) {
-        const fptBuf = await synthesizeWithFptAi(cleanText, voice_id, speed);
-        if (fptBuf) {
-          await saveAudioToBlobCache(cacheKey, fptBuf);
-          res.setHeader('Content-Type', 'audio/mpeg');
-          res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
-          res.setHeader('X-Voice-Engine', 'FPT_AI_NEURAL');
-          res.setHeader('X-Voice-Cache', 'MISS_SAVED');
-          res.setHeader('Content-Length', String(fptBuf.length));
-          return res.send(fptBuf);
-        }
-      }
-
-      // Bước 2: Ưu tiên Google Cloud Neural2 TTS nếu đã cấu hình GOOGLE_TTS_API_KEY
+      // Bước 1: Google Cloud Neural2 (1 triệu ký tự/tháng miễn phí)
       if (hasGoogle) {
         const gBuf = await synthesizeWithGoogleNeural2(cleanText, voice_id, speed);
         if (gBuf) {
@@ -282,7 +278,35 @@ export function createVoiceStudioProxyRouter(): Router {
         }
       }
 
-      // Bước 3: Built-in High-Quality MP3 TTS Fallback (0 đ, chạy ngay trên Vercel không cần API key)
+      // Bước 2: ElevenLabs Flash v2.5 Multilingual
+      if (hasEleven) {
+        const elBuf = await synthesizeWithElevenLabs(cleanText, voice_id);
+        if (elBuf) {
+          await saveAudioToBlobCache(cacheKey, elBuf);
+          res.setHeader('Content-Type', 'audio/mpeg');
+          res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+          res.setHeader('X-Voice-Engine', 'ELEVENLABS_NEURAL');
+          res.setHeader('X-Voice-Cache', 'MISS_SAVED');
+          res.setHeader('Content-Length', String(elBuf.length));
+          return res.send(elBuf);
+        }
+      }
+
+      // Bước 3: OpenAI TTS (tts-1)
+      if (hasOpenAi) {
+        const oaBuf = await synthesizeWithOpenAi(cleanText, voice_id, speed);
+        if (oaBuf) {
+          await saveAudioToBlobCache(cacheKey, oaBuf);
+          res.setHeader('Content-Type', 'audio/mpeg');
+          res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+          res.setHeader('X-Voice-Engine', 'OPENAI_TTS');
+          res.setHeader('X-Voice-Cache', 'MISS_SAVED');
+          res.setHeader('Content-Length', String(oaBuf.length));
+          return res.send(oaBuf);
+        }
+      }
+
+      // Bước 4: Built-in High-Quality MP3 TTS Fallback (0 đ, chạy ngay trên Vercel không cần API key)
       const chunks = splitTextIntoSentenceChunks(cleanText, 180);
       const audioBuffers: Buffer[] = [];
       for (const chunk of chunks) {
