@@ -45,6 +45,44 @@ async function saveAudioToBlobCache(cacheKey: string, buffer: Buffer): Promise<v
   }
 }
 
+/** Provider 0 (Ưu tiên cao nhất): Microsoft Azure / Edge Neural TTS chính thức (vi-VN-HoaiMyNeural & vi-VN-NamMinhNeural · 500.000 ký tự miễn phí/tháng gói F0) */
+async function synthesizeWithAzureNeural(text: string, voiceId: string, speed: number): Promise<Buffer | null> {
+  const key = (process.env.AZURE_SPEECH_KEY || '').trim();
+  const region = (process.env.AZURE_SPEECH_REGION || 'southeastasia').trim();
+  if (!key) return null;
+
+  const isFemale = voiceId.includes('_nu_');
+  const voiceName = isFemale ? 'vi-VN-HoaiMyNeural' : 'vi-VN-NamMinhNeural';
+  const ratePct = Math.round(((Math.max(0.7, Math.min(1.4, Number(speed) || 1.0)) - 1.0) * 100));
+  const rateStr = `${ratePct >= 0 ? '+' : ''}${ratePct}%`;
+  const escaped = text
+    .slice(0, 4500)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+
+  const ssml = `<speak version="1.0" xml:lang="vi-VN"><voice name="${voiceName}"><prosody rate="${rateStr}">${escaped}</prosody></voice></speak>`;
+
+  try {
+    const resp = await fetch(`https://${encodeURIComponent(region)}.tts.speech.microsoft.com/cognitiveservices/v1`, {
+      method: 'POST',
+      headers: {
+        'Ocp-Apim-Subscription-Key': key,
+        'Content-Type': 'application/ssml+xml',
+        'X-Microsoft-OutputFormat': 'audio-24khz-48kbitrate-mono-mp3',
+        'User-Agent': 'KhongGianVanHoaHCM-ThuDauMot',
+      },
+      body: ssml,
+      signal: AbortSignal.timeout(12000),
+    });
+    if (!resp.ok) return null;
+    const ab = await resp.arrayBuffer();
+    return ab.byteLength > 512 ? Buffer.from(ab) : null;
+  } catch {
+    return null;
+  }
+}
+
 /** Provider 1: Google Cloud Text-to-Speech Neural2 (1,000,000 free chars/month) */
 async function synthesizeWithGoogleNeural2(text: string, voiceId: string, speed: number): Promise<Buffer | null> {
   const apiKey = (process.env.GOOGLE_TTS_API_KEY || '').trim();
@@ -155,28 +193,33 @@ export function createVoiceStudioProxyRouter(): Router {
 
   // 1. Kiểm tra trạng thái máy chủ giọng đọc
   router.get('/health', async (_req, res) => {
+    const azureNeuralConfigured = Boolean((process.env.AZURE_SPEECH_KEY || '').trim());
     const googleTtsConfigured = Boolean((process.env.GOOGLE_TTS_API_KEY || '').trim());
     const elevenLabsConfigured = Boolean((process.env.ELEVENLABS_API_KEY || '').trim());
     const openAiTtsConfigured = Boolean((process.env.OPENAI_API_KEY || '').trim());
     const blobCacheEnabled = Boolean((process.env.BLOB_READ_WRITE_TOKEN || '').trim());
 
-    const activeEngine = googleTtsConfigured
-      ? 'Google Cloud Neural2 TTS (vi-VN-Neural2-A/D)'
-      : elevenLabsConfigured
-        ? 'ElevenLabs Neural Multilingual (Flash v2.5)'
-        : openAiTtsConfigured
-          ? 'OpenAI Neural TTS (nova / onyx)'
-          : 'Built-in In-Web MP3 TTS + Broadcast EQ';
+    const activeEngine = azureNeuralConfigured
+      ? 'Microsoft Azure/Edge Neural TTS (Hoài My · Nam Minh)'
+      : googleTtsConfigured
+        ? 'Google Cloud Neural2 TTS (vi-VN-Neural2-A/D)'
+        : elevenLabsConfigured
+          ? 'ElevenLabs Neural Multilingual (Flash v2.5)'
+          : openAiTtsConfigured
+            ? 'OpenAI Neural TTS (nova / onyx)'
+            : 'Built-in In-Web MP3 TTS + Broadcast EQ';
 
     return res.json({
       online: true,
       builtinReady: true,
+      azureNeuralConfigured,
       googleTtsConfigured,
       elevenLabsConfigured,
       openAiTtsConfigured,
       blobCacheEnabled,
       activeEngine,
       availableModes: [
+        'AZURE_EDGE_NEURAL (vi-VN-HoaiMyNeural / vi-VN-NamMinhNeural · 500k ký tự/tháng miễn phí + Cache Blob)',
         'GOOGLE_NEURAL2 (vi-VN-Neural2-A/D · 1 triệu ký tự/tháng miễn phí + Cache Blob)',
         'ELEVENLABS_NEURAL (Giọng AI truyền cảm + Cache Blob)',
         'OPENAI_TTS (tts-1 nova/onyx + Cache Blob)',
@@ -236,16 +279,19 @@ export function createVoiceStudioProxyRouter(): Router {
       }
 
       const cleanText = text.replace(/[\r\n]+/g, ' ').replace(/\s+/g, ' ').trim();
+      const hasAzure = Boolean((process.env.AZURE_SPEECH_KEY || '').trim());
       const hasGoogle = Boolean((process.env.GOOGLE_TTS_API_KEY || '').trim());
       const hasEleven = Boolean((process.env.ELEVENLABS_API_KEY || '').trim());
       const hasOpenAi = Boolean((process.env.OPENAI_API_KEY || '').trim());
-      const providerTag = hasGoogle
-        ? 'g_neural2'
-        : hasEleven
-          ? 'eleven_v25'
-          : hasOpenAi
-            ? 'openai_tts1'
-            : 'builtin_v1';
+      const providerTag = hasAzure
+        ? 'azure_neural'
+        : hasGoogle
+          ? 'g_neural2'
+          : hasEleven
+            ? 'eleven_v25'
+            : hasOpenAi
+              ? 'openai_tts1'
+              : 'builtin_v1';
       const speedTag = Number(speed || 1.0).toFixed(2);
       const cacheKey = crypto
         .createHash('sha1')
@@ -262,6 +308,20 @@ export function createVoiceStudioProxyRouter(): Router {
         res.setHeader('X-Voice-Cache', 'HIT');
         res.setHeader('Content-Length', String(cached.length));
         return res.send(cached);
+      }
+
+      // Bước 0b: Microsoft Azure / Edge Neural TTS chính thức (vi-VN-HoaiMyNeural & vi-VN-NamMinhNeural)
+      if (hasAzure) {
+        const azBuf = await synthesizeWithAzureNeural(cleanText, voice_id, speed);
+        if (azBuf) {
+          await saveAudioToBlobCache(cacheKey, azBuf);
+          res.setHeader('Content-Type', 'audio/mpeg');
+          res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+          res.setHeader('X-Voice-Engine', 'AZURE_EDGE_NEURAL');
+          res.setHeader('X-Voice-Cache', 'MISS_SAVED');
+          res.setHeader('Content-Length', String(azBuf.length));
+          return res.send(azBuf);
+        }
       }
 
       // Bước 1: Google Cloud Neural2 (1 triệu ký tự/tháng miễn phí)
