@@ -1119,4 +1119,149 @@ export const HCM_MASTER_COMPENDIUM_CHAPTERS: CompendiumChapter[] = [
       },
     ],
   },
+
+  // =========================================================================
+  // CHUYÊN ĐỀ 11: THƠ CA & VĂN HỌC NGHỆ THUẬT HỒ CHÍ MINH
+  // =========================================================================
+  {
+    id: 'ch-tho-ca-van-hoc',
+    number: '11',
+    shortTitle: 'Thơ ca & Văn nghệ',
+    fullTitle: 'Chuyên đề 11: Thơ Ca & Tư Tưởng Văn Học Nghệ Thuật Hồ Chí Minh',
+    subtitle: 'Sự hòa quyện tuyệt mỹ giữa “Chất thép” cách mạng và “Chất tình” nhân văn trong thơ Việt Bắc, Thơ chúc Tết và quan điểm văn nghệ phục vụ Nhân dân',
+    overview:
+      'Chủ tịch Hồ Chí Minh không chỉ là lãnh tụ thiên tài mà còn là nhà thơ, nhà văn lớn, Danh nhân văn hóa thế giới. Di sản thơ ca của Người trải dài từ “Nhật ký trong tù”, thơ chữ Hán chiến khu Việt Bắc (Nguyên tiêu, Cảnh khuya, Báo tiệp) đến những bài thơ chúc Tết mộc mạc gửi đồng bào mỗi độ xuân về.',
+    items: [
+      {
+        id: 'tc-01-tho-viet-bac',
+        code: 'THƠ CHIẾN KHU',
+        title: 'Thơ Việt Bắc (Tức cảnh Pác Bó, Cảnh khuya, Rằm tháng Giêng) — Bản lĩnh & Tâm hồn nghệ sĩ',
+        timeAndPlace: 'Cao Bằng · Chiến khu Việt Bắc (1941–1948)',
+        badge: 'Di sản Văn học Việt Nam',
+        imageUrl: '/assets/hcm-space/bac-ho-chien-khu-viet-bac.jpg',
+        archivalSpecs: 'Tức cảnh Pác Bó (02/1941) · Cảnh khuya (1947) · Nguyên tiêu / Rằm tháng Giêng (1948).',
+        summary:
+          'Những vần thơ kiệt tác kết hợp cổ điển và hiện đại, khắc họa phong thái ung dung, lạc quan và tình yêu thiên nhiên sâu lắng của Bác giữa khói lửa kháng chiến.',
+        historicalContext:
+          'Trong những năm tháng gian khổ nhất ở Pác Bó (1941) và chiến khu Việt Bắc (1947–1948), giữa bộn bề việc quân cơ mật, Bác vẫn mở rộng tâm hồn đón ánh trăng rừng, tiếng suối trong và truyền ngọn lửa lạc quan tới toàn dân tộc.',
+        fullAnalysis: [
+          'Trong “Tức cảnh Pác Bó”, bốn câu thơ thất ngôn tứ tuyệt mộc mạc nâng cuộc sống thiếu thốn “cháo bẹ, rau măng” lên tầm cao tinh thần “Cuộc đời cách mạng thật là sang”.',
+          'Trong “Cảnh khuya” và “Nguyên tiêu”, ánh trăng chiến khu trở thành người bạn tri âm của vị lãnh tụ thao thức “chưa ngủ vì lo nỗi nước nhà”, thể hiện sâu sắc quan điểm: “Nay ở trong thơ nên có thép / Nhà thơ cũng phải biết xung phong”.',
+        ],
+        coreValues: [
+          'Phong thái ung dung, tự tại, biến gian khổ thành vẻ đẹp tinh thần lạc quan cách mạng.',
+          'Quan điểm văn hóa nghệ thuật: “Văn hóa nghệ thuật cũng là một mặt trận. Anh chị em là chiến sĩ trên mặt trận ấy”.',
+        ],
+        originalExcerpt:
+          '“Tiếng suối trong như tiếng hát xa / Trăng lồng cổ thụ, bóng lồng hoa / Cảnh khuya như vẽ, người chưa ngủ / Chưa ngủ vì lo nỗi nước nhà.” (Cảnh khuya, 1947).',
+        citation: 'Hồ Chí Minh Toàn tập, Tập 5 · Thư gửi các họa sĩ (1951)',
+        discussionQuestions: [
+          'Tinh thần “Văn hóa nghệ thuật cũng là một mặt trận” có ý nghĩa gì đối với hoạt động văn nghệ quần chúng và câu lạc bộ thơ ca tại Phường Thủ Dầu Một?',
+        ],
+        thuDauMotLesson:
+          'Phát triển phong trào văn nghệ quần chúng, đờn ca tài tử, ngâm thơ về Bác trong các dịp lễ lớn 19/5, 02/9 tại các Nhà Văn hóa Khu phố.',
+      },
+      {
+        id: 'tc-02-tho-chuc-tet',
+        code: 'THƠ CHÚC TẾT',
+        title: 'Hệ thống 22 Bài Thơ Chúc Tết của Bác Hồ (1942–1969) — Hiệu lệnh mùa xuân của dân tộc',
+        timeAndPlace: 'Phát sóng đêm Giao thừa trên Đài Tiếng nói Việt Nam (1942–1969)',
+        badge: 'Ký ức thiêng liêng',
+        imageUrl: '/assets/hcm-space/hoasen.png',
+        archivalSpecs: 'Từ bài thơ Chúc năm mới 1942 đến bài thơ Chúc Tết cuối cùng Xuân Kỷ Dậu 1969.',
+        summary:
+          'Suốt gần ba thập kỷ, giọng đọc ấm áp của Bác Hồ đọc thơ chúc Tết đêm Giao thừa trở thành nét đẹp văn hóa thiêng liêng nhất trong lòng mỗi gia đình Việt Nam.',
+        historicalContext:
+          'Mỗi bài thơ chúc Tết của Bác đều ngắn gọn, dễ thuộc, tổng kết thắng lợi năm cũ và định hướng nhiệm vụ năm mới bằng ngôn từ gần gũi như lời chúc của người cha già gửi tới muôn triệu con cháu.',
+        fullAnalysis: [
+          'Từ bài thơ “Chúc năm mới 1942” kêu gọi toàn dân đoàn kết đánh đuổi Nhật – Pháp đến bài thơ Xuân Kỷ Dậu 1969 với câu kết xúc động “Bắc Nam sum họp, xuân nào vui hơn”, thơ chúc Tết của Bác là biên niên sử bằng thơ của cách mạng Việt Nam.',
+        ],
+        coreValues: [
+          'Sức mạnh kết nối triệu trái tim bằng ngôn ngữ giản dị, chân thành và giàu niềm tin.',
+          'Khát vọng thống nhất non sông, hòa bình và hạnh phúc cho mọi nhà.',
+        ],
+        originalExcerpt:
+          '“Năm qua thắng lợi vẻ vang / Năm nay tiền tuyến chắc càng thắng to / Vì độc lập, vì tự do / Đánh cho Mỹ cút, đánh cho ngụy nhào / Tiến lên! Chiến sĩ, đồng bào / Bắc Nam sum họp, xuân nào vui hơn!” (Xuân Kỷ Dậu, 1969).',
+        citation: 'Hồ Chí Minh Toàn tập, Tập 15, tr. 532 · Đài Tiếng nói Việt Nam (VOV)',
+        discussionQuestions: [
+          'Vì sao thơ chúc Tết của Bác Hồ dù rất giản dị nhưng lại có sức lay động và lưu truyền qua nhiều thế hệ?',
+        ],
+        thuDauMotLesson:
+          'Tổ chức chương trình phát thanh “Mùa xuân dâng Bác” và thăm hỏi gia đình chính sách, hộ khó khăn mỗi dịp Tết cổ truyền tại Phường Thủ Dầu Một.',
+      },
+    ],
+  },
+
+  // =========================================================================
+  // CHUYÊN ĐỀ 12: SẮC LỆNH KHAI QUỐC 1945–1946 & NHÀ NƯỚC PHÁP QUYỀN CỦA DÂN
+  // =========================================================================
+  {
+    id: 'ch-sac-lenh-phap-quyen',
+    number: '12',
+    shortTitle: 'Sắc lệnh & Pháp quyền',
+    fullTitle: 'Chuyên đề 12: Hệ Thống Sắc Lệnh Khai Quốc (1945–1946) & Tư Tưởng Nhà Nước Pháp Quyền Của Dân',
+    subtitle: 'Từ Sắc lệnh Tổng tuyển cử, Sắc lệnh Bình dân học vụ, Sắc lệnh chống tham nhũng đến Hiến pháp dân chủ đầu tiên năm 1946',
+    overview:
+      'Ngay trong những tháng đầu tiên sau ngày Độc lập 02/9/1945, Chủ tịch Hồ Chí Minh đã ký ban hành hàng loạt Sắc lệnh lịch sử kiến tạo nền móng cho Nhà nước pháp quyền xã hội chủ nghĩa Việt Nam: tôn trọng quyền làm chủ của Nhân dân, đề cao thượng tôn pháp luật và xử lý nghiêm minh tệ tham ô, cửa quyền.',
+    items: [
+      {
+        id: 'sl-01-tong-tuyen-cu-binh-dan',
+        code: 'SẮC LỆNH 1945',
+        title: 'Sắc lệnh Tổng tuyển cử (08/9/1945) & Sắc lệnh thành lập Nha Bình dân học vụ',
+        timeAndPlace: 'Hà Nội · Tháng 9/1945 · Lưu trữ tại Cục Văn thư & Lưu trữ Nhà nước',
+        badge: 'Kiến tạo Dân chủ',
+        imageUrl: '/assets/hcm-space/nha-truyen-thong-mat-tien-chuan.jpg',
+        archivalSpecs: 'Sắc lệnh số 14-SL (08/9/1945) về Tổng tuyển cử · Sắc lệnh số 17-SL & 19-SL về Bình dân học vụ.',
+        summary:
+          'Chỉ 6 ngày sau Tuyên ngôn Độc lập, Chủ tịch Hồ Chí Minh ký liên tiếp các sắc lệnh trao quyền bầu cử phổ thông cho mọi công dân nam nữ từ 18 tuổi và phát động chiến dịch diệt “giặc dốt” toàn quốc.',
+        historicalContext:
+          'Trong bối cảnh hơn 90% dân số bị mù chữ dưới chế độ thực dân và đất nước chưa từng có Quốc hội, việc tổ chức Tổng tuyển cử phổ thông đầu phiếu (06/01/1946) và mở lớp Bình dân học vụ khắp làng xã là kỳ tích dân chủ hiếm có trên thế giới thời bấy giờ.',
+        fullAnalysis: [
+          'Bác khẳng định: “Một dân tộc dốt là một dân tộc yếu”. Chiến dịch Bình dân học vụ chỉ trong một năm đã giúp hơn 2,5 triệu đồng bào biết đọc, biết viết.',
+          'Hiến pháp năm 1946 do Chủ tịch Hồ Chí Minh làm Trưởng ban soạn thảo là bản Hiến pháp dân chủ đầu tiên ở Đông Nam Á, khẳng định rõ quyền bình đẳng nam nữ, tự do tín ngưỡng và quyền làm chủ của Nhân dân.',
+        ],
+        coreValues: [
+          'Thượng tôn pháp luật gắn liền với bảo đảm quyền con người, quyền công dân.',
+          'Nâng cao dân trí là nền tảng bền vững nhất của nền độc lập và dân chủ.',
+        ],
+        originalExcerpt:
+          '“Nước ta là nước dân chủ. Bao nhiêu lợi ích đều vì dân. Bao nhiêu quyền hạn đều của dân.” (Tác phẩm Dân vận, 1949).',
+        citation: 'Cục Văn thư và Lưu trữ Nhà nước (luutru.gov.vn) · Hồ Chí Minh Toàn tập, Tập 4',
+        discussionQuestions: [
+          'Tinh thần phong trào “Bình dân học vụ” năm 1945 liên hệ trực tiếp thế nào với phong trào “Bình dân học vụ số” hỗ trợ người dân dùng dịch vụ công trực tuyến hôm nay?',
+        ],
+        thuDauMotLesson:
+          'Triển khai mạnh mẽ phong trào “Bình dân học vụ số” tại các Tổ Công nghệ số cộng đồng ở 7 Khu phố Phường Thủ Dầu Một.',
+      },
+      {
+        id: 'sl-02-liem-chinh-phap-luat',
+        code: 'SẮC LỆNH LIÊM CHÍNH',
+        title: 'Sắc lệnh số 223-SL (27/11/1946) về trừng trị tội hối lộ, biển thủ công quỹ & Phẩm chất Liêm chính',
+        timeAndPlace: 'Chính phủ Việt Nam Dân chủ Cộng hòa · Tháng 11/1946',
+        badge: 'Thượng tôn Pháp luật',
+        imageUrl: '/assets/hcm-space/nha-viec-phu-cuong-chinh-dien.jpg',
+        archivalSpecs: 'Sắc lệnh số 223-SL (27/11/1946) · Sắc lệnh số 64-SL (23/11/1945) thành lập Ban Thanh tra đặc biệt.',
+        summary:
+          'Thể hiện quyết tâm sắt đá của Chủ tịch Hồ Chí Minh trong xây dựng bộ máy hành chính trong sạch, minh bạch, kiên quyết không bao che sai phạm bất kể chức vụ.',
+        historicalContext:
+          'Chủ tịch Hồ Chí Minh sớm nhận rõ nguy cơ quan liêu, tham ô khi cán bộ nắm quyền lực. Người ký thành lập Ban Thanh tra đặc biệt (11/1945) có quyền giám sát mọi cấp hành chính và ban hành Sắc lệnh 223-SL quy định mức phạt nghiêm khắc đối với hành vi nhận hối lộ, biển thủ của công.',
+        fullAnalysis: [
+          'Tư tưởng pháp quyền Hồ Chí Minh luôn kết hợp chặt chẽ giữa “Đức trị” (giáo dục, nêu gương đạo đức) và “Pháp trị” (kỷ luật nghiêm minh, không có vùng cấm, không có ngoại lệ).',
+          'Trong giải quyết công việc công vụ, Bác yêu cầu cán bộ phải “công tâm, minh bạch, gần dân, tôn trọng thời gian của dân”.',
+        ],
+        coreValues: [
+          'Pháp luật phải thẳng tay trừng trị những kẻ bất liêm, bất kỳ kẻ ấy ở địa vị nào, làm nghề nghiệp gì.',
+          'Xây dựng nền hành chính phục vụ, minh bạch, liêm chính từ cấp cơ sở.',
+        ],
+        originalExcerpt:
+          '“Pháp luật phải thẳng tay trừng trị những kẻ bất liêm, bất kỳ kẻ ấy ở địa vị nào, làm nghề nghiệp gì.” (Hồ Chí Minh Toàn tập, Tập 6, tr. 127).',
+        citation: 'Hồ Chí Minh Toàn tập, Tập 4 & Tập 6 · Trung tâm Lưu trữ Quốc gia III',
+        discussionQuestions: [
+          'Việc công khai quy trình, thời hạn giải quyết hồ sơ tại Bộ phận Một cửa thể hiện tinh thần liêm chính và pháp quyền Hồ Chí Minh như thế nào?',
+        ],
+        thuDauMotLesson:
+          'Thực hiện nghiêm cải cách hành chính, chuyển đổi số minh bạch và chuẩn mực “4 Xin – 4 Luôn” tại UBND Phường Thủ Dầu Một.',
+      },
+    ],
+  },
 ];

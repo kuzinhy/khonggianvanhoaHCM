@@ -1,0 +1,48 @@
+{
+  "name": "Không Gian Văn Hóa Hồ Chí Minh — Phường Thủ Dầu Một",
+  "short_name": "KGVH Hồ Chí Minh",
+  "description": "Bách khoa toàn thư số, Bảo tàng 3D, Bản đồ 15 điểm di sản phường Thủ Dầu Một, Đài Podcast Lời Bác dạy và Hội thi trực tuyến.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#FAF6EE",
+  "theme_color": "#751D2C",
+  "lang": "vi-VN",
+  "icons": [
+    {
+      "src": "/assets/hcm-space/logo-phuong-thu-dau-mot.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/assets/hcm-space/logo-phuong-thu-dau-mot.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Tin tức & Fanpage Đất Thủ",
+      "short_name": "Tin tức",
+      "url": "/tin-tuc"
+    },
+    {
+      "name": "Lời Bác dạy ngày này",
+      "short_name": "Lời Bác dạy",
+      "url": "/loi-bac-ngay-nay"
+    },
+    {
+      "name": "Bản đồ Không gian phường",
+      "short_name": "Bản đồ phường",
+      "url": "/ban-do-khong-gian-phuong"
+    },
+    {
+      "name": "Hội thi trực tuyến",
+      "short_name": "Hội thi",
+      "url": "/hoi-thi"
+    }
+  ]
+}

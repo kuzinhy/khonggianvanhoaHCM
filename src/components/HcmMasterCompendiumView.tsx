@@ -20,6 +20,7 @@ import {
   type CompendiumChapter,
   type CompendiumItem,
 } from '../data/hcmMasterEncyclopediaData';
+import { HcmEncyclopediaKnowledgeGraph } from './HcmEncyclopediaKnowledgeGraph';
 
 export const HcmMasterCompendiumView: React.FC<{
   onBackToFoyer?: () => void;
@@ -250,7 +251,7 @@ export const HcmMasterCompendiumView: React.FC<{
                 Bách khoa Chuyên đề Toàn khóa A–Z
               </span>
               <span className="px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-300/40 text-emerald-100 text-xs font-bold">
-                6 Đại Chuyên Đề · {totalDossiers} Hồ Sơ Chuyên Sâu
+                {HCM_MASTER_COMPENDIUM_CHAPTERS.length} Đại Chuyên Đề · {totalDossiers} Hồ Sơ Chuyên Sâu
               </span>
             </div>
 
@@ -272,7 +273,7 @@ export const HcmMasterCompendiumView: React.FC<{
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Tra cứu nhanh trong 6 chuyên đề..."
+                placeholder={`Tra cứu nhanh trong ${HCM_MASTER_COMPENDIUM_CHAPTERS.length} chuyên đề...`}
                 className="w-full sm:w-64 pl-9 pr-3 py-2 rounded-xl bg-white/15 border border-white/25 text-xs text-white placeholder:text-rose-200 focus:outline-none focus:ring-2 focus:ring-amber-300"
               />
             </div>
@@ -288,13 +289,23 @@ export const HcmMasterCompendiumView: React.FC<{
         </div>
       </section>
 
+      {/* Trợ lý Tra cứu RAG có Trích dẫn gốc & Đồ thị Tri thức Tương tác */}
+      <div className="print:hidden">
+        <HcmEncyclopediaKnowledgeGraph
+          onJumpToChapter={(chapterId) => {
+            setSelectedChapterId(chapterId);
+            setSearchQuery('');
+          }}
+        />
+      </div>
+
       {/* Main Layout: Sticky TOC Sidebar + Deep Reader */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Sidebar TOC */}
         <aside className="lg:col-span-4 lg:sticky lg:top-24 space-y-2.5 bg-white p-4 rounded-3xl border border-rose-200/80 shadow-xs print:hidden">
           <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-rose-900 px-2 pb-2 border-b border-slate-100">
             <BookMarked className="w-4 h-4" />
-            <span>Mục lục 06 Đại Chuyên Đề</span>
+            <span>Mục lục {HCM_MASTER_COMPENDIUM_CHAPTERS.length} Đại Chuyên Đề</span>
           </div>
           {HCM_MASTER_COMPENDIUM_CHAPTERS.map((ch) => {
             const active = !searchResults && selectedChapterId === ch.id;

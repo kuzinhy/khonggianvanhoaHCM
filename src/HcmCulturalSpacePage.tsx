@@ -38,6 +38,9 @@ import { HcmPresentationEffects } from './components/HcmPresentationEffects';
 import './components/HcmPresentationMotion.css';
 import './components/LucianMotionKit.css';
 import { LucianReadingProgressBar, LucianToastHost } from './components/LucianToastAndProgress';
+const HcmKioskAndArOverlay = React.lazy(() =>
+  import('./components/HcmKioskAndArOverlay').then((m) => ({ default: m.HcmKioskAndArOverlay }))
+);
 import './components/HcmModernWhite.css';
 import { InstitutionalFooter } from './components/InstitutionalFooter';
 // Trợ lý đồng hành: tải sau (code-split) — không cần ở lần vẽ đầu
@@ -224,6 +227,10 @@ export const HcmCulturalSpacePage: React.FC = () => {
   const canEdit = currentUser.role === 'ADMIN' || currentUser.role === 'EDITOR';
 
   const initialDomain = parseDomainFromUrl();
+  const [isKioskOpen, setIsKioskOpen] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    return new URLSearchParams(window.location.search).get('kiosk') === '1';
+  });
   const [activeTab, setActiveTab] = useState<SpaceTab>(() => {
     if (initialDomain === 'GOLDEN_BOOK' || initialDomain === 'RED_MAP') {
       return 'FOYER';
@@ -714,6 +721,15 @@ export const HcmCulturalSpacePage: React.FC = () => {
       <HcmPresentationEffects section={activeTab} />
       <LucianReadingProgressBar active={activeTab !== 'FOYER'} />
       <LucianToastHost />
+      {isKioskOpen && (
+        <React.Suspense fallback={null}>
+          <HcmKioskAndArOverlay
+            open={isKioskOpen}
+            onClose={() => setIsKioskOpen(false)}
+            onSelectTab={handleSelectTab}
+          />
+        </React.Suspense>
+      )}
       {/* Nano Loading Bar khi chuyển tab hoặc tải dữ liệu */}
       {isPageNavigating && <div className="hcm-nano-progress" />}
 
@@ -805,6 +821,7 @@ export const HcmCulturalSpacePage: React.FC = () => {
           { title: 'AI Thiết kế Tour Đất Thủ', action: () => setIsAiTourOpen(true) },
           { title: 'Hệ sinh thái KGVH Phường (5 tiện ích mới)', action: () => setWardHubTab('WARD_SPACES') },
           { title: 'Tạo & In Poster Mã QR Di sản thực địa', action: () => setWardHubTab('FIELD_QR_POSTER') },
+          { title: 'Chế độ Kiosk Cảm ứng & Trạm QR 3D', action: () => setIsKioskOpen(true) },
           { title: isResearchMode ? 'Tắt chế độ nghiên cứu' : 'Bật chế độ nghiên cứu', action: () => setIsResearchMode(value => !value) },
           ...(canEdit ? [
             { title: 'Quản lý bài viết', action: () => setIsArticleManagerOpen(true) },
