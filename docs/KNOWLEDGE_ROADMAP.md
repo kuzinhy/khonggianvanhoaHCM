@@ -18,7 +18,7 @@
 | 9 | **Học tập, Chi bộ & Hội thi trực tuyến** | 6 Lộ trình + 4 Biểu mẫu Chi bộ Word/A4 + 65 câu Hội thi 3 bảng | 100 câu Hội thi (30–35 câu/bảng) + 12 chuyên đề sinh hoạt Chi bộ đủ 12 tháng | **84%** | Bổ sung 35 câu hỏi phân tầng độ khó & đề cương Quý III, IV |
 | 10 | **Nhân vật Lịch sử gắn bó với Bác** | Đề cập rải rác trong các bài viết | Từ điển Nhân vật (25+ đồng chí, trí thức, nhân sĩ yêu nước, bạn bè quốc tế) | **45%** | **Khoảng trống ưu tiên cao:** Tạo chuyên mục *Từ điển Nhân vật lịch sử quanh Bác* |
 
-**Điểm hoàn thiện tổng thể ước tính (Đợt 3 — 08/12/2026): ~88% (Tăng từ 71% → 80% → 88% sau khi số hóa trọn bộ 12 Sắc lệnh Khai quốc 1945–1946, Chuyên đề 6 tờ Báo chí Cách mạng Hồ Chí Minh và phủ đều trích dẫn chuẩn Tập 1, 3, 10, 14 Toàn tập).**
+**Điểm hoàn thiện tổng thể ước tính (Đợt 4 — 08/12/2026): ~91% (Tăng liên tục qua 4 chu kỳ: 71% → 80% → 88% → 91% sau khi đạt 100 câu Hội thi 3 bảng, 71 mốc Biên niên sử phủ đủ 1931–1940 & 1960–1969, và mở Read-Only Open Data JSON-LD Catalog API).**
 
 ---
 

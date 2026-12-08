@@ -1290,6 +1290,45 @@ export function createHcmSpaceRouter(dbPath?: string): Router {
     }
   });
 
+  // 6c. Open Data & MCP-Ready Digital Library Catalog (Read-Only JSON-LD / Dublin Core)
+  router.get('/open-data/manifest', (_req, res) => {
+    const report = buildKnowledgeGovernanceReport(dbPath);
+    res.setHeader('Cache-Control', 'public, max-age=300');
+    res.json({
+      '@context': 'https://schema.org',
+      '@type': 'DataCatalog',
+      name: 'Bách khoa toàn thư số Không Gian Văn Hóa Hồ Chí Minh — Phường Thủ Dầu Một, TP. Hồ Chí Minh',
+      version: '4.0.0',
+      inLanguage: 'vi-VN',
+      accessMode: 'read-only',
+      license: 'Tư liệu tuyên truyền, giáo dục & nghiên cứu phi thương mại (ghi rõ nguồn gốc khi trích dẫn)',
+      completenessPercent: report.overallScorePercent,
+      updatedAt: report.generatedAt,
+      publisher: {
+        '@type': 'GovernmentOrganization',
+        name: 'Đảng ủy – UBND Phường Thủ Dầu Một, Thành phố Hồ Chí Minh',
+        url: 'https://khonggianvanhoa-hcm.vercel.app',
+      },
+      datasets: [
+        { id: 'encyclopedia-chapters', name: '12 Đại Chuyên đề Bách khoa Hồ Chí Minh', count: 12, route: '/bach-khoa-toan-thu' },
+        { id: 'deep-chronicle', name: 'Biên niên sử 71 mốc lịch sử (1890–2026)', count: 71, route: '/dong-thoi-gian' },
+        { id: 'historical-figures', name: 'Từ điển 25 Nhân vật Lịch sử gắn bó với Bác', count: 25, route: '/bach-khoa-toan-thu' },
+        { id: 'pen-names', name: 'Bảng tra cứu 28 Tên gọi, Bí danh & Bút danh tiêu biểu', count: 28, route: '/bach-khoa-toan-thu' },
+        { id: 'foundational-decrees', name: '12 Sắc lệnh Khai quốc & Hiến pháp 1946', count: 12, route: '/bach-khoa-toan-thu' },
+        { id: 'revolutionary-press', name: '6 Tờ Báo chí Cách mạng Hồ Chí Minh', count: 6, route: '/bach-khoa-toan-thu' },
+        { id: 'online-contest', name: 'Ngân hàng 100 câu hỏi Hội thi 3 Bảng', count: 100, route: '/hoi-thi' },
+        { id: 'ward-spaces-map', name: 'Bản đồ 15 Không gian Văn hóa Phường Thủ Dầu Một', count: 15, route: '/ban-do-khong-gian-phuong' },
+        { id: 'fanpage-news', name: 'Tin tức & Gương sáng Fanpage Đất Thủ (lưu trữ Blob)', count: report.totalFanpageArticles, endpoint: '/api/hcm-space/fanpage-dat-thu/items' },
+      ],
+      endpoints: {
+        governanceReport: '/api/hcm-space/knowledge-governance/report',
+        fanpageFeed: '/api/hcm-space/fanpage-dat-thu/items',
+        fanpageStatus: '/api/hcm-space/fanpage-dat-thu/status',
+        dossiersOverview: '/api/hcm-space/v2/overview',
+      },
+    });
+  });
+
   // 6. Trung tâm Quản trị Phát triển Tri thức — Báo cáo hoàn thiện & Phát hiện khoảng trống tự động
   router.get('/knowledge-governance/report', (_req, res) => {
     try {
