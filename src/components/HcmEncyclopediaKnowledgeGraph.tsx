@@ -105,6 +105,8 @@ export const HcmEncyclopediaKnowledgeGraph: React.FC<{
   const [question, setQuestion] = useState('');
   const [isListening, setIsListening] = useState(false);
   const [isSpeaking, setIsSpeaking] = useState(false);
+  const [aiSynthesis, setAiSynthesis] = useState<{ answer: string; engine: string; cached?: boolean } | null>(null);
+  const [aiLoading, setAiLoading] = useState(false);
 
   const activeNode = useMemo(
     () => GRAPH_NODES.find((n) => n.id === selectedNodeId) || GRAPH_NODES[0],
@@ -295,11 +297,40 @@ export const HcmEncyclopediaKnowledgeGraph: React.FC<{
       setIsSpeaking(false);
       return;
     }
-    const text = ragResults
-      .map((r, i) => `Kết quả ${i + 1}: ${r.title}. ${r.excerpt}. Nguồn: ${r.citation}.`)
-      .join(' ');
+    const text = aiSynthesis?.answer
+      ? aiSynthesis.answer
+      : ragResults
+          .map((r, i) => `Kết quả ${i + 1}: ${r.title}. ${r.excerpt}. Nguồn: ${r.citation}.`)
+          .join(' ');
     setIsSpeaking(true);
     void hcmVoiceService.speak(text, () => setIsSpeaking(false));
+  };
+
+  const handleAskGemini = async () => {
+    if (!question.trim() || !ragResults) return;
+    setAiLoading(true);
+    setAiSynthesis(null);
+    try {
+      const resp = await fetch('/api/ai-hub/ask-encyclopedia', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ question: question.trim(), snippets: ragResults }),
+      });
+      const json = await resp.json();
+      if (resp.ok && json?.success && json?.data?.answer) {
+        setAiSynthesis({ answer: json.data.answer, engine: json.engine || 'GEMINI_AI', cached: json.cached });
+        emitLucianToast(
+          json.cached ? 'Đã tải câu trả lời AI từ bộ nhớ đệm (0 tốn token)!' : 'AI Gemini đã tổng hợp câu trả lời bám sát nguồn gốc!',
+          'success'
+        );
+      } else {
+        emitLucianToast(json?.error || 'Hệ thống AI tạm bận, bạn xem trực tiếp trích dẫn gốc bên dưới.', 'warning');
+      }
+    } catch {
+      emitLucianToast('Không thể kết nối AI Hub lúc này.', 'warning');
+    } finally {
+      setAiLoading(false);
+    }
   };
 
   return (
@@ -383,17 +414,49 @@ export const HcmEncyclopediaKnowledgeGraph: React.FC<{
                 <p className="text-xs font-bold text-emerald-800">
                   Tìm thấy {ragResults.length} tư liệu đối chiếu chính thống (0% suy diễn, trích dẫn trực tiếp từ kho dữ liệu):
                 </p>
-                {ragResults.length > 0 && (
-                  <button
-                    type="button"
-                    onClick={handleReadRagAnswer}
-                    className="inline-flex items-center gap-1 px-3 py-1 rounded-xl bg-rose-50 hover:bg-rose-100 text-[#751D2C] text-xs font-bold border border-rose-200 cursor-pointer"
-                  >
-                    {isSpeaking ? <VolumeX className="h-3.5 w-3.5" /> : <Volume2 className="h-3.5 w-3.5" />}
-                    {isSpeaking ? 'Dừng đọc' : 'Nghe tóm tắt'}
-                  </button>
-                )}
+                <div className="flex flex-wrap items-center gap-2">
+                  {ragResults.length > 0 && (
+                    <button
+                      type="button"
+                      disabled={aiLoading}
+                      onClick={() => void handleAskGemini()}
+                      className="hcm-btn-sheen inline-flex items-center gap-1 px-3 py-1 rounded-xl bg-[#751D2C] hover:bg-[#5E1623] text-white text-xs font-bold cursor-pointer disabled:opacity-60"
+                    >
+                      <Sparkles className="h-3.5 w-3.5 text-amber-300" />
+                      {aiLoading ? 'AI đang tổng hợp...' : 'AI Gemini tổng hợp trả lời'}
+                    </button>
+                  )}
+                  {ragResults.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={handleReadRagAnswer}
+                      className="inline-flex items-center gap-1 px-3 py-1 rounded-xl bg-rose-50 hover:bg-rose-100 text-[#751D2C] text-xs font-bold border border-rose-200 cursor-pointer"
+                    >
+                      {isSpeaking ? <VolumeX className="h-3.5 w-3.5" /> : <Volume2 className="h-3.5 w-3.5" />}
+                      {isSpeaking ? 'Dừng đọc' : 'Nghe tóm tắt'}
+                    </button>
+                  )}
+                </div>
               </div>
+
+              {aiSynthesis && (
+                <div className="rounded-2xl border-2 border-amber-300 bg-gradient-to-br from-[#FFFDF7] to-amber-50/60 p-4 space-y-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1 text-[11px] font-black text-[#751D2C]">
+                      <Sparkles className="h-3.5 w-3.5 text-amber-600" />
+                      TỔNG HỢP BỞI {aiSynthesis.engine === 'GEMINI_AI' ? 'GEMINI AI (BÁM SÁT NGUỒN GỐC)' : 'HỆ THỐNG TRA CỨU'}
+                    </span>
+                    {aiSynthesis.cached && (
+                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
+                        Bộ nhớ đệm 0 token
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-xs sm:text-sm text-slate-800 leading-relaxed whitespace-pre-line">
+                    {aiSynthesis.answer}
+                  </p>
+                </div>
+              )}
 
               {ragResults.length === 0 ? (
                 <div className="rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-4 text-xs text-slate-600">

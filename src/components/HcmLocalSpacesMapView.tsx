@@ -18,6 +18,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { vietnameseMatch } from '../utils/vietnameseSearch';
+import { emitLucianToast } from './LucianToastAndProgress';
 
 type SpaceCategory = 'ALL' | 'DI_TICH' | 'HANH_CHINH' | 'TON_GIAO' | 'TRUONG_HOC' | 'KHU_PHO' | 'Y_TE_DN';
 
@@ -354,6 +355,40 @@ export const HcmLocalSpacesMapView: React.FC = () => {
     }
   });
   const [justCheckedIn, setJustCheckedIn] = useState<string | null>(null);
+  const [tourAudience, setTourAudience] = useState('Chi bộ & Đảng viên');
+  const [tourDuration, setTourDuration] = useState('Nửa ngày (3–4 giờ)');
+  const [tourNotes, setTourNotes] = useState('');
+  const [tourLoading, setTourLoading] = useState(false);
+  const [aiTourPlan, setAiTourPlan] = useState<{
+    title: string;
+    summary: string;
+    engine: string;
+    stops: Array<{ time: string; place: string; activity: string; storyTip: string; criteriaTag?: string }>;
+    tips?: string[];
+  } | null>(null);
+
+  const handlePlanAiTour = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setTourLoading(true);
+    try {
+      const resp = await fetch('/api/ai-hub/plan-tour', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ audience: tourAudience, duration: tourDuration, notes: tourNotes.trim() }),
+      });
+      const json = await resp.json();
+      if (resp.ok && json?.success && json?.data) {
+        setAiTourPlan({ ...json.data, engine: json.engine || 'GEMINI_AI' });
+        emitLucianToast('AI Gemini đã thiết kế xong Lịch trình Tham quan Về nguồn Phường Thủ Dầu Một!', 'success');
+      } else {
+        emitLucianToast(json?.error || 'Không thể lập lịch trình lúc này.', 'warning');
+      }
+    } catch {
+      emitLucianToast('Lỗi kết nối AI lập lịch trình.', 'warning');
+    } finally {
+      setTourLoading(false);
+    }
+  };
 
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
   const mapInstanceRef = useRef<L.Map | null>(null);
@@ -477,6 +512,96 @@ export const HcmLocalSpacesMapView: React.FC = () => {
           </div>
         </div>
       </div>
+
+      {/* AI Gemini Lập Lịch trình Tham quan & Về nguồn Đất Thủ */}
+      <form
+        onSubmit={(e) => void handlePlanAiTour(e)}
+        className="rounded-3xl border-2 border-amber-300 bg-gradient-to-br from-[#FFFDF7] to-amber-50/50 p-4 sm:p-5 space-y-3"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="text-xs font-black text-[#751D2C] flex items-center gap-1.5">
+            <Sparkles className="h-4 w-4 text-amber-600" />
+            AI GEMINI KIẾN TRÚC SƯ LỊCH TRÌNH THAM QUAN &amp; VỀ NGUỒN ({LOCAL_SPACES_TDM.length} ĐIỂM PHƯỜNG THỦ DẦU MỘT)
+          </p>
+          <span className="text-[11px] font-semibold text-amber-900">Tự động sắp xếp cung đường &amp; thuyết minh</span>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-2.5">
+          <select
+            value={tourAudience}
+            onChange={(e) => setTourAudience(e.target.value)}
+            className="md:col-span-3 px-3 py-2 rounded-xl border border-amber-300 bg-white text-xs font-bold text-slate-900"
+          >
+            <option value="Chi bộ & Đảng viên">Chi bộ &amp; Đảng viên</option>
+            <option value="Đoàn viên & Thanh niên">Đoàn viên &amp; Thanh niên</option>
+            <option value="Học sinh Tiểu học / THCS">Học sinh Tiểu học / THCS</option>
+            <option value="Người cao tuổi & Hội viên">Người cao tuổi &amp; Hội viên</option>
+            <option value="Đoàn khách tham quan TP.HCM">Đoàn khách tham quan TP.HCM</option>
+          </select>
+          <select
+            value={tourDuration}
+            onChange={(e) => setTourDuration(e.target.value)}
+            className="md:col-span-3 px-3 py-2 rounded-xl border border-amber-300 bg-white text-xs font-bold text-slate-900"
+          >
+            <option value="2 giờ (Ngắn gọn)">2 giờ (Ngắn gọn)</option>
+            <option value="Nửa ngày (3–4 giờ)">Nửa ngày (3–4 giờ)</option>
+            <option value="Cả ngày (Sáng – Chiều)">Cả ngày (Sáng – Chiều)</option>
+          </select>
+          <input
+            type="text"
+            value={tourNotes}
+            onChange={(e) => setTourNotes(e.target.value)}
+            placeholder="Ghi chú (VD: Kết hợp dâng hoa Chùa Hội Khánh, trải nghiệm gốm Đại Hưng...)"
+            className="md:col-span-4 px-3 py-2 rounded-xl border border-amber-300 bg-white text-xs text-slate-900"
+          />
+          <button
+            type="submit"
+            disabled={tourLoading}
+            className="hcm-btn-sheen md:col-span-2 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-[#751D2C] hover:bg-[#5E1623] text-white text-xs font-extrabold cursor-pointer disabled:opacity-60"
+          >
+            <Sparkles className="h-3.5 w-3.5 text-amber-300" />
+            {tourLoading ? 'Đang lập...' : 'AI Lập lịch'}
+          </button>
+        </div>
+
+        {aiTourPlan && (
+          <div className="rounded-2xl border border-emerald-200 bg-white p-4 space-y-3 mt-1">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-50 text-emerald-800 border border-emerald-200">
+                  {aiTourPlan.engine === 'GEMINI_AI' ? 'GEMINI AI THIẾT KẾ' : 'LỊCH TRÌNH GỢI Ý'}
+                </span>
+                <h3 className="text-sm sm:text-base font-extrabold text-slate-900 mt-1">{aiTourPlan.title}</h3>
+                <p className="text-xs text-slate-600">{aiTourPlan.summary}</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => window.print()}
+                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-950 border border-amber-300 text-xs font-bold cursor-pointer"
+              >
+                In lịch trình A4
+              </button>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+              {aiTourPlan.stops.map((st, idx) => (
+                <div key={idx} className="rounded-xl border border-amber-200/80 bg-[#FFFDF9] p-3 space-y-1">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[11px] font-black text-[#751D2C]">{st.time}</span>
+                    {st.criteriaTag && (
+                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900">
+                        {st.criteriaTag}
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-xs font-extrabold text-slate-900">{st.place}</p>
+                  <p className="text-xs text-slate-700">{st.activity}</p>
+                  <p className="text-[11px] italic text-emerald-900">★ Thuyết minh: {st.storyTip}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </form>
 
       {/* Bộ lọc & tìm kiếm */}
       <div className="rounded-2xl border border-slate-200 bg-white p-4 space-y-3">

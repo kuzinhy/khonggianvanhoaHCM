@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { FileText, Printer, BookMarked } from 'lucide-react';
+import { FileText, Printer, BookMarked, Sparkles } from 'lucide-react';
 import { LucianDownloadCheckIcon } from './LucianAnimatedIcons';
 import { emitLucianToast } from './LucianToastAndProgress';
 
@@ -182,6 +182,48 @@ function buildPrintableHtml(kit: ChiBoDocumentKit): string {
 
 export const HcmChiBoStudyKitSection: React.FC = () => {
   const [downloadedId, setDownloadedId] = useState<string | null>(null);
+  const [aiUnitName, setAiUnitName] = useState('Chi bộ Khu phố 1');
+  const [aiTopic, setAiTopic] = useState('');
+  const [aiDrafting, setAiDrafting] = useState(false);
+  const [aiDraftKit, setAiDraftKit] = useState<ChiBoDocumentKit | null>(null);
+
+  const handleGenerateAiChiBo = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!aiTopic.trim()) {
+      emitLucianToast('Vui lòng nhập chủ đề sinh hoạt Chi bộ muốn AI soạn đề cương.', 'warning');
+      return;
+    }
+    setAiDrafting(true);
+    try {
+      const resp = await fetch('/api/ai-hub/draft-chibo', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ unitName: aiUnitName, topic: aiTopic.trim(), durationMinutes: 60 }),
+      });
+      const json = await resp.json();
+      if (resp.ok && json?.success && json?.data) {
+        const d = json.data;
+        setAiDraftKit({
+          id: `ai-chibo-${Date.now()}`,
+          quarter: json.engine === 'GEMINI_AI' ? 'AI Gemini soạn riêng' : 'Đề cương gợi ý',
+          docType: aiUnitName,
+          title: d.title,
+          reference: `${d.reference || 'Chỉ thị 07-CT/TW & Quy định 144-QĐ/TW'}${d.quoteCitation ? ` · ${d.quoteCitation}` : ''}`,
+          summary: `${d.summary}${d.quote ? ` — Lời Bác dạy: “${d.quote}”` : ''}`,
+          outline: Array.isArray(d.outline) ? d.outline : [],
+          discussionPrompts: Array.isArray(d.discussionPrompts) ? d.discussionPrompts : [],
+          fileName: `de-cuong-ai-${Date.now()}`,
+        });
+        emitLucianToast('AI Gemini đã soạn xong Đề cương Chi bộ — bạn có thể tải Word (.doc) hoặc in A4 ngay!', 'success');
+      } else {
+        emitLucianToast(json?.error || 'Không thể soạn đề cương lúc này.', 'warning');
+      }
+    } catch {
+      emitLucianToast('Lỗi kết nối máy chủ AI.', 'warning');
+    } finally {
+      setAiDrafting(false);
+    }
+  };
 
   const handleDownloadWord = (kit: ChiBoDocumentKit) => {
     const html = buildPrintableHtml(kit);
@@ -216,6 +258,77 @@ export const HcmChiBoStudyKitSection: React.FC = () => {
           để điền và in ấn trực tiếp.
         </p>
       </div>
+
+      {/* AI Gemini Soạn Đề cương Sinh hoạt Chi bộ theo yêu cầu */}
+      <form
+        onSubmit={(e) => void handleGenerateAiChiBo(e)}
+        className="rounded-2xl border-2 border-amber-300 bg-gradient-to-br from-[#FFFDF7] to-amber-50/60 p-4 sm:p-5 mb-5 space-y-3"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-1.5 text-xs font-black text-[#751D2C]">
+            <Sparkles size={15} className="text-amber-600" />
+            <span>TRỢ LÝ AI GEMINI SOẠN ĐỀ CƯƠNG SINH HOẠT CHI BỘ THEO CHỦ ĐỀ RIÊNG</span>
+          </div>
+          <span className="text-[11px] font-semibold text-amber-900">Tự trích dẫn Toàn tập &amp; xuất Word (.doc)</span>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-2.5">
+          <input
+            type="text"
+            value={aiUnitName}
+            onChange={(e) => setAiUnitName(e.target.value)}
+            placeholder="Tên Chi bộ (VD: Chi bộ Khu phố 3)"
+            className="md:col-span-3 px-3 py-2 rounded-xl border border-amber-300 bg-white text-xs font-semibold text-slate-900"
+          />
+          <input
+            type="text"
+            value={aiTopic}
+            onChange={(e) => setAiTopic(e.target.value)}
+            placeholder="Nhập chủ đề sinh hoạt (VD: Thực hành tiết kiệm chống lãng phí, Chuyển đổi số phục vụ dân...)"
+            className="md:col-span-6 px-3 py-2 rounded-xl border border-amber-300 bg-white text-xs text-slate-900"
+          />
+          <button
+            type="submit"
+            disabled={aiDrafting}
+            className="hcm-btn-sheen md:col-span-3 inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-[#751D2C] hover:bg-[#5E1623] text-white text-xs font-extrabold cursor-pointer disabled:opacity-60"
+          >
+            <Sparkles size={14} className="text-amber-300" />
+            {aiDrafting ? 'AI đang soạn...' : 'AI Soạn Đề cương ngay'}
+          </button>
+        </div>
+
+        {aiDraftKit && (
+          <div className="rounded-2xl border border-emerald-200 bg-white p-4 space-y-2.5 mt-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="px-2.5 py-0.5 rounded-full text-[10.5px] font-extrabold bg-emerald-50 text-emerald-800 border border-emerald-200">
+                {aiDraftKit.quarter} · {aiDraftKit.docType}
+              </span>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => handleDownloadWord(aiDraftKit)}
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#751D2C] text-white text-xs font-bold cursor-pointer"
+                >
+                  <LucianDownloadCheckIcon downloaded={downloadedId === aiDraftKit.id} size={13} /> Tải Word (.doc)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handlePrintA4(aiDraftKit)}
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-amber-50 text-amber-950 border border-amber-300 text-xs font-bold cursor-pointer"
+                >
+                  <Printer size={13} /> In A4
+                </button>
+              </div>
+            </div>
+            <h4 className="text-sm font-extrabold text-slate-900">{aiDraftKit.title}</h4>
+            <p className="text-xs text-slate-700 leading-relaxed">{aiDraftKit.summary}</p>
+            <ol className="list-decimal pl-5 text-xs text-slate-700 space-y-1">
+              {aiDraftKit.outline.map((line, i) => (
+                <li key={i}>{line}</li>
+              ))}
+            </ol>
+          </div>
+        )}
+      </form>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
         {CHI_BO_DOCUMENT_KITS.map((kit) => (
