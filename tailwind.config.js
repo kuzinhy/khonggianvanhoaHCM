@@ -7,8 +7,8 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        sans: ['"Be Vietnam Pro"', 'Inter', 'system-ui', '-apple-system', 'sans-serif'],
-        serif: ['"Noto Serif"', '"Merriweather"', '"Playfair Display"', 'Georgia', 'serif'],
+        sans: ['"Be Vietnam Pro"', '"Segoe UI"', 'system-ui', '-apple-system', 'sans-serif'],
+        serif: ['"Noto Serif"', '"Merriweather"', '"Times New Roman"', 'serif'],
       },
       colors: {
         hcm: {

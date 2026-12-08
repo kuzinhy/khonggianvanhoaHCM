@@ -443,7 +443,7 @@ export const HcmRedAddressPassportModal: React.FC<HcmRedAddressPassportModalProp
       const win = window.open('', '_blank', 'width=820,height=980');
       if (!win) return;
       win.document.write(`<!doctype html><html lang="vi"><head><meta charset="utf-8"/><title>QR Check-in ${ch.site.name}</title>
-        <style>body{font-family:Georgia,serif;padding:36px;text-align:center;color:#1e293b}
+        <style>body{font-family:'Noto Serif','Times New Roman',serif;padding:36px;text-align:center;color:#1e293b}
         .frame{border:6px double #991b1b;border-radius:24px;padding:32px;max-width:640px;margin:0 auto;background:#fffdf7}
         .badge{display:inline-block;background:#991b1b;color:#fde68a;padding:6px 18px;border-radius:999px;font-weight:bold;font-size:13px;letter-spacing:1px}
         h1{color:#7f1d1d;font-size:26px;margin:16px 0 8px}
@@ -469,7 +469,7 @@ export const HcmRedAddressPassportModal: React.FC<HcmRedAddressPassportModalProp
     const win = window.open('', '_blank', 'width=920,height=700');
     if (!win) return;
     win.document.write(`<!doctype html><html lang="vi"><head><meta charset="utf-8"/><title>Chứng nhận Hộ chiếu Địa chỉ Đỏ</title>
-      <style>body{font-family:Georgia,serif;padding:32px;background:#fffdf5;color:#1e293b}
+      <style>body{font-family:'Noto Serif','Times New Roman',serif;padding:32px;background:#fffdf5;color:#1e293b}
       .cert{border:8px double #991b1b;border-radius:20px;padding:36px 44px;max-width:780px;margin:0 auto;text-align:center;background:#fff}
       .top{font-size:13px;font-weight:bold;color:#991b1b;letter-spacing:1.5px;text-transform:uppercase}
       h1{font-size:30px;color:#7f1d1d;margin:14px 0 6px}

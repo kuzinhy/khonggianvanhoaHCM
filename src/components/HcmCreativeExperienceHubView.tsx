@@ -406,7 +406,7 @@ export const HcmCreativeExperienceHubView: React.FC<{
 
       // Header text
       ctx.fillStyle = '#FCD34D';
-      ctx.font = 'bold 26px Georgia, serif';
+      ctx.font = 'bold 26px "Noto Serif", "Times New Roman", serif';
       ctx.textAlign = 'center';
       ctx.fillText('KHÔNG GIAN VĂN HÓA HỒ CHÍ MINH', 540, 118);
 
@@ -489,7 +489,7 @@ export const HcmCreativeExperienceHubView: React.FC<{
 
       ctx.textAlign = 'left';
       ctx.fillStyle = '#FCD34D';
-      ctx.font = 'bold 26px Georgia, serif';
+      ctx.font = 'bold 26px "Noto Serif", "Times New Roman", serif';
       ctx.fillText('Quét mã QR khám phá Di sản số', 298, 1152);
       ctx.fillStyle = '#F5EFE6';
       ctx.font = '22px sans-serif';
