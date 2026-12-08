@@ -24,6 +24,7 @@ import {
 } from 'lucide-react';
 import { HCM_DRIVE_STORAGE_CONFIG } from '../lib/hcmDriveStorage';
 import { HcmAdminArticlesAndMenuPanel } from './HcmAdminArticlesAndMenuPanel';
+import { HcmKnowledgeGovernancePanel } from './HcmKnowledgeGovernancePanel';
 import {
   fetchCommunitySummary,
   getCommunityExportCsvUrl,
@@ -55,7 +56,8 @@ type CmsPanelTab =
   | 'AI_QUEUE'
   | 'AUDIT'
   | 'CORRECTIONS'
-  | 'COMMUNITY_REPORT';
+  | 'COMMUNITY_REPORT'
+  | 'KNOWLEDGE_GOVERNANCE';
 
 const DOSSIER_TYPES: Array<{ value: HcmDossierType; label: string }> = [
   { value: 'EVENT', label: 'Sự kiện lịch sử' },
@@ -347,6 +349,7 @@ export const HcmAdminCmsView: React.FC<{
             { id: 'AUDIT' as const, label: '5. Thống kê & Nhật ký Phân quyền', icon: History },
             { id: 'CORRECTIONS' as const, label: '6. Tiếp nhận Góp ý & Đính chính', icon: ShieldCheck },
             { id: 'COMMUNITY_REPORT' as const, label: '7. Báo cáo Hội thi · QĐ 144 & Xuất Excel', icon: Archive },
+            { id: 'KNOWLEDGE_GOVERNANCE' as const, label: '8. Trung tâm Phát triển Tri thức & Khoảng trống', icon: Sparkles },
           ].map((tb) => {
             const Icon = tb.icon;
             return (
@@ -383,6 +386,10 @@ export const HcmAdminCmsView: React.FC<{
 
       {(cmsTab === 'ARTICLES_UPLOAD' || cmsTab === 'MENU_CATEGORIES') && (
         <HcmAdminArticlesAndMenuPanel mode={cmsTab} />
+      )}
+
+      {cmsTab === 'KNOWLEDGE_GOVERNANCE' && (
+        <HcmKnowledgeGovernancePanel onDraftCreated={onRefreshOverview} />
       )}
 
       {/* 1. DOSSIERS & WORKFLOW */}

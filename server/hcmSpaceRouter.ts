@@ -57,6 +57,7 @@ import {
   readFanpageMediaFromBlob,
   type ExemplaryTheme,
 } from './datThuFanpageConnector.js';
+import { buildKnowledgeGovernanceReport } from './knowledgeAuditEngine.js';
 
 function extractActor(req: any): HcmActor {
   const u = req.apiActor || req.authUser || req.user || {};
@@ -1286,6 +1287,47 @@ export function createHcmSpaceRouter(dbPath?: string): Router {
       res.json(result);
     } catch (err: any) {
       res.status(500).json({ success: false, error: err?.message || 'Không thể lưu và kết nối Fanpage.' });
+    }
+  });
+
+  // 6. Trung tâm Quản trị Phát triển Tri thức — Báo cáo hoàn thiện & Phát hiện khoảng trống tự động
+  router.get('/knowledge-governance/report', (_req, res) => {
+    try {
+      const report = buildKnowledgeGovernanceReport(dbPath);
+      res.json({ success: true, data: report });
+    } catch (err: any) {
+      res.status(500).json({ success: false, error: err?.message || 'Không thể tạo báo cáo kiểm kê tri thức.' });
+    }
+  });
+
+  // 6b. Tạo Bản nháp Đề xuất Nghiên cứu từ Khoảng trống phát hiện (chỉ ở trạng thái DRAFT, bắt buộc Admin duyệt)
+  router.post('/knowledge-governance/propose-draft', requireApiRoles(...EDITOR_ROLES), (req, res) => {
+    try {
+      const actor = extractActor(req);
+      const { title, domain, reason, suggestedSources, suggestedDossierType } = req.body || {};
+      if (!title || typeof title !== 'string') {
+        return res.status(400).json({ success: false, error: 'Thiếu tiêu đề đề xuất nghiên cứu.' });
+      }
+      const created = createOrUpdateDossier(
+        {
+          title: `[Đề xuất nghiên cứu] ${title.trim()}`,
+          dossierType: suggestedDossierType || 'RESEARCH',
+          summary: String(reason || `Chủ đề đề xuất bổ sung cho lĩnh vực ${domain || 'Bách khoa Hồ Chí Minh'}.`).slice(0, 600),
+          content: `## Đề xuất bổ sung tri thức mới\n\n- **Lĩnh vực:** ${domain || 'Bách khoa Hồ Chí Minh'}\n- **Lý do phát hiện khoảng trống:** ${reason || 'Cần mở rộng chiều sâu tư liệu'}\n- **Nguồn đối chiếu đề xuất:** ${Array.isArray(suggestedSources) ? suggestedSources.join(', ') : 'https://hochiminh.vn/'}\n\n> *Lưu ý kiểm duyệt: Đây là bản nháp đề xuất tự động, cần Ban Biên tập biên soạn, đối chiếu nguồn gốc và phê duyệt trước khi xuất bản.*`,
+          sourceCitation: Array.isArray(suggestedSources) ? suggestedSources.join(' · ') : 'https://hochiminh.vn/',
+          status: 'DRAFT',
+          changeNote: 'Tạo tự động từ Trung tâm Phát hiện Khoảng trống Tri thức (chờ kiểm duyệt)',
+        },
+        actor,
+        dbPath
+      );
+      res.status(201).json({
+        success: true,
+        message: 'Đã chuyển đề xuất nghiên cứu vào Hàng đợi Bản nháp (DRAFT) chờ Ban Biên tập kiểm duyệt.',
+        data: created,
+      });
+    } catch (err: any) {
+      res.status(500).json({ success: false, error: err?.message || 'Không thể tạo bản nháp đề xuất.' });
     }
   });
 

@@ -81,12 +81,15 @@ export const HcmMasterCompendiumView: React.FC<{
     window.speechSynthesis.speak(utter);
   };
 
-  const handleCopyExcerpt = async (item: CompendiumItem) => {
-    const text = `${item.title}\n${item.originalExcerpt}\n— Nguồn: ${item.citation}\n(Không gian Văn hóa Hồ Chí Minh Phường Thủ Dầu Một, TP. Hồ Chí Minh)`;
+  const handleCopyExcerpt = async (item: CompendiumItem, format: 'VN' | 'BIBTEX' = 'VN') => {
+    const text =
+      format === 'BIBTEX'
+        ? `@misc{hcm_${item.id.replace(/[^a-z0-9]/gi, '_')},\n  title = {${item.title}},\n  author = {{Chủ tịch Hồ Chí Minh / Ban Biên tập KGVH Hồ Chí Minh Phường Thủ Dầu Một}},\n  note = {${item.citation}},\n  howpublished = {\\url{https://khonggianvanhoa-hcm.vercel.app}}\n}`
+        : `${item.title}\n${item.originalExcerpt}\n— Nguồn đối chiếu: ${item.citation}\n(Bách khoa toàn thư số Không gian Văn hóa Hồ Chí Minh — Phường Thủ Dầu Một, TP. Hồ Chí Minh)`;
     try {
       await navigator.clipboard.writeText(text);
-      setCopiedId(item.id);
-      setTimeout(() => setCopiedId((prev) => (prev === item.id ? null : prev)), 2500);
+      setCopiedId(format === 'BIBTEX' ? `${item.id}_bib` : item.id);
+      setTimeout(() => setCopiedId((prev) => (prev === item.id || prev === `${item.id}_bib` ? null : prev)), 2500);
     } catch {
       // ignore clipboard errors
     }
@@ -151,11 +154,20 @@ export const HcmMasterCompendiumView: React.FC<{
               </button>
               <button
                 type="button"
-                onClick={() => void handleCopyExcerpt(item)}
+                onClick={() => void handleCopyExcerpt(item, 'VN')}
                 className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold cursor-pointer transition"
               >
                 {isCopied ? <Check className="w-3.5 h-3.5 text-emerald-700" /> : <Copy className="w-3.5 h-3.5" />}
-                <span>{isCopied ? 'Đã chép' : 'Chép trích dẫn chuẩn'}</span>
+                <span>{isCopied ? 'Đã chép' : 'Trích dẫn chuẩn VN'}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => void handleCopyExcerpt(item, 'BIBTEX')}
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-950 border border-amber-200 text-xs font-bold cursor-pointer transition"
+                title="Sao chép định dạng BibTeX phục vụ nghiên cứu khoa học"
+              >
+                {copiedId === `${item.id}_bib` ? <Check className="w-3.5 h-3.5 text-emerald-700" /> : <Copy className="w-3.5 h-3.5" />}
+                <span>{copiedId === `${item.id}_bib` ? 'Đã chép BibTeX' : 'BibTeX'}</span>
               </button>
             </div>
           </div>
@@ -194,9 +206,14 @@ export const HcmMasterCompendiumView: React.FC<{
           </div>
 
           <blockquote className="rounded-2xl bg-amber-50/90 border-l-4 border-rose-900 p-4 space-y-1.5">
-            <div className="flex items-center gap-1.5 text-[11px] font-black uppercase text-rose-900">
-              <Quote className="w-3.5 h-3.5" />
-              <span>Trích dẫn nguyên văn chính thống</span>
+            <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-black uppercase text-rose-900">
+              <span className="inline-flex items-center gap-1.5">
+                <Quote className="w-3.5 h-3.5" />
+                <span>Tư liệu gốc lưu trữ — Trích dẫn nguyên văn</span>
+              </span>
+              <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200 text-[10px] font-extrabold normal-case">
+                Phân biệt rõ: Văn bản gốc vs. Phân tích biên soạn
+              </span>
             </div>
             <p className="font-serif italic text-sm sm:text-base text-rose-950 leading-relaxed whitespace-pre-line">
               {item.originalExcerpt}
