@@ -523,7 +523,16 @@ export const HcmLocalSpacesMapView: React.FC = () => {
             <Sparkles className="h-4 w-4 text-amber-600" />
             AI GEMINI KIẾN TRÚC SƯ LỊCH TRÌNH THAM QUAN &amp; VỀ NGUỒN ({LOCAL_SPACES_TDM.length} ĐIỂM PHƯỜNG THỦ DẦU MỘT)
           </p>
-          <span className="text-[11px] font-semibold text-amber-900">Tự động sắp xếp cung đường &amp; thuyết minh</span>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => window.dispatchEvent(new CustomEvent('hcm:open-red-passport'))}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-gradient-to-r from-[#7F1D1D] to-[#B45309] text-amber-100 text-[11px] font-black shadow-xs hover:brightness-110 cursor-pointer"
+            >
+              🏅 Hộ chiếu Địa chỉ Đỏ (Check-in · Đánh giá · Quiz)
+            </button>
+            <span className="text-[11px] font-semibold text-amber-900">Tự động sắp xếp cung đường &amp; thuyết minh</span>
+          </div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-12 gap-2.5">

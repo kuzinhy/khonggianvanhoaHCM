@@ -7,6 +7,7 @@ import { createHcmSpaceRouter } from './hcmSpaceRouter.js';
 import { createVoiceStudioProxyRouter } from './voiceStudioRouter.js';
 import { createCommunitySyncRouter } from './communitySyncRouter.js';
 import { createHcmAiHubRouter } from './hcmAiHubRouter.js';
+import { createRedAddressChallengeRouter } from './redAddressChallengeRouter.js';
 import { ensureRemoteDbReady, isVercelServerless, persistRemoteDb } from './db/remoteDb.js';
 
 const app = express();
@@ -85,6 +86,7 @@ app.use('/api/voice-studio', createVoiceStudioProxyRouter());
 // Mount Centralized Community Sync & Admin CSV Export API
 app.use('/api/community', createCommunitySyncRouter());
 app.use('/api/ai-hub', createHcmAiHubRouter());
+app.use('/api/red-passport', createRedAddressChallengeRouter());
 
 // Serve public assets
 app.use(express.static(path.resolve('public')));

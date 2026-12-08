@@ -162,6 +162,7 @@ const HcmTwentyOneDayChallengeModal = React.lazy(() => import('./components/HcmT
 const HcmChiBoDigitalPocketModal = React.lazy(() => import('./components/HcmChiBoDigitalPocketModal').then((m) => ({ default: m.HcmChiBoDigitalPocketModal })));
 const HcmHandwritingDeepZoomModal = React.lazy(() => import('./components/HcmHandwritingDeepZoomModal').then((m) => ({ default: m.HcmHandwritingDeepZoomModal })));
 const HcmRedTourNavigatorModal = React.lazy(() => import('./components/HcmRedTourNavigatorModal').then((m) => ({ default: m.HcmRedTourNavigatorModal })));
+const HcmRedAddressPassportModal = React.lazy(() => import('./components/HcmRedAddressPassportModal').then((m) => ({ default: m.HcmRedAddressPassportModal })));
 const HcmHeritageAnalyticsModal = React.lazy(() => import('./components/HcmHeritageAnalyticsModal').then((m) => ({ default: m.HcmHeritageAnalyticsModal })));
 const HcmGuidedJourneyModal = React.lazy(() => import('./components/HcmGuidedJourneyModal').then((m) => ({ default: m.HcmGuidedJourneyModal })));
 const HcmDynamicHeritageMapModal = React.lazy(() => import('./components/HcmDynamicHeritageMapModal').then((m) => ({ default: m.HcmDynamicHeritageMapModal })));
@@ -294,6 +295,29 @@ export const HcmCulturalSpacePage: React.FC = () => {
   const [isChiBoPocketOpen, setIsChiBoPocketOpen] = useState(false);
   const [isHandwritingZoomOpen, setIsHandwritingZoomOpen] = useState(false);
   const [isRedTourOpen, setIsRedTourOpen] = useState(false);
+  const [isRedPassportOpen, setIsRedPassportOpen] = useState(false);
+  const [passportInitSiteId, setPassportInitSiteId] = useState<string | null>(null);
+  const [passportInitQrCode, setPassportInitQrCode] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const params = new URLSearchParams(window.location.search);
+    const pSite = params.get('passport_site');
+    const pCode = params.get('code');
+    if (pSite) {
+      setPassportInitSiteId(pSite);
+      setPassportInitQrCode(pCode);
+      setIsRedPassportOpen(true);
+    }
+    const handleOpenPassport = (ev: Event) => {
+      const detail = (ev as CustomEvent)?.detail || {};
+      setPassportInitSiteId(detail.siteId || null);
+      setPassportInitQrCode(detail.code || null);
+      setIsRedPassportOpen(true);
+    };
+    window.addEventListener('hcm:open-red-passport', handleOpenPassport);
+    return () => window.removeEventListener('hcm:open-red-passport', handleOpenPassport);
+  }, []);
   const [isHeritageAnalyticsOpen, setIsHeritageAnalyticsOpen] = useState(false);
   const [isPageNavigating, setIsPageNavigating] = useState(false);
   const [heritageHouseSubTab, setHeritageHouseSubTab] = useState<'HERITAGE_MAP' | 'PARTY_HISTORY' | '3D_TOUR' | 'TECH_GUIDE'>('HERITAGE_MAP');
@@ -818,6 +842,7 @@ export const HcmCulturalSpacePage: React.FC = () => {
           { title: 'Bản tin sinh hoạt chi bộ', action: () => setIsChiBoBulletinOpen(true) },
           { title: 'Soi bản thảo', action: () => setIsHandwritingZoomOpen(true) },
           { title: 'Tuyến tham quan về nguồn', action: () => setIsRedTourOpen(true) },
+          { title: 'Hộ chiếu Địa chỉ Đỏ (Check-in & Thử thách)', action: () => setIsRedPassportOpen(true) },
           { title: 'AI Thiết kế Tour Đất Thủ', action: () => setIsAiTourOpen(true) },
           { title: 'Hệ sinh thái KGVH Phường (5 tiện ích mới)', action: () => setWardHubTab('WARD_SPACES') },
           { title: 'Tạo & In Poster Mã QR Di sản thực địa', action: () => setWardHubTab('FIELD_QR_POSTER') },
@@ -1833,6 +1858,19 @@ export const HcmCulturalSpacePage: React.FC = () => {
               setIsRedTourOpen(false);
               handleSelectTab('TDM_HOUSE');
             }}
+          />
+        )}
+
+        {isRedPassportOpen && (
+          <HcmRedAddressPassportModal
+            isOpen={isRedPassportOpen}
+            onClose={() => {
+              setIsRedPassportOpen(false);
+              setPassportInitSiteId(null);
+              setPassportInitQrCode(null);
+            }}
+            initialSiteId={passportInitSiteId}
+            initialQrCode={passportInitQrCode}
           />
         )}
 
