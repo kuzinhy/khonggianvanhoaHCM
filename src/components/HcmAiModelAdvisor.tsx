@@ -217,7 +217,7 @@ export const HcmAiModelAdvisor: React.FC<HcmAiModelAdvisorProps> = ({ onApplyToP
         <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
           Đặt vấn đề thực tế tại Chi bộ, Khu phố, Cơ quan, Trường học hay Cơ sở tôn giáo — Trợ lý AI sẽ căn cứ{' '}
           <strong>Chỉ thị 07-CT/TW, Chỉ thị 21-CT/TU, Quy định 144-QĐ/TW, Kế hoạch 138-KH/TU</strong> và{' '}
-          <strong>Bộ não Tri thức Liên đơn vị ({brainModels.length || 18} mô hình tiêu biểu)</strong> để gợi ý mô hình kèm khung triển khai <strong>“6 Rõ”</strong> và lộ trình <strong>Tri → Tình → Hành</strong>.
+          <strong>Bộ não Tri thức Liên đơn vị ({brainModels.length || 28} mô hình tiêu biểu)</strong> để gợi ý mô hình kèm khung triển khai <strong>“6 Rõ”</strong> và lộ trình <strong>Tri → Tình → Hành</strong>.
         </p>
       </div>
 
@@ -230,10 +230,10 @@ export const HcmAiModelAdvisor: React.FC<HcmAiModelAdvisorProps> = ({ onApplyToP
             </span>
             <div>
               <h4 className="text-xs sm:text-sm font-black text-indigo-950">
-                Bộ não Tri thức Liên đơn vị — {brainModels.length || 18} Mô hình tiêu biểu đang kết nối AI
+                Bộ não Tri thức Liên đơn vị — {brainModels.length || 28} Mô hình tiêu biểu đang kết nối AI
               </h4>
               <p className="text-[11px] text-slate-600">
-                Tổng hợp từ {brainTotalUnits || 18} đơn vị (Phường/Xã, UBND, Trường học, Bệnh viện, Tôn giáo, Doanh nghiệp, LLVT) làm ngữ cảnh RAG cho Gemini AI.
+                Tổng hợp từ {brainTotalUnits || 28} đơn vị (Phường/Xã, UBND, Trường học, Bệnh viện, Tôn giáo, Doanh nghiệp, LLVT) làm ngữ cảnh RAG cho Gemini AI.
               </p>
             </div>
           </div>
