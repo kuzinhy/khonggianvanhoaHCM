@@ -1,9 +1,14 @@
 import React, { useEffect, useState } from 'react';
 import {
   BookOpen,
+  Building2,
   Check,
+  ChevronDown,
+  ChevronUp,
   Copy,
+  Database,
   Info,
+  PlusCircle,
   Scale,
   Send,
   Sparkles,
@@ -27,6 +32,20 @@ const SAMPLE_PROMPTS = [
   'Cơ sở tôn giáo muốn xây dựng Không gian Văn hóa Hồ Chí Minh gắn với chăm lo an sinh cho người yếu thế.',
 ];
 
+export interface BrainModelItem {
+  id: string;
+  name: string;
+  originUnit: string;
+  locality: string;
+  sector: string;
+  sectorLabel: string;
+  pillar: string;
+  summary: string;
+  measurableImpact: string;
+  hcmLesson: string;
+  isCustomContribution?: boolean;
+}
+
 export interface HcmAiModelAdvisorProps {
   onApplyToPractice6Ro?: (model: AiSuggestedModelDto) => void;
 }
@@ -42,13 +61,79 @@ export const HcmAiModelAdvisor: React.FC<HcmAiModelAdvisorProps> = ({ onApplyToP
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [speakingId, setSpeakingId] = useState<string | null>(null);
 
+  // Bộ não Tri thức Mô hình Tiêu biểu Liên đơn vị
+  const [brainModels, setBrainModels] = useState<BrainModelItem[]>([]);
+  const [brainSectors, setBrainSectors] = useState<Record<string, string>>({});
+  const [brainTotalUnits, setBrainTotalUnits] = useState(0);
+  const [brainOpen, setBrainOpen] = useState(false);
+  const [brainSectorFilter, setBrainSectorFilter] = useState('ALL');
+  const [showAddModelForm, setShowAddModelForm] = useState(false);
+  const [newModelName, setNewModelName] = useState('');
+  const [newModelUnit, setNewModelUnit] = useState('');
+  const [newModelSector, setNewModelSector] = useState('KHU_PHO');
+  const [newModelSummary, setNewModelSummary] = useState('');
+  const [newModelImpact, setNewModelImpact] = useState('');
+  const [addingModel, setAddingModel] = useState(false);
+  const [addModelNotice, setAddModelNotice] = useState('');
+
+  const fetchBrainModels = async () => {
+    try {
+      const res = await fetch('/api/ai-hub/models-brain');
+      const json = await res.json();
+      if (json?.success && json?.data) {
+        setBrainModels(Array.isArray(json.data.models) ? json.data.models : []);
+        setBrainSectors(json.data.stats?.sectors || {});
+        setBrainTotalUnits(Number(json.data.stats?.uniqueUnits || 0));
+      }
+    } catch {
+      // ignore
+    }
+  };
+
   useEffect(() => {
+    void fetchBrainModels();
     return () => {
       if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
         window.speechSynthesis.cancel();
       }
     };
   }, []);
+
+  const handleAddExternalModel = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newModelName.trim() || !newModelUnit.trim() || !newModelSummary.trim()) return;
+    setAddingModel(true);
+    setAddModelNotice('');
+    try {
+      const res = await fetch('/api/ai-hub/models-brain', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: newModelName.trim(),
+          originUnit: newModelUnit.trim(),
+          sector: newModelSector,
+          summary: newModelSummary.trim(),
+          measurableImpact: newModelImpact.trim() || undefined,
+        }),
+      });
+      const json = await res.json();
+      if (json?.success) {
+        setNewModelName('');
+        setNewModelUnit('');
+        setNewModelSummary('');
+        setNewModelImpact('');
+        setShowAddModelForm(false);
+        setAddModelNotice('Đã nạp mô hình mới vào Bộ não Tri thức AI thành công! AI sẽ tự động tham chiếu mô hình này.');
+        await fetchBrainModels();
+      } else {
+        setAddModelNotice(json?.error || 'Không thể nạp mô hình lúc này.');
+      }
+    } catch {
+      setAddModelNotice('Lỗi kết nối khi nạp mô hình vào Bộ não AI.');
+    } finally {
+      setAddingModel(false);
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -131,9 +216,194 @@ export const HcmAiModelAdvisor: React.FC<HcmAiModelAdvisorProps> = ({ onApplyToP
         </div>
         <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
           Đặt vấn đề thực tế tại Chi bộ, Khu phố, Cơ quan, Trường học hay Cơ sở tôn giáo — Trợ lý AI sẽ căn cứ{' '}
-          <strong>Chỉ thị 07-CT/TW, Chỉ thị 21-CT/TU, Quy định 144-QĐ/TW, Kế hoạch 138-KH/TU</strong> và thực tiễn{' '}
-          <strong>Phường Thủ Dầu Một, TP. Hồ Chí Minh</strong> để gợi ý mô hình kèm khung triển khai <strong>“6 Rõ”</strong> và lộ trình <strong>Tri → Tình → Hành</strong>.
+          <strong>Chỉ thị 07-CT/TW, Chỉ thị 21-CT/TU, Quy định 144-QĐ/TW, Kế hoạch 138-KH/TU</strong> và{' '}
+          <strong>Bộ não Tri thức Liên đơn vị ({brainModels.length || 18} mô hình tiêu biểu)</strong> để gợi ý mô hình kèm khung triển khai <strong>“6 Rõ”</strong> và lộ trình <strong>Tri → Tình → Hành</strong>.
         </p>
+      </div>
+
+      {/* Bộ não Tri thức Mô hình Tiêu biểu Liên đơn vị */}
+      <div className="rounded-3xl border border-indigo-200 bg-gradient-to-br from-indigo-50/70 via-white to-amber-50/40 p-4 sm:p-5 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <span className="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-indigo-900 text-amber-200">
+              <Database className="w-4 h-4" />
+            </span>
+            <div>
+              <h4 className="text-xs sm:text-sm font-black text-indigo-950">
+                Bộ não Tri thức Liên đơn vị — {brainModels.length || 18} Mô hình tiêu biểu đang kết nối AI
+              </h4>
+              <p className="text-[11px] text-slate-600">
+                Tổng hợp từ {brainTotalUnits || 18} đơn vị (Phường/Xã, UBND, Trường học, Bệnh viện, Tôn giáo, Doanh nghiệp, LLVT) làm ngữ cảnh RAG cho Gemini AI.
+              </p>
+            </div>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                setBrainOpen(true);
+                setShowAddModelForm((v) => !v);
+              }}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-900 text-amber-200 text-[11px] font-bold hover:brightness-110 cursor-pointer"
+            >
+              <PlusCircle className="w-3.5 h-3.5" />
+              <span>Nạp mô hình đơn vị khác</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setBrainOpen((v) => !v)}
+              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-white border border-indigo-200 text-indigo-900 text-[11px] font-bold hover:bg-indigo-50 cursor-pointer"
+            >
+              <span>{brainOpen ? 'Thu gọn kho' : 'Xem kho mô hình'}</span>
+              {brainOpen ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+            </button>
+          </div>
+        </div>
+
+        {addModelNotice && (
+          <div className="rounded-xl bg-emerald-50 border border-emerald-200 px-3 py-2 text-xs font-semibold text-emerald-900">
+            ✓ {addModelNotice}
+          </div>
+        )}
+
+        {brainOpen && (
+          <div className="space-y-3 pt-2 border-t border-indigo-100">
+            {showAddModelForm && (
+              <form
+                onSubmit={handleAddExternalModel}
+                className="rounded-2xl bg-white border border-indigo-200 p-4 space-y-3 shadow-xs"
+              >
+                <div className="text-xs font-black text-indigo-950 flex items-center gap-1.5">
+                  <Building2 className="w-4 h-4 text-indigo-700" />
+                  <span>Kết nối thêm Mô hình tiêu biểu từ đơn vị bạn vào Bộ não AI</span>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-xs">
+                  <input
+                    required
+                    value={newModelName}
+                    onChange={(e) => setNewModelName(e.target.value)}
+                    placeholder="Tên mô hình tiêu biểu *"
+                    className="px-3 py-2 rounded-xl border border-slate-300"
+                  />
+                  <input
+                    required
+                    value={newModelUnit}
+                    onChange={(e) => setNewModelUnit(e.target.value)}
+                    placeholder="Đơn vị nguồn (VD: Đảng ủy Phường X...) *"
+                    className="px-3 py-2 rounded-xl border border-slate-300"
+                  />
+                  <select
+                    value={newModelSector}
+                    onChange={(e) => setNewModelSector(e.target.value)}
+                    className="px-3 py-2 rounded-xl border border-slate-300 bg-white"
+                  >
+                    {Object.entries(brainSectors).map(([k, label]) => (
+                      <option key={k} value={k}>
+                        {label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <textarea
+                  required
+                  rows={2}
+                  value={newModelSummary}
+                  onChange={(e) => setNewModelSummary(e.target.value)}
+                  placeholder="Tóm tắt cách làm hay, sáng tạo để AI học hỏi & vận dụng... *"
+                  className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs"
+                />
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <input
+                    value={newModelImpact}
+                    onChange={(e) => setNewModelImpact(e.target.value)}
+                    placeholder="Hiệu quả đo lường (không bắt buộc)"
+                    className="flex-1 min-w-[200px] px-3 py-2 rounded-xl border border-slate-300 text-xs"
+                  />
+                  <button
+                    type="submit"
+                    disabled={addingModel}
+                    className="px-4 py-2 rounded-xl bg-emerald-700 text-white text-xs font-bold hover:bg-emerald-800 cursor-pointer disabled:opacity-60"
+                  >
+                    {addingModel ? 'Đang nạp vào Bộ não...' : 'Lưu vào Bộ não AI'}
+                  </button>
+                </div>
+              </form>
+            )}
+
+            {/* Filter pills by sector */}
+            <div className="flex flex-wrap gap-1.5">
+              <button
+                type="button"
+                onClick={() => setBrainSectorFilter('ALL')}
+                className={`px-2.5 py-1 rounded-full text-[11px] font-bold cursor-pointer transition ${
+                  brainSectorFilter === 'ALL'
+                    ? 'bg-indigo-900 text-amber-200'
+                    : 'bg-white border border-slate-200 text-slate-700 hover:bg-indigo-50'
+                }`}
+              >
+                Tất cả ({brainModels.length})
+              </button>
+              {Object.entries(brainSectors).map(([secKey, secLabel]) => {
+                const count = brainModels.filter((m) => m.sector === secKey).length;
+                if (!count) return null;
+                return (
+                  <button
+                    key={secKey}
+                    type="button"
+                    onClick={() => setBrainSectorFilter(secKey)}
+                    className={`px-2.5 py-1 rounded-full text-[11px] font-bold cursor-pointer transition ${
+                      brainSectorFilter === secKey
+                        ? 'bg-indigo-900 text-amber-200'
+                        : 'bg-white border border-slate-200 text-slate-700 hover:bg-indigo-50'
+                    }`}
+                  >
+                    {secLabel} ({count})
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Cards grid */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 max-h-72 overflow-y-auto pr-1">
+              {brainModels
+                .filter((m) => brainSectorFilter === 'ALL' || m.sector === brainSectorFilter)
+                .map((bm) => (
+                  <div
+                    key={bm.id}
+                    className="rounded-2xl bg-white border border-indigo-100 p-3 space-y-1.5 hover:border-indigo-300 transition"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-800">
+                        {bm.sectorLabel}
+                      </span>
+                      {bm.isCustomContribution && (
+                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">
+                          Mới nạp
+                        </span>
+                      )}
+                    </div>
+                    <div className="text-xs font-black text-slate-900">{bm.name}</div>
+                    <div className="text-[11px] font-semibold text-rose-800">🏛️ {bm.originUnit}</div>
+                    <p className="text-[11px] text-slate-600 line-clamp-2">{bm.summary}</p>
+                    <div className="pt-1 flex justify-end">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setProblem(
+                            `Học hỏi mô hình "${bm.name}" của ${bm.originUnit} để triển khai sáng tạo, phù hợp thực tế tại đơn vị Phường Thủ Dầu Một.`
+                          );
+                          setBrainOpen(false);
+                        }}
+                        className="text-[11px] font-bold text-indigo-700 hover:text-indigo-950 cursor-pointer"
+                      >
+                        ✨ Lấy cảm hứng hỏi AI →
+                      </button>
+                    </div>
+                  </div>
+                ))}
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Input Form */}
@@ -180,7 +450,9 @@ export const HcmAiModelAdvisor: React.FC<HcmAiModelAdvisorProps> = ({ onApplyToP
               <option value="TRUONG_HOC">Trường học / Giáo viên &amp; Học sinh</option>
               <option value="DOAN_THE">MTTQ &amp; Đoàn thể (Đoàn TN, Phụ nữ, CCB)</option>
               <option value="TON_GIAO">Cơ sở tôn giáo / Tín ngưỡng</option>
-              <option value="DOANH_NGHIEP">Doanh nghiệp / Khu nhà trọ công nhân</option>
+              <option value="DOANH_NGHIEP">Doanh nghiệp / Khu nhà trọ công nhân / Chợ</option>
+              <option value="Y_TE">Y tế / Bệnh viện / Trạm Y tế</option>
+              <option value="LLVT">Lực lượng Vũ trang / Công an</option>
             </select>
           </div>
           <div>
@@ -238,6 +510,23 @@ export const HcmAiModelAdvisor: React.FC<HcmAiModelAdvisorProps> = ({ onApplyToP
               </span>
             </div>
             <p>{result.analysis}</p>
+            {result.inspiredByModels && result.inspiredByModels.length > 0 && (
+              <div className="mt-2.5 pt-2.5 border-t border-emerald-200/80 space-y-1">
+                <div className="text-[11px] font-black text-emerald-900">
+                  🧠 Bộ não Tri thức AI đã tham chiếu kinh nghiệm từ các đơn vị:
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {result.inspiredByModels.map((ref) => (
+                    <span
+                      key={ref.id}
+                      className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white border border-emerald-200 text-[11px] text-emerald-900 font-semibold"
+                    >
+                      🏛️ {ref.originUnit} · {ref.name}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
 
           <div className="grid grid-cols-1 gap-5">

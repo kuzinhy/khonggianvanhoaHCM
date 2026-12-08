@@ -4,6 +4,7 @@ import path from 'node:path';
 import zlib from 'node:zlib';
 import { remoteDataFilePath } from './db/remoteDb.js';
 import { EDITOR_ROLES, VERIFIER_ROLES, getEffectiveActor, requireApiRoles } from './apiIdentity.js';
+import { formatModelsForAiContext, retrieveRelevantModels } from './exemplaryModelsBrain.js';
 
 export interface ContestSubmission {
   id: string;
@@ -1056,6 +1057,17 @@ export function createCommunitySyncRouter(): Router {
       };
     }
 
+    // Truy xuất Top 5 mô hình tiêu biểu từ Bộ não Tri thức Liên đơn vị làm ngữ cảnh RAG
+    const retrievedBrainModels = retrieveRelevantModels(q, String(unitType || ''), 5);
+    const brainContextText = formatModelsForAiContext(retrievedBrainModels);
+    const inspiredByModels = retrievedBrainModels.slice(0, 4).map((m) => ({
+      id: m.id,
+      name: m.name,
+      originUnit: m.originUnit,
+      sectorLabel: m.sectorLabel,
+      locality: m.locality,
+    }));
+
     // 1. Try Gemini multi-model chain if API key is configured on server
     const apiKey = (process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY || '').trim();
     if (apiKey) {
@@ -1068,6 +1080,9 @@ Căn cứ bắt buộc:
 - Quy định 144-QĐ/TW (09/5/2024), Quy định 207-QĐ/TW (26/7/2026), quy tắc công vụ "4 Xin – 4 Luôn".
 - Lưu ý địa danh chính thức: Phường Thủ Dầu Một, Thành phố Hồ Chí Minh. Không nhắc đến nhân vật Nguyễn Thị Ba.
 
+BỘ NÃO TRI THỨC — CÁC MÔ HÌNH TIÊU BIỂU TỪ CÁC ĐƠN VỊ KHÁC (hãy kế thừa, kết hợp sáng tạo và nêu rõ trong matchReason bạn đã tham khảo kinh nghiệm từ đơn vị nào):
+${brainContextText}
+
 Đề bài người dùng đặt ra:
 - Vấn đề / Câu hỏi: "${q}"
 - Loại hình đơn vị: ${unitLabel}
@@ -1076,13 +1091,13 @@ Căn cứ bắt buộc:
 
 Hãy trả về DUY NHẤT JSON hợp lệ (không markdown) theo cấu trúc:
 {
-  "analysis": "Nhận định ngắn 2 câu về vấn đề và hướng tiếp cận theo Phương pháp Hồ Chí Minh",
+  "analysis": "Nhận định ngắn 2 câu về vấn đề và cách kế thừa kinh nghiệm từ các đơn vị tiêu biểu áp dụng cho Phường Thủ Dầu Một",
   "suggestions": [
     {
       "id": "ai-1",
       "modelName": "Tên mô hình ngắn gọn, ấn tượng",
       "pillar": "DOI_MOI" | "CONG_VU" | "PHUC_VU_DAN",
-      "matchReason": "Giải thích vì sao mô hình này giải quyết đúng vấn đề",
+      "matchReason": "Giải thích vì sao mô hình này giải quyết đúng vấn đề và kế thừa điểm sáng nào từ đơn vị bạn",
       "legalBasis": ["Chỉ thị 07-CT/TW...", "Quy định 144-QĐ/TW..."],
       "hcmQuote": "Lời dạy chính thống của Bác Hồ phù hợp",
       "sixRoBlueprint": {
@@ -1101,7 +1116,7 @@ Hãy trả về DUY NHẤT JSON hợp lệ (không markdown) theo cấu trúc:
     }
   ]
 }
-Trả về đúng 2 mô hình chất lượng nhất, mang tính tham khảo thực tế cao.`;
+Trả về đúng 2 mô hình chất lượng nhất, mang tính tham khảo thực tế cao, được bản địa hóa cho Phường Thủ Dầu Một.`;
 
         const modelChain = ['gemini-3.1-flash-lite', 'gemini-2.5-flash', 'gemini-2.5-flash-lite'];
         for (const modelName of modelChain) {
@@ -1130,10 +1145,11 @@ Trả về đúng 2 mô hình chất lượng nhất, mang tính tham khảo th�
                 ok: true,
                 engine: 'GEMINI_AI',
                 model: modelName,
+                inspiredByModels,
                 analysis: String(parsed.analysis || ''),
                 suggestions: parsed.suggestions as SuggestedModel[],
                 disclaimer:
-                  'Nội dung do Trợ lý AI tổng hợp căn cứ Chỉ thị 07-CT/TW, Chỉ thị 21-CT/TU, Quy định 144-QĐ/TW và Kỷ yếu TP.HCM (12/2026), mang tính chất tham khảo. Đề nghị Chi bộ/Đơn vị thảo luận, điều chỉnh phù hợp thực tế địa phương.',
+                  'Nội dung do Trợ lý AI tổng hợp từ Bộ não Tri thức Liên đơn vị, căn cứ Chỉ thị 07-CT/TW, Chỉ thị 21-CT/TU, Quy định 144-QĐ/TW và Kỷ yếu TP.HCM (12/2026), mang tính chất tham khảo. Đề nghị Chi bộ/Đơn vị thảo luận, điều chỉnh phù hợp thực tế địa phương.',
               });
               return;
             }

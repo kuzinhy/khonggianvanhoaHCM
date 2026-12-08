@@ -424,6 +424,14 @@ export interface AiSuggestedModelDto {
 export interface AiModelSuggestionResponse {
   ok: boolean;
   engine: 'GEMINI_AI' | 'KNOWLEDGE_ADVISOR';
+  model?: string;
+  inspiredByModels?: Array<{
+    id: string;
+    name: string;
+    originUnit: string;
+    sectorLabel: string;
+    locality: string;
+  }>;
   analysis: string;
   suggestions: AiSuggestedModelDto[];
   disclaimer: string;

@@ -1,6 +1,15 @@
 import crypto from 'node:crypto';
 import { Router } from 'express';
 import rateLimit from 'express-rate-limit';
+import {
+  addExternalModelToBrain,
+  formatModelsForAiContext,
+  getAllBrainModels,
+  getBrainStats,
+  normalizeVi,
+  retrieveRelevantModels,
+  type ModelSector,
+} from './exemplaryModelsBrain.js';
 
 const MODEL_CHAIN = ['gemini-3.1-flash-lite', 'gemini-2.5-flash', 'gemini-2.5-flash-lite'] as const;
 const CACHE_TTL_MS = 24 * 60 * 60 * 1000; // 24 giờ để tiết kiệm tối đa token
@@ -267,7 +276,9 @@ Trả về JSON hợp lệ:
   "discussionPrompts": ["Câu hỏi thảo luận 1", "Câu hỏi thảo luận 2", "Câu hỏi thảo luận 3"]
 }`;
 
-      const userPrompt = `Đơn vị tổ chức: ${unitName} (Đảng bộ Phường Thủ Dầu Một, TP. Hồ Chí Minh)\nChủ đề sinh hoạt: ${cleanTopic}\nThời lượng dự kiến: ${durationMinutes} phút.`;
+      const relevantPeerModels = retrieveRelevantModels(cleanTopic, undefined, 3);
+      const peerContext = formatModelsForAiContext(relevantPeerModels);
+      const userPrompt = `Đơn vị tổ chức: ${unitName} (Đảng bộ Phường Thủ Dầu Một, TP. Hồ Chí Minh)\nChủ đề sinh hoạt: ${cleanTopic}\nThời lượng dự kiến: ${durationMinutes} phút.\n\nTHAM KHẢO MÔ HÌNH TIÊU BIỂU TỪ CÁC ĐƠN VỊ BẠN (hãy lồng ghép 1-2 mô hình phù hợp làm ví dụ liên hệ thực tiễn trong Phần II hoặc Phần III):\n${peerContext}`;
 
       const result = await callGeminiText(systemPrompt, userPrompt, true);
       if (result) {
@@ -302,6 +313,68 @@ Trả về JSON hợp lệ:
       return res.json({ success: true, engine: 'LOCAL_FALLBACK', cached: false, data: fallback });
     } catch (err: any) {
       return res.status(500).json({ success: false, error: err?.message || 'Không thể soạn đề cương AI.' });
+    }
+  });
+
+  // 5. BỘ NÃO TRI THỨC MÔ HÌNH TIÊU BIỂU LIÊN ĐƠN VỊ (GET: tra cứu, POST: nạp thêm mô hình đơn vị khác)
+  router.get('/models-brain', (req, res) => {
+    const sector = String(req.query.sector || '').trim();
+    const q = normalizeVi(String(req.query.q || ''));
+    let models = getAllBrainModels();
+
+    if (sector && sector !== 'ALL') {
+      models = models.filter((m) => m.sector === sector);
+    }
+    if (q) {
+      models = models.filter((m) =>
+        normalizeVi(`${m.name} ${m.originUnit} ${m.locality} ${m.summary} ${m.tags.join(' ')}`).includes(q)
+      );
+    }
+
+    return res.json({
+      success: true,
+      data: {
+        stats: getBrainStats(),
+        models,
+      },
+    });
+  });
+
+  router.post('/models-brain', aiLimiter, (req, res) => {
+    try {
+      const { name, originUnit, locality, sector, pillar, summary, keyPractices, measurableImpact, hcmLesson, tags, sourceDoc } =
+        req.body || {};
+      if (!String(name || '').trim() || !String(originUnit || '').trim() || !String(summary || '').trim()) {
+        return res.status(400).json({
+          success: false,
+          error: 'Vui lòng nhập đầy đủ Tên mô hình, Đơn vị nguồn và Tóm tắt cách làm hay.',
+        });
+      }
+
+      const created = addExternalModelToBrain({
+        name: String(name),
+        originUnit: String(originUnit),
+        locality: locality ? String(locality) : undefined,
+        sector: sector as ModelSector | undefined,
+        pillar,
+        summary: String(summary),
+        keyPractices: Array.isArray(keyPractices) ? keyPractices : undefined,
+        measurableImpact: measurableImpact ? String(measurableImpact) : undefined,
+        hcmLesson: hcmLesson ? String(hcmLesson) : undefined,
+        tags: Array.isArray(tags) ? tags : undefined,
+        sourceDoc: sourceDoc ? String(sourceDoc) : undefined,
+      });
+
+      // Xóa cache AI để các lần hỏi tiếp theo lập tức nhận diện mô hình mới vừa nạp
+      aiResponseCache.clear();
+
+      return res.status(201).json({
+        success: true,
+        data: created,
+        stats: getBrainStats(),
+      });
+    } catch (err: any) {
+      return res.status(500).json({ success: false, error: err?.message || 'Không thể nạp mô hình vào Bộ não Tri thức.' });
     }
   });
 
