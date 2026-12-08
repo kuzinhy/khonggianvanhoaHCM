@@ -1056,8 +1056,8 @@ export function createCommunitySyncRouter(): Router {
       };
     }
 
-    // 1. Try Gemini 2.5 Flash if API key is configured on server
-    const apiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY || '';
+    // 1. Try Gemini multi-model chain if API key is configured on server
+    const apiKey = (process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY || '').trim();
     if (apiKey) {
       try {
         const prompt = `Bạn là Trợ lý AI tham vấn xây dựng mô hình Học tập và Thực hành theo tư tưởng, đạo đức, phương pháp, phong cách Hồ Chí Minh tại Phường Thủ Dầu Một, Thành phố Hồ Chí Minh.
@@ -1119,8 +1119,12 @@ Trả về đúng 2 mô hình chất lượng nhất, mang tính tham khảo th�
             );
             if (!geminiRes.ok) continue;
             const rawJson = await geminiRes.json();
-            const text = rawJson?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-            const parsed = JSON.parse(text);
+            const rawText = String(rawJson?.candidates?.[0]?.content?.parts?.[0]?.text || '').trim();
+            const cleaned = rawText.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
+            const firstBrace = cleaned.indexOf('{');
+            const lastBrace = cleaned.lastIndexOf('}');
+            const jsonStr = firstBrace !== -1 && lastBrace > firstBrace ? cleaned.slice(firstBrace, lastBrace + 1) : cleaned;
+            const parsed = JSON.parse(jsonStr);
             if (Array.isArray(parsed?.suggestions) && parsed.suggestions.length > 0) {
               res.json({
                 ok: true,
