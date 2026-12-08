@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import QRCode from 'qrcode';
 import {
   Award,
+  Box,
   Camera,
   CheckCircle2,
   Compass,
@@ -25,6 +26,10 @@ import {
   haversineDistanceMeters,
   type RedAddressChallenge,
 } from '../data/hcmRedAddressChallengesData';
+
+const HcmRedAddress3DViewer = React.lazy(() =>
+  import('./HcmRedAddress3DViewer').then((m) => ({ default: m.HcmRedAddress3DViewer }))
+);
 
 export interface PassportUserProfile {
   userId: string;
@@ -131,6 +136,7 @@ export const HcmRedAddressPassportModal: React.FC<HcmRedAddressPassportModalProp
   // Active Challenge Wizard State
   const [selectedChallenge, setSelectedChallenge] = useState<RedAddressChallenge | null>(null);
   const [wizardStep, setWizardStep] = useState<1 | 2 | 3 | 4>(1);
+  const [viewing3DChallenge, setViewing3DChallenge] = useState<RedAddressChallenge | null>(null);
 
   // Step 1: Check-in state
   const [checkinMethod, setCheckinMethod] = useState<'GPS' | 'QR_CODE' | 'DEMO_ONLINE' | null>(null);
@@ -615,8 +621,18 @@ export const HcmRedAddressPassportModal: React.FC<HcmRedAddressPassportModalProp
               {/* STEP 1: CHECK-IN */}
               {wizardStep === 1 && (
                 <div className="space-y-4">
-                  <div className="rounded-2xl bg-amber-50 border border-amber-200 p-4 text-xs sm:text-sm text-amber-950">
-                    <strong>Nhiệm vụ thử thách:</strong> {selectedChallenge.missionSummary}
+                  <div className="rounded-2xl bg-amber-50 border border-amber-200 p-4 flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm text-amber-950">
+                    <div>
+                      <strong>Nhiệm vụ thử thách:</strong> {selectedChallenge.missionSummary}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setViewing3DChallenge(selectedChallenge)}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-900 text-amber-200 text-xs font-bold hover:brightness-110 cursor-pointer flex-shrink-0"
+                    >
+                      <Box className="w-3.5 h-3.5" />
+                      <span>Xem Sa bàn 3D 360°</span>
+                    </button>
                   </div>
 
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
@@ -1074,6 +1090,15 @@ export const HcmRedAddressPassportModal: React.FC<HcmRedAddressPassportModalProp
                           </button>
                           <button
                             type="button"
+                            onClick={() => setViewing3DChallenge(ch)}
+                            title="Xem Sa bàn Kiến trúc 3D 360°"
+                            className="inline-flex items-center gap-1 px-2.5 py-2 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-900 text-xs font-black hover:bg-indigo-100 cursor-pointer"
+                          >
+                            <Box className="w-3.5 h-3.5" />
+                            <span>3D</span>
+                          </button>
+                          <button
+                            type="button"
                             onClick={() => void handlePrintSiteQrPoster(ch)}
                             title="In tờ mã QR dán tại địa chỉ đỏ này"
                             className="p-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 hover:bg-amber-100 cursor-pointer"
@@ -1146,6 +1171,22 @@ export const HcmRedAddressPassportModal: React.FC<HcmRedAddressPassportModalProp
           )}
         </div>
       </div>
+
+      {viewing3DChallenge && (
+        <React.Suspense fallback={null}>
+          <HcmRedAddress3DViewer
+            challenge={viewing3DChallenge}
+            onClose={() => setViewing3DChallenge(null)}
+            onStartCheckin={() => {
+              const target = viewing3DChallenge;
+              setViewing3DChallenge(null);
+              if (!selectedChallenge || selectedChallenge.siteId !== target.siteId) {
+                startChallenge(target);
+              }
+            }}
+          />
+        </React.Suspense>
+      )}
     </div>
   );
 };
