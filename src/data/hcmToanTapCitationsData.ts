@@ -388,6 +388,58 @@ export const HCM_TOAN_TAP_CITATIONS: ToanTapCitation[] = [
     context: 'Di sản lý luận và đạo đức mẫu mực cho lực lượng Công an nhân dân và cán bộ thực thi công vụ.',
     standardCitation: 'Hồ Chí Minh: Toàn tập, t.5, tr.498, Nxb. Chính trị quốc gia Sự thật, Hà Nội, 2011.',
     chiBoApplication: 'Chi bộ Công an phường Thủ Dầu Một gắn thực hiện 6 điều Bác dạy với phong trào toàn dân bảo vệ an ninh Tổ quốc.'
+  },
+  {
+    id: 'tt_1_28',
+    quote: 'Chủ nghĩa thực dân là một con đỉa có một cái vòi bám vào giai cấp vô sản ở chính quốc và một cái vòi khác bám vào giai cấp vô sản ở thuộc địa.',
+    volume: 1,
+    page: '28',
+    work: 'Tác phẩm “Bản án chế độ thực dân Pháp” (1925)',
+    year: 1925,
+    category: 'TU_LUC_CANH_SINH',
+    categoryLabel: 'Độc lập & Chủ quyền dân tộc',
+    context: 'Vạch trần bản chất bóc lột của chủ nghĩa thực dân và khẳng định sức mạnh đoàn kết quốc tế của các dân tộc bị áp bức.',
+    standardCitation: 'Hồ Chí Minh: Toàn tập, t.1, tr.28, Nxb. Chính trị quốc gia Sự thật, Hà Nội, 2011.',
+    chiBoApplication: 'Giáo dục truyền thống yêu nước, lịch sử đấu tranh giải phóng dân tộc cho đoàn viên, học sinh.'
+  },
+  {
+    id: 'tt_3_1',
+    quote: 'Đảng Cộng sản Việt Nam đã được thành lập. Đó là Đảng của giai cấp vô sản... để lãnh đạo toàn thể nhân dân bị áp bức đấu tranh giải phóng.',
+    volume: 3,
+    page: '1',
+    work: 'Lời kêu gọi nhân dịp thành lập Đảng Cộng sản Việt Nam (18/02/1930)',
+    year: 1930,
+    category: 'DANG_CHI_BO',
+    categoryLabel: 'Xây dựng Đảng & Chi bộ',
+    context: 'Văn kiện lịch sử tuyên bố sự ra đời của Đảng Cộng sản Việt Nam sau Hội nghị hợp nhất tại Cửu Long (Hồng Kông).',
+    standardCitation: 'Hồ Chí Minh: Toàn tập, t.3, tr.1–3, Nxb. Chính trị quốc gia Sự thật, Hà Nội, 2011.',
+    chiBoApplication: 'Tài liệu gốc phục vụ sinh hoạt kỷ niệm Ngày thành lập Đảng 03/02 và lễ kết nạp đảng viên mới.'
+  },
+  {
+    id: 'tt_10_453',
+    quote: 'Vì nước quên mình, vì dân phục vụ; đó là đạo đức cách mạng cao quý nhất của người cán bộ, đảng viên.',
+    volume: 10,
+    page: '453',
+    work: 'Bài nói chuyện về đạo đức cách mạng và trách nhiệm của cán bộ (1956)',
+    year: 1956,
+    category: 'DAO_DUC_144',
+    categoryLabel: 'Quy định 144 & Đạo đức CM',
+    context: 'Nhấn mạnh tinh thần phụng sự Tổ quốc, phục vụ Nhân dân trong công cuộc xây dựng đất nước hòa bình.',
+    standardCitation: 'Hồ Chí Minh: Toàn tập, t.10, tr.453, Nxb. Chính trị quốc gia Sự thật, Hà Nội, 2011.',
+    chiBoApplication: 'Cụ thể hóa thành chuẩn mực công vụ “4 Xin – 4 Luôn” tại Bộ phận Một cửa UBND Phường Thủ Dầu Một.'
+  },
+  {
+    id: 'tt_14_533',
+    quote: 'Mỗi người tốt, mỗi việc tốt là một bông hoa đẹp. Cả dân tộc ta là một rừng hoa đẹp.',
+    volume: 14,
+    page: '533',
+    work: 'Bài nói về phong trào “Người tốt, việc tốt” (1968)',
+    year: 1968,
+    category: 'CAN_BO_NEU_GUONG',
+    categoryLabel: 'Gương người tốt việc tốt',
+    context: 'Đề cao sức mạnh giáo dục từ những tấm gương bình dị hằng ngày trong đời sống nhân dân.',
+    standardCitation: 'Hồ Chí Minh: Toàn tập, t.14, tr.533, Nxb. Chính trị quốc gia Sự thật, Hà Nội, 2011.',
+    chiBoApplication: 'Định hướng xây dựng chuyên mục “Gương sáng Đất Thủ” và bình chọn gương người tốt việc tốt hằng quý tại 7 Khu phố.'
   }
 ];
 

@@ -1,16 +1,20 @@
 import React, { useMemo, useState } from 'react';
-import { ArrowRight, Feather, Search, Users } from 'lucide-react';
+import { ArrowRight, Feather, Newspaper, Scale, Search, Users } from 'lucide-react';
 import {
   HCM_HISTORICAL_FIGURES_25,
   HCM_PEN_NAMES_DIRECTORY,
   type HistoricalFigureEntry,
   type PenNameEntry,
 } from '../data/hcmEncyclopediaCycle2Data';
+import {
+  HCM_FOUNDATIONAL_DECREES_12,
+  HCM_REVOLUTIONARY_PRESS_6,
+} from '../data/hcmDecreesAndPressData';
 
 export const HcmFiguresAndPenNamesPanel: React.FC<{
   onJumpToChapter: (chapterId: string) => void;
 }> = ({ onJumpToChapter }) => {
-  const [tab, setTab] = useState<'FIGURES' | 'PENNAMES'>('FIGURES');
+  const [tab, setTab] = useState<'FIGURES' | 'PENNAMES' | 'DECREES' | 'PRESS'>('FIGURES');
   const [query, setQuery] = useState('');
   const [figureGroup, setFigureGroup] = useState<'ALL' | HistoricalFigureEntry['group']>('ALL');
   const [penEra, setPenEra] = useState<'ALL' | PenNameEntry['era']>('ALL');
@@ -33,26 +37,39 @@ export const HcmFiguresAndPenNamesPanel: React.FC<{
     });
   }, [query, penEra]);
 
+  const filteredDecrees = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return HCM_FOUNDATIONAL_DECREES_12.filter((d) => {
+      if (!q) return true;
+      return `${d.decreeNumber} ${d.signedDate} ${d.title} ${d.coreContent} ${d.historicalSignificance}`.toLowerCase().includes(q);
+    });
+  }, [query]);
+
+  const filteredPress = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return HCM_REVOLUTIONARY_PRESS_6.filter((p) => {
+      if (!q) return true;
+      return `${p.paperName} ${p.foundedYear} ${p.penNamesUsed} ${p.keyHighlights} ${p.famousLesson}`.toLowerCase().includes(q);
+    });
+  }, [query]);
+
   return (
     <section className="rounded-3xl border border-amber-300/90 bg-white p-4 sm:p-6 shadow-xs space-y-4 print:hidden">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
         <div>
           <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-50 text-amber-900 border border-amber-200">
-            TỪ ĐIỂN BÁCH KHOA MỞ RỘNG · CHU KỲ 2
+            KHO TRA CỨU CHUYÊN KHẢO BÁCH KHOA · 4 TỪ ĐIỂN GỐC
           </span>
           <h2 className="text-base sm:text-lg font-extrabold text-slate-900 mt-1">
-            Từ điển {HCM_HISTORICAL_FIGURES_25.length} Nhân vật Lịch sử quanh Bác &amp; Bảng tra cứu {HCM_PEN_NAMES_DIRECTORY.length} Tên gọi – Bút danh
+            Nhân vật Lịch sử ({HCM_HISTORICAL_FIGURES_25.length}) · Bút danh ({HCM_PEN_NAMES_DIRECTORY.length}) · Sắc lệnh 1945–1946 ({HCM_FOUNDATIONAL_DECREES_12.length}) · Báo chí ({HCM_REVOLUTIONARY_PRESS_6.length})
           </h2>
         </div>
 
-        <div className="inline-flex rounded-xl border border-amber-300 bg-amber-50/70 p-1 self-start">
+        <div className="inline-flex flex-wrap rounded-xl border border-amber-300 bg-amber-50/70 p-1 gap-1 self-start">
           <button
             type="button"
-            onClick={() => {
-              setTab('FIGURES');
-              setQuery('');
-            }}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-extrabold cursor-pointer ${
+            onClick={() => { setTab('FIGURES'); setQuery(''); }}
+            className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-extrabold cursor-pointer ${
               tab === 'FIGURES' ? 'bg-[#751D2C] text-white shadow-xs' : 'text-amber-950 hover:bg-amber-100'
             }`}
           >
@@ -60,15 +77,30 @@ export const HcmFiguresAndPenNamesPanel: React.FC<{
           </button>
           <button
             type="button"
-            onClick={() => {
-              setTab('PENNAMES');
-              setQuery('');
-            }}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-extrabold cursor-pointer ${
+            onClick={() => { setTab('PENNAMES'); setQuery(''); }}
+            className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-extrabold cursor-pointer ${
               tab === 'PENNAMES' ? 'bg-[#751D2C] text-white shadow-xs' : 'text-amber-950 hover:bg-amber-100'
             }`}
           >
-            <Feather className="h-3.5 w-3.5" /> Tên gọi &amp; Bút danh ({HCM_PEN_NAMES_DIRECTORY.length})
+            <Feather className="h-3.5 w-3.5" /> Bút danh ({HCM_PEN_NAMES_DIRECTORY.length})
+          </button>
+          <button
+            type="button"
+            onClick={() => { setTab('DECREES'); setQuery(''); }}
+            className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-extrabold cursor-pointer ${
+              tab === 'DECREES' ? 'bg-[#751D2C] text-white shadow-xs' : 'text-amber-950 hover:bg-amber-100'
+            }`}
+          >
+            <Scale className="h-3.5 w-3.5" /> 12 Sắc lệnh
+          </button>
+          <button
+            type="button"
+            onClick={() => { setTab('PRESS'); setQuery(''); }}
+            className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-extrabold cursor-pointer ${
+              tab === 'PRESS' ? 'bg-[#751D2C] text-white shadow-xs' : 'text-amber-950 hover:bg-amber-100'
+            }`}
+          >
+            <Newspaper className="h-3.5 w-3.5" /> Báo chí CM
           </button>
         </div>
       </div>
@@ -172,7 +204,7 @@ export const HcmFiguresAndPenNamesPanel: React.FC<{
             </article>
           ))}
         </div>
-      ) : (
+      ) : tab === 'PENNAMES' ? (
         <div className="overflow-x-auto max-h-[440px] overflow-y-auto rounded-2xl border border-amber-200">
           <table className="w-full text-left text-xs">
             <thead className="bg-[#FAF6EE] text-rose-950 font-extrabold uppercase text-[10.5px] sticky top-0 border-b border-amber-200">
@@ -199,6 +231,46 @@ export const HcmFiguresAndPenNamesPanel: React.FC<{
               ))}
             </tbody>
           </table>
+        </div>
+      ) : tab === 'DECREES' ? (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 max-h-[460px] overflow-y-auto pr-1">
+          {filteredDecrees.map((dec) => (
+            <article key={dec.id} className="rounded-2xl border border-amber-200 bg-[#FFFDF9] p-4 space-y-1.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="px-2.5 py-0.5 rounded-full text-[10.5px] font-black bg-[#751D2C] text-white">
+                  {dec.decreeNumber}
+                </span>
+                <span className="text-[11px] font-bold text-amber-900">Ban hành: {dec.signedDate}</span>
+              </div>
+              <h3 className="text-sm font-extrabold text-slate-900 leading-snug">{dec.title}</h3>
+              <p className="text-xs text-slate-700 leading-relaxed">{dec.coreContent}</p>
+              <p className="text-[11px] text-emerald-900 bg-emerald-50/80 border border-emerald-200 rounded-xl px-2.5 py-1.5">
+                <strong>Vận dụng hiện nay:</strong> {dec.modernApplication}
+              </p>
+              <p className="text-[10.5px] font-semibold text-slate-500 pt-1">Nguồn: {dec.citation}</p>
+            </article>
+          ))}
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 max-h-[460px] overflow-y-auto pr-1">
+          {filteredPress.map((pr) => (
+            <article key={pr.id} className="rounded-2xl border border-amber-200 bg-[#FFFDF9] p-4 space-y-1.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="px-2.5 py-0.5 rounded-full text-[10.5px] font-black bg-amber-100 text-amber-950 border border-amber-300">
+                  Ra số đầu: {pr.foundedYear}
+                </span>
+                <span className="text-[11px] font-bold text-slate-600">{pr.location}</span>
+              </div>
+              <h3 className="text-sm font-extrabold text-[#751D2C]">{pr.paperName}</h3>
+              <p className="text-[11px] font-bold text-slate-700">Vai trò của Bác: {pr.roleOfHcm}</p>
+              <p className="text-[11px] text-amber-900 font-semibold">Bút danh tiêu biểu: {pr.penNamesUsed}</p>
+              <p className="text-xs text-slate-700 leading-relaxed">{pr.keyHighlights}</p>
+              <p className="text-[11px] italic text-rose-900 bg-rose-50/70 border border-rose-200 rounded-xl px-2.5 py-1.5">
+                ★ Bài học tuyên truyền: {pr.famousLesson}
+              </p>
+              <p className="text-[10.5px] font-semibold text-slate-500">Nguồn: {pr.citation}</p>
+            </article>
+          ))}
         </div>
       )}
     </section>

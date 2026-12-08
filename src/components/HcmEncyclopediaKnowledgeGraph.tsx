@@ -18,6 +18,10 @@ import {
   HCM_PEN_NAMES_DIRECTORY,
   HCM_SEMANTIC_SYNONYMS,
 } from '../data/hcmEncyclopediaCycle2Data';
+import {
+  HCM_FOUNDATIONAL_DECREES_12,
+  HCM_REVOLUTIONARY_PRESS_6,
+} from '../data/hcmDecreesAndPressData';
 import { hcmVoiceService } from '../services/hcmVoiceService';
 import { emitLucianToast } from './LucianToastAndProgress';
 
@@ -126,7 +130,7 @@ export const HcmEncyclopediaKnowledgeGraph: React.FC<{
 
     const scoredDocs: Array<{
       id: string;
-      type: 'BÁCH KHOA' | 'TOÀN TẬP' | 'NHÂN VẬT' | 'BÚT DANH';
+      type: 'BÁCH KHOA' | 'TOÀN TẬP' | 'NHÂN VẬT' | 'BÚT DANH' | 'SẮC LỆNH' | 'BÁO CHÍ';
       title: string;
       excerpt: string;
       citation: string;
@@ -212,6 +216,46 @@ export const HcmEncyclopediaKnowledgeGraph: React.FC<{
           excerpt: `${pn.usage}. Tiêu biểu: ${pn.notableWork}.`,
           citation: pn.citation,
           chapterId: 'ch-ten-goi-but-danh',
+          score,
+        });
+      }
+    }
+
+    for (const dec of HCM_FOUNDATIONAL_DECREES_12) {
+      const hay = normalizeVi(`${dec.decreeNumber} ${dec.signedDate} ${dec.title} ${dec.coreContent} ${dec.historicalSignificance} ${dec.modernApplication}`);
+      let score = 0;
+      if (hay.includes(qNorm)) score += 14;
+      for (const tok of tokens) {
+        if (hay.includes(tok)) score += baseTokens.includes(tok) ? 3 : 1.5;
+      }
+      if (score >= 4) {
+        scoredDocs.push({
+          id: dec.id,
+          type: 'SẮC LỆNH',
+          title: `${dec.decreeNumber} (${dec.signedDate}) — ${dec.title}`,
+          excerpt: dec.coreContent,
+          citation: dec.citation,
+          chapterId: 'ch-sac-lenh-phap-quyen',
+          score,
+        });
+      }
+    }
+
+    for (const pr of HCM_REVOLUTIONARY_PRESS_6) {
+      const hay = normalizeVi(`${pr.paperName} ${pr.foundedYear} ${pr.penNamesUsed} ${pr.keyHighlights} ${pr.famousLesson}`);
+      let score = 0;
+      if (hay.includes(qNorm)) score += 14;
+      for (const tok of tokens) {
+        if (hay.includes(tok)) score += baseTokens.includes(tok) ? 3 : 1.5;
+      }
+      if (score >= 4) {
+        scoredDocs.push({
+          id: pr.id,
+          type: 'BÁO CHÍ',
+          title: `${pr.paperName} (${pr.foundedYear})`,
+          excerpt: pr.keyHighlights,
+          citation: pr.citation,
+          chapterId: 'ch-tho-ca-van-hoc',
           score,
         });
       }
