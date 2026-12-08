@@ -177,7 +177,7 @@ class HcmVoiceService {
 
     this.checkPromise = (async () => {
       try {
-        const res = await fetch('http://localhost:3002/api/voice-studio/health').catch(() => null);
+        const res = await fetch('/api/voice-studio/health').catch(() => null);
         if (res && res.ok) {
           const json = await res.json();
           this.state.isBuiltinReady = true;
@@ -271,7 +271,7 @@ class HcmVoiceService {
       acoustic,
     };
 
-    const res = await fetch('http://localhost:3002/api/voice-studio/generate', {
+    const res = await fetch('/api/voice-studio/generate', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
