@@ -826,4 +826,297 @@ export const HCM_MASTER_COMPENDIUM_CHAPTERS: CompendiumChapter[] = [
       },
     ],
   },
+
+  // =========================================================================
+  // CHUYÊN ĐỀ 07: HỆ THỐNG 175+ TÊN GỌI, BÍ DANH & BÚT DANH CỦA CHỦ TỊCH HỒ CHÍ MINH
+  // =========================================================================
+  {
+    id: 'ch-ten-goi-but-danh',
+    number: '07',
+    shortTitle: 'Tên gọi & Bút danh',
+    fullTitle: 'Chuyên đề 07: Hệ Thống 175+ Tên Gọi, Bí Danh & Bút Danh Qua Các Thời Kỳ Cách Mạng',
+    subtitle: 'Từ Nguyễn Sinh Cung, Nguyễn Tất Thành, Văn Ba, Nguyễn Ái Quốc, Lý Thụy, Thầu Chín đến Hồ Chí Minh và các bút danh báo chí',
+    overview:
+      'Theo thống kê của Bảo tàng Hồ Chí Minh và các cơ quan nghiên cứu lịch sử Đảng, trong suốt cuộc đời hoạt động cách mạng sôi nổi, Chủ tịch Hồ Chí Minh đã sử dụng khoảng 175 tên gọi, bí danh và bút danh khác nhau. Mỗi tên gọi gắn liền với một chặng đường lịch sử, một nhiệm vụ bí mật hoặc một thể loại báo chí – lý luận phục vụ Nhân dân.',
+    items: [
+      {
+        id: 'bd-01-thoi-nien-thieu',
+        code: 'MỤC TỪ 7.1',
+        title: 'Từ Nguyễn Sinh Cung, Nguyễn Tất Thành đến Anh Ba / Văn Ba (1890–1911)',
+        timeAndPlace: 'Kim Liên (Nghệ An) · Huế · Phan Thiết · Bến Nhà Rồng (Sài Gòn)',
+        badge: 'Thời niên thiếu & Khởi hành',
+        imageUrl: '/assets/hcm-space/card-cuoc-doi.jpg',
+        archivalSpecs: 'Tên khai sinh: Nguyễn Sinh Cung (19/5/1890) · Tên trưởng thành: Nguyễn Tất Thành (1901) · Tên lên tàu: Văn Ba (05/6/1911).',
+        summary:
+          'Ba tên gọi mở đầu cuộc đời của Bác gắn liền với cội nguồn gia đình nho học yêu nước, tuổi trẻ học tập – dạy học tại Trường Dục Thanh và quyết định lịch sử rời Bến cảng Nhà Rồng tìm đường cứu nước.',
+        historicalContext:
+          'Sinh ra tại làng Hoàng Trù (quê ngoại) và lớn lên tại làng Sen (quê nội, Nam Đàn, Nghệ An), năm 1901 khi thân phụ Nguyễn Sinh Sắc đỗ Phó bảng và làm lễ “chào làng”, Người được đặt tên là Nguyễn Tất Thành (mang kỳ vọng làm nên sự nghiệp lớn). Ngày 05/6/1911, tại Bến Nhà Rồng, Người lấy tên Văn Ba (Anh Ba) xin làm phụ bếp trên tàu Đô đốc Latouche-Tréville.',
+        fullAnalysis: [
+          'Việc đổi từ Nguyễn Sinh Cung sang Nguyễn Tất Thành phản ánh truyền thống văn hóa và khát vọng lớn của gia đình cụ Phó bảng Nguyễn Sinh Sắc trước vận nước bị thực dân đô hộ.',
+          'Khi mang tên Văn Ba làm việc trên con tàu vượt đại dương, người thanh niên 21 tuổi chấp nhận mọi công việc nặng nhọc nhất để tự lập đi qua gần 30 quốc gia, tìm hiểu tận gốc bản chất chủ nghĩa thực dân và con đường giải phóng dân tộc.',
+        ],
+        coreValues: [
+          'Khát vọng tự lập, dám dấn thân từ hai bàn tay trắng vì độc lập của Tổ quốc.',
+          'Tình yêu quê hương, gia đình hòa quyện sâu sắc với tình yêu đất nước, đồng bào.',
+        ],
+        originalExcerpt:
+          '“Đây là tiền đây! Chúng ta sẽ làm việc, chúng ta sẽ làm bất cứ việc gì mà sống và để đi. Anh cùng đi với tôi chứ?” (Câu nói nổi tiếng của Nguyễn Tất Thành với người bạn Lê tại Sài Gòn trước ngày 05/6/1911).',
+        citation: 'Bảo tàng Hồ Chí Minh · Biên niên tiểu sử Hồ Chí Minh, Tập 1',
+        discussionQuestions: [
+          'Ý chí tự lập của người thanh niên Nguyễn Tất Thành năm 1911 gợi mở bài học gì cho thanh niên Phường Thủ Dầu Một trong khởi nghiệp và hội nhập hiện nay?',
+        ],
+        thuDauMotLesson:
+          'Khơi dậy tinh thần tự học, tự lập và khát vọng cống hiến của đoàn viên, học sinh, thanh niên Đất Thủ.',
+      },
+      {
+        id: 'bd-02-nguyen-ai-quoc-quoc-te',
+        code: 'MỤC TỪ 7.2',
+        title: 'Nguyễn Ái Quốc, Lý Thụy, Thầu Chín — 30 Năm Bôn Ba Hoạt Động Quốc Tế (1919–1941)',
+        timeAndPlace: 'Paris (Pháp) · Mátxcơva (Liên Xô) · Quảng Châu (Trung Quốc) · Thái Lan · Hồng Kông',
+        badge: 'Hoạt động quốc tế',
+        imageUrl: '/assets/hcm-space/tieusu3-1920.png',
+        archivalSpecs: 'Tên gọi tiêu biểu: Nguyễn Ái Quốc (1919), Paul Tất Thành, Henri Tran, Chen Vang (Trần Vượng), Lý Thụy (1924), Thầu Chín (1928–1929), Tống Văn Sơ (1931).',
+        summary:
+          'Hệ thống tên gọi và bí danh gắn liền với quá trình truyền bá chủ nghĩa Mác – Lênin, sáng lập báo Le Paria, thành lập Hội Việt Nam Cách mạng Thanh niên và hợp nhất thành lập Đảng Cộng sản Việt Nam (1930).',
+        historicalContext:
+          'Tên gọi Nguyễn Ái Quốc lần đầu xuất hiện chấn động dư luận năm 1919 dưới Bản Yêu sách của nhân dân An Nam gửi Hội nghị Versailles. Trong những năm hoạt động bí mật đầy hiểm nguy trước sự truy lùng của mật thám thực dân, Người linh hoạt dùng các bí danh Lý Thụy (ở Quảng Châu), Thầu Chín (ở Thái Lan), Tống Văn Sơ (tại Hồng Kông) để bảo vệ tổ chức và gắn bó mật thiết với kiều bào.',
+        fullAnalysis: [
+          'Mỗi bí danh của Bác đều thể hiện sự hòa nhập sâu sắc với quần chúng địa phương: ở Thái Lan, đồng bào gọi Người là “Thầu Chín” (ông già Chín) với tất cả sự kính trọng vì lối sống giản dị, biết cùng bà con đào giếng, trồng rau, dạy chữ.',
+          'Dưới bút danh Nguyễn Ái Quốc, hàng trăm bài báo bằng tiếng Pháp, tiếng Nga, tiếng Trung và tiếng Việt đã trở thành vũ khí sắc bén tố cáo chế độ thực dân trước công luận thế giới.',
+        ],
+        coreValues: [
+          'Bản lĩnh cách mạng kiên định, mưu trí, kỷ luật bảo mật tuyệt đối trong hoạt động cách mạng.',
+          'Phong cách dân vận quốc tế: đi tới đâu cũng học ngôn ngữ, tôn trọng phong tục và gắn bó với nhân dân lao động.',
+        ],
+        originalExcerpt:
+          '“Luận cương của Lênin làm cho tôi rất cảm động, phấn khởi, sáng tỏ, tin tưởng biết bao! Ngồi một mình trong buồng mà tôi nói to lên như đang nói trước quần chúng đông đảo: Hỡi đồng bào bị đọa đày đau khổ! Đây là cái cần thiết cho chúng ta, đây là con đường giải phóng chúng ta!”',
+        citation: 'Hồ Chí Minh Toàn tập, Tập 12 · Chuyên trang hochiminh.vn',
+        discussionQuestions: [
+          'Khả năng tự học nhiều ngoại ngữ và hòa mình vào cộng đồng quốc tế của Nguyễn Ái Quốc mang lại bài học gì cho cán bộ trẻ trong thời kỳ chuyển đổi số và hội nhập?',
+        ],
+        thuDauMotLesson:
+          'Rèn luyện năng lực ngoại ngữ, công nghệ số và phong cách gần dân của cán bộ, đoàn viên Phường Thủ Dầu Một.',
+      },
+      {
+        id: 'bd-03-ho-chi-minh-but-danh-bao-chi',
+        code: 'MỤC TỪ 7.3',
+        title: 'Hồ Chí Minh, Ông Ké & Hệ Thống Bút Danh Báo Chí (C.B., X.Y.Z., Tân Sinh, Trần Lực)',
+        timeAndPlace: 'Pác Bó (Cao Bằng) · Chiến khu Việt Bắc · Thủ đô Hà Nội (1941–1969)',
+        badge: 'Lãnh tụ & Nhà báo cách mạng',
+        imageUrl: '/assets/hcm-space/bac-doc-sach-card.jpg',
+        archivalSpecs: 'Tên gọi Hồ Chí Minh (từ tháng 8/1942) · Bí danh Việt Bắc: Ông Ké, Già Thu · Bút danh báo chí nổi tiếng: C.B., X.Y.Z., Tân Sinh, Đ.X., Trần Lực, Chiến Sĩ.',
+        summary:
+          'Gắn liền với giai đoạn trực tiếp lãnh đạo Cách mạng Tháng Tám 1945, khai sinh nước Việt Nam Dân chủ Cộng hòa và dùng ngòi bút báo chí hằng ngày để giáo dục đạo đức, biểu dương “Người tốt – Việc tốt”.',
+        historicalContext:
+          'Từ tháng 8/1942, Người mang tên Hồ Chí Minh (“người có chí sáng suốt”) và tên gọi ấy trở thành biểu tượng thiêng liêng của dân tộc Việt Nam. Trên các báo Cứu quốc, Sự Thật, Nhân Dân, Người dùng hàng chục bút danh khác nhau như Tân Sinh (viết Đời sống mới, 1947), X.Y.Z. (viết Sửa đổi lối làm việc, 1947 & Dân vận, 1949), C.B. (viết hơn 70 bài bình luận & nêu gương 1951–1957).',
+        fullAnalysis: [
+          'Bác thường sử dụng bút danh khi viết báo phê bình thói hư tật xấu hoặc biểu dương người tốt việc tốt để bài viết gần gũi như tiếng nói của một người dân bình thường trao đổi chân tình với đồng bào, tránh sự áp đặt hành chính.',
+          'Ngôn phong báo chí Hồ Chí Minh luôn tuân thủ nguyên tắc “viết cho ai xem, viết để làm gì, viết thế nào cho ngắn gọn, dễ hiểu, thiết thực”.',
+        ],
+        coreValues: [
+          'Báo chí cách mạng phải phục vụ nhân dân, lấy cái đẹp dẹp cái xấu, nêu gương người tốt việc tốt.',
+          'Phong cách diễn đạt mộc mạc, súc tích, nói đi đôi với làm.',
+        ],
+        originalExcerpt:
+          '“Viết phải thiết thực, nói có sách, mách có chứng... Chớ viết dài dòng, rỗng tuếch.”',
+        citation: 'Hồ Chí Minh Toàn tập · Báo Điện tử Đảng Cộng sản Việt Nam',
+        discussionQuestions: [
+          'Cách Bác dùng bút danh C.B. để viết các bài ngắn biểu dương người tốt việc tốt gợi ý gì cho cách vận hành chuyên mục Gương sáng & Fanpage Đất Thủ hiện nay?',
+        ],
+        thuDauMotLesson:
+          'Xây dựng tin bài tuyên truyền trên Cổng Không gian Văn hóa & Fanpage Đất Thủ ngắn gọn, chân thực, giàu sức lan tỏa.',
+      },
+    ],
+  },
+
+  // =========================================================================
+  // CHUYÊN ĐỀ 08: TƯỢNG ĐÀI, QUẢNG TRƯỜNG & KHÔNG GIAN HỒ CHÍ MINH TẠI 20+ QUỐC GIA
+  // =========================================================================
+  {
+    id: 'ch-tuong-dai-the-gioi',
+    number: '08',
+    shortTitle: 'Tượng đài Thế giới',
+    fullTitle: 'Chuyên đề 08: Tượng Đài, Quảng Trường & Không Gian Hồ Chí Minh Tại Hơn 20 Quốc Gia',
+    subtitle: 'Minh chứng sống động cho tình cảm kính trọng của nhân dân năm châu dành cho Anh hùng giải phóng dân tộc, Danh nhân văn hóa kiệt xuất',
+    overview:
+      'Hiện nay có hơn 20 quốc gia trên khắp 4 châu lục (Châu Âu, Châu Mỹ, Châu Á, Châu Phi) dựng tượng đài, đặt tên quảng trường, đại lộ, công viên hoặc trường học mang tên Chủ tịch Hồ Chí Minh. Đây là biểu tượng cao đẹp của tình hữu nghị quốc tế và sức lan tỏa vượt thời gian của tư tưởng hòa bình, độc lập dân tộc.',
+    items: [
+      {
+        id: 'td-01-chau-au',
+        code: 'CHÂU ÂU',
+        title: 'Quảng trường Hồ Chí Minh tại Moscow, Saint Petersburg, Montreuil (Pháp) & Zalaegerszeg (Hungary)',
+        timeAndPlace: 'Liên bang Nga · Cộng hòa Pháp · Hungary',
+        badge: 'Di sản quốc tế tại Châu Âu',
+        imageUrl: '/assets/hcm-space/bao-tang-tdt.jpg',
+        archivalSpecs: 'Moscow (tác phẩm của Viện sĩ V.E. Tsigal, khánh thành 1990) · Không gian Hồ Chí Minh tại Bảo tàng Lịch sử Montreuil (Pháp) · Zalaegerszeg (Hungary, 1976).',
+        summary:
+          'Hệ thống công trình tưởng niệm trang trọng tại những nơi ghi đậm dấu ấn hoạt động cách mạng quốc tế của Nguyễn Ái Quốc – Hồ Chí Minh tại châu Âu.',
+        historicalContext:
+          'Tại Moscow, Quảng trường và Tượng đài Chủ tịch Hồ Chí Minh tọa lạc tại giao điểm phố Dmitri Ulianov và phố Sáu mươi năm Cách mạng Tháng Mười. Tại ngoại ô Paris, Bảo tàng Lịch sử thành phố Montreuil lưu giữ trang trọng “Không gian Hồ Chí Minh” cùng nhiều kỷ vật quý từ những năm Người hoạt động tại Pháp. Tại Hungary, tượng đài ở Zalaegerszeg (dựng từ năm 1976) là một trong những tượng đài Bác Hồ đầu tiên tại châu Âu.',
+        fullAnalysis: [
+          'Các công trình này không chỉ do cộng đồng người Việt gìn giữ mà còn được chính quyền và nhân dân sở tại chăm sóc, đặt hoa vào các dịp lễ lớn 19/5 và 02/9 hằng năm.',
+          'Tại Trường Đại học Tổng hợp Saint Petersburg (Nga), Viện Hồ Chí Minh và tượng Người là trung tâm nghiên cứu Việt Nam học uy tín hàng đầu châu Âu.',
+        ],
+        coreValues: [
+          'Khẳng định tầm vóc quốc tế của tư tưởng Hồ Chí Minh về quyền tự quyết của các dân tộc và hòa bình nhân loại.',
+          'Cầu nối ngoại giao văn hóa bền vững giữa Việt Nam và bạn bè châu Âu.',
+        ],
+        originalExcerpt:
+          '“Quan sơn muôn dặm một nhà / Bốn phương vô sản đều là anh em!”',
+        citation: 'Báo Điện tử Chính phủ · Bảo tàng Lịch sử Quốc gia',
+        discussionQuestions: [
+          'Vì sao nhiều thành phố lớn ở châu Âu vẫn trân trọng giữ gìn quảng trường và không gian tưởng niệm Chủ tịch Hồ Chí Minh suốt nhiều thập kỷ?',
+        ],
+        thuDauMotLesson:
+          'Bồi đắp niềm tự hào dân tộc và tinh thần hữu nghị, văn minh trong giao tiếp đối ngoại của cán bộ, người dân Thủ Dầu Một.',
+      },
+      {
+        id: 'td-02-chau-my-a-phi',
+        code: 'CHÂU MỸ · Á · PHI',
+        title: 'Công viên Hòa Bình La Havana (Cuba), Mexico City, Kolkata (Ấn Độ), Manila & Madagascar',
+        timeAndPlace: 'Cuba · Mexico · Argentina · Venezuela · Cộng hòa Dominica · Ấn Độ · Philippines · Madagascar',
+        badge: 'Tình hữu nghị 4 châu lục',
+        imageUrl: '/assets/hcm-space/duong-sach.jpg',
+        archivalSpecs: 'La Havana (2003) · Mexico City (khắc “Không có gì quý hơn độc lập tự do”) · Kolkata (giao lộ Ho Chi Minh Sarani & Nehru) · Antananarivo (Madagascar).',
+        summary:
+          'Từ Mỹ Latinh đến Nam Á và Châu Phi, hình ảnh Chủ tịch Hồ Chí Minh hiện diện giản dị, gần gũi như biểu tượng của khát vọng tự do, bình đẳng giữa các dân tộc.',
+        historicalContext:
+          'Tại thủ đô Mexico City, bức tượng Bác ngồi bên bộ bàn ghế mây giản dị trong Công viên Tự do cho các dân tộc khắc trang trọng câu nói bất hủ “Không có gì quý hơn độc lập, tự do” bằng tiếng Tây Ban Nha. Tại Kolkata (Ấn Độ), đại lộ mang tên Ho Chi Minh Sarani giao cắt với đường Nehru tôn vinh tình hữu nghị thủy chung Việt Nam – Ấn Độ. Tại Cuba, Venezuela, Argentina, Dominica, Philippines và Madagascar, các tượng đài bằng đồng của Bác đều nằm tại những vị trí trung tâm trang trọng nhất.',
+        fullAnalysis: [
+          'Điểm chung sâu sắc của các tượng đài Bác ở Mỹ Latinh, Châu Á và Châu Phi là sự kết nối với phong trào giải phóng dân tộc và tôn vinh phẩm chất đạo đức trong sáng, giản dị của Người.',
+          'Tại Mexico, tượng đài ở Acapulco được đặt trang trọng đối diện tượng đài anh hùng dân tộc Mỹ Latinh Simón Bolívar — thể hiện sự tôn kính ngang hàng với những vị anh hùng vĩ đại nhất.',
+        ],
+        coreValues: [
+          'Tinh thần đoàn kết quốc tế trong sáng, thủy chung giữa các dân tộc yêu chuộng hòa bình.',
+          'Sức cảm hóa từ lối sống giản dị và nhân cách lớn của Chủ tịch Hồ Chí Minh.',
+        ],
+        originalExcerpt:
+          '“Không có gì quý hơn độc lập, tự do.” (Khắc bằng nhiều ngôn ngữ trên các tượng đài Chủ tịch Hồ Chí Minh khắp năm châu).',
+        citation: 'Báo Điện tử Chính phủ · Cổng TTĐT Bộ Ngoại giao Việt Nam',
+        discussionQuestions: [
+          'Hình ảnh Bác Hồ ngồi bên bàn ghế mây ở Mexico City cho thấy thế giới yêu quý điều gì nhất ở Người?',
+        ],
+        thuDauMotLesson:
+          'Kết hợp trưng bày Bản đồ Tượng đài Hồ Chí Minh trên thế giới trong các buổi sinh hoạt ngoại khóa, giúp học sinh mở rộng tầm nhìn toàn cầu.',
+      },
+    ],
+  },
+
+  // =========================================================================
+  // CHUYÊN ĐỀ 09: NGHỆ THUẬT NGOẠI GIAO HỒ CHÍ MINH & “DĨ BẤT BIẾN, ỨNG VẠN BIẾN”
+  // =========================================================================
+  {
+    id: 'ch-ngoai-giao-hcm',
+    number: '09',
+    shortTitle: 'Ngoại giao Hồ Chí Minh',
+    fullTitle: 'Chuyên đề 09: Nghệ Thuật Ngoại Giao Hồ Chí Minh & Phương Châm “Dĩ Bất Biến, Ứng Vạn Biến”',
+    subtitle: 'Kiên định mục tiêu độc lập dân tộc — mềm dẻo, linh hoạt trong sách lược đối ngoại và ngoại giao văn hóa',
+    overview:
+      'Chủ tịch Hồ Chí Minh là người đặt nền móng và trực tiếp làm Bộ trưởng Ngoại giao đầu tiên của nước Việt Nam Dân chủ Cộng hòa. Phong cách ngoại giao Hồ Chí Minh kết hợp hài hòa giữa nguyên tắc bất di bất dịch về độc lập chủ quyền với nghệ thuật ứng xử văn hóa nhân văn, mềm dẻo, thuyết phục lòng người.',
+    items: [
+      {
+        id: 'ng-01-di-bat-bien',
+        code: 'NGUYÊN TẮC CỐT LÕI',
+        title: 'Phương châm “Dĩ bất biến, ứng vạn biến” trong giai đoạn ngàn cân treo sợi tóc (1945–1946)',
+        timeAndPlace: 'Hà Nội · Hội nghị Fontainebleau (Pháp) · Năm 1946',
+        badge: 'Nghệ thuật lãnh đạo',
+        imageUrl: '/assets/hcm-space/nha-viec-phu-cuong-chinh-dien.jpg',
+        archivalSpecs: 'Lời dặn Quyền Chủ tịch nước Huỳnh Thúc Kháng (31/5/1946) · Hiệp định Sơ bộ (06/3/1946) · Tạm ước (14/9/1946).',
+        summary:
+          'Trước lúc lên đường sang Pháp đàm phán ngày 31/5/1946, Chủ tịch Hồ Chí Minh căn dặn cụ Huỳnh Thúc Kháng sáu chữ vàng “Dĩ bất biến, ứng vạn biến” — kim chỉ nam cho bản lĩnh ngoại giao và quản trị đất nước.',
+        historicalContext:
+          'Năm 1946, chính quyền cách mạng non trẻ phải đối phó cùng lúc với nạn đói, nạn dốt, ngân khố trống rỗng và nhiều thế lực ngoại xâm. Chủ tịch Hồ Chí Minh đã thực hiện sách lược “Hòa để tiến” vô cùng sáng suốt: ký Hiệp định Sơ bộ 06/3/1946 để loại bớt kẻ thù, tranh thủ từng ngày hòa bình củng cố lực lượng và chuẩn bị kháng chiến lâu dài.',
+        fullAnalysis: [
+          'Trong phương châm ấy, “bất biến” là độc lập, tự do của Tổ quốc, chủ quyền quốc gia và hạnh phúc của Nhân dân; còn “vạn biến” là sách lược, phương pháp, bước đi linh hoạt tùy theo tương quan lực lượng và bối cảnh thực tế.',
+          'Triết lý này ngày nay được Đảng ta phát triển thành trường phái “Ngoại giao cây tre Việt Nam”: gốc vững, thân chắc, cành uyển chuyển.',
+        ],
+        coreValues: [
+          'Kiên định mục tiêu, nguyên tắc cốt lõi nhưng không giáo điều, cứng nhắc trong xử lý tình huống.',
+          'Đặt lợi ích quốc gia – dân tộc và lợi ích Nhân dân lên trên hết, trước hết.',
+        ],
+        originalExcerpt:
+          '“Tôi vì nhiệm vụ quốc dân giao phó phải đi xa ít lâu, ở nhà trăm sự nhờ cụ cùng với anh em giải quyết cho. Mong cụ dĩ bất biến, ứng vạn biến.”',
+        citation: 'Hồ Chí Minh Toàn tập, Tập 4 · Học viện Ngoại giao Việt Nam',
+        discussionQuestions: [
+          'Trong công tác giải quyết khiếu nại, dân vận tại khu phố hiện nay, cán bộ nên vận dụng tinh thần “Dĩ bất biến, ứng vạn biến” như thế nào?',
+        ],
+        thuDauMotLesson:
+          'Giữ vững nguyên tắc pháp luật, kỷ cương (bất biến) nhưng linh hoạt, thấu tình đạt lý trong tiếp dân và giải quyết công việc cơ sở (vạn biến).',
+      },
+      {
+        id: 'ng-02-lam-ban-voi-moi-nuoc',
+        code: 'NGOẠI GIAO VĂN HÓA',
+        title: 'Tuyên ngôn đối ngoại: “Việt Nam muốn làm bạn với tất cả mọi nước dân chủ”',
+        timeAndPlace: 'Thư gửi Liên Hợp Quốc & Tuyên bố với báo chí quốc tế (1946–1947)',
+        badge: 'Đa phương hóa · Hội nhập',
+        imageUrl: '/assets/hcm-space/hoasen.png',
+        archivalSpecs: 'Tuyên bố của Chính phủ Việt Nam Dân chủ Cộng hòa (1947) · Ngoại giao nhân dân & văn hóa.',
+        summary:
+          'Tầm nhìn đi trước thời đại của Chủ tịch Hồ Chí Minh về đường lối đối ngoại rộng mở, hòa bình, hợp tác bình đẳng và tôn trọng lẫn nhau giữa các dân tộc.',
+        historicalContext:
+          'Ngay từ những năm đầu lập nước, Chủ tịch Hồ Chí Minh đã khẳng định thiện chí mở cửa hợp tác kinh tế, văn hóa, khoa học kỹ thuật với mọi quốc gia tôn trọng độc lập, chủ quyền của Việt Nam, đồng thời nêu rõ “không gây thù oán với một ai”.',
+        fullAnalysis: [
+          'Bác Hồ chinh phục các chính khách, nhà báo và người dân phương Tây bằng sự chân thành, lịch lãm, am hiểu sâu rộng văn hóa Đông – Tây và cách ứng xử giản dị mà đầy khí phách.',
+          'Tư tưởng này là nền tảng trực tiếp cho đường lối đối ngoại độc lập, tự chủ, đa phương hóa, đa dạng hóa của Việt Nam trong kỷ nguyên hội nhập sâu rộng hiện nay.',
+        ],
+        coreValues: [
+          'Yêu chuộng hòa bình, tôn trọng sự đa dạng văn hóa và hợp tác cùng có lợi.',
+          'Kết hợp sức mạnh dân tộc với sức mạnh thời đại.',
+        ],
+        originalExcerpt:
+          '“Chính sách ngoại giao của Chính phủ thì chỉ có một điều tức là thân thiện với tất cả mọi nước dân chủ trên thế giới để giữ gìn hòa bình.”',
+        citation: 'Hồ Chí Minh Toàn tập, Tập 5 · Bộ Ngoại giao Việt Nam',
+        discussionQuestions: [
+          'Tầm nhìn đối ngoại rộng mở của Bác từ năm 1947 có ý nghĩa như thế nào với vị thế quốc tế của TP. Hồ Chí Minh và Việt Nam hôm nay?',
+        ],
+        thuDauMotLesson:
+          'Xây dựng hình ảnh Phường Thủ Dầu Một văn minh, thân thiện, mến khách, sẵn sàng thu hút đầu tư và du lịch di sản.',
+      },
+    ],
+  },
+
+  // =========================================================================
+  // CHUYÊN ĐỀ 10: TOÀN CẢNH 15 TẬP HỒ CHÍ MINH TOÀN TẬP & PHƯƠNG PHÁP TRA CỨU
+  // =========================================================================
+  {
+    id: 'ch-toan-tap-15-tap',
+    number: '10',
+    shortTitle: '15 Tập Toàn tập',
+    fullTitle: 'Chuyên đề 10: Toàn Cảnh Bộ “Hồ Chí Minh Toàn Tập” (15 Tập) & Phương Pháp Tra Cứu Học Thuật',
+    subtitle: 'Cấu trúc trọn bộ 15 tập (xuất bản lần thứ ba, NXB Chính trị quốc gia Sự thật, 2011) và hướng dẫn trích dẫn chuẩn mực',
+    overview:
+      'Bộ sách “Hồ Chí Minh Toàn tập” (xuất bản lần thứ ba gồm 15 tập, NXB Chính trị quốc gia Sự thật, 2011) là công trình xuất bản đồ sộ và có giá trị học thuật cao nhất, tập hợp hơn 3.300 tác phẩm, bài nói, bài viết, bức thư, điện văn, sắc lệnh của Chủ tịch Hồ Chí Minh từ năm 1912 đến năm 1969.',
+    items: [
+      {
+        id: 'tt-01-cau-truc-15-tap',
+        code: 'CẤU TRÚC 15 TẬP',
+        title: 'Bản đồ phân kỳ 15 Tập Hồ Chí Minh Toàn tập (1912–1969)',
+        timeAndPlace: 'NXB Chính trị quốc gia Sự thật, Hà Nội (Xuất bản lần thứ ba, 2011)',
+        badge: 'Chuẩn tra cứu Quốc gia',
+        imageUrl: '/assets/hcm-space/card-tac-pham.jpg',
+        archivalSpecs: 'Tập 1–3 (1912–1945) · Tập 4–8 (1945–1954) · Tập 9–15 (1954–1969) · Hơn 3.300 văn kiện & tác phẩm.',
+        summary:
+          'Hệ thống hóa 15 tập Toàn tập theo 3 đại giai đoạn lịch sử giúp cán bộ, giảng viên, học sinh và người dân định vị nhanh đúng tập, đúng năm khi cần tra cứu nguồn gốc.',
+        historicalContext:
+          'Lần xuất bản thứ ba (2011) đã bổ sung gần 800 tác phẩm mới sưu tầm từ các kho lưu trữ trong và ngoài nước (Pháp, Nga, Trung Quốc...), hiệu đính kỹ lưỡng về văn bản học và chú thích lịch sử.',
+        fullAnalysis: [
+          '• Giai đoạn 1 — Tìm đường cứu nước & Cách mạng Tháng Tám (Tập 1: 1912–1924; Tập 2: 1925–1929; Tập 3: 1930–1945): Bản án chế độ thực dân Pháp, Đường Kách mệnh, Chánh cương vắn tắt, Nhật ký trong tù.',
+          '• Giai đoạn 2 — Xây dựng chính quyền & Kháng chiến chống Pháp (Tập 4: 1945–1946; Tập 5: 1947–1948; Tập 6: 1949–1950; Tập 7: 1951–1952; Tập 8: 1953–1954): Tuyên ngôn Độc lập, Lời kêu gọi Toàn quốc kháng chiến, Sửa đổi lối làm việc, Dân vận.',
+          '• Giai đoạn 3 — Xây dựng CNXH ở miền Bắc & Giải phóng miền Nam (Tập 9–15: 1954–1969): Thư gửi ngành Y tế, Đạo đức cách mạng, 5 Điều dạy thiếu nhi, Lời kêu gọi 17/7/1966 và Bản Di chúc (Tập 15).',
+        ],
+        coreValues: [
+          'Nguồn văn bản gốc có độ tin cậy tuyệt đối cho nghiên cứu, giảng dạy và sinh hoạt Chi bộ.',
+          'Giúp tránh trích dẫn sai lệch, tam sao thất bản các câu nói của Bác trên mạng xã hội.',
+        ],
+        originalExcerpt:
+          '“Học hỏi là một việc phải tiếp tục suốt đời. Suốt đời phải gắn liền lý luận với công tác thực tế.” (Tập 8, tr. 103).',
+        citation: 'Hồ Chí Minh: Toàn tập (15 tập), Nxb. Chính trị quốc gia Sự thật, Hà Nội, 2011',
+        discussionQuestions: [
+          'Khi chuẩn bị báo cáo hoặc bài đăng tuyên truyền, tại sao cần đối chiếu trực tiếp với Tập và Trang trong Hồ Chí Minh Toàn tập?',
+        ],
+        thuDauMotLesson:
+          'Khuyến khích 100% chi bộ, trường học và cán bộ tuyên giáo Phường Thủ Dầu Một trích dẫn lời Bác kèm rõ Tập – Trang từ Kho Toàn tập tích hợp sẵn trên Cổng.',
+      },
+    ],
+  },
 ];
