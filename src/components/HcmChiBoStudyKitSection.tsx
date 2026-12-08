@@ -95,6 +95,44 @@ const CHI_BO_DOCUMENT_KITS: ChiBoDocumentKit[] = [
     ],
     fileName: 'mau-bien-ban-sinh-hoat-chuyen-de-chi-bo',
   },
+  {
+    id: 'chuyen-de-q3-dan-van-chuyen-doi-so',
+    quarter: 'Quý III / 2026',
+    docType: 'Đề cương & Slide chuyên đề',
+    title: 'Sinh hoạt chuyên đề: Tư tưởng “Dân vận khéo” gắn với phong trào “Bình dân học vụ số” tại Khu phố',
+    reference: 'Tác phẩm Dân vận (15/10/1949) · Sắc lệnh Bình dân học vụ (1945)',
+    summary:
+      'Định hướng chi bộ vận dụng phương châm “Óc nghĩ, mắt trông, tai nghe, chân đi, miệng nói, tay làm” vào hỗ trợ người cao tuổi, người dân tiếp cận dịch vụ công trực tuyến và không gian văn hóa số.',
+    outline: [
+      'Phần I (15 phút): Ôn lại tư tưởng Dân vận (1949) và tinh thần chiến dịch Bình dân học vụ (1945).',
+      'Phần II (20 phút): Đánh giá kết quả hoạt động Tổ Công nghệ số cộng đồng tại khu phố.',
+      'Phần III (25 phút): Thảo luận giải pháp hỗ trợ trực tiếp người dân làm thủ tục trực tuyến, quét mã QR di sản.',
+      'Phần IV (15 phút): Phân công đảng viên kèm cặp hộ gia đình, tổ nhân dân tự quản.',
+    ],
+    discussionPrompts: [
+      'Những khó khăn thực tế nhất của người cao tuổi tại khu phố khi dùng điện thoại thông minh và dịch vụ công là gì?',
+    ],
+    fileName: 'de-cuong-sinh-hoat-chi-bo-quy-3-dan-van-binh-dan-hoc-vu-so',
+  },
+  {
+    id: 'chuyen-de-q4-di-chuc-tong-ket-nam',
+    quarter: 'Quý IV / 2026',
+    docType: 'Đề cương & Tổng kết năm',
+    title: 'Sinh hoạt chuyên đề: Soi chiếu Di chúc Chủ tịch Hồ Chí Minh & Kiểm điểm tự soi – tự sửa cuối năm',
+    reference: 'Bản Di chúc (1965–1969) · Kiểm điểm đánh giá chất lượng Đảng viên cuối năm',
+    summary:
+      'Gợi ý tổ chức buổi sinh hoạt cuối năm trang trọng, thực chất: đối chiếu kết quả thực hiện Bản cam kết tu dưỡng cả năm với lời căn dặn về đoàn kết, cần kiệm liêm chính trong Di chúc của Bác.',
+    outline: [
+      'Phần I (15 phút): Đọc trích đoạn Di chúc của Chủ tịch Hồ Chí Minh về giữ gìn sự đoàn kết nhất trí trong Đảng.',
+      'Phần II (25 phút): Báo cáo kết quả thực hiện mô hình Không gian Văn hóa Hồ Chí Minh & gương sáng năm 2026.',
+      'Phần III (30 phút): Đảng viên tự đánh giá kết quả việc làm cụ thể đã đăng ký đầu năm.',
+      'Phần IV (15 phút): Biểu dương cá nhân tiêu biểu và đề ra phương hướng năm 2027.',
+    ],
+    discussionPrompts: [
+      'Nhìn lại năm 2026, việc làm nào theo gương Bác tại Chi bộ mang lại hiệu quả thiết thực nhất cho người dân?',
+    ],
+    fileName: 'de-cuong-sinh-hoat-chi-bo-quy-4-di-chuc-tong-ket-nam',
+  },
 ];
 
 function buildPrintableHtml(kit: ChiBoDocumentKit): string {

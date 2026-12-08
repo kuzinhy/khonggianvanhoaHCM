@@ -21,6 +21,8 @@ import {
   type CompendiumItem,
 } from '../data/hcmMasterEncyclopediaData';
 import { HcmEncyclopediaKnowledgeGraph } from './HcmEncyclopediaKnowledgeGraph';
+import { HcmFiguresAndPenNamesPanel } from './HcmFiguresAndPenNamesPanel';
+import { HcmGisStoryMapPanel } from './HcmGisStoryMapPanel';
 
 export const HcmMasterCompendiumView: React.FC<{
   onBackToFoyer?: () => void;
@@ -307,13 +309,20 @@ export const HcmMasterCompendiumView: React.FC<{
       </section>
 
       {/* Trợ lý Tra cứu RAG có Trích dẫn gốc & Đồ thị Tri thức Tương tác */}
-      <div className="print:hidden">
+      <div className="print:hidden space-y-5">
         <HcmEncyclopediaKnowledgeGraph
           onJumpToChapter={(chapterId) => {
             setSelectedChapterId(chapterId);
             setSearchQuery('');
           }}
         />
+        <HcmFiguresAndPenNamesPanel
+          onJumpToChapter={(chapterId) => {
+            setSelectedChapterId(chapterId);
+            setSearchQuery('');
+          }}
+        />
+        <HcmGisStoryMapPanel />
       </div>
 
       {/* Main Layout: Sticky TOC Sidebar + Deep Reader */}

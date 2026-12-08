@@ -13,6 +13,11 @@ import {
 } from 'lucide-react';
 import { HCM_MASTER_COMPENDIUM_CHAPTERS } from '../data/hcmMasterEncyclopediaData';
 import { HCM_TOAN_TAP_CITATIONS } from '../data/hcmToanTapCitationsData';
+import {
+  HCM_HISTORICAL_FIGURES_25,
+  HCM_PEN_NAMES_DIRECTORY,
+  HCM_SEMANTIC_SYNONYMS,
+} from '../data/hcmEncyclopediaCycle2Data';
 import { hcmVoiceService } from '../services/hcmVoiceService';
 import { emitLucianToast } from './LucianToastAndProgress';
 
@@ -102,16 +107,26 @@ export const HcmEncyclopediaKnowledgeGraph: React.FC<{
     [selectedNodeId]
   );
 
-  // Grounded RAG Retrieval across 12 Encyclopedia Chapters + 30 Hồ Chí Minh Toàn tập Citations (0 token cost, 0 hallucination)
+  // Grounded Hybrid Semantic RAG across 12 Chapters + 30 Toàn tập + 25 Figures + 28 Pen Names (0 token cost, 0 hallucination)
   const ragResults = useMemo(() => {
     const qNorm = normalizeVi(question);
     if (!qNorm || qNorm.length < 2) return null;
-    const tokens = qNorm.split(' ').filter((t) => t.length >= 2);
-    if (tokens.length === 0) return null;
+    const baseTokens = qNorm.split(' ').filter((t) => t.length >= 2);
+    if (baseTokens.length === 0) return null;
+
+    // Semantic synonym expansion (e.g. "tham nhũng" -> "tham ô", "liêm chính", "223-sl")
+    const expandedTokens = new Set<string>(baseTokens);
+    for (const [concept, syns] of Object.entries(HCM_SEMANTIC_SYNONYMS)) {
+      if (qNorm.includes(concept) || syns.some((s) => qNorm.includes(s))) {
+        expandedTokens.add(concept);
+        for (const s of syns) expandedTokens.add(s);
+      }
+    }
+    const tokens = Array.from(expandedTokens);
 
     const scoredDocs: Array<{
       id: string;
-      type: 'BÁCH KHOA' | 'TOÀN TẬP';
+      type: 'BÁCH KHOA' | 'TOÀN TẬP' | 'NHÂN VẬT' | 'BÚT DANH';
       title: string;
       excerpt: string;
       citation: string;
@@ -127,7 +142,7 @@ export const HcmEncyclopediaKnowledgeGraph: React.FC<{
         let score = 0;
         if (hay.includes(qNorm)) score += 12;
         for (const tok of tokens) {
-          if (hay.includes(tok)) score += 2;
+          if (hay.includes(tok)) score += baseTokens.includes(tok) ? 3 : 1.5;
         }
         if (score >= 4) {
           scoredDocs.push({
@@ -148,7 +163,7 @@ export const HcmEncyclopediaKnowledgeGraph: React.FC<{
       let score = 0;
       if (hay.includes(qNorm)) score += 12;
       for (const tok of tokens) {
-        if (hay.includes(tok)) score += 2;
+        if (hay.includes(tok)) score += baseTokens.includes(tok) ? 3 : 1.5;
       }
       if (score >= 4) {
         scoredDocs.push({
@@ -162,7 +177,47 @@ export const HcmEncyclopediaKnowledgeGraph: React.FC<{
       }
     }
 
-    return scoredDocs.sort((a, b) => b.score - a.score).slice(0, 4);
+    for (const fig of HCM_HISTORICAL_FIGURES_25) {
+      const hay = normalizeVi(`${fig.name} ${fig.role} ${fig.connectionToHcm} ${fig.historicalFact} ${fig.groupLabel}`);
+      let score = 0;
+      if (hay.includes(qNorm)) score += 14;
+      for (const tok of tokens) {
+        if (hay.includes(tok)) score += baseTokens.includes(tok) ? 3 : 1.5;
+      }
+      if (score >= 4) {
+        scoredDocs.push({
+          id: fig.id,
+          type: 'NHÂN VẬT',
+          title: `${fig.name} (${fig.lifespan}) — ${fig.role}`,
+          excerpt: fig.connectionToHcm,
+          citation: fig.citation,
+          chapterId: fig.relatedChapterId,
+          score,
+        });
+      }
+    }
+
+    for (const pn of HCM_PEN_NAMES_DIRECTORY) {
+      const hay = normalizeVi(`${pn.name} ${pn.period} ${pn.location} ${pn.usage} ${pn.notableWork}`);
+      let score = 0;
+      if (hay.includes(qNorm)) score += 14;
+      for (const tok of tokens) {
+        if (hay.includes(tok)) score += baseTokens.includes(tok) ? 3 : 1.5;
+      }
+      if (score >= 4) {
+        scoredDocs.push({
+          id: pn.id,
+          type: 'BÚT DANH',
+          title: `Tên gọi / Bút danh “${pn.name}” (${pn.period})`,
+          excerpt: `${pn.usage}. Tiêu biểu: ${pn.notableWork}.`,
+          citation: pn.citation,
+          chapterId: 'ch-ten-goi-but-danh',
+          score,
+        });
+      }
+    }
+
+    return scoredDocs.sort((a, b) => b.score - a.score).slice(0, 6);
   }, [question]);
 
   const handleVoiceInput = () => {
