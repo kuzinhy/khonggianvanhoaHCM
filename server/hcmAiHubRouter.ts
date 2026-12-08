@@ -2,7 +2,7 @@ import crypto from 'node:crypto';
 import { Router } from 'express';
 import rateLimit from 'express-rate-limit';
 
-const MODEL_CHAIN = ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-3.1-flash-lite'] as const;
+const MODEL_CHAIN = ['gemini-3.1-flash-lite', 'gemini-2.5-flash', 'gemini-2.5-flash-lite'] as const;
 const CACHE_TTL_MS = 24 * 60 * 60 * 1000; // 24 giờ để tiết kiệm tối đa token
 const MAX_CACHE_ENTRIES = 200;
 

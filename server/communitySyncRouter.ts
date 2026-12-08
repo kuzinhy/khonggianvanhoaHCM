@@ -1103,31 +1103,38 @@ Hãy trả về DUY NHẤT JSON hợp lệ (không markdown) theo cấu trúc:
 }
 Trả về đúng 2 mô hình chất lượng nhất, mang tính tham khảo thực tế cao.`;
 
-        const geminiRes = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
-          {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              contents: [{ parts: [{ text: prompt }] }],
-              generationConfig: { temperature: 0.4, responseMimeType: 'application/json' },
-            }),
-          }
-        );
-        if (geminiRes.ok) {
-          const rawJson = await geminiRes.json();
-          const text = rawJson?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-          const parsed = JSON.parse(text);
-          if (Array.isArray(parsed?.suggestions) && parsed.suggestions.length > 0) {
-            res.json({
-              ok: true,
-              engine: 'GEMINI_AI',
-              analysis: String(parsed.analysis || ''),
-              suggestions: parsed.suggestions as SuggestedModel[],
-              disclaimer:
-                'Nội dung do Trợ lý AI tổng hợp căn cứ Chỉ thị 07-CT/TW, Chỉ thị 21-CT/TU, Quy định 144-QĐ/TW và Kỷ yếu TP.HCM (12/2026), mang tính chất tham khảo. Đề nghị Chi bộ/Đơn vị thảo luận, điều chỉnh phù hợp thực tế địa phương.',
-            });
-            return;
+        const modelChain = ['gemini-3.1-flash-lite', 'gemini-2.5-flash', 'gemini-2.5-flash-lite'];
+        for (const modelName of modelChain) {
+          try {
+            const geminiRes = await fetch(
+              `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`,
+              {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  contents: [{ parts: [{ text: prompt }] }],
+                  generationConfig: { temperature: 0.4, responseMimeType: 'application/json' },
+                }),
+              }
+            );
+            if (!geminiRes.ok) continue;
+            const rawJson = await geminiRes.json();
+            const text = rawJson?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+            const parsed = JSON.parse(text);
+            if (Array.isArray(parsed?.suggestions) && parsed.suggestions.length > 0) {
+              res.json({
+                ok: true,
+                engine: 'GEMINI_AI',
+                model: modelName,
+                analysis: String(parsed.analysis || ''),
+                suggestions: parsed.suggestions as SuggestedModel[],
+                disclaimer:
+                  'Nội dung do Trợ lý AI tổng hợp căn cứ Chỉ thị 07-CT/TW, Chỉ thị 21-CT/TU, Quy định 144-QĐ/TW và Kỷ yếu TP.HCM (12/2026), mang tính chất tham khảo. Đề nghị Chi bộ/Đơn vị thảo luận, điều chỉnh phù hợp thực tế địa phương.',
+              });
+              return;
+            }
+          } catch {
+            // Try next model in chain
           }
         }
       } catch {
