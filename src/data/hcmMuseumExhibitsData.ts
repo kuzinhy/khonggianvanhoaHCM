@@ -365,7 +365,7 @@ export const BTHCM_ARTIFACT_STORIES: BthcmArtifactStory[] = [
   {
     id: 'art_st_09',
     code: 'BTHCM-HV-09',
-    title: 'Vỏ Hộp Xà Phòng Giấu Tài Liệu Của Nhà In Bí Mật 157 Nguyễn Trãi',
+    title: 'Vỏ Hộp Xà Phòng (Bột Giặt) Mỹ Hiệu Tide — Kỷ Vật Ngụy Trang Nhà In Bí Mật 157 Nguyễn Trãi',
     category: 'Kỷ vật kháng chiến',
     yearOrPeriod: 'Kháng chiến chống Mỹ',
     origin: 'Sài Gòn - Chợ Lớn (Bảo tàng Hồ Chí Minh)',
@@ -373,7 +373,7 @@ export const BTHCM_ARTIFACT_STORIES: BthcmArtifactStory[] = [
     fallbackImageUrl: '/assets/hcm-space/card-dong-thoi-gian.jpg',
     officialBthcmUrl: 'https://baotanghochiminh.vn/hien-vat-ke-chuyen-vo-hop-xa-phong-my-dung-de-dung-tai-lieu-chuyen-di-cac-noi-cua-ba-le-thi-nuoi-cong-tac-tai-nha-in-bi-mat-157-nguyen-trai-sai-gon.htm',
     story:
-      'Vỏ hộp xà phòng do bà Lê Thị Nuôi sử dụng khéo léo để ngụy trang, cất giấu các tài liệu, chỉ thị bí mật của Đảng và thư từ của Bác Hồ chuyển từ chiến khu vào nội thành Sài Gòn qua mắt mạng lưới mật thám dày đặc của địch. Chiếc hộp đơn sơ là chứng tích của lòng dũng cảm, mưu trí của những chiến sĩ biệt động nội đô.',
+      'Hiện vật gốc trưng bày tại Bảo tàng Hồ Chí Minh: vỏ hộp bột giặt (xà phòng) Mỹ hiệu Tide — mặt hàng tiêu dùng rất phổ biến ngoài chợ Sài Gòn thời chiến — được bà Lê Thị Nuôi (công tác tại Nhà in bí mật 157 Nguyễn Trãi) khéo léo dùng làm vỏ ngụy trang, cất giấu tài liệu, chỉ thị bí mật của Đảng và thư Bác Hồ chuyển qua các trạm gác mật thám địch an toàn.',
     moralLesson:
       'Lòng dũng cảm vô song, sáng tạo, mưu trí trong công tác bảo vệ bí mật của Đảng và giữ vững mạch máu thông tin liên lạc cách mạng.',
     citation: 'Bảo tàng Hồ Chí Minh — Sưu tập Kỷ vật Kháng chiến miền Nam.',
@@ -425,6 +425,171 @@ export const BTHCM_ARTIFACT_STORIES: BthcmArtifactStory[] = [
     moralLesson:
       'Biểu tượng thiêng liêng của hồn thiêng sông núi, khơi dậy tinh thần tự tôn dân tộc và trách nhiệm bảo vệ cờ đỏ sao vàng của mọi thế hệ công dân.',
     citation: 'Kho bảo vật Cách mạng Tháng Tám — BTHCM.',
+  },
+  {
+    id: 'art_st_13',
+    code: 'BTHCM-HV-13',
+    title: 'Bức Ảnh “Mẹ Con Ngày Gặp Mặt”',
+    category: 'Tác phẩm nghệ thuật',
+    yearOrPeriod: '30/4/1975',
+    origin: 'Sưu tập ảnh lịch sử Bảo tàng Hồ Chí Minh',
+    imageUrl: 'https://baotanghochiminh.vn/pic/Customer/me-con-ng_639204872483241608_HasThumb_Thumb.png',
+    fallbackImageUrl: '/assets/hcm-space/bac-tham-gia-dinh-ngheo-dem-giao-thua.jpg',
+    officialBthcmUrl: 'https://baotanghochiminh.vn/hien-vat-ke-chuyen-buc-anh-me-con-ngay-gap-mat.htm',
+    story:
+      'Bức ảnh xúc động ghi lại khoảnh khắc người mẹ Việt Nam ôm chầm lấy người con chiến sĩ trở về trong ngày đất nước thống nhất — biểu tượng bất tử về tình mẫu tử, khát vọng hòa bình và giá trị thiêng liêng của độc lập dân tộc mà Chủ tịch Hồ Chí Minh suốt đời phấn đấu.',
+    moralLesson:
+      'Trân trọng hòa bình, đạo lý uống nước nhớ nguồn và tình yêu thương con người sâu nặng trong tư tưởng Hồ Chí Minh.',
+    citation: 'Bảo tàng Hồ Chí Minh — Chuyên mục Hiện vật kể chuyện.',
+  },
+  {
+    id: 'art_st_14',
+    code: 'BTHCM-HV-14',
+    title: 'Báo “Lính Kách Mệnh” Số 2 (Tháng 02/1927)',
+    category: 'Văn kiện - Ấn phẩm',
+    yearOrPeriod: 'Tháng 02/1927',
+    origin: 'Quảng Châu, Trung Quốc (Bảo tàng Hồ Chí Minh lưu giữ)',
+    imageUrl: 'https://baotanghochiminh.vn/pic/Customer/Bao-linh-_639197902796442533_HasThumb_Thumb.png',
+    fallbackImageUrl: '/assets/hcm-space/tieusu3-1920.png',
+    officialBthcmUrl: 'https://baotanghochiminh.vn/hien-vat-ke-chuyen-bao-linh-kach-menh-so-2-thang-02-1927.htm',
+    story:
+      'Ấn phẩm báo chí cách mạng quý hiếm do Nguyễn Ái Quốc sáng lập và trực tiếp chỉ đạo xuất bản năm 1927 nhằm giác ngộ binh sĩ và thanh niên yêu nước, chuẩn bị về tư tưởng và tổ chức cho sự ra đời của Đảng Cộng sản Việt Nam.',
+    moralLesson:
+      'Phong cách làm báo cách mạng ngắn gọn, dễ hiểu, sắc bén và luôn bám sát nhiệm vụ tuyên truyền giáo dục quần chúng.',
+    citation: 'Bảo tàng Hồ Chí Minh — Sưu tập Báo chí Cách mạng.',
+  },
+  {
+    id: 'art_st_15',
+    code: 'BTHCM-HV-15',
+    title: 'Bộ Đồ Ăn Giản Dị Của Chủ Tịch Hồ Chí Minh',
+    category: 'Kỷ vật đời thường',
+    yearOrPeriod: '1954 – 1969',
+    origin: 'Khu Phủ Chủ tịch (Bảo tàng Hồ Chí Minh lưu giữ)',
+    imageUrl: 'https://baotanghochiminh.vn/pic/Customer/Untitled_639189459048023713_HasThumb_Thumb.png',
+    fallbackImageUrl: '/assets/hcm-space/bac-ho-wicker-chair.jpg',
+    officialBthcmUrl: 'https://baotanghochiminh.vn/hien-vat-ke-chuyen-bo-do-an-cua-chu-tich-ho-chi-minh.htm',
+    story:
+      'Những chiếc bát sứ, đĩa men bình dị mà Chủ tịch Hồ Chí Minh dùng trong bữa cơm hằng ngày với cà pháo, tương bần, cá kho. Dù ở cương vị cao nhất của đất nước, Người vẫn giữ trọn nếp sống thanh bạch, cần kiệm như người dân lao động.',
+    moralLesson:
+      'Thực hành Cần, Kiệm, Liêm, Chính từ những việc nhỏ nhất trong sinh hoạt hằng ngày theo Quy định 144-QĐ/TW.',
+    citation: 'Bảo tàng Hồ Chí Minh — Chuyên mục Hiện vật kể chuyện.',
+  },
+  {
+    id: 'art_st_16',
+    code: 'BTHCM-HV-16',
+    title: 'Bức Ảnh Bác Hồ Tại Lễ Tiễu Trừ Giặc Đói (11/10/1945)',
+    category: 'Kỷ vật kháng chiến',
+    yearOrPeriod: '11/10/1945',
+    origin: 'Hà Nội (Bảo tàng Hồ Chí Minh lưu giữ)',
+    imageUrl: 'https://baotanghochiminh.vn/pic/Customer/pic-Custo_639189449167292966_HasThumb_Thumb.png',
+    fallbackImageUrl: '/assets/hcm-space/banner-hoctap.png',
+    officialBthcmUrl: 'https://baotanghochiminh.vn/gioi-thieu-buc-anh-chu-tich-ho-chi-minh-cung-mot-so-thanh-vien-chinh-phu-viet-nam-dan-chu-cong-hoa-tai-le-tieu-tru-giac-doi-ngay-11-10-1945.htm',
+    story:
+      'Ghi lại khoảnh khắc Chủ tịch Hồ Chí Minh cùng các thành viên Chính phủ lâm thời phát động phong trào “Hũ gạo cứu đói” và tăng gia sản xuất ngày 11/10/1945. Chính Bác nêu gương 10 ngày nhịn ăn một bữa để dành gạo cứu giúp đồng bào.',
+    moralLesson:
+      'Trách nhiệm nêu gương của người đứng đầu: nói đi đôi với làm, đặt cuộc sống ấm no của nhân dân lên trên hết.',
+    citation: 'Bảo tàng Hồ Chí Minh — Tư liệu Chính phủ lâm thời 1945.',
+  },
+  {
+    id: 'art_st_17',
+    code: 'BTHCM-HV-17',
+    title: 'Túi Đựng Cơm Và Nước Uống Của Chủ Tịch Hồ Chí Minh',
+    category: 'Kỷ vật đời thường',
+    yearOrPeriod: 'Kháng chiến chống Pháp',
+    origin: 'Chiến khu Việt Bắc (Bảo tàng Hồ Chí Minh lưu giữ)',
+    imageUrl: 'https://baotanghochiminh.vn/pic/Customer/3_639183389699964362_HasThumb_Thumb.png',
+    fallbackImageUrl: '/assets/hcm-space/card-dong-thoi-gian.jpg',
+    officialBthcmUrl: 'https://baotanghochiminh.vn/hien-vat-ke-chuyen-tui-dung-com-va-nuoc-uong-cua-chu-tich-ho-chi-minh.htm',
+    story:
+      'Mỗi khi đi công tác địa phương, Bác thường tự chuẩn bị cơm nắm, muối vừng đựng trong chiếc túi vải nhỏ để không làm phiền nhân dân và cán bộ cơ sở phải bày vẽ đón tiếp tốn kém.',
+    moralLesson:
+      'Phong cách công tác sâu sát cơ sở, giản dị, chống phô trương hình thức và tiết kiệm cho dân.',
+    citation: 'Bảo tàng Hồ Chí Minh — Chuyên mục Hiện vật kể chuyện.',
+  },
+  {
+    id: 'art_st_18',
+    code: 'BTHCM-HV-18',
+    title: 'Đôi Guốc Gỗ Mộc Của Chủ Tịch Hồ Chí Minh',
+    category: 'Kỷ vật đời thường',
+    yearOrPeriod: '1954 – 1969',
+    origin: 'Nhà sàn Bác Hồ (Bảo tàng Hồ Chí Minh lưu giữ)',
+    imageUrl: 'https://baotanghochiminh.vn/pic/Customer/3_639183287359446552_HasThumb_Thumb.png',
+    fallbackImageUrl: '/assets/hcm-space/bac-ho-wicker-chair.jpg',
+    officialBthcmUrl: 'https://baotanghochiminh.vn/hien-vat-ke-chuyen-doi-guoc-go-moc-cua-chu-tich-ho-chi-minh.htm',
+    story:
+      'Cùng với đôi dép cao su huyền thoại, đôi guốc gỗ mộc quai đơn sơ là vật dụng gắn bó thân thiết với Bác trong sinh hoạt thường ngày tại Nhà sàn Phủ Chủ tịch — minh chứng sống động cho cốt cách thanh cao, mộc mạc của vị lãnh tụ kính yêu.',
+    moralLesson:
+      'Sống giản dị, khiêm tốn, gần gũi với nhân dân — vẻ đẹp nhân cách trường tồn của Chủ tịch Hồ Chí Minh.',
+    citation: 'Bảo tàng Hồ Chí Minh — Chuyên mục Hiện vật kể chuyện.',
+  },
+  {
+    id: 'art_st_19',
+    code: 'BTHCM-HV-19',
+    title: 'Tranh Cổ Động “Tinh Thần Cách Mạng Tháng Tám Và Quốc Khánh 2/9”',
+    category: 'Tác phẩm nghệ thuật',
+    yearOrPeriod: '1945 – 1975',
+    origin: 'Sưu tập Tranh cổ động Bảo tàng Hồ Chí Minh',
+    imageUrl: 'https://baotanghochiminh.vn/pic/Customer/3_639159094451063317_HasThumb_Thumb.png',
+    fallbackImageUrl: '/assets/hcm-space/banner-hoctap.png',
+    officialBthcmUrl: 'https://baotanghochiminh.vn/hien-vat-ke-chuyen-tranh-co-dong-tinh-than-cach-mang-thang-tam-va-quoc-khanh-2-9.htm',
+    story:
+      'Tác phẩm đồ họa cổ động mang khí thế hào hùng của mùa Thu Cách mạng Tháng Tám 1945 và Ngày Quốc khánh 2/9, khắc họa tinh thần đại đoàn kết toàn dân tộc dưới ngọn cờ độc lập của Chủ tịch Hồ Chí Minh.',
+    moralLesson:
+      'Khơi dậy niềm tự hào dân tộc, tinh thần tự lực tự cường và khát vọng phát triển đất nước phồn vinh, hạnh phúc.',
+    citation: 'Bảo tàng Hồ Chí Minh — Sưu tập Mỹ thuật Cổ động.',
+  },
+];
+
+export interface BthcmThematicExhibition {
+  id: string;
+  title: string;
+  imageUrl: string;
+  officialUrl: string;
+  summary: string;
+}
+
+export const BTHCM_THEMATIC_EXHIBITIONS: BthcmThematicExhibition[] = [
+  {
+    id: 'cd_01',
+    title: 'Trưng bày chuyên đề: Người đi tìm hình của Nước',
+    imageUrl: 'https://baotanghochiminh.vn/pic/Product/DSC620_637659398391527985_HasThumb_Thumb.jpg',
+    officialUrl: 'https://baotanghochiminh.vn/anh-trung-bay-chuyen-de-nguoi-di-tim-hinh-cua-nuoc.htm',
+    summary: 'Hành trình 30 năm bôn ba tìm đường cứu nước của Nguyễn Tất Thành – Nguyễn Ái Quốc (1911–1941).',
+  },
+  {
+    id: 'cd_02',
+    title: 'Trưng bày chuyên đề: 90 năm – Ngọn cờ Đại đoàn kết toàn dân tộc',
+    imageUrl: 'https://baotanghochiminh.vn/pic/Product/DSC047_637425979975507044_HasThumb_Thumb.jpg',
+    officialUrl: 'https://baotanghochiminh.vn/anh-trung-bay-chuyen-de-90-nam-ngon-co-dai-doan-ket-toan-dan-toc.htm',
+    summary: 'Tư tưởng Đại đoàn kết Hồ Chí Minh và sức mạnh Mặt trận Tổ quốc Việt Nam qua các thời kỳ.',
+  },
+  {
+    id: 'cd_03',
+    title: 'Trưng bày chuyên đề: Việt Nam – Độc lập – Tự cường',
+    imageUrl: 'https://baotanghochiminh.vn/pic/Product/DSC040_637425969828844565_HasThumb_Thumb.jpg',
+    officialUrl: 'https://baotanghochiminh.vn/anh-trung-bay-chuyen-de-viet-nam-doc-lap-tu-cuong.htm',
+    summary: 'Khát vọng độc lập dân tộc gắn liền với chủ nghĩa xã hội và ý chí tự lực tự cường Việt Nam.',
+  },
+  {
+    id: 'cd_04',
+    title: 'Trưng bày chuyên đề: Hồ Chí Minh – Những nét phác họa chân dung',
+    imageUrl: 'https://baotanghochiminh.vn/pic/Product/DSC403_637365420259750710_HasThumb_Thumb.jpg',
+    officialUrl: 'https://baotanghochiminh.vn/anh-trung-bay-chuyen-de-ho-chi-minh-nhung-net-phac-hoa-chan-dung.htm',
+    summary: 'Khắc họa chân dung văn hóa, nhân cách kiệt xuất của Chủ tịch Hồ Chí Minh qua nghệ thuật tạo hình.',
+  },
+  {
+    id: 'cd_05',
+    title: 'Triển lãm: Những tấm gương bình dị mà cao quý',
+    imageUrl: 'https://baotanghochiminh.vn/pic/Product/DSC048_637244957367810857_HasThumb_Thumb.jpg',
+    officialUrl: 'https://baotanghochiminh.vn/anh-trien-lam-nhung-tam-guong-binh-di-ma-cao-quy-2020.htm',
+    summary: 'Tôn vinh hàng trăm tập thể, cá nhân tiêu biểu học tập và làm theo tư tưởng, đạo đức, phong cách Hồ Chí Minh.',
+  },
+  {
+    id: 'cd_06',
+    title: 'Triển lãm ảnh: Quan hệ hữu nghị đặc biệt Việt Nam – Lào',
+    imageUrl: 'https://baotanghochiminh.vn/pic/Product/DSC045_637244949148412405_HasThumb_Thumb.jpg',
+    officialUrl: 'https://baotanghochiminh.vn/anh-trien-lam-anh-quan-he-huu-nghi-dac-biet-viet-nam-lao.htm',
+    summary: 'Tình hữu nghị vĩ đại, đoàn kết đặc biệt do Chủ tịch Hồ Chí Minh và Chủ tịch Kaysone Phomvihane gây dựng.',
   },
 ];
 
