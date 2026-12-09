@@ -90,6 +90,20 @@ export const HcmInteriorHeader: React.FC<{
         </div>
 
         <div className="hcm-interior-actions">
+          {group && group.items.length > 4 && (
+            <select
+              aria-label={`Chuyển nhanh mục trong ${group.label}`}
+              value={activeTab}
+              onChange={(e) => onSelectTab(e.target.value as SpaceTab)}
+              className="hcm-interior-quick-select"
+            >
+              {group.items.map((item, idx) => (
+                <option key={`${item.tab}-${idx}`} value={item.tab}>
+                  {item.label}
+                </option>
+              ))}
+            </select>
+          )}
           <button
             type="button"
             aria-expanded={toolsOpen}
@@ -110,7 +124,7 @@ export const HcmInteriorHeader: React.FC<{
         </div>
       </div>
 
-      {group && group.items.length > 1 && (
+      {group && group.items.length > 1 && group.items.length <= 4 && (
         <nav className="hcm-interior-related" aria-label={`Các mục trong ${group.label}`}>
           {group.items.map((item, index) => (
             <a

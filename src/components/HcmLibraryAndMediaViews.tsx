@@ -1177,67 +1177,30 @@ export const HcmBookshelfView: React.FC<{
         </div>
       </section>
 
-      {/* Top Filter & Actions */}
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-200 bg-white p-3.5">
+      {/* Compact Single-Row Books Filter Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-amber-200 bg-white px-3 py-2 shadow-2xs">
         <div className="flex flex-wrap items-center gap-1.5">
-          <button
-            type="button"
-            onClick={() => setSubTab('CLASSICS')}
-            className={`rounded-xl px-3 py-1.5 text-xs font-bold cursor-pointer transition-colors ${
-              subTab === 'CLASSICS' ? 'bg-[#751D2C] text-white' : 'bg-[#FAF7F0] text-slate-700 hover:bg-slate-100'
-            }`}
-          >
-            15 Tác phẩm Kinh điển
-          </button>
-          <button
-            type="button"
-            onClick={() => setSubTab('TREASURES')}
-            className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold cursor-pointer transition-colors ${
-              subTab === 'TREASURES' ? 'bg-[#751D2C] text-white shadow-xs' : 'bg-[#FAF7F0] text-slate-700 hover:bg-amber-50 border border-amber-200'
-            }`}
-          >
-            <Award className="h-3.5 w-3.5 text-amber-500" />
-            <span>Bảo Vật Quốc Gia &amp; Bút Tích (08 Tư liệu)</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setSubTab('MUSEUM_LIB')}
-            className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold cursor-pointer transition-colors ${
-              subTab === 'MUSEUM_LIB' ? 'bg-[#751D2C] text-white shadow-xs ring-1 ring-amber-400' : 'bg-[#FAF7F0] text-slate-700 hover:bg-amber-50 border border-amber-200'
-            }`}
-          >
-            <Landmark className="h-3.5 w-3.5 text-amber-500" />
-            <span>Thư Viện Bảo Tàng HCM (16 Tư liệu)</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setSubTab('VOLUMES')}
-            className={`rounded-xl px-3 py-1.5 text-xs font-bold cursor-pointer transition-colors ${
-              subTab === 'VOLUMES' ? 'bg-[#751D2C] text-white' : 'bg-[#FAF7F0] text-slate-700 hover:bg-slate-100'
-            }`}
-          >
-            Trọn Bộ 15 Tập Toàn tập
-          </button>
-          <button
-            type="button"
-            onClick={() => setSubTab('EBOOKS')}
-            className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold cursor-pointer transition-colors ${
-              subTab === 'EBOOKS' ? 'bg-[#751D2C] text-white' : 'bg-[#FAF7F0] text-slate-700 hover:bg-slate-100 border border-slate-200'
-            }`}
-          >
-            <BookOpen className="h-3.5 w-3.5 text-amber-500" />
-            <span>Kho Ebook Số Hóa (08 Tựa)</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setSubTab('STORIES')}
-            className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold cursor-pointer transition-colors ${
-              subTab === 'STORIES' ? 'bg-[#751D2C] text-white' : 'bg-[#FAF7F0] text-slate-700 hover:bg-rose-50 border border-rose-200'
-            }`}
-          >
-            <Sparkles className="h-3.5 w-3.5 text-rose-500" />
-            <span>10 Chuyện Kể Bác Hồ &amp; Bài Học Đạo Đức</span>
-          </button>
+          {[
+            { id: 'CLASSICS' as const, label: '15 Tác phẩm Kinh điển' },
+            { id: 'TREASURES' as const, label: 'Bảo vật & Bút tích (8)' },
+            { id: 'MUSEUM_LIB' as const, label: 'Thư viện BTHCM (16)' },
+            { id: 'VOLUMES' as const, label: '15 Tập Toàn tập' },
+            { id: 'EBOOKS' as const, label: 'Kho Ebook (8)' },
+            { id: 'STORIES' as const, label: 'Chuyện kể Bác (10)' },
+          ].map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setSubTab(tab.id)}
+              className={`rounded-xl px-2.5 py-1.5 text-xs font-bold cursor-pointer transition-colors border ${
+                subTab === tab.id
+                  ? 'bg-[#751D2C] text-amber-200 border-[#751D2C] shadow-2xs'
+                  : 'bg-[#FAF7F0] border-amber-200/70 text-slate-700 hover:bg-amber-50 hover:text-rose-900'
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
         </div>
 
         <div className="flex items-center gap-2">
@@ -3107,60 +3070,29 @@ export const HcmMediaLibraryView: React.FC = () => {
 
   return (
     <div className="space-y-4">
-      {/* Sub-navigation bar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-200 bg-white p-3.5">
+      {/* Compact Unified Media Sub-navigation Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-amber-200 bg-white px-3 py-2 shadow-2xs">
         <div className="flex flex-wrap items-center gap-1.5">
-          <button
-            type="button"
-            onClick={() => setSubTab('MULTIMEDIA')}
-            className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold cursor-pointer transition-colors ${
-              subTab === 'MULTIMEDIA'
-                ? 'bg-gradient-to-r from-rose-700 to-rose-900 text-white shadow-xs ring-2 ring-amber-300'
-                : 'bg-[#F5F9FF] text-slate-700 hover:bg-rose-50 border border-slate-200'
-            }`}
-          >
-            <Radio className="h-4 w-4 text-amber-300" />
-            <span>🌟 00. Đa Phương Tiện &amp; Video Trẻ (TikTok / VOV)</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setSubTab('MUSEUM_PHOTOS')}
-            className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold cursor-pointer transition-colors ${
-              subTab === 'MUSEUM_PHOTOS'
-                ? 'bg-[#751D2C] text-white shadow-xs ring-1 ring-amber-400'
-                : 'bg-[#F5F9FF] text-slate-700 hover:bg-amber-50 border border-slate-200'
-            }`}
-          >
-            <Landmark className="h-4 w-4 text-amber-500" />
-            <span>01. Thư Viện Ảnh BTHCM (05 Album Lịch Sử)</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setSubTab('PHOTOS')}
-            className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold cursor-pointer transition-colors ${
-              subTab === 'PHOTOS' ? 'bg-blue-600 text-white' : 'bg-[#F5F9FF] text-slate-700 hover:bg-blue-50'
-            }`}
-          >
-            <ImageIcon className="h-4 w-4" /> 02. Triển lãm Ảnh Không gian HCM ({HCM_PHOTO_GALLERY.length})
-          </button>
-          <button
-            type="button"
-            onClick={() => setSubTab('VIDEO')}
-            className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold cursor-pointer transition-colors ${
-              subTab === 'VIDEO' ? 'bg-blue-600 text-white' : 'bg-[#F5F9FF] text-slate-700 hover:bg-blue-50'
-            }`}
-          >
-            <Film className="h-4 w-4" /> 03. Kho Clip &amp; Phim Tư liệu (11)
-          </button>
-          <button
-            type="button"
-            onClick={() => setSubTab('AUDIO')}
-            className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold cursor-pointer transition-colors ${
-              subTab === 'AUDIO' ? 'bg-blue-600 text-white' : 'bg-[#F5F9FF] text-slate-700 hover:bg-blue-50'
-            }`}
-          >
-            <Headphones className="h-4 w-4" /> 04. Tư liệu Âm thanh &amp; Bản ghi (4)
-          </button>
+          {[
+            { id: 'MULTIMEDIA' as const, label: 'Đa phương tiện & VOV' },
+            { id: 'MUSEUM_PHOTOS' as const, label: 'Ảnh BTHCM (5 Album)' },
+            { id: 'PHOTOS' as const, label: `Triển lãm Ảnh (${HCM_PHOTO_GALLERY.length})` },
+            { id: 'VIDEO' as const, label: 'Phim Tư liệu (11)' },
+            { id: 'AUDIO' as const, label: 'Âm thanh (4)' },
+          ].map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setSubTab(tab.id)}
+              className={`rounded-xl px-3 py-1.5 text-xs font-bold cursor-pointer transition-colors border ${
+                subTab === tab.id
+                  ? 'bg-[#751D2C] text-amber-200 border-[#751D2C] shadow-2xs'
+                  : 'bg-[#FAF7F0] border-amber-200/70 text-slate-700 hover:bg-amber-50 hover:text-rose-900'
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
         </div>
 
         {(subTab === 'AUDIO' || (subTab === 'VIDEO' && clipMode === 'REEL')) && (

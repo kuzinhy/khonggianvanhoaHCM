@@ -4,21 +4,22 @@
 .hcm-site-header .hcm-home-header {position:relative;top:auto}
 .hcm-site-header summary.is-current {color:#751d2c;font-weight:700}
 .hcm-site-header a[aria-current=page] {background:#f3e8e4;color:#751d2c;font-weight:600}
-.hcm-interior {padding-top:14px;padding-bottom:56px;max-width:1328px;outline:none}
-.hcm-interior-heading {margin-bottom:16px;padding-bottom:10px;border-bottom:1px solid #ece3d5}
-.hcm-interior-title-row {display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:10px}
+.hcm-interior {padding-top:10px;padding-bottom:48px;max-width:1328px;outline:none}
+.hcm-interior-heading {margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid #ece3d5}
+.hcm-interior-title-row {display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:6px}
 .hcm-interior-title-main {min-width:0;flex:1}
 .hcm-interior-title-inline {display:flex;align-items:baseline;flex-wrap:wrap;gap:10px}
-.hcm-interior-title-row h1 {font-family:'Noto Serif','Times New Roman',serif;font-weight:700;font-size:clamp(20px,2.1vw,26px);line-height:1.25;letter-spacing:-.4px;color:#751d2c;margin:0}
+.hcm-interior-title-row h1 {font-family:'Noto Serif','Times New Roman',serif;font-weight:700;font-size:clamp(19px,2vw,24px);line-height:1.25;letter-spacing:-.4px;color:#751d2c;margin:0}
 .hcm-interior-breadcrumb {display:inline-flex;gap:6px;align-items:center;font-size:12px;color:#8a8177;margin:0}
 .hcm-interior-breadcrumb a {text-underline-offset:3px}
 .hcm-interior-breadcrumb a:hover {color:#751d2c;text-decoration:underline}
-.hcm-interior-description {font-size:13px;line-height:1.45;color:#706b65;max-width:780px;margin:3px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.hcm-interior-actions {display:flex;gap:6px;flex-shrink:0}
+.hcm-interior-description {font-size:12.5px;line-height:1.4;color:#706b65;max-width:740px;margin:2px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hcm-interior-actions {display:flex;gap:6px;flex-shrink:0;align-items:center;flex-wrap:wrap}
+.hcm-interior-quick-select {border:1px solid #d9c7ac;border-radius:8px;min-height:34px;padding:4px 10px;background:#fffdf9;color:#751d2c;font-size:12.5px;font-weight:700;max-width:230px;cursor:pointer}
 .hcm-interior-actions button {border:1px solid #ded3c4;border-radius:8px;min-height:34px;padding:6px 10px;display:inline-flex;gap:6px;align-items:center;background:#fffdf9;color:#751d2c;font-size:12.5px;font-weight:600;cursor:pointer}
 .hcm-interior-actions button:hover,.hcm-interior-actions button.is-active {background:#f2e9df;border-color:#b78c4d}
-.hcm-interior-related {display:flex;gap:6px;overflow-x:auto;padding:2px 1px 2px;scrollbar-width:thin;scrollbar-color:#d6c7b3 transparent}
-.hcm-interior-related a {display:inline-flex;align-items:center;white-space:nowrap;border:1px solid #e5dacc;background:white;border-radius:8px;padding:6px 12px;font-size:12.5px;font-weight:600;min-height:34px;color:#5c534a;text-decoration:none}
+.hcm-interior-related {display:flex;flex-wrap:wrap;gap:6px;padding:2px 0}
+.hcm-interior-related a {display:inline-flex;align-items:center;white-space:nowrap;border:1px solid #e5dacc;background:white;border-radius:8px;padding:5px 11px;font-size:12px;font-weight:600;min-height:30px;color:#5c534a;text-decoration:none}
 .hcm-interior-related a:hover {border-color:#b78c4d;color:#751d2c}
 .hcm-interior-related a[aria-current=page] {background:#751d2c;border-color:#751d2c;color:white}
 .hcm-interior-tools-panel {margin-top:10px;padding-top:10px;border-top:1px dashed #e5dacc}
