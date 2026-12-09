@@ -7,7 +7,10 @@ import {
   ArrowUp,
   BookOpen,
   Bot,
+  ChevronLeft,
+  ChevronRight,
   Compass,
+  DoorOpen,
   ExternalLink,
   Gem,
   Layers,
@@ -25,11 +28,12 @@ import {
   X,
 } from 'lucide-react';
 import type { VirtualMuseumZone } from './HcmVirtualMuseum3DStage';
+import { BTHCM_THEMATIC_EXHIBITIONS } from '../data/hcmMuseumExhibitsData';
 import {
-  BTHCM_ARTIFACT_STORIES,
-  BTHCM_THEMATIC_EXHIBITIONS,
-  type BthcmArtifactStory,
-} from '../data/hcmMuseumExhibitsData';
+  MUSEUM_5_ROOMS,
+  type Museum3DExhibitItem,
+  type Museum3DRoomConfig,
+} from '../data/hcmMuseum5RoomsData';
 
 type LightingMode = 'DAYLIGHT' | 'WARM_GALLERY' | 'NIGHT_SPOTLIGHT';
 
@@ -38,22 +42,8 @@ export interface HcmTrue3DGalleryCanvasProps {
   onOpenRedPassport?: () => void;
 }
 
-interface InspectableExhibit {
-  id: string;
-  kind: 'ZONE' | 'ARTIFACT';
-  badge: string;
-  title: string;
-  period: string;
-  imageUrl: string;
-  fallbackImageUrl?: string;
-  narrative: string;
-  quoteOrLesson: string;
-  citation?: string;
-  officialUrl?: string;
-}
-
 interface PlacementNode {
-  item: InspectableExhibit;
+  item: Museum3DExhibitItem;
   pos: [number, number, number];
   rotY: number;
   viewPos: [number, number, number];
@@ -61,10 +51,9 @@ interface PlacementNode {
 }
 
 const HALL_W = 16;
-const HALL_L = 28;
+const HALL_L = 22;
 const HALL_H = 5.6;
 
-/** Tạo vân đá cẩm thạch sáng ấm chuẩn Bảo tàng Hồ Chí Minh */
 function createMarbleFloorTexture(): THREE.CanvasTexture {
   const canvas = document.createElement('canvas');
   canvas.width = 512;
@@ -73,8 +62,7 @@ function createMarbleFloorTexture(): THREE.CanvasTexture {
   if (ctx) {
     ctx.fillStyle = '#efe7d8';
     ctx.fillRect(0, 0, 512, 512);
-    // Subtle warm marble tiles
-    ctx.strokeStyle = 'rgba(168, 145, 114, 0.25)';
+    ctx.strokeStyle = 'rgba(168, 145, 114, 0.24)';
     ctx.lineWidth = 2;
     for (let i = 0; i <= 512; i += 128) {
       ctx.beginPath();
@@ -86,7 +74,6 @@ function createMarbleFloorTexture(): THREE.CanvasTexture {
       ctx.lineTo(512, i);
       ctx.stroke();
     }
-    // Delicate diagonal marble veins
     ctx.strokeStyle = 'rgba(195, 172, 138, 0.16)';
     ctx.lineWidth = 3;
     for (let v = 0; v < 12; v++) {
@@ -99,7 +86,7 @@ function createMarbleFloorTexture(): THREE.CanvasTexture {
   const tex = new THREE.CanvasTexture(canvas);
   tex.wrapS = THREE.RepeatWrapping;
   tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(5, 9);
+  tex.repeat.set(5, 7);
   tex.colorSpace = THREE.SRGBColorSpace;
   return tex;
 }
@@ -117,13 +104,13 @@ function createPlaqueTexture(line1: string, line2: string, darkBg = true): THREE
     ctx.strokeRect(8, 8, 752, 144);
 
     ctx.fillStyle = darkBg ? '#fde68a' : '#7f1d1d';
-    ctx.font = 'bold 28px "Be Vietnam Pro", "Segoe UI", sans-serif';
+    ctx.font = 'bold 26px "Be Vietnam Pro", "Segoe UI", sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText(line1.slice(0, 44), 384, 68);
+    ctx.fillText(line1.slice(0, 48), 384, 68);
 
     ctx.fillStyle = darkBg ? '#ffffff' : '#334155';
-    ctx.font = '600 22px "Noto Serif", "Times New Roman", serif';
-    ctx.fillText(line2.slice(0, 52), 384, 118);
+    ctx.font = '600 21px "Noto Serif", "Times New Roman", serif';
+    ctx.fillText(line2.slice(0, 56), 384, 118);
   }
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
@@ -145,12 +132,12 @@ function createArtFallbackTexture(title: string, subtitle: string): THREE.Canvas
     ctx.lineWidth = 10;
     ctx.strokeRect(16, 16, 608, 388);
     ctx.fillStyle = '#fde68a';
-    ctx.font = 'bold 26px "Noto Serif", "Times New Roman", serif';
+    ctx.font = 'bold 24px "Noto Serif", "Times New Roman", serif';
     ctx.textAlign = 'center';
-    ctx.fillText(subtitle.slice(0, 36), 320, 165);
+    ctx.fillText(subtitle.slice(0, 38), 320, 165);
     ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 22px "Be Vietnam Pro", "Segoe UI", sans-serif';
-    ctx.fillText(title.slice(0, 42), 320, 230);
+    ctx.font = 'bold 21px "Be Vietnam Pro", "Segoe UI", sans-serif';
+    ctx.fillText(title.slice(0, 44), 320, 230);
   }
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
@@ -158,18 +145,19 @@ function createArtFallbackTexture(title: string, subtitle: string): THREE.Canvas
 }
 
 export const HcmTrue3DGalleryCanvas: React.FC<HcmTrue3DGalleryCanvasProps> = ({
-  zones,
   onOpenRedPassport,
 }) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mountRef = useRef<HTMLDivElement | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
+  const [roomIdx, setRoomIdx] = useState(0);
+  const [roomTransitioning, setRoomTransitioning] = useState(false);
   const [lighting, setLighting] = useState<LightingMode>('DAYLIGHT');
   const [autoWalk, setAutoWalk] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
-  const [selectedItem, setSelectedItem] = useState<InspectableExhibit | null>(null);
-  const [hoveredTitle, setHoveredTitle] = useState<string | null>(null);
+  const [selectedItem, setSelectedItem] = useState<Museum3DExhibitItem | null>(null);
+  const [hoveredLabel, setHoveredLabel] = useState<string | null>(null);
   const [speaking, setSpeaking] = useState(false);
   const [speechLoading, setSpeechLoading] = useState(false);
   const [showThematicDrawer, setShowThematicDrawer] = useState(false);
@@ -180,77 +168,42 @@ export const HcmTrue3DGalleryCanvas: React.FC<HcmTrue3DGalleryCanvasProps> = ({
   const [aiAnswer, setAiAnswer] = useState('');
   const [aiLoading, setAiLoading] = useState(false);
 
-  // Live player position on Radar Mini-Map
-  const [playerHud, setPlayerHud] = useState({ x: 0, z: 11.4, yaw: 0 });
+  const [playerHud, setPlayerHud] = useState({ x: 0, z: 8.6, yaw: 0 });
 
-  // Chọn 6 hiện vật kể chuyện tiêu biểu nhất từ baotanghochiminh.vn đặt trong 6 tủ kính 3D dọc hành lang
-  const featuredArtifacts: BthcmArtifactStory[] = useMemo(() => {
-    const preferredIds = ['art_st_14', 'art_st_15', 'art_st_16', 'art_st_17', 'art_st_18', 'art_st_09'];
-    const picked = preferredIds
-      .map((id) => BTHCM_ARTIFACT_STORIES.find((a) => a.id === id))
-      .filter(Boolean) as BthcmArtifactStory[];
-    return picked.length >= 6 ? picked.slice(0, 6) : BTHCM_ARTIFACT_STORIES.slice(0, 6);
-  }, []);
+  const currentRoom: Museum3DRoomConfig = MUSEUM_5_ROOMS[roomIdx] || MUSEUM_5_ROOMS[0];
+  const prevRoom = roomIdx > 0 ? MUSEUM_5_ROOMS[roomIdx - 1] : null;
+  const nextRoom = roomIdx < MUSEUM_5_ROOMS.length - 1 ? MUSEUM_5_ROOMS[roomIdx + 1] : null;
 
   const { wallNodes, vitrineNodes } = useMemo(() => {
-    const zWallSlots = [-8.6, -2.9, 2.9, 8.6];
-    const wNodes: PlacementNode[] = zones.slice(0, 8).map((zone, idx) => {
-      const isLeft = idx < 4;
-      const z = zWallSlots[idx % 4];
+    const zWallSlots = [-4.2, 3.6];
+    const wNodes: PlacementNode[] = currentRoom.wallExhibits.slice(0, 4).map((item, idx) => {
+      const isLeft = idx < 2;
+      const z = zWallSlots[idx % 2];
       const wallX = isLeft ? -HALL_W / 2 + 0.16 : HALL_W / 2 - 0.16;
       const rotY = isLeft ? Math.PI / 2 : -Math.PI / 2;
       const viewX = isLeft ? -HALL_W / 2 + 3.6 : HALL_W / 2 - 3.6;
       const viewYaw = isLeft ? Math.PI / 2 : -Math.PI / 2;
-      return {
-        item: {
-          id: zone.id,
-          kind: 'ZONE',
-          badge: `Gian Chuyên Đề ${zone.order}`,
-          title: zone.themeTitle,
-          period: zone.period,
-          imageUrl: zone.imageUrl,
-          narrative: zone.narrative,
-          quoteOrLesson: zone.quote,
-          citation: 'Trưng bày thường xuyên · Bảo tàng Hồ Chí Minh & KGVH Phường Thủ Dầu Một',
-          officialUrl: 'https://baotanghochiminh.vn/trung-bay-thuong-xuyen.htm',
-        },
-        pos: [wallX, 2.55, z],
-        rotY,
-        viewPos: [viewX, 1.72, z],
-        viewYaw,
-      };
+      return { item, pos: [wallX, 2.55, z], rotY, viewPos: [viewX, 1.72, z], viewYaw };
     });
 
-    const zVitrineSlots = [-5.8, 0.2, 6.2];
-    const vNodes: PlacementNode[] = featuredArtifacts.map((art, idx) => {
-      const isLeft = idx < 3;
-      const z = zVitrineSlots[idx % 3];
-      const x = isLeft ? -3.1 : 3.1;
-      const viewX = isLeft ? -1.15 : 1.15;
-      const viewYaw = isLeft ? Math.PI / 2 : -Math.PI / 2;
+    const vitrinePositions: Array<[number, number, number, number]> = [
+      [-3.1, -1.2, -1.1, Math.PI / 2],
+      [3.1, -1.2, 1.1, -Math.PI / 2],
+      [0, 3.8, 0, 0],
+    ];
+    const vNodes: PlacementNode[] = currentRoom.vitrineArtifacts.slice(0, 3).map((item, idx) => {
+      const [vx, vz, viewX, viewYaw] = vitrinePositions[idx % vitrinePositions.length];
       return {
-        item: {
-          id: art.id,
-          kind: 'ARTIFACT',
-          badge: `Tủ Kính Hiện Vật · ${art.code}`,
-          title: art.title,
-          period: `${art.yearOrPeriod} · ${art.origin}`,
-          imageUrl: art.imageUrl,
-          fallbackImageUrl: art.fallbackImageUrl,
-          narrative: art.story,
-          quoteOrLesson: art.moralLesson,
-          citation: art.citation,
-          officialUrl: art.officialBthcmUrl,
-        },
-        pos: [x, 0, z],
-        rotY: isLeft ? Math.PI / 2 : -Math.PI / 2,
-        viewPos: [viewX, 1.72, z],
+        item,
+        pos: [vx, 0, vz],
+        rotY: viewYaw,
+        viewPos: [viewX, 1.72, idx === 2 ? vz + 2.5 : vz],
         viewYaw,
       };
     });
 
     return { wallNodes: wNodes, vitrineNodes: vNodes };
-  }, [zones, featuredArtifacts]);
+  }, [currentRoom]);
 
   const allNodes = useMemo(() => [...wallNodes, ...vitrineNodes], [wallNodes, vitrineNodes]);
   const allNodesRef = useRef<PlacementNode[]>(allNodes);
@@ -264,29 +217,17 @@ export const HcmTrue3DGalleryCanvas: React.FC<HcmTrue3DGalleryCanvasProps> = ({
   const camStateRef = useRef({
     x: 0,
     y: 1.72,
-    z: 11.4,
+    z: 8.6,
     yaw: 0,
     pitch: 0.02,
     targetX: 0,
-    targetZ: 11.4,
+    targetZ: 8.6,
     targetYaw: 0,
     lerping: false,
   });
 
   const keysRef = useRef<Record<string, boolean>>({});
   const moveBtnRef = useRef({ f: false, b: false, l: false, r: false });
-
-  const teleportToPoint = (x: number, z: number, yaw: number, item?: InspectableExhibit) => {
-    setAutoWalk(false);
-    camStateRef.current.targetX = x;
-    camStateRef.current.targetZ = z;
-    camStateRef.current.targetYaw = yaw;
-    camStateRef.current.lerping = true;
-    if (item) {
-      setSelectedItem(item);
-      setAiAnswer('');
-    }
-  };
 
   const stopAudio = () => {
     if (audioRef.current) {
@@ -300,7 +241,48 @@ export const HcmTrue3DGalleryCanvas: React.FC<HcmTrue3DGalleryCanvasProps> = ({
     setSpeechLoading(false);
   };
 
-  const handleSpeakItem = async (item: InspectableExhibit) => {
+  const enterRoom = (nextIdx: number) => {
+    const safeIdx = Math.max(0, Math.min(MUSEUM_5_ROOMS.length - 1, nextIdx));
+    if (safeIdx === roomIdx) return;
+    stopAudio();
+    setRoomTransitioning(true);
+    setSelectedItem(null);
+    setHoveredLabel(null);
+    setAiAnswer('');
+    setAutoWalk(false);
+    setTimeout(() => {
+      camStateRef.current = {
+        x: 0,
+        y: 1.72,
+        z: 8.6,
+        yaw: 0,
+        pitch: 0.02,
+        targetX: 0,
+        targetZ: 8.6,
+        targetYaw: 0,
+        lerping: false,
+      };
+      setRoomIdx(safeIdx);
+      setTimeout(() => setRoomTransitioning(false), 180);
+    }, 160);
+  };
+
+  const enterRoomRef = useRef(enterRoom);
+  enterRoomRef.current = enterRoom;
+
+  const teleportToPoint = (x: number, z: number, yaw: number, item?: Museum3DExhibitItem) => {
+    setAutoWalk(false);
+    camStateRef.current.targetX = x;
+    camStateRef.current.targetZ = z;
+    camStateRef.current.targetYaw = yaw;
+    camStateRef.current.lerping = true;
+    if (item) {
+      setSelectedItem(item);
+      setAiAnswer('');
+    }
+  };
+
+  const handleSpeakItem = async (item: Museum3DExhibitItem) => {
     if (speaking || speechLoading) {
       stopAudio();
       return;
@@ -359,15 +341,15 @@ export const HcmTrue3DGalleryCanvas: React.FC<HcmTrue3DGalleryCanvasProps> = ({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           question: q,
-          contexts: selectedItem
-            ? [
-                {
-                  title: `${selectedItem.title} (${selectedItem.period})`,
-                  category: selectedItem.badge,
-                  excerpt: `${selectedItem.narrative} ${selectedItem.quoteOrLesson}`,
-                },
-              ]
-            : [],
+          contexts: [
+            {
+              title: selectedItem ? selectedItem.title : currentRoom.title,
+              category: selectedItem ? selectedItem.badge : currentRoom.shortName,
+              excerpt: selectedItem
+                ? `${selectedItem.narrative} ${selectedItem.quoteOrLesson}`
+                : `${currentRoom.subtitle} ${currentRoom.motto}`,
+            },
+          ],
         }),
       });
       const json = await resp.json();
@@ -398,6 +380,7 @@ export const HcmTrue3DGalleryCanvas: React.FC<HcmTrue3DGalleryCanvasProps> = ({
     };
   }, []);
 
+  // Build 3D Room Scene whenever currentRoom changes
   useEffect(() => {
     const mount = mountRef.current;
     if (!mount) return;
@@ -406,8 +389,8 @@ export const HcmTrue3DGalleryCanvas: React.FC<HcmTrue3DGalleryCanvasProps> = ({
     const height = mount.clientHeight || 580;
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0xeae2d3);
-    scene.fog = new THREE.Fog(0xeae2d3, 22, 46);
+    scene.background = new THREE.Color(currentRoom.palette.ceilingHex);
+    scene.fog = new THREE.Fog(currentRoom.palette.ceilingHex, 22, 46);
 
     const camera = new THREE.PerspectiveCamera(60, width / height, 0.1, 70);
     const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
@@ -420,57 +403,59 @@ export const HcmTrue3DGalleryCanvas: React.FC<HcmTrue3DGalleryCanvasProps> = ({
     mount.innerHTML = '';
     mount.appendChild(renderer.domElement);
 
-    // Bright museum lighting rig (no pitch black ceiling!)
+    // Bright museum lighting
     const ambient = new THREE.AmbientLight(0xfff9f0, 1.05);
     scene.add(ambient);
-
     const hemi = new THREE.HemisphereLight(0xfffdf7, 0xd8c7b2, 0.65);
     scene.add(hemi);
 
     const ceilingLights: THREE.PointLight[] = [];
-    for (const lz of [-10, -3, 4, 10]) {
+    for (const lz of [-7, 0, 7]) {
       const pl = new THREE.PointLight(0xfff2dc, 1.35, 22, 1.3);
       pl.position.set(0, HALL_H - 0.7, lz);
       scene.add(pl);
       ceilingLights.push(pl);
     }
 
-    // 1. Bright Polished Marble Floor + Ceremonial Red Carpet
+    const { wallHex, dadoHex, carpetHex, ceilingHex, atriumHex, accentHex } = currentRoom.palette;
+    const goldMat = new THREE.MeshStandardMaterial({ color: accentHex, roughness: 0.3, metalness: 0.65 });
+
+    // 1. Marble Floor + Ceremonial Carpet
     const floorTex = createMarbleFloorTexture();
     const floor = new THREE.Mesh(
       new THREE.PlaneGeometry(HALL_W, HALL_L),
       new THREE.MeshStandardMaterial({ map: floorTex, roughness: 0.35, metalness: 0.08 })
     );
     floor.rotation.x = -Math.PI / 2;
-    floor.receiveShadow = true;
     scene.add(floor);
 
     const carpet = new THREE.Mesh(
-      new THREE.PlaneGeometry(3.4, HALL_L - 2.4),
-      new THREE.MeshStandardMaterial({ color: 0x8b1824, roughness: 0.85 })
+      new THREE.PlaneGeometry(3.4, HALL_L - 2.2),
+      new THREE.MeshStandardMaterial({ color: carpetHex, roughness: 0.85 })
     );
     carpet.rotation.x = -Math.PI / 2;
     carpet.position.y = 0.012;
     scene.add(carpet);
 
-    const goldMat = new THREE.MeshStandardMaterial({ color: 0xd99b26, roughness: 0.3, metalness: 0.65 });
     for (const cx of [-1.72, 1.72]) {
-      const trim = new THREE.Mesh(new THREE.PlaneGeometry(0.11, HALL_L - 2.4), goldMat);
+      const trim = new THREE.Mesh(new THREE.PlaneGeometry(0.11, HALL_L - 2.2), goldMat);
       trim.rotation.x = -Math.PI / 2;
       trim.position.set(cx, 0.016, 0);
       scene.add(trim);
     }
 
-    // 2. Coffered Bright Museum Ceiling + 3 Luminous Skylight Atriums
-    const ceilingMat = new THREE.MeshStandardMaterial({ color: 0xf4ecde, roughness: 0.85 });
-    const ceiling = new THREE.Mesh(new THREE.PlaneGeometry(HALL_W, HALL_L), ceilingMat);
+    // 2. Coffered Bright Ceiling + 3 Skylight Atriums
+    const ceiling = new THREE.Mesh(
+      new THREE.PlaneGeometry(HALL_W, HALL_L),
+      new THREE.MeshStandardMaterial({ color: ceilingHex, roughness: 0.85 })
+    );
     ceiling.rotation.x = Math.PI / 2;
     ceiling.position.y = HALL_H;
     scene.add(ceiling);
 
     const beamMat = new THREE.MeshStandardMaterial({ color: 0xe3d5be, roughness: 0.7 });
-    for (const bz of [-11, -5.5, 0, 5.5, 11]) {
-      const beam = new THREE.Mesh(new THREE.BoxGeometry(HALL_W, 0.28, 0.45), beamMat);
+    for (const bz of [-8, -2.6, 2.6, 8]) {
+      const beam = new THREE.Mesh(new THREE.BoxGeometry(HALL_W, 0.28, 0.42), beamMat);
       beam.position.set(0, HALL_H - 0.14, bz);
       scene.add(beam);
     }
@@ -478,19 +463,19 @@ export const HcmTrue3DGalleryCanvas: React.FC<HcmTrue3DGalleryCanvasProps> = ({
     const skylightMat = new THREE.MeshStandardMaterial({
       color: 0xffffff,
       emissive: 0xfff8e6,
-      emissiveIntensity: 0.85,
+      emissiveIntensity: 0.88,
       roughness: 0.2,
     });
-    for (const sz of [-8.25, -2.75, 2.75, 8.25]) {
-      const sky = new THREE.Mesh(new THREE.PlaneGeometry(5.6, 3.4), skylightMat);
+    for (const sz of [-5.3, 0, 5.3]) {
+      const sky = new THREE.Mesh(new THREE.PlaneGeometry(5.6, 3.2), skylightMat);
       sky.rotation.x = Math.PI / 2;
       sky.position.set(0, HALL_H - 0.03, sz);
       scene.add(sky);
     }
 
-    // 3. Ivory Gallery Walls + Crimson Wainscoting + Gold Molding + Fluted Pillars
-    const wallMat = new THREE.MeshStandardMaterial({ color: 0xf8f1e4, roughness: 0.82 });
-    const dadoMat = new THREE.MeshStandardMaterial({ color: 0x721524, roughness: 0.65 });
+    // 3. Walls + Wainscoting + Pillars
+    const wallMat = new THREE.MeshStandardMaterial({ color: wallHex, roughness: 0.82 });
+    const dadoMat = new THREE.MeshStandardMaterial({ color: dadoHex, roughness: 0.65 });
     const buildWall = (w: number, h: number, x: number, z: number, rotY: number) => {
       const wall = new THREE.Mesh(new THREE.PlaneGeometry(w, h), wallMat);
       wall.position.set(x, h / 2, z);
@@ -514,7 +499,7 @@ export const HcmTrue3DGalleryCanvas: React.FC<HcmTrue3DGalleryCanvasProps> = ({
     buildWall(HALL_W, HALL_H, 0, HALL_L / 2, Math.PI);
 
     const pillarMat = new THREE.MeshStandardMaterial({ color: 0xf0e5d2, roughness: 0.6 });
-    for (const pz of [-11.4, -5.7, 0, 5.7, 11.4]) {
+    for (const pz of [-8.2, -0.3, 7.6]) {
       for (const px of [-HALL_W / 2 + 0.36, HALL_W / 2 - 0.36]) {
         const col = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.28, HALL_H, 16), pillarMat);
         col.position.set(px, HALL_H / 2, pz);
@@ -525,115 +510,165 @@ export const HcmTrue3DGalleryCanvas: React.FC<HcmTrue3DGalleryCanvasProps> = ({
       }
     }
 
-    // 4. GRAND CEREMONIAL ATRIUM WALL (Sảnh Khánh Tiết Bảo tàng Hồ Chí Minh)
+    // 4. FRONT CEREMONIAL ATRIUM FEATURE WALL (Unique per Room!)
     const ceremonyWall = new THREE.Mesh(
-      new THREE.BoxGeometry(8.8, 4.9, 0.22),
-      new THREE.MeshStandardMaterial({ color: 0x7c1423, roughness: 0.7 })
+      new THREE.BoxGeometry(8.6, 4.9, 0.22),
+      new THREE.MeshStandardMaterial({ color: atriumHex, roughness: 0.7 })
     );
     ceremonyWall.position.set(0, 2.45, -HALL_L / 2 + 0.12);
     scene.add(ceremonyWall);
 
-    // Golden sunburst halo behind portrait
-    const haloRing = new THREE.Mesh(new THREE.TorusGeometry(1.65, 0.06, 14, 48), goldMat);
-    haloRing.position.set(0, 2.75, -HALL_L / 2 + 0.25);
+    const haloRing = new THREE.Mesh(new THREE.TorusGeometry(1.58, 0.06, 14, 48), goldMat);
+    haloRing.position.set(0, 2.65, -HALL_L / 2 + 0.25);
     scene.add(haloRing);
 
-    // Ceremonial Portrait of President Ho Chi Minh
     const texLoader = new THREE.TextureLoader();
     texLoader.setCrossOrigin('anonymous');
 
-    const portraitMat = new THREE.MeshStandardMaterial({
-      map: createArtFallbackTexture('CHỦ TỊCH HỒ CHÍ MINH', '1890 – 1969'),
+    const atriumMat = new THREE.MeshStandardMaterial({
+      map: createArtFallbackTexture(currentRoom.shortName, currentRoom.period),
       roughness: 0.35,
     });
-    texLoader.load('/assets/hcm-space/bac-ho-arch-portal-2x.png', (tex) => {
+    texLoader.load(currentRoom.atriumImageUrl, (tex) => {
       tex.colorSpace = THREE.SRGBColorSpace;
-      portraitMat.map = tex;
-      portraitMat.needsUpdate = true;
+      atriumMat.map = tex;
+      atriumMat.needsUpdate = true;
     });
-    const portraitFrame = new THREE.Mesh(new THREE.BoxGeometry(2.15, 2.65, 0.12), goldMat);
-    portraitFrame.position.set(0, 2.75, -HALL_L / 2 + 0.28);
-    scene.add(portraitFrame);
-    const portraitPlane = new THREE.Mesh(new THREE.PlaneGeometry(1.92, 2.42), portraitMat);
-    portraitPlane.position.set(0, 2.75, -HALL_L / 2 + 0.35);
-    scene.add(portraitPlane);
+    const atriumFrame = new THREE.Mesh(new THREE.BoxGeometry(2.35, 2.45, 0.12), goldMat);
+    atriumFrame.position.set(0, 2.65, -HALL_L / 2 + 0.28);
+    scene.add(atriumFrame);
+    const atriumPlane = new THREE.Mesh(new THREE.PlaneGeometry(2.12, 2.22), atriumMat);
+    atriumPlane.position.set(0, 2.65, -HALL_L / 2 + 0.35);
+    scene.add(atriumPlane);
 
-    // Motto Plaque above & below portrait
     const topBannerTex = createPlaqueTexture(
-      'KHÔNG GIAN VĂN HÓA HỒ CHÍ MINH · BẢO TÀNG SỐ 3D',
-      '“KHÔNG CÓ GÌ QUÝ HƠN ĐỘC LẬP, TỰ DO” — PHƯỜNG THỦ DẦU MỘT, TP.HCM',
+      `PHÒNG ${currentRoom.roomNumber}/5 · ${currentRoom.period.toUpperCase()}`,
+      currentRoom.motto,
       true
     );
     const topBanner = new THREE.Mesh(
-      new THREE.PlaneGeometry(7.6, 1.05),
+      new THREE.PlaneGeometry(7.8, 1.02),
       new THREE.MeshStandardMaterial({ map: topBannerTex, roughness: 0.4 })
     );
-    topBanner.position.set(0, 4.55, -HALL_L / 2 + 0.28);
+    topBanner.position.set(0, 4.48, -HALL_L / 2 + 0.28);
     scene.add(topBanner);
 
-    // Ceremonial Golden Lotus Offering Altar in front of Atrium Wall
+    // Golden Lotus Pedestal in front of Atrium
     const altar = new THREE.Mesh(
-      new THREE.CylinderGeometry(1.05, 1.25, 0.95, 24),
-      new THREE.MeshStandardMaterial({ color: 0x6b1220, roughness: 0.45 })
+      new THREE.CylinderGeometry(0.95, 1.15, 0.9, 24),
+      new THREE.MeshStandardMaterial({ color: atriumHex, roughness: 0.45 })
     );
-    altar.position.set(0, 0.475, -HALL_L / 2 + 2.4);
+    altar.position.set(0, 0.45, -HALL_L / 2 + 2.3);
     scene.add(altar);
 
     const lotusGroup = new THREE.Group();
-    lotusGroup.position.set(0, 1.32, -HALL_L / 2 + 2.4);
+    lotusGroup.position.set(0, 1.25, -HALL_L / 2 + 2.3);
     scene.add(lotusGroup);
-    lotusGroup.add(new THREE.Mesh(new THREE.OctahedronGeometry(0.26, 0), goldMat));
+    lotusGroup.add(new THREE.Mesh(new THREE.OctahedronGeometry(0.24, 0), goldMat));
     for (let i = 0; i < 8; i++) {
       const a = (i / 8) * Math.PI * 2;
-      const petal = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.42, 6), goldMat);
-      petal.position.set(Math.cos(a) * 0.28, -0.06, Math.sin(a) * 0.28);
+      const petal = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.38, 6), goldMat);
+      petal.position.set(Math.cos(a) * 0.26, -0.05, Math.sin(a) * 0.26);
       petal.rotation.z = -Math.cos(a) * 0.65;
       petal.rotation.x = Math.sin(a) * 0.65;
       lotusGroup.add(petal);
     }
 
-    // 5. 8 LARGE WALL EXHIBITS WITH BRASS PLAQUES & TRACK LIGHTS
+    // 5. CLICKABLE 3D ARCHWAY PORTALS TO PREVIOUS / NEXT ROOM!
     const clickableMeshes: THREE.Object3D[] = [];
-    const meshToItem = new Map<THREE.Object3D, InspectableExhibit>();
+    const meshToItem = new Map<THREE.Object3D, Museum3DExhibitItem>();
+    const portalToRoomIdx = new Map<THREE.Object3D, { targetIdx: number; label: string }>();
 
+    const buildPortalArch = (x: number, targetIdx: number, label: string, sub: string) => {
+      const pg = new THREE.Group();
+      pg.position.set(x, 0, -HALL_L / 2 + 0.18);
+      scene.add(pg);
+
+      const archFrame = new THREE.Mesh(new THREE.BoxGeometry(2.35, 3.4, 0.2), goldMat);
+      archFrame.position.y = 1.7;
+      pg.add(archFrame);
+
+      const glowDoor = new THREE.Mesh(
+        new THREE.PlaneGeometry(2.0, 3.05),
+        new THREE.MeshStandardMaterial({
+          color: 0xfff8e7,
+          emissive: 0xf59e0b,
+          emissiveIntensity: 0.42,
+          roughness: 0.2,
+        })
+      );
+      glowDoor.position.set(0, 1.68, 0.12);
+      pg.add(glowDoor);
+
+      const signTex = createPlaqueTexture(label, sub, true);
+      const sign = new THREE.Mesh(
+        new THREE.PlaneGeometry(2.4, 0.55),
+        new THREE.MeshStandardMaterial({ map: signTex, roughness: 0.4 })
+      );
+      sign.position.set(0, 3.72, 0.14);
+      pg.add(sign);
+
+      clickableMeshes.push(glowDoor, sign);
+      portalToRoomIdx.set(glowDoor, { targetIdx, label: `${label}: ${sub}` });
+      portalToRoomIdx.set(sign, { targetIdx, label: `${label}: ${sub}` });
+    };
+
+    if (prevRoom) {
+      buildPortalArch(-5.9, roomIdx - 1, '◀ QUAY LẠI PHÒNG TRƯỚC', prevRoom.shortName);
+    }
+    if (nextRoom) {
+      buildPortalArch(5.9, roomIdx + 1, 'BƯỚC SANG PHÒNG TIẾP ▶', nextRoom.shortName);
+    }
+
+    // 6. 4 WALL EXHIBITS WITH BRASS PLAQUES
     for (const node of wallNodes) {
       const g = new THREE.Group();
       g.position.set(node.pos[0], node.pos[1], node.pos[2]);
       g.rotation.y = node.rotY;
       scene.add(g);
 
-      // Ornate gold outer frame
-      const frame = new THREE.Mesh(new THREE.BoxGeometry(3.55, 2.25, 0.14), goldMat);
+      const frame = new THREE.Mesh(new THREE.BoxGeometry(3.8, 2.35, 0.14), goldMat);
       g.add(frame);
 
       const artMat = new THREE.MeshStandardMaterial({
         map: createArtFallbackTexture(node.item.title, node.item.period),
         roughness: 0.4,
       });
-      texLoader.load(node.item.imageUrl, (tex) => {
-        tex.colorSpace = THREE.SRGBColorSpace;
-        artMat.map = tex;
-        artMat.needsUpdate = true;
-      });
-      const artPlane = new THREE.Mesh(new THREE.PlaneGeometry(3.26, 1.98), artMat);
+      texLoader.load(
+        node.item.imageUrl,
+        (tex) => {
+          tex.colorSpace = THREE.SRGBColorSpace;
+          artMat.map = tex;
+          artMat.needsUpdate = true;
+        },
+        undefined,
+        () => {
+          if (node.item.fallbackImageUrl) {
+            texLoader.load(node.item.fallbackImageUrl, (t2) => {
+              t2.colorSpace = THREE.SRGBColorSpace;
+              artMat.map = t2;
+              artMat.needsUpdate = true;
+            });
+          }
+        }
+      );
+      const artPlane = new THREE.Mesh(new THREE.PlaneGeometry(3.5, 2.08), artMat);
       artPlane.position.z = 0.08;
       g.add(artPlane);
 
-      // Brass Museum Plaque right underneath each frame
       const plaqueTex = createPlaqueTexture(node.item.badge + ' · ' + node.item.period, node.item.title, false);
       const plaque = new THREE.Mesh(
-        new THREE.PlaneGeometry(2.5, 0.48),
+        new THREE.PlaneGeometry(2.8, 0.52),
         new THREE.MeshStandardMaterial({ map: plaqueTex, roughness: 0.45 })
       );
-      plaque.position.set(0, -1.45, 0.06);
+      plaque.position.set(0, -1.5, 0.06);
       g.add(plaque);
 
-      // Gallery track lamp bar
       const lamp = new THREE.Mesh(
-        new THREE.BoxGeometry(1.2, 0.08, 0.28),
+        new THREE.BoxGeometry(1.3, 0.08, 0.28),
         new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.6, roughness: 0.3 })
       );
-      lamp.position.set(0, 1.38, 0.26);
+      lamp.position.set(0, 1.44, 0.26);
       g.add(lamp);
 
       clickableMeshes.push(artPlane, plaque);
@@ -641,12 +676,12 @@ export const HcmTrue3DGalleryCanvas: React.FC<HcmTrue3DGalleryCanvasProps> = ({
       meshToItem.set(plaque, node.item);
     }
 
-    // 6. 6 STANDING MUSEUM GLASS VITRINE SHOWCASES (Hiện vật kể chuyện từ baotanghochiminh.vn)
+    // 7. 3 GLASS VITRINE ARTIFACT SHOWCASES IN THIS ROOM
     const floatingArtifacts: THREE.Object3D[] = [];
     const glassMat = new THREE.MeshPhysicalMaterial({
       color: 0xffffff,
       transparent: true,
-      opacity: 0.2,
+      opacity: 0.22,
       roughness: 0.06,
       metalness: 0.1,
     });
@@ -656,62 +691,59 @@ export const HcmTrue3DGalleryCanvas: React.FC<HcmTrue3DGalleryCanvasProps> = ({
       vg.position.set(vNode.pos[0], 0, vNode.pos[2]);
       scene.add(vg);
 
-      // Crimson-gold pedestal base
       const base = new THREE.Mesh(
-        new THREE.BoxGeometry(1.15, 1.05, 1.15),
-        new THREE.MeshStandardMaterial({ color: 0x6b1523, roughness: 0.5 })
+        new THREE.BoxGeometry(1.18, 1.05, 1.18),
+        new THREE.MeshStandardMaterial({ color: dadoHex, roughness: 0.5 })
       );
       base.position.y = 0.525;
       vg.add(base);
 
-      const topTrim = new THREE.Mesh(new THREE.BoxGeometry(1.22, 0.07, 1.22), goldMat);
+      const topTrim = new THREE.Mesh(new THREE.BoxGeometry(1.26, 0.07, 1.26), goldMat);
       topTrim.position.y = 1.06;
       vg.add(topTrim);
 
-      // Glass cube showcase
-      const glass = new THREE.Mesh(new THREE.BoxGeometry(1.06, 1.08, 1.06), glassMat);
-      glass.position.y = 1.64;
+      const glass = new THREE.Mesh(new THREE.BoxGeometry(1.08, 1.1, 1.08), glassMat);
+      glass.position.y = 1.65;
       vg.add(glass);
 
-      // Brass title plate on inner-facing side of pedestal
       const pTex = createPlaqueTexture(vNode.item.badge, vNode.item.title, false);
       const plate = new THREE.Mesh(
-        new THREE.PlaneGeometry(0.96, 0.34),
+        new THREE.PlaneGeometry(0.98, 0.35),
         new THREE.MeshStandardMaterial({ map: pTex, roughness: 0.4 })
       );
-      plate.position.set(vNode.pos[0] < 0 ? 0.59 : -0.59, 0.68, 0);
-      plate.rotation.y = vNode.pos[0] < 0 ? Math.PI / 2 : -Math.PI / 2;
+      if (vNode.pos[0] === 0) {
+        plate.position.set(0, 0.68, 0.61);
+      } else {
+        plate.position.set(vNode.pos[0] < 0 ? 0.61 : -0.61, 0.68, 0);
+        plate.rotation.y = vNode.pos[0] < 0 ? Math.PI / 2 : -Math.PI / 2;
+      }
       vg.add(plate);
 
-      // Double-sided floating artifact display card inside glass case
       const artTexMat = new THREE.MeshStandardMaterial({
         map: createArtFallbackTexture(vNode.item.title, vNode.item.badge),
         roughness: 0.35,
         side: THREE.DoubleSide,
       });
-      const loadArtImg = (primary: string, fallback?: string) => {
-        texLoader.load(
-          primary,
-          (tex) => {
-            tex.colorSpace = THREE.SRGBColorSpace;
-            artTexMat.map = tex;
-            artTexMat.needsUpdate = true;
-          },
-          undefined,
-          () => {
-            if (fallback) {
-              texLoader.load(fallback, (tex2) => {
-                tex2.colorSpace = THREE.SRGBColorSpace;
-                artTexMat.map = tex2;
-                artTexMat.needsUpdate = true;
-              });
-            }
+      texLoader.load(
+        vNode.item.imageUrl,
+        (tex) => {
+          tex.colorSpace = THREE.SRGBColorSpace;
+          artTexMat.map = tex;
+          artTexMat.needsUpdate = true;
+        },
+        undefined,
+        () => {
+          if (vNode.item.fallbackImageUrl) {
+            texLoader.load(vNode.item.fallbackImageUrl, (t2) => {
+              t2.colorSpace = THREE.SRGBColorSpace;
+              artTexMat.map = t2;
+              artTexMat.needsUpdate = true;
+            });
           }
-        );
-      };
-      loadArtImg(vNode.item.imageUrl, vNode.item.fallbackImageUrl);
+        }
+      );
 
-      const artCard = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.66, 0.05), [
+      const artCard = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.68, 0.05), [
         goldMat,
         goldMat,
         goldMat,
@@ -719,7 +751,7 @@ export const HcmTrue3DGalleryCanvas: React.FC<HcmTrue3DGalleryCanvasProps> = ({
         artTexMat,
         artTexMat,
       ]);
-      artCard.position.y = 1.62;
+      artCard.position.y = 1.64;
       vg.add(artCard);
       floatingArtifacts.push(artCard);
 
@@ -729,7 +761,7 @@ export const HcmTrue3DGalleryCanvas: React.FC<HcmTrue3DGalleryCanvasProps> = ({
       meshToItem.set(plate, vNode.item);
     }
 
-    // Raycaster & Smooth Controls
+    // Raycaster & Controls
     const raycaster = new THREE.Raycaster();
     const pointer = new THREE.Vector2();
     let isDragging = false;
@@ -769,11 +801,18 @@ export const HcmTrue3DGalleryCanvas: React.FC<HcmTrue3DGalleryCanvasProps> = ({
       raycaster.setFromCamera(pointer, camera);
       const hits = raycaster.intersectObjects(clickableMeshes, false);
       if (hits.length > 0) {
-        const found = meshToItem.get(hits[0].object);
-        setHoveredTitle(found ? `${found.badge}: ${found.title}` : null);
+        const obj = hits[0].object;
+        const portal = portalToRoomIdx.get(obj);
+        if (portal) {
+          setHoveredLabel(`🚪 Bấm để chuyển phòng: ${portal.label}`);
+          dom.style.cursor = 'pointer';
+          return;
+        }
+        const found = meshToItem.get(obj);
+        setHoveredLabel(found ? `🏛️ Bấm xem chi tiết: ${found.badge} — ${found.title}` : null);
         dom.style.cursor = 'pointer';
       } else {
-        setHoveredTitle(null);
+        setHoveredLabel(null);
         dom.style.cursor = 'grab';
       }
     };
@@ -788,7 +827,13 @@ export const HcmTrue3DGalleryCanvas: React.FC<HcmTrue3DGalleryCanvasProps> = ({
         raycaster.setFromCamera(pointer, camera);
         const hits = raycaster.intersectObjects(clickableMeshes, false);
         if (hits.length > 0) {
-          const found = meshToItem.get(hits[0].object);
+          const obj = hits[0].object;
+          const portal = portalToRoomIdx.get(obj);
+          if (portal) {
+            enterRoomRef.current(portal.targetIdx);
+            return;
+          }
+          const found = meshToItem.get(obj);
           if (found) {
             setSelectedItem(found);
             setAiAnswer('');
@@ -835,13 +880,12 @@ export const HcmTrue3DGalleryCanvas: React.FC<HcmTrue3DGalleryCanvasProps> = ({
       const t = clock.getElapsedTime();
 
       lotusGroup.rotation.y = t * 0.65;
-      lotusGroup.position.y = 1.32 + Math.sin(t * 1.8) * 0.04;
+      lotusGroup.position.y = 1.25 + Math.sin(t * 1.8) * 0.04;
       for (let i = 0; i < floatingArtifacts.length; i++) {
         floatingArtifacts[i].rotation.y = t * 0.5 + i * 0.8;
-        floatingArtifacts[i].position.y = 1.62 + Math.sin(t * 1.6 + i) * 0.03;
+        floatingArtifacts[i].position.y = 1.64 + Math.sin(t * 1.6 + i) * 0.03;
       }
 
-      // Dynamic Museum Lighting Modes
       const lm = lightingRef.current;
       if (lm === 'NIGHT_SPOTLIGHT') {
         scene.background = new THREE.Color(0x141016);
@@ -864,8 +908,8 @@ export const HcmTrue3DGalleryCanvas: React.FC<HcmTrue3DGalleryCanvasProps> = ({
           pl.color.setHex(0xffe4b5);
         });
       } else {
-        scene.background = new THREE.Color(0xefe7d8);
-        scene.fog = new THREE.Fog(0xefe7d8, 24, 50);
+        scene.background = new THREE.Color(ceilingHex);
+        scene.fog = new THREE.Fog(ceilingHex, 24, 50);
         ambient.intensity = 1.15;
         hemi.intensity = 0.72;
         skylightMat.emissiveIntensity = 0.95;
@@ -909,7 +953,7 @@ export const HcmTrue3DGalleryCanvas: React.FC<HcmTrue3DGalleryCanvasProps> = ({
           let nx = cs.x + (-sinY * forward + cosY * strafe) * speed;
           let nz = cs.z + (-cosY * forward - sinY * strafe) * speed;
           nx = Math.max(-HALL_W / 2 + 1.4, Math.min(HALL_W / 2 - 1.4, nx));
-          nz = Math.max(-HALL_L / 2 + 3.4, Math.min(HALL_L / 2 - 1.6, nz));
+          nz = Math.max(-HALL_L / 2 + 3.2, Math.min(HALL_L / 2 - 1.6, nz));
           cs.x = nx;
           cs.z = nz;
         }
@@ -940,411 +984,442 @@ export const HcmTrue3DGalleryCanvas: React.FC<HcmTrue3DGalleryCanvasProps> = ({
       window.removeEventListener('resize', onResize);
       renderer.dispose();
     };
-  }, [wallNodes, vitrineNodes]);
+  }, [currentRoom, wallNodes, vitrineNodes, prevRoom, nextRoom, roomIdx]);
 
   return (
-    <div
-      ref={containerRef}
-      className={`relative overflow-hidden border-2 border-amber-400/80 bg-[#efe7d8] text-white shadow-2xl select-none ${
-        isFullscreen ? 'h-screen w-screen rounded-none' : 'h-[580px] sm:h-[660px] rounded-3xl'
-      }`}
-    >
-      {/* WebGL Canvas */}
-      <div ref={mountRef} className="w-full h-full" />
-
-      {/* Top Controls HUD */}
-      <div className="absolute top-3 left-3 right-3 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
-        <div className="flex flex-wrap items-center gap-1.5 pointer-events-auto">
-          <button
-            type="button"
-            onClick={() => setAutoWalk((v) => !v)}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-black shadow cursor-pointer border transition ${
-              autoWalk
-                ? 'bg-amber-400 text-rose-950 border-amber-200'
-                : 'bg-rose-900/92 hover:bg-rose-800 text-amber-100 border-amber-300/60'
-            }`}
-          >
-            {autoWalk ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
-            <span>{autoWalk ? 'Dừng tự động đi' : 'Tự động tham quan 14 Điểm'}</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() =>
-              setLighting((prev) =>
-                prev === 'DAYLIGHT' ? 'WARM_GALLERY' : prev === 'WARM_GALLERY' ? 'NIGHT_SPOTLIGHT' : 'DAYLIGHT'
-              )
-            }
-            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-900/80 hover:bg-slate-900 text-amber-100 text-[11px] font-bold border border-white/15 cursor-pointer"
-          >
-            {lighting === 'NIGHT_SPOTLIGHT' ? (
-              <Moon className="w-3.5 h-3.5 text-amber-300" />
-            ) : (
-              <Sun className="w-3.5 h-3.5 text-amber-300" />
-            )}
-            <span>
-              {lighting === 'DAYLIGHT'
-                ? 'Giếng trời Sáng'
-                : lighting === 'WARM_GALLERY'
-                ? 'Ánh sáng Ấm'
-                : 'Đêm Bảo tàng'}
-            </span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setShowThematicDrawer((v) => !v)}
-            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-amber-600/90 hover:bg-amber-600 text-white text-[11px] font-bold shadow cursor-pointer"
-          >
-            <BookOpen className="w-3.5 h-3.5" />
-            <span>Chuyên đề BTHCM ({BTHCM_THEMATIC_EXHIBITIONS.length})</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => teleportToPoint(0, 11.4, 0)}
-            className="p-1.5 rounded-xl bg-slate-900/80 hover:bg-slate-900 text-white border border-white/15 cursor-pointer"
-            title="Về cửa Sảnh chính"
-          >
-            <RotateCcw className="w-3.5 h-3.5" />
-          </button>
+    <div className="space-y-2.5">
+      {/* 5-ROOM CHRONOLOGICAL MUSEUM FLOOR PLAN RIBBON */}
+      <div className="rounded-2xl bg-gradient-to-r from-[#5c111e] via-[#7f1d1d] to-[#5c111e] border border-amber-400/60 p-2.5 shadow-md space-y-2">
+        <div className="flex flex-wrap items-center justify-between gap-2 px-1">
+          <div className="text-[11px] font-black uppercase tracking-wider text-amber-200 flex items-center gap-1.5">
+            <DoorOpen className="w-4 h-4 text-amber-300" />
+            <span>Sơ đồ 05 Phòng Trưng Bày 3D Theo Tiến Trình Lịch Sử (35 Điểm Tương Tác)</span>
+          </div>
+          <div className="text-[11px] text-amber-100/90 font-semibold hidden md:block">
+            {currentRoom.title}
+          </div>
         </div>
-
-        <div className="flex items-center gap-1.5 pointer-events-auto">
-          <button
-            type="button"
-            onClick={() => setAiOpen((v) => !v)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-900/92 hover:bg-indigo-800 text-amber-200 text-xs font-black border border-indigo-400/50 shadow cursor-pointer"
-          >
-            <Bot className="w-3.5 h-3.5" />
-            <span>AI Thuyết minh</span>
-          </button>
-          {onOpenRedPassport && (
-            <button
-              type="button"
-              onClick={onOpenRedPassport}
-              className="hidden sm:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-rose-950 text-[11px] font-black cursor-pointer"
-            >
-              <Compass className="w-3.5 h-3.5" />
-              <span>Hộ chiếu ĐC Đỏ</span>
-            </button>
-          )}
-          <button
-            type="button"
-            onClick={() => void toggleFullscreen()}
-            className="p-1.5 rounded-xl bg-slate-900/80 hover:bg-slate-900 text-white border border-white/15 cursor-pointer"
-            title="Toàn màn hình"
-          >
-            {isFullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
-          </button>
+        <div className="grid grid-cols-2 sm:grid-cols-5 gap-1.5">
+          {MUSEUM_5_ROOMS.map((room, idx) => {
+            const active = idx === roomIdx;
+            return (
+              <button
+                key={room.id}
+                type="button"
+                onClick={() => enterRoom(idx)}
+                className={`text-left px-2.5 py-2 rounded-xl border transition cursor-pointer ${
+                  active
+                    ? 'bg-amber-400 text-rose-950 border-amber-200 shadow font-black'
+                    : 'bg-black/25 hover:bg-black/40 text-amber-100 border-white/15'
+                }`}
+              >
+                <div className="text-[10px] font-black uppercase opacity-80">{room.shortName}</div>
+                <div className="text-[11px] font-bold truncate mt-0.5">{room.title.replace(/^Phòng\s*/i, '')}</div>
+              </button>
+            );
+          })}
         </div>
       </div>
 
-      {/* Radar Mini-Map positioned cleanly at TOP-RIGHT (zero overlap with bottom-right floating buttons!) */}
-      {!aiOpen && !showThematicDrawer && (
-        <div className="hidden sm:block absolute top-14 right-3 rounded-2xl bg-slate-950/82 backdrop-blur-md border border-amber-400/50 p-2.5 w-44 space-y-1.5 shadow-xl">
-          <div className="text-[9.5px] font-black uppercase tracking-wider text-amber-300 flex items-center justify-between">
-            <span>Sơ đồ 8 Gian · 6 Tủ Kính</span>
-          </div>
-          <div className="relative h-36 w-full rounded-xl bg-rose-950/75 border border-white/15 overflow-hidden">
-            {/* Red carpet */}
-            <div className="absolute left-1/2 top-2 bottom-2 w-3.5 -translate-x-1/2 bg-rose-700/60 rounded-full" />
-            {/* 8 Wall Zones */}
-            {wallNodes.map((n, idx) => {
-              const leftPct = ((n.pos[0] + HALL_W / 2) / HALL_W) * 100;
-              const topPct = ((n.pos[2] + HALL_L / 2) / HALL_L) * 100;
-              const active = selectedItem?.id === n.item.id;
-              return (
-                <button
-                  key={n.item.id}
-                  type="button"
-                  onClick={() => teleportToPoint(n.viewPos[0], n.viewPos[2], n.viewYaw, n.item)}
-                  title={n.item.title}
-                  style={{ left: `${Math.max(10, Math.min(90, leftPct))}%`, top: `${topPct}%` }}
-                  className={`absolute -translate-x-1/2 -translate-y-1/2 w-4 h-4 rounded-full text-[9px] font-black flex items-center justify-center cursor-pointer transition ${
-                    active ? 'bg-amber-300 text-rose-950 scale-125 ring-2 ring-white' : 'bg-amber-500 text-rose-950'
-                  }`}
-                >
-                  {idx + 1}
-                </button>
-              );
-            })}
-            {/* 6 Glass Vitrine Artifacts */}
-            {vitrineNodes.map((v) => {
-              const leftPct = ((v.pos[0] + HALL_W / 2) / HALL_W) * 100;
-              const topPct = ((v.pos[2] + HALL_L / 2) / HALL_L) * 100;
-              const active = selectedItem?.id === v.item.id;
-              return (
-                <button
-                  key={v.item.id}
-                  type="button"
-                  onClick={() => teleportToPoint(v.viewPos[0], v.viewPos[2], v.viewYaw, v.item)}
-                  title={`Tủ kính: ${v.item.title}`}
-                  style={{ left: `${leftPct}%`, top: `${topPct}%` }}
-                  className={`absolute -translate-x-1/2 -translate-y-1/2 w-3 h-3 rounded-sm rotate-45 cursor-pointer transition ${
-                    active ? 'bg-cyan-300 scale-125 ring-2 ring-white' : 'bg-sky-400 hover:bg-cyan-300'
-                  }`}
-                />
-              );
-            })}
-            {/* Live Player Position */}
-            <div
-              style={{
-                left: `${((playerHud.x + HALL_W / 2) / HALL_W) * 100}%`,
-                top: `${((playerHud.z + HALL_L / 2) / HALL_L) * 100}%`,
-              }}
-              className="absolute -translate-x-1/2 -translate-y-1/2 w-2.5 h-2.5 rounded-full bg-emerald-400 ring-2 ring-white shadow pointer-events-none"
-            />
-          </div>
-          <div className="flex items-center justify-between text-[9px] text-slate-300">
-            <span>🟡 8 Gian tường</span>
-            <span>🔷 6 Tủ hiện vật</span>
-          </div>
-        </div>
-      )}
+      {/* MAIN 3D STAGE */}
+      <div
+        ref={containerRef}
+        className={`relative overflow-hidden border-2 border-amber-400/80 bg-[#efe7d8] text-white shadow-2xl select-none ${
+          isFullscreen ? 'h-screen w-screen rounded-none' : 'h-[580px] sm:h-[650px] rounded-3xl'
+        }`}
+      >
+        {/* Smooth fade overlay when walking through a 3D Portal */}
+        <div
+          className={`pointer-events-none absolute inset-0 z-30 bg-[#1a0d0e] transition-opacity duration-200 ${
+            roomTransitioning ? 'opacity-90' : 'opacity-0'
+          }`}
+        />
 
-      {/* Hover Tooltip */}
-      {hoveredTitle && !selectedItem && (
-        <div className="absolute top-14 left-1/2 -translate-x-1/2 px-3.5 py-1.5 rounded-full bg-rose-950/92 border border-amber-300 text-amber-100 text-xs font-bold shadow-lg pointer-events-none max-w-[85%] truncate">
-          🏛️ Bấm để xem chi tiết: {hoveredTitle}
-        </div>
-      )}
+        {/* WebGL Canvas */}
+        <div ref={mountRef} className="w-full h-full" />
 
-      {/* Selected Wall Exhibit or Glass Vitrine Artifact Panel */}
-      {selectedItem && (
-        <div className="absolute left-3 bottom-14 w-[calc(100%-24px)] sm:w-[410px] max-h-[70%] overflow-y-auto rounded-2xl bg-slate-950/94 backdrop-blur-md border border-amber-400/70 p-4 space-y-2.5 shadow-2xl z-20">
-          <div className="flex items-start justify-between gap-2">
-            <div>
-              <span className="inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-wider text-amber-300">
-                {selectedItem.kind === 'ARTIFACT' ? <Gem className="w-3 h-3" /> : <Layers className="w-3 h-3" />}
-                {selectedItem.badge}
-              </span>
-              <h4 className="font-serif text-base font-black text-white leading-snug mt-0.5">
-                {selectedItem.title}
-              </h4>
-              <div className="text-[11px] text-amber-200/80">{selectedItem.period}</div>
-            </div>
+        {/* Top Controls HUD */}
+        <div className="absolute top-3 left-3 right-3 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+          <div className="flex flex-wrap items-center gap-1.5 pointer-events-auto">
             <button
               type="button"
-              onClick={() => {
-                stopAudio();
-                setSelectedItem(null);
-              }}
-              className="p-1 rounded-full bg-white/10 hover:bg-white/20 text-white cursor-pointer"
-            >
-              <X className="w-4 h-4" />
-            </button>
-          </div>
-
-          <img
-            src={selectedItem.imageUrl}
-            alt={selectedItem.title}
-            onError={(e) => {
-              if (selectedItem.fallbackImageUrl) {
-                (e.currentTarget as HTMLImageElement).src = selectedItem.fallbackImageUrl;
-              }
-            }}
-            className="w-full h-40 object-contain bg-black/50 rounded-xl border border-amber-300/35"
-          />
-
-          <p className="text-xs text-slate-200 leading-relaxed">{selectedItem.narrative}</p>
-          <blockquote className="text-xs italic text-amber-200 border-l-2 border-amber-400 pl-2.5">
-            {selectedItem.quoteOrLesson}
-          </blockquote>
-
-          <div className="flex flex-wrap items-center gap-2 pt-1">
-            <button
-              type="button"
-              onClick={() => void handleSpeakItem(selectedItem)}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-black cursor-pointer ${
-                speaking ? 'bg-rose-600 text-white' : 'bg-amber-400 hover:bg-amber-300 text-rose-950'
+              onClick={() => setAutoWalk((v) => !v)}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-black shadow cursor-pointer border transition ${
+                autoWalk
+                  ? 'bg-amber-400 text-rose-950 border-amber-200'
+                  : 'bg-rose-900/92 hover:bg-rose-800 text-amber-100 border-amber-300/60'
               }`}
             >
-              {speaking ? <VolumeX className="w-3.5 h-3.5" /> : <Volume2 className="w-3.5 h-3.5" />}
-              <span>{speechLoading ? 'Đang tạo giọng...' : speaking ? 'Dừng đọc' : 'Nghe thuyết minh AI'}</span>
+              {autoWalk ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
+              <span>{autoWalk ? 'Dừng tự động' : `Tự tham quan Phòng ${currentRoom.roomNumber}`}</span>
             </button>
 
             <button
               type="button"
-              onClick={() => {
-                setAiOpen(true);
-                setAiQuestion(`Hãy giải thích ý nghĩa lịch sử và bài học từ "${selectedItem.title}".`);
-              }}
-              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-indigo-800 hover:bg-indigo-700 text-amber-100 text-xs font-bold cursor-pointer"
+              onClick={() =>
+                setLighting((prev) =>
+                  prev === 'DAYLIGHT' ? 'WARM_GALLERY' : prev === 'WARM_GALLERY' ? 'NIGHT_SPOTLIGHT' : 'DAYLIGHT'
+                )
+              }
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-900/80 hover:bg-slate-900 text-amber-100 text-[11px] font-bold border border-white/15 cursor-pointer"
             >
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>Hỏi AI</span>
+              {lighting === 'NIGHT_SPOTLIGHT' ? (
+                <Moon className="w-3.5 h-3.5 text-amber-300" />
+              ) : (
+                <Sun className="w-3.5 h-3.5 text-amber-300" />
+              )}
+              <span>
+                {lighting === 'DAYLIGHT'
+                  ? 'Giếng trời Sáng'
+                  : lighting === 'WARM_GALLERY'
+                  ? 'Ánh sáng Ấm'
+                  : 'Đêm Bảo tàng'}
+              </span>
             </button>
 
-            {selectedItem.officialUrl && (
-              <a
-                href={selectedItem.officialUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-amber-200 text-xs font-bold"
+            <button
+              type="button"
+              onClick={() => setShowThematicDrawer((v) => !v)}
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-amber-600/90 hover:bg-amber-600 text-white text-[11px] font-bold shadow cursor-pointer"
+            >
+              <BookOpen className="w-3.5 h-3.5" />
+              <span>6 Chuyên đề BTHCM</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => teleportToPoint(0, 8.6, 0)}
+              className="p-1.5 rounded-xl bg-slate-900/80 hover:bg-slate-900 text-white border border-white/15 cursor-pointer"
+              title="Về cửa phòng hiện tại"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+            </button>
+          </div>
+
+          <div className="flex items-center gap-1.5 pointer-events-auto">
+            <button
+              type="button"
+              onClick={() => setAiOpen((v) => !v)}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-900/92 hover:bg-indigo-800 text-amber-200 text-xs font-black border border-indigo-400/50 shadow cursor-pointer"
+            >
+              <Bot className="w-3.5 h-3.5" />
+              <span>AI Thuyết minh</span>
+            </button>
+            {onOpenRedPassport && (
+              <button
+                type="button"
+                onClick={onOpenRedPassport}
+                className="hidden sm:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-rose-950 text-[11px] font-black cursor-pointer"
               >
-                <span>Nguồn BTHCM</span>
-                <ExternalLink className="w-3 h-3" />
-              </a>
+                <Compass className="w-3.5 h-3.5" />
+                <span>Hộ chiếu ĐC Đỏ</span>
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => void toggleFullscreen()}
+              className="p-1.5 rounded-xl bg-slate-900/80 hover:bg-slate-900 text-white border border-white/15 cursor-pointer"
+              title="Toàn màn hình"
+            >
+              {isFullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
+            </button>
+          </div>
+        </div>
+
+        {/* Radar Mini-Map at Top-Right */}
+        {!aiOpen && !showThematicDrawer && (
+          <div className="hidden sm:block absolute top-14 right-3 rounded-2xl bg-slate-950/82 backdrop-blur-md border border-amber-400/50 p-2.5 w-44 space-y-1.5 shadow-xl">
+            <div className="text-[9.5px] font-black uppercase tracking-wider text-amber-300">
+              Sơ đồ Phòng {currentRoom.roomNumber}/5
+            </div>
+            <div className="relative h-32 w-full rounded-xl bg-rose-950/75 border border-white/15 overflow-hidden">
+              <div className="absolute left-1/2 top-2 bottom-2 w-3.5 -translate-x-1/2 bg-rose-700/60 rounded-full" />
+              {wallNodes.map((n, idx) => {
+                const leftPct = ((n.pos[0] + HALL_W / 2) / HALL_W) * 100;
+                const topPct = ((n.pos[2] + HALL_L / 2) / HALL_L) * 100;
+                const active = selectedItem?.id === n.item.id;
+                return (
+                  <button
+                    key={n.item.id}
+                    type="button"
+                    onClick={() => teleportToPoint(n.viewPos[0], n.viewPos[2], n.viewYaw, n.item)}
+                    title={n.item.title}
+                    style={{ left: `${Math.max(10, Math.min(90, leftPct))}%`, top: `${topPct}%` }}
+                    className={`absolute -translate-x-1/2 -translate-y-1/2 w-4 h-4 rounded-full text-[9px] font-black flex items-center justify-center cursor-pointer transition ${
+                      active ? 'bg-amber-300 text-rose-950 scale-125 ring-2 ring-white' : 'bg-amber-500 text-rose-950'
+                    }`}
+                  >
+                    {idx + 1}
+                  </button>
+                );
+              })}
+              {vitrineNodes.map((v) => {
+                const leftPct = ((v.pos[0] + HALL_W / 2) / HALL_W) * 100;
+                const topPct = ((v.pos[2] + HALL_L / 2) / HALL_L) * 100;
+                const active = selectedItem?.id === v.item.id;
+                return (
+                  <button
+                    key={v.item.id}
+                    type="button"
+                    onClick={() => teleportToPoint(v.viewPos[0], v.viewPos[2], v.viewYaw, v.item)}
+                    title={`Tủ kính: ${v.item.title}`}
+                    style={{ left: `${leftPct}%`, top: `${topPct}%` }}
+                    className={`absolute -translate-x-1/2 -translate-y-1/2 w-3 h-3 rounded-sm rotate-45 cursor-pointer transition ${
+                      active ? 'bg-cyan-300 scale-125 ring-2 ring-white' : 'bg-sky-400 hover:bg-cyan-300'
+                    }`}
+                  />
+                );
+              })}
+              <div
+                style={{
+                  left: `${((playerHud.x + HALL_W / 2) / HALL_W) * 100}%`,
+                  top: `${((playerHud.z + HALL_L / 2) / HALL_L) * 100}%`,
+                }}
+                className="absolute -translate-x-1/2 -translate-y-1/2 w-2.5 h-2.5 rounded-full bg-emerald-400 ring-2 ring-white shadow pointer-events-none"
+              />
+            </div>
+            <div className="flex items-center justify-between text-[9px] text-slate-300">
+              <span>🟡 4 Gian tường</span>
+              <span>🔷 3 Tủ kính</span>
+            </div>
+          </div>
+        )}
+
+        {/* Hover Tooltip */}
+        {hoveredLabel && !selectedItem && (
+          <div className="absolute top-14 left-1/2 -translate-x-1/2 px-3.5 py-1.5 rounded-full bg-rose-950/92 border border-amber-300 text-amber-100 text-xs font-bold shadow-lg pointer-events-none max-w-[85%] truncate">
+            {hoveredLabel}
+          </div>
+        )}
+
+        {/* Selected Exhibit / Artifact Detail Drawer */}
+        {selectedItem && (
+          <div className="absolute left-3 bottom-14 w-[calc(100%-24px)] sm:w-[410px] max-h-[70%] overflow-y-auto rounded-2xl bg-slate-950/94 backdrop-blur-md border border-amber-400/70 p-4 space-y-2.5 shadow-2xl z-20">
+            <div className="flex items-start justify-between gap-2">
+              <div>
+                <span className="inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-wider text-amber-300">
+                  {selectedItem.kind === 'ARTIFACT' ? <Gem className="w-3 h-3" /> : <Layers className="w-3 h-3" />}
+                  {selectedItem.badge}
+                </span>
+                <h4 className="font-serif text-base font-black text-white leading-snug mt-0.5">
+                  {selectedItem.title}
+                </h4>
+                <div className="text-[11px] text-amber-200/80">{selectedItem.period}</div>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  stopAudio();
+                  setSelectedItem(null);
+                }}
+                className="p-1 rounded-full bg-white/10 hover:bg-white/20 text-white cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <img
+              src={selectedItem.imageUrl}
+              alt={selectedItem.title}
+              onError={(e) => {
+                if (selectedItem.fallbackImageUrl) {
+                  (e.currentTarget as HTMLImageElement).src = selectedItem.fallbackImageUrl;
+                }
+              }}
+              className="w-full h-40 object-contain bg-black/50 rounded-xl border border-amber-300/35"
+            />
+
+            <p className="text-xs text-slate-200 leading-relaxed">{selectedItem.narrative}</p>
+            <blockquote className="text-xs italic text-amber-200 border-l-2 border-amber-400 pl-2.5">
+              {selectedItem.quoteOrLesson}
+            </blockquote>
+
+            <div className="flex flex-wrap items-center gap-2 pt-1">
+              <button
+                type="button"
+                onClick={() => void handleSpeakItem(selectedItem)}
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-black cursor-pointer ${
+                  speaking ? 'bg-rose-600 text-white' : 'bg-amber-400 hover:bg-amber-300 text-rose-950'
+                }`}
+              >
+                {speaking ? <VolumeX className="w-3.5 h-3.5" /> : <Volume2 className="w-3.5 h-3.5" />}
+                <span>{speechLoading ? 'Đang tạo giọng...' : speaking ? 'Dừng đọc' : 'Nghe thuyết minh AI'}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setAiOpen(true);
+                  setAiQuestion(`Hãy giải thích ý nghĩa lịch sử và bài học từ "${selectedItem.title}".`);
+                }}
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-indigo-800 hover:bg-indigo-700 text-amber-100 text-xs font-bold cursor-pointer"
+              >
+                <Sparkles className="w-3.5 h-3.5" />
+                <span>Hỏi AI</span>
+              </button>
+
+              {selectedItem.officialUrl && (
+                <a
+                  href={selectedItem.officialUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-amber-200 text-xs font-bold"
+                >
+                  <span>Nguồn BTHCM</span>
+                  <ExternalLink className="w-3 h-3" />
+                </a>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* Thematic Exhibitions Drawer */}
+        {showThematicDrawer && (
+          <div className="absolute right-3 top-14 w-[calc(100%-24px)] sm:w-[390px] max-h-[72%] overflow-y-auto rounded-2xl bg-slate-950/95 backdrop-blur-md border border-amber-400/60 p-4 space-y-3 shadow-2xl z-20">
+            <div className="flex items-center justify-between gap-2">
+              <div className="text-xs font-black text-amber-200">
+                🏛️ 6 Trưng bày Chuyên đề từ baotanghochiminh.vn
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowThematicDrawer(false)}
+                className="p-1 rounded-full bg-white/10 hover:bg-white/20 text-white cursor-pointer"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </div>
+            <div className="space-y-2.5">
+              {BTHCM_THEMATIC_EXHIBITIONS.map((cd) => (
+                <a
+                  key={cd.id}
+                  href={cd.officialUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex gap-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 p-2 transition"
+                >
+                  <img
+                    src={cd.imageUrl}
+                    alt={cd.title}
+                    className="w-20 h-16 rounded-lg object-cover shrink-0 border border-amber-300/30"
+                  />
+                  <div className="min-w-0 space-y-0.5">
+                    <div className="text-xs font-bold text-amber-100 line-clamp-2 leading-snug">{cd.title}</div>
+                    <p className="text-[10.5px] text-slate-300 line-clamp-2">{cd.summary}</p>
+                  </div>
+                </a>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* AI Curator Drawer */}
+        {aiOpen && (
+          <div className="absolute right-3 top-14 w-[calc(100%-24px)] sm:w-[360px] max-h-[68%] overflow-y-auto rounded-2xl bg-slate-950/95 backdrop-blur-md border border-indigo-400/60 p-4 space-y-3 shadow-2xl z-20">
+            <div className="flex items-center justify-between gap-2">
+              <div className="text-xs font-black text-amber-200 flex items-center gap-1.5">
+                <Bot className="w-4 h-4 text-indigo-300" />
+                <span>AI Thuyết minh Phòng {currentRoom.roomNumber}</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setAiOpen(false)}
+                className="p-1 rounded-full bg-white/10 hover:bg-white/20 text-white cursor-pointer"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </div>
+            <form onSubmit={handleAskAiCurator} className="flex gap-1.5">
+              <input
+                value={aiQuestion}
+                onChange={(e) => setAiQuestion(e.target.value)}
+                placeholder="Hỏi về hiện vật, sự kiện hoặc giai đoạn trong phòng này..."
+                className="flex-1 min-w-0 px-3 py-2 rounded-xl bg-white/10 border border-white/20 text-xs text-white placeholder:text-slate-400 focus:outline-none focus:border-amber-300"
+              />
+              <button
+                type="submit"
+                disabled={aiLoading}
+                className="px-3 py-2 rounded-xl bg-amber-400 text-rose-950 font-black text-xs cursor-pointer disabled:opacity-50"
+              >
+                <Send className="w-3.5 h-3.5" />
+              </button>
+            </form>
+            {aiLoading && <div className="text-xs text-amber-200 animate-pulse">AI đang tra cứu tư liệu Bảo tàng...</div>}
+            {aiAnswer && (
+              <div className="text-xs text-slate-100 leading-relaxed whitespace-pre-line bg-white/5 border border-white/10 rounded-xl p-3">
+                {aiAnswer}
+              </div>
             )}
           </div>
-        </div>
-      )}
+        )}
 
-      {/* Thematic Exhibitions Drawer (baotanghochiminh.vn/trung-bay-chuyen-de.htm) */}
-      {showThematicDrawer && (
-        <div className="absolute right-3 top-14 w-[calc(100%-24px)] sm:w-[390px] max-h-[72%] overflow-y-auto rounded-2xl bg-slate-950/95 backdrop-blur-md border border-amber-400/60 p-4 space-y-3 shadow-2xl z-20">
-          <div className="flex items-center justify-between gap-2">
-            <div className="text-xs font-black text-amber-200">
-              🏛️ Trưng bày Chuyên đề từ baotanghochiminh.vn
-            </div>
-            <button
-              type="button"
-              onClick={() => setShowThematicDrawer(false)}
-              className="p-1 rounded-full bg-white/10 hover:bg-white/20 text-white cursor-pointer"
-            >
-              <X className="w-3.5 h-3.5" />
-            </button>
-          </div>
-          <div className="space-y-2.5">
-            {BTHCM_THEMATIC_EXHIBITIONS.map((cd) => (
-              <a
-                key={cd.id}
-                href={cd.officialUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex gap-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 p-2 transition"
+        {/* Bottom Room Navigation & Mobile D-Pad */}
+        <div className="absolute bottom-3 left-3 right-3 flex items-end justify-between gap-2 pointer-events-none">
+          <div className="flex flex-wrap items-center gap-1.5 pointer-events-auto">
+            {prevRoom && (
+              <button
+                type="button"
+                onClick={() => enterRoom(roomIdx - 1)}
+                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-white/20 text-amber-100 text-xs font-bold cursor-pointer"
               >
-                <img
-                  src={cd.imageUrl}
-                  alt={cd.title}
-                  className="w-20 h-16 rounded-lg object-cover shrink-0 border border-amber-300/30"
-                />
-                <div className="min-w-0 space-y-0.5">
-                  <div className="text-xs font-bold text-amber-100 line-clamp-2 leading-snug">{cd.title}</div>
-                  <p className="text-[10.5px] text-slate-300 line-clamp-2">{cd.summary}</p>
-                </div>
-              </a>
-            ))}
+                <ChevronLeft className="w-3.5 h-3.5" />
+                <span>{prevRoom.shortName}</span>
+              </button>
+            )}
+            {nextRoom && (
+              <button
+                type="button"
+                onClick={() => enterRoom(roomIdx + 1)}
+                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 hover:brightness-105 text-rose-950 text-xs font-black shadow cursor-pointer"
+              >
+                <span>Sang {nextRoom.shortName}</span>
+                <ChevronRight className="w-3.5 h-3.5" />
+              </button>
+            )}
+            <span className="hidden lg:inline-block px-2.5 py-1.5 rounded-xl bg-black/55 text-[11px] text-amber-100/90">
+              ⌨️ W A S D đi bộ · 🖱️ Kéo nhìn 360° · Bấm <strong>Cổng Vòm 3D</strong> để chuyển phòng
+            </span>
           </div>
-        </div>
-      )}
 
-      {/* AI Curator Drawer */}
-      {aiOpen && (
-        <div className="absolute right-3 top-14 w-[calc(100%-24px)] sm:w-[360px] max-h-[68%] overflow-y-auto rounded-2xl bg-slate-950/95 backdrop-blur-md border border-indigo-400/60 p-4 space-y-3 shadow-2xl z-20">
-          <div className="flex items-center justify-between gap-2">
-            <div className="text-xs font-black text-amber-200 flex items-center gap-1.5">
-              <Bot className="w-4 h-4 text-indigo-300" />
-              <span>AI Thuyết minh Bảo tàng Hồ Chí Minh</span>
-            </div>
+          <div className="grid grid-cols-3 gap-1 md:hidden bg-black/60 p-1.5 rounded-2xl border border-white/15 pointer-events-auto">
+            <div />
             <button
               type="button"
-              onClick={() => setAiOpen(false)}
-              className="p-1 rounded-full bg-white/10 hover:bg-white/20 text-white cursor-pointer"
+              onPointerDown={() => (moveBtnRef.current.f = true)}
+              onPointerUp={() => (moveBtnRef.current.f = false)}
+              onPointerLeave={() => (moveBtnRef.current.f = false)}
+              className="w-8 h-8 rounded-lg bg-white/15 flex items-center justify-center"
             >
-              <X className="w-3.5 h-3.5" />
+              <ArrowUp className="w-4 h-4" />
+            </button>
+            <div />
+            <button
+              type="button"
+              onPointerDown={() => (moveBtnRef.current.l = true)}
+              onPointerUp={() => (moveBtnRef.current.l = false)}
+              onPointerLeave={() => (moveBtnRef.current.l = false)}
+              className="w-8 h-8 rounded-lg bg-white/15 flex items-center justify-center"
+            >
+              <ArrowLeft className="w-4 h-4" />
+            </button>
+            <button
+              type="button"
+              onPointerDown={() => (moveBtnRef.current.b = true)}
+              onPointerUp={() => (moveBtnRef.current.b = false)}
+              onPointerLeave={() => (moveBtnRef.current.b = false)}
+              className="w-8 h-8 rounded-lg bg-white/15 flex items-center justify-center"
+            >
+              <ArrowDown className="w-4 h-4" />
+            </button>
+            <button
+              type="button"
+              onPointerDown={() => (moveBtnRef.current.r = true)}
+              onPointerUp={() => (moveBtnRef.current.r = false)}
+              onPointerLeave={() => (moveBtnRef.current.r = false)}
+              className="w-8 h-8 rounded-lg bg-white/15 flex items-center justify-center"
+            >
+              <ArrowRight className="w-4 h-4" />
             </button>
           </div>
-          <form onSubmit={handleAskAiCurator} className="flex gap-1.5">
-            <input
-              value={aiQuestion}
-              onChange={(e) => setAiQuestion(e.target.value)}
-              placeholder="Hỏi về hiện vật, bức ảnh hoặc giai đoạn lịch sử..."
-              className="flex-1 min-w-0 px-3 py-2 rounded-xl bg-white/10 border border-white/20 text-xs text-white placeholder:text-slate-400 focus:outline-none focus:border-amber-300"
-            />
-            <button
-              type="submit"
-              disabled={aiLoading}
-              className="px-3 py-2 rounded-xl bg-amber-400 text-rose-950 font-black text-xs cursor-pointer disabled:opacity-50"
-            >
-              <Send className="w-3.5 h-3.5" />
-            </button>
-          </form>
-          {aiLoading && <div className="text-xs text-amber-200 animate-pulse">AI đang tra cứu tư liệu Bảo tàng...</div>}
-          {aiAnswer && (
-            <div className="text-xs text-slate-100 leading-relaxed whitespace-pre-line bg-white/5 border border-white/10 rounded-xl p-3">
-              {aiAnswer}
-            </div>
-          )}
-        </div>
-      )}
-
-      {/* Bottom Quick-Jump Museum Wing Bar + Mobile D-Pad */}
-      <div className="absolute bottom-3 left-3 right-3 flex items-end justify-between gap-2 pointer-events-none">
-        <div className="flex flex-wrap items-center gap-1.5 pointer-events-auto">
-          <button
-            type="button"
-            onClick={() => teleportToPoint(0, -8.5, 0)}
-            className="px-2.5 py-1.5 rounded-xl bg-rose-950/90 hover:bg-rose-900 border border-amber-400/50 text-amber-200 text-[11px] font-bold cursor-pointer"
-          >
-            🏛️ Sảnh Khánh Tiết
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              const first = wallNodes[0];
-              if (first) teleportToPoint(first.viewPos[0], first.viewPos[2], first.viewYaw, first.item);
-            }}
-            className="px-2.5 py-1.5 rounded-xl bg-slate-900/85 hover:bg-slate-800 border border-white/15 text-white text-[11px] font-bold cursor-pointer"
-          >
-            🖼️ 8 Gian Lịch Sử
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              const firstV = vitrineNodes[0];
-              if (firstV) teleportToPoint(firstV.viewPos[0], firstV.viewPos[2], firstV.viewYaw, firstV.item);
-            }}
-            className="px-2.5 py-1.5 rounded-xl bg-slate-900/85 hover:bg-slate-800 border border-sky-400/40 text-sky-200 text-[11px] font-bold cursor-pointer"
-          >
-            💎 6 Tủ Kính Hiện Vật BTHCM
-          </button>
-          <span className="hidden lg:inline-block px-2.5 py-1.5 rounded-xl bg-black/55 text-[11px] text-amber-100/90">
-            ⌨️ W A S D đi bộ · 🖱️ Kéo nhìn 360° · Bấm tranh/tủ kính xem chi tiết
-          </span>
-        </div>
-
-        {/* Mobile Touch D-Pad */}
-        <div className="grid grid-cols-3 gap-1 md:hidden bg-black/60 p-1.5 rounded-2xl border border-white/15 pointer-events-auto">
-          <div />
-          <button
-            type="button"
-            onPointerDown={() => (moveBtnRef.current.f = true)}
-            onPointerUp={() => (moveBtnRef.current.f = false)}
-            onPointerLeave={() => (moveBtnRef.current.f = false)}
-            className="w-8 h-8 rounded-lg bg-white/15 flex items-center justify-center"
-          >
-            <ArrowUp className="w-4 h-4" />
-          </button>
-          <div />
-          <button
-            type="button"
-            onPointerDown={() => (moveBtnRef.current.l = true)}
-            onPointerUp={() => (moveBtnRef.current.l = false)}
-            onPointerLeave={() => (moveBtnRef.current.l = false)}
-            className="w-8 h-8 rounded-lg bg-white/15 flex items-center justify-center"
-          >
-            <ArrowLeft className="w-4 h-4" />
-          </button>
-          <button
-            type="button"
-            onPointerDown={() => (moveBtnRef.current.b = true)}
-            onPointerUp={() => (moveBtnRef.current.b = false)}
-            onPointerLeave={() => (moveBtnRef.current.b = false)}
-            className="w-8 h-8 rounded-lg bg-white/15 flex items-center justify-center"
-          >
-            <ArrowDown className="w-4 h-4" />
-          </button>
-          <button
-            type="button"
-            onPointerDown={() => (moveBtnRef.current.r = true)}
-            onPointerUp={() => (moveBtnRef.current.r = false)}
-            onPointerLeave={() => (moveBtnRef.current.r = false)}
-            className="w-8 h-8 rounded-lg bg-white/15 flex items-center justify-center"
-          >
-            <ArrowRight className="w-4 h-4" />
-          </button>
         </div>
       </div>
     </div>
