@@ -58,6 +58,7 @@ import {
   type HeritageTourRoute,
   type HistoricalArticleItem,
 } from '../data/hcmThuDauMotData';
+import { getEnrichedRedAddressDossier } from '../data/hcmRedAddressDossierEnrichment';
 
 interface HeritageZone {
   id: string;
@@ -193,6 +194,8 @@ export const HcmThuDauMotHeritageHouseView: React.FC<HcmThuDauMotHeritageHouseVi
   const [selectedTour, setSelectedTour] = useState<HeritageTourRoute | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [isPlayingSiteAudio, setIsPlayingSiteAudio] = useState(false);
+  const [siteGuideLang, setSiteGuideLang] = useState<'VI' | 'EN'>('VI');
+  const [thenNowSlider, setThenNowSlider] = useState<number>(50);
   const [isDynamicMapModalOpen, setIsDynamicMapModalOpen] = useState(false);
 
   // States for Party History
@@ -239,12 +242,29 @@ export const HcmThuDauMotHeritageHouseView: React.FC<HcmThuDauMotHeritageHouseVi
     );
   };
 
-  // Audio for Heritage Site
+  // Audio for Heritage Site (Song ngữ Việt - Anh)
   const handleToggleSiteAudio = (site: ThuDauMotHeritageSite) => {
     if (isPlayingSiteAudio) {
       hcmVoiceService.stop();
+      if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
       setIsPlayingSiteAudio(false);
       return;
+    }
+    if (siteGuideLang === 'EN') {
+      const dossier = getEnrichedRedAddressDossier(site);
+      if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(dossier.bilingualGuide.englishAudioGuideText);
+        utter.lang = 'en-US';
+        utter.rate = 0.94;
+        utter.onend = () => setIsPlayingSiteAudio(false);
+        utter.onerror = () => setIsPlayingSiteAudio(false);
+        setIsPlayingSiteAudio(true);
+        window.speechSynthesis.speak(utter);
+        return;
+      }
     }
     setIsPlayingSiteAudio(true);
     hcmVoiceService.speak(
@@ -848,6 +868,105 @@ export const HcmThuDauMotHeritageHouseView: React.FC<HcmThuDauMotHeritageHouseVi
                 </p>
               </div>
 
+              {/* Hồ sơ Xưa & Nay + Thuyết minh Song ngữ Việt – Anh */}
+              {(() => {
+                const dossier = getEnrichedRedAddressDossier(activeSite);
+                return (
+                  <div className="rounded-2xl border border-amber-300/80 bg-gradient-to-br from-[#fffdf8] to-amber-50/40 p-3.5 sm:p-4 space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="text-[11px] font-black uppercase tracking-wider text-rose-900">
+                        🕰️ Tư liệu Xưa &amp; Nay · Thuyết minh Song ngữ
+                      </div>
+                      <div className="inline-flex rounded-xl bg-white border border-rose-200 p-0.5 text-[11px] font-bold">
+                        <button
+                          type="button"
+                          onClick={() => setSiteGuideLang('VI')}
+                          className={`px-2.5 py-0.5 rounded-lg cursor-pointer transition ${
+                            siteGuideLang === 'VI' ? 'bg-rose-800 text-amber-100' : 'text-slate-600 hover:bg-rose-50'
+                          }`}
+                        >
+                          🇻🇳 Tiếng Việt
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setSiteGuideLang('EN')}
+                          className={`px-2.5 py-0.5 rounded-lg cursor-pointer transition ${
+                            siteGuideLang === 'EN' ? 'bg-rose-800 text-amber-100' : 'text-slate-600 hover:bg-rose-50'
+                          }`}
+                        >
+                          🇬🇧 English
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Interactive Before / After Comparison Slider */}
+                    <div className="relative h-44 sm:h-52 w-full rounded-xl overflow-hidden border border-amber-300 bg-slate-900 select-none">
+                      <img
+                        src={dossier.thenAndNow.presentImageUrl}
+                        alt={dossier.thenAndNow.presentEraLabel}
+                        className="absolute inset-0 w-full h-full object-cover"
+                      />
+                      <div
+                        className="absolute inset-0 overflow-hidden"
+                        style={{ clipPath: `inset(0 ${100 - thenNowSlider}% 0 0)` }}
+                      >
+                        <img
+                          src={dossier.thenAndNow.pastImageUrl}
+                          alt={dossier.thenAndNow.pastEraLabel}
+                          className="w-full h-full object-cover sepia-[0.55] contrast-105"
+                        />
+                      </div>
+                      <div
+                        className="absolute top-0 bottom-0 w-0.5 bg-amber-300 shadow-[0_0_8px_rgba(0,0,0,0.6)] pointer-events-none"
+                        style={{ left: `${thenNowSlider}%` }}
+                      />
+                      <span className="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-black/70 text-amber-200 text-[10px] font-bold">
+                        Xưa · {dossier.thenAndNow.pastEraLabel}
+                      </span>
+                      <span className="absolute top-2 right-2 px-2 py-0.5 rounded-md bg-rose-900/85 text-white text-[10px] font-bold">
+                        Nay · {dossier.thenAndNow.presentEraLabel}
+                      </span>
+                      <input
+                        type="range"
+                        min={5}
+                        max={95}
+                        value={thenNowSlider}
+                        onChange={(e) => setThenNowSlider(Number(e.target.value))}
+                        aria-label="Kéo để so sánh ảnh Xưa và Nay"
+                        className="absolute bottom-2 left-3 right-3 w-[calc(100%-24px)] accent-amber-400 cursor-ew-resize"
+                      />
+                    </div>
+
+                    {siteGuideLang === 'EN' ? (
+                      <div className="rounded-xl bg-white border border-blue-200 p-3 space-y-1 text-xs">
+                        <div className="font-serif font-bold text-slate-900">
+                          🇬🇧 {dossier.bilingualGuide.englishTitle}
+                        </div>
+                        <p className="text-slate-700 leading-relaxed">{dossier.bilingualGuide.englishSummary}</p>
+                        <p className="text-[11px] text-slate-600 italic leading-relaxed">
+                          “{dossier.bilingualGuide.englishAudioGuideText}”
+                        </p>
+                      </div>
+                    ) : (
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px]">
+                        <div className="rounded-xl bg-amber-50/80 border border-amber-200 p-2.5">
+                          <div className="font-bold text-amber-950 mb-0.5">📜 Dấu xưa:</div>
+                          <p className="text-slate-700 leading-relaxed">{dossier.thenAndNow.pastCaption}</p>
+                        </div>
+                        <div className="rounded-xl bg-white border border-rose-200 p-2.5">
+                          <div className="font-bold text-rose-900 mb-0.5">🏛️ Giá trị hôm nay:</div>
+                          <p className="text-slate-700 leading-relaxed">{dossier.thenAndNow.presentCaption}</p>
+                        </div>
+                      </div>
+                    )}
+
+                    <div className="text-[11px] text-emerald-900 bg-emerald-50/80 border border-emerald-200 rounded-xl px-3 py-2 leading-relaxed">
+                      <strong>★ Kết nối Di sản Hồ Chí Minh:</strong> {dossier.hcmHeritageConnection}
+                    </div>
+                  </div>
+                );
+              })()}
+
               {/* Thông tin thực địa phục vụ tham quan */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 bg-gradient-to-br from-white to-rose-50/30 p-3.5 rounded-2xl border border-rose-200/80">
                 <div className="space-y-0.5">
@@ -930,7 +1049,13 @@ export const HcmThuDauMotHeritageHouseView: React.FC<HcmThuDauMotHeritageHouseVi
                     className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-r from-rose-700 to-[#881337] hover:bg-rose-900 text-white text-xs font-bold transition-all cursor-pointer shadow-xs shrink-0 min-w-[135px]"
                   >
                     {isPlayingSiteAudio ? <VolumeX className="w-4 h-4 text-white" /> : <Volume2 className="w-4 h-4 text-amber-300" />}
-                    <span>{isPlayingSiteAudio ? 'Dừng đọc' : 'Nghe thuyết minh'}</span>
+                    <span>
+                      {isPlayingSiteAudio
+                        ? 'Dừng đọc'
+                        : siteGuideLang === 'EN'
+                        ? 'Listen (English)'
+                        : 'Nghe thuyết minh'}
+                    </span>
                   </button>
 
                   <button
