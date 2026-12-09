@@ -1158,9 +1158,11 @@ export function createHcmSpaceRouter(dbPath?: string): Router {
         query: query ? String(query) : undefined,
       });
 
-      // Chuẩn hóa ảnh đại diện: tránh các bài cũ không có ảnh bị lặp chung 1 ảnh khu-pho.jpg
+      // Chuẩn hóa ảnh đại diện: chỉ giữ ảnh đã lưu bền vững (Blob / local assets); thay link fbcdn tạm dễ lỗi 403 & ảnh mặc định khu-pho.jpg bằng ảnh đúng chủ đề
       const items = rawItems.map((it) => {
-        if (!it.avatarUrl || it.avatarUrl === '/assets/hcm-space/khu-pho.jpg') {
+        const url = String(it.avatarUrl || '');
+        const isExpiredFbCdn = /(fbcdn\.net|fbsbx\.com)/i.test(url);
+        if (!url || url === '/assets/hcm-space/khu-pho.jpg' || isExpiredFbCdn) {
           return {
             ...it,
             avatarUrl: pickTopicFallbackImage(it.title || '', it.storyContent || it.goodDeedSummary || ''),
