@@ -35,6 +35,10 @@ import { HcmSpatial3DMinimap } from './HcmSpatial3DMinimap';
 import { HcmMetastepsVirtualSpace } from './HcmMetastepsVirtualSpace';
 import { hcmSfx } from '../services/hcmSoundEffects';
 
+const HcmTrue3DGalleryCanvas = React.lazy(() =>
+  import('./HcmTrue3DGalleryCanvas').then((m) => ({ default: m.HcmTrue3DGalleryCanvas }))
+);
+
 export interface VirtualMuseumZone {
   id: string;
   order: number;
@@ -181,7 +185,9 @@ export const HcmVirtualMuseum3DStage: React.FC<{
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [isMinimapHudOpen, setIsMinimapHudOpen] = useState(false);
   const [isAutoTour, setIsAutoTour] = useState(false);
-  const [vrMode, setVrMode] = useState<'METASTEPS_VR' | 'PANORAMA_8_ZONES'>('METASTEPS_VR');
+  const [vrMode, setVrMode] = useState<'WEBGL_WALKTHROUGH_3D' | 'METASTEPS_VR' | 'PANORAMA_8_ZONES'>(
+    'WEBGL_WALKTHROUGH_3D'
+  );
 
   useEffect(() => {
     if (typeof initialZoneIndex === 'number' && initialZoneIndex >= 0 && initialZoneIndex < VIRTUAL_MUSEUM_8_ZONES.length) {
@@ -334,7 +340,26 @@ export const HcmVirtualMuseum3DStage: React.FC<{
     <div className="space-y-4">
       {/* Cụm Chuyển Đổi Mô Hình Thực Tế Ảo 3D */}
       <div className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-2xl bg-gradient-to-r from-rose-950 via-slate-900 to-rose-950 border border-amber-400/50 shadow-xl select-none">
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              hcmSfx.playClick(920);
+              setVrMode('WEBGL_WALKTHROUGH_3D');
+            }}
+            className={`px-3.5 py-2 rounded-xl font-bold text-xs flex items-center gap-2 transition-all cursor-pointer ${
+              vrMode === 'WEBGL_WALKTHROUGH_3D'
+                ? 'bg-gradient-to-r from-amber-400 to-amber-500 text-rose-950 font-black shadow-lg border border-amber-200 ring-2 ring-amber-400/40'
+                : 'text-slate-300 hover:text-white hover:bg-white/10'
+            }`}
+          >
+            <Compass className="w-4 h-4" />
+            <span>Phòng Triển Lãm 3D WebGL (Đi Bộ 360°)</span>
+            <span className="text-[9px] px-1.5 py-0.5 rounded-full bg-rose-700 text-amber-100 font-black">
+              NÂNG CẤP 3D
+            </span>
+          </button>
+
           <button
             type="button"
             onClick={() => {
@@ -348,10 +373,7 @@ export const HcmVirtualMuseum3DStage: React.FC<{
             }`}
           >
             <Box className="w-4 h-4 text-amber-200 animate-spin-slow" />
-            <span>Không Gian Thực Tế Ảo 3D (VR 360°)</span>
-            <span className="text-[9px] px-1.5 py-0.2 rounded-full bg-rose-600 text-white font-black animate-pulse">
-              CHUẨN MỚI
-            </span>
+            <span>Không Gian VR Metasteps</span>
           </button>
 
           <button
@@ -371,13 +393,26 @@ export const HcmVirtualMuseum3DStage: React.FC<{
           </button>
         </div>
 
-        <div className="text-[11px] font-bold text-amber-300/90 hidden lg:flex items-center gap-2">
+        <div className="text-[11px] font-bold text-amber-300/90 hidden xl:flex items-center gap-2">
           <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-          <span>Sảnh tưởng niệm Bác, 2 cột khẩu hiệu đỏ, avatar 3D &amp; vách video tương tác</span>
+          <span>Đi bộ 3D · Bấm tranh xem chi tiết · Giọng đọc AI · Trợ lý Gemini Thuyết minh</span>
         </div>
       </div>
 
-      {vrMode === 'METASTEPS_VR' ? (
+      {vrMode === 'WEBGL_WALKTHROUGH_3D' ? (
+        <React.Suspense
+          fallback={
+            <div className="h-[560px] rounded-3xl bg-slate-950 border border-amber-400/40 flex items-center justify-center text-amber-200 text-sm font-bold">
+              Đang khởi tạo Phòng Triển lãm 3D WebGL...
+            </div>
+          }
+        >
+          <HcmTrue3DGalleryCanvas
+            zones={VIRTUAL_MUSEUM_8_ZONES}
+            onOpenRedPassport={() => window.dispatchEvent(new CustomEvent('hcm:open-red-passport'))}
+          />
+        </React.Suspense>
+      ) : vrMode === 'METASTEPS_VR' ? (
         <HcmMetastepsVirtualSpace
           onOpenHeritageMap={onOpenMinimap}
         />
