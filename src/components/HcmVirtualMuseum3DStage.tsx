@@ -338,66 +338,24 @@ export const HcmVirtualMuseum3DStage: React.FC<{
 
   return (
     <div className="space-y-4">
-      {/* Cụm Chuyển Đổi Mô Hình Thực Tế Ảo 3D */}
-      <div className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-2xl bg-gradient-to-r from-rose-950 via-slate-900 to-rose-950 border border-amber-400/50 shadow-xl select-none">
-        <div className="flex flex-wrap items-center gap-2">
+      {/* Render directly without extra redundant nav bar — compact engine toggle sits inside the stage */}
+      {vrMode !== 'WEBGL_WALKTHROUGH_3D' && (
+        <div className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-rose-950 text-amber-100 text-xs">
+          <span className="font-bold">
+            {vrMode === 'METASTEPS_VR' ? 'Đang xem: Không Gian VR Metasteps' : 'Đang xem: Trưng Bày Panorama 08 Gian'}
+          </span>
           <button
             type="button"
             onClick={() => {
               hcmSfx.playClick(920);
               setVrMode('WEBGL_WALKTHROUGH_3D');
             }}
-            className={`px-3.5 py-2 rounded-xl font-bold text-xs flex items-center gap-2 transition-all cursor-pointer ${
-              vrMode === 'WEBGL_WALKTHROUGH_3D'
-                ? 'bg-gradient-to-r from-amber-400 to-amber-500 text-rose-950 font-black shadow-lg border border-amber-200 ring-2 ring-amber-400/40'
-                : 'text-slate-300 hover:text-white hover:bg-white/10'
-            }`}
+            className="px-3 py-1 rounded-lg bg-amber-400 text-rose-950 font-black cursor-pointer"
           >
-            <Compass className="w-4 h-4" />
-            <span>Phòng Triển Lãm 3D WebGL (Đi Bộ 360°)</span>
-            <span className="text-[9px] px-1.5 py-0.5 rounded-full bg-rose-700 text-amber-100 font-black">
-              NÂNG CẤP 3D
-            </span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              hcmSfx.playClick(850);
-              setVrMode('METASTEPS_VR');
-            }}
-            className={`px-3.5 py-2 rounded-xl font-bold text-xs flex items-center gap-2 transition-all cursor-pointer ${
-              vrMode === 'METASTEPS_VR'
-                ? 'bg-gradient-to-r from-amber-500 to-amber-600 text-slate-950 font-black shadow-lg border border-amber-300 ring-2 ring-amber-400/30'
-                : 'text-slate-300 hover:text-white hover:bg-white/10'
-            }`}
-          >
-            <Box className="w-4 h-4 text-amber-200 animate-spin-slow" />
-            <span>Không Gian VR Metasteps</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              hcmSfx.playClick(650);
-              setVrMode('PANORAMA_8_ZONES');
-            }}
-            className={`px-3.5 py-2 rounded-xl font-bold text-xs flex items-center gap-2 transition-all cursor-pointer ${
-              vrMode === 'PANORAMA_8_ZONES'
-                ? 'bg-gradient-to-r from-rose-700 to-rose-800 text-white font-black shadow-lg border border-rose-400 ring-2 ring-rose-400/30'
-                : 'text-slate-300 hover:text-white hover:bg-white/10'
-            }`}
-          >
-            <Layers className="w-4 h-4 text-rose-300" />
-            <span>Trưng Bày Chuyên Đề 08 Gian</span>
+            ← Quay lại Phòng Triển Lãm 3D (5 Phòng)
           </button>
         </div>
-
-        <div className="text-[11px] font-bold text-amber-300/90 hidden xl:flex items-center gap-2">
-          <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-          <span>Đi bộ 3D · Bấm tranh xem chi tiết · Giọng đọc AI · Trợ lý Gemini Thuyết minh</span>
-        </div>
-      </div>
+      )}
 
       {vrMode === 'WEBGL_WALKTHROUGH_3D' ? (
         <React.Suspense
@@ -410,6 +368,7 @@ export const HcmVirtualMuseum3DStage: React.FC<{
           <HcmTrue3DGalleryCanvas
             zones={VIRTUAL_MUSEUM_8_ZONES}
             onOpenRedPassport={() => window.dispatchEvent(new CustomEvent('hcm:open-red-passport'))}
+            onSwitchEngine={(m) => setVrMode(m)}
           />
         </React.Suspense>
       ) : vrMode === 'METASTEPS_VR' ? (

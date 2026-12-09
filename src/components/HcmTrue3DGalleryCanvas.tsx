@@ -10,7 +10,6 @@ import {
   ChevronLeft,
   ChevronRight,
   Compass,
-  DoorOpen,
   ExternalLink,
   Gem,
   Layers,
@@ -40,6 +39,7 @@ type LightingMode = 'DAYLIGHT' | 'WARM_GALLERY' | 'NIGHT_SPOTLIGHT';
 export interface HcmTrue3DGalleryCanvasProps {
   zones: VirtualMuseumZone[];
   onOpenRedPassport?: () => void;
+  onSwitchEngine?: (mode: 'METASTEPS_VR' | 'PANORAMA_8_ZONES') => void;
 }
 
 interface PlacementNode {
@@ -146,6 +146,7 @@ function createArtFallbackTexture(title: string, subtitle: string): THREE.Canvas
 
 export const HcmTrue3DGalleryCanvas: React.FC<HcmTrue3DGalleryCanvasProps> = ({
   onOpenRedPassport,
+  onSwitchEngine,
 }) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mountRef = useRef<HTMLDivElement | null>(null);
@@ -155,12 +156,42 @@ export const HcmTrue3DGalleryCanvas: React.FC<HcmTrue3DGalleryCanvasProps> = ({
   const [roomTransitioning, setRoomTransitioning] = useState(false);
   const [lighting, setLighting] = useState<LightingMode>('DAYLIGHT');
   const [autoWalk, setAutoWalk] = useState(false);
+  const [aiDocentTour, setAiDocentTour] = useState(false);
+  const [docentStepIdx, setDocentStepIdx] = useState(0);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [selectedItem, setSelectedItem] = useState<Museum3DExhibitItem | null>(null);
   const [hoveredLabel, setHoveredLabel] = useState<string | null>(null);
   const [speaking, setSpeaking] = useState(false);
   const [speechLoading, setSpeechLoading] = useState(false);
   const [showThematicDrawer, setShowThematicDrawer] = useState(false);
+
+  // Tiến độ khám phá Di sản 3D (Gamification — lưu localStorage)
+  const [discoveredIds, setDiscoveredIds] = useState<string[]>(() => {
+    try {
+      const raw = localStorage.getItem('hcm_3d_discovered_v1');
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  });
+
+  const markDiscovered = (id: string) => {
+    setDiscoveredIds((prev) => {
+      if (prev.includes(id)) return prev;
+      const next = [...prev, id];
+      try {
+        localStorage.setItem('hcm_3d_discovered_v1', JSON.stringify(next));
+      } catch {
+        // ignore
+      }
+      return next;
+    });
+  };
+
+  useEffect(() => {
+    if (selectedItem?.id) markDiscovered(selectedItem.id);
+  }, [selectedItem?.id]);
 
   // AI Curator Q&A
   const [aiOpen, setAiOpen] = useState(false);
@@ -282,11 +313,12 @@ export const HcmTrue3DGalleryCanvas: React.FC<HcmTrue3DGalleryCanvasProps> = ({
     }
   };
 
-  const handleSpeakItem = async (item: Museum3DExhibitItem) => {
-    if (speaking || speechLoading) {
+  const handleSpeakItem = async (item: Museum3DExhibitItem, onFinished?: () => void) => {
+    if ((speaking || speechLoading) && !onFinished) {
       stopAudio();
       return;
     }
+    stopAudio();
     const text = `${item.title}. ${item.narrative} ${item.quoteOrLesson}`;
     setSpeechLoading(true);
     try {
@@ -303,10 +335,12 @@ export const HcmTrue3DGalleryCanvas: React.FC<HcmTrue3DGalleryCanvasProps> = ({
         audio.onended = () => {
           setSpeaking(false);
           URL.revokeObjectURL(url);
+          onFinished?.();
         };
         audio.onerror = () => {
           setSpeaking(false);
           URL.revokeObjectURL(url);
+          onFinished?.();
         };
         setSpeechLoading(false);
         setSpeaking(true);
@@ -322,12 +356,46 @@ export const HcmTrue3DGalleryCanvas: React.FC<HcmTrue3DGalleryCanvasProps> = ({
       const utter = new SpeechSynthesisUtterance(text);
       utter.lang = 'vi-VN';
       utter.rate = 0.96;
-      utter.onend = () => setSpeaking(false);
-      utter.onerror = () => setSpeaking(false);
+      utter.onend = () => {
+        setSpeaking(false);
+        onFinished?.();
+      };
+      utter.onerror = () => {
+        setSpeaking(false);
+        onFinished?.();
+      };
       setSpeaking(true);
       window.speechSynthesis.speak(utter);
     }
   };
+
+  // 🎙️ AI Auto-Docent Guided Tour: tự di chuyển camera + mở thẻ + phát giọng đọc AI lần lượt từng điểm!
+  useEffect(() => {
+    if (!aiDocentTour) return;
+    const nodes = allNodesRef.current;
+    if (!nodes.length) return;
+    const node = nodes[docentStepIdx % nodes.length];
+    if (!node) return;
+    camStateRef.current.targetX = node.viewPos[0];
+    camStateRef.current.targetZ = node.viewPos[2];
+    camStateRef.current.targetYaw = node.viewYaw;
+    camStateRef.current.lerping = true;
+    setSelectedItem(node.item);
+
+    let cancelled = false;
+    void handleSpeakItem(node.item, () => {
+      if (!cancelled) {
+        setTimeout(() => {
+          if (!cancelled) setDocentStepIdx((prev) => prev + 1);
+        }, 900);
+      }
+    });
+    return () => {
+      cancelled = true;
+      stopAudio();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [aiDocentTour, docentStepIdx, roomIdx]);
 
   const handleAskAiCurator = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -987,37 +1055,59 @@ export const HcmTrue3DGalleryCanvas: React.FC<HcmTrue3DGalleryCanvasProps> = ({
   }, [currentRoom, wallNodes, vitrineNodes, prevRoom, nextRoom, roomIdx]);
 
   return (
-    <div className="space-y-2.5">
-      {/* 5-ROOM CHRONOLOGICAL MUSEUM FLOOR PLAN RIBBON */}
-      <div className="rounded-2xl bg-gradient-to-r from-[#5c111e] via-[#7f1d1d] to-[#5c111e] border border-amber-400/60 p-2.5 shadow-md space-y-2">
-        <div className="flex flex-wrap items-center justify-between gap-2 px-1">
-          <div className="text-[11px] font-black uppercase tracking-wider text-amber-200 flex items-center gap-1.5">
-            <DoorOpen className="w-4 h-4 text-amber-300" />
-            <span>Sơ đồ 05 Phòng Trưng Bày 3D Theo Tiến Trình Lịch Sử (35 Điểm Tương Tác)</span>
-          </div>
-          <div className="text-[11px] text-amber-100/90 font-semibold hidden md:block">
-            {currentRoom.title}
-          </div>
-        </div>
-        <div className="grid grid-cols-2 sm:grid-cols-5 gap-1.5">
+    <div className="space-y-2">
+      {/* ULTRA-SLIM SINGLE-ROW 5-ROOM STRIP (38px tall so 3D stage stays immediately visible!) */}
+      <div className="flex flex-wrap items-center justify-between gap-1.5 rounded-2xl bg-[#5c111e] border border-amber-400/60 px-2.5 py-1.5 shadow-sm">
+        <div className="flex flex-wrap items-center gap-1">
           {MUSEUM_5_ROOMS.map((room, idx) => {
             const active = idx === roomIdx;
             return (
               <button
                 key={room.id}
                 type="button"
-                onClick={() => enterRoom(idx)}
-                className={`text-left px-2.5 py-2 rounded-xl border transition cursor-pointer ${
+                onClick={() => {
+                  setAiDocentTour(false);
+                  enterRoom(idx);
+                }}
+                title={room.title}
+                className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition cursor-pointer ${
                   active
-                    ? 'bg-amber-400 text-rose-950 border-amber-200 shadow font-black'
-                    : 'bg-black/25 hover:bg-black/40 text-amber-100 border-white/15'
+                    ? 'bg-amber-400 text-rose-950 font-black shadow-xs'
+                    : 'bg-white/10 hover:bg-white/20 text-amber-100'
                 }`}
               >
-                <div className="text-[10px] font-black uppercase opacity-80">{room.shortName}</div>
-                <div className="text-[11px] font-bold truncate mt-0.5">{room.title.replace(/^Phòng\s*/i, '')}</div>
+                {room.shortName}
               </button>
             );
           })}
+        </div>
+
+        <div className="flex items-center gap-2 text-[11px]">
+          <span
+            className={`px-2 py-0.5 rounded-full font-black border ${
+              discoveredIds.length >= 5
+                ? 'bg-emerald-500/20 border-emerald-300 text-emerald-200'
+                : 'bg-black/25 border-amber-300/40 text-amber-200'
+            }`}
+            title="Khám phá từ 5 điểm trưng bày 3D để mở khóa Huy hiệu Tham quan 3D Tiêu biểu"
+          >
+            {discoveredIds.length >= 5 ? '🏅 Huy hiệu 3D · ' : '🔍 Khám phá: '}
+            {discoveredIds.length}/35
+          </span>
+          {onSwitchEngine && (
+            <select
+              aria-label="Chuyển nền tảng 3D"
+              value=""
+              onChange={(e) => {
+                if (e.target.value) onSwitchEngine(e.target.value as any);
+              }}
+              className="rounded-lg bg-black/35 border border-white/20 text-amber-100 px-2 py-1 text-[10.5px] font-bold cursor-pointer"
+            >
+              <option value="" className="text-slate-900">Đổi kiểu 3D…</option>
+              <option value="METASTEPS_VR" className="text-slate-900">VR Metasteps</option>
+              <option value="PANORAMA_8_ZONES" className="text-slate-900">Panorama 08 Gian</option>
+            </select>
+          )}
         </div>
       </div>
 
@@ -1043,15 +1133,24 @@ export const HcmTrue3DGalleryCanvas: React.FC<HcmTrue3DGalleryCanvasProps> = ({
           <div className="flex flex-wrap items-center gap-1.5 pointer-events-auto">
             <button
               type="button"
-              onClick={() => setAutoWalk((v) => !v)}
+              onClick={() => {
+                setAutoWalk(false);
+                if (aiDocentTour) {
+                  setAiDocentTour(false);
+                  stopAudio();
+                } else {
+                  setDocentStepIdx(0);
+                  setAiDocentTour(true);
+                }
+              }}
               className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-black shadow cursor-pointer border transition ${
-                autoWalk
-                  ? 'bg-amber-400 text-rose-950 border-amber-200'
+                aiDocentTour
+                  ? 'bg-emerald-500 text-slate-950 border-emerald-200'
                   : 'bg-rose-900/92 hover:bg-rose-800 text-amber-100 border-amber-300/60'
               }`}
             >
-              {autoWalk ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
-              <span>{autoWalk ? 'Dừng tự động' : `Tự tham quan Phòng ${currentRoom.roomNumber}`}</span>
+              {aiDocentTour ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
+              <span>{aiDocentTour ? 'Dừng Tour AI Dẫn Chuyện' : '🎙️ Tour AI Dẫn Chuyện'}</span>
             </button>
 
             <button
@@ -1250,12 +1349,14 @@ export const HcmTrue3DGalleryCanvas: React.FC<HcmTrue3DGalleryCanvasProps> = ({
                 type="button"
                 onClick={() => {
                   setAiOpen(true);
-                  setAiQuestion(`Hãy giải thích ý nghĩa lịch sử và bài học từ "${selectedItem.title}".`);
+                  setAiQuestion(
+                    `Từ hiện vật/tư liệu "${selectedItem.title}", hãy đề xuất 01 việc làm cụ thể, thiết thực theo Chỉ thị 07-CT/TW (6 Rõ) cho cán bộ hoặc thanh niên Phường Thủ Dầu Một hôm nay.`
+                  );
                 }}
                 className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-indigo-800 hover:bg-indigo-700 text-amber-100 text-xs font-bold cursor-pointer"
               >
                 <Sparkles className="w-3.5 h-3.5" />
-                <span>Hỏi AI</span>
+                <span>AI Liên hệ Thực hành</span>
               </button>
 
               {selectedItem.officialUrl && (

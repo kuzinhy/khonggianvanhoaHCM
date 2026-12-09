@@ -392,7 +392,7 @@ export const HcmExhibition117PhotosView: React.FC = () => {
 };
 
 export const HcmExhibitGalleryView: React.FC<{ onOpenMedia?: () => void }> = ({ onOpenMedia }) => {
-  const [stageMode, setStageMode] = useState<'BTHCM_CORE' | 'NATIONAL_3D' | 'PHOTO_EXHIBITION_117' | 'VIRTUAL_3D' | 'MINIMAP_3D' | 'ARTIFACTS_3D' | 'CLASSIC'>('BTHCM_CORE');
+  const [stageMode, setStageMode] = useState<'BTHCM_CORE' | 'NATIONAL_3D' | 'PHOTO_EXHIBITION_117' | 'VIRTUAL_3D' | 'MINIMAP_3D' | 'ARTIFACTS_3D' | 'CLASSIC'>('VIRTUAL_3D');
   const [selectedZoneIndex, setSelectedZoneIndex] = useState(0);
   const categories = ['Tất cả (8)', 'Hiện vật & Di tích', 'Tư liệu lịch sử', 'Tủ sách Bác Hồ', 'Ảnh tư liệu', 'Mô hình 3D'] as const;
   const [catFilter, setCatFilter] = useState<string>('Tất cả (8)');
@@ -426,106 +426,47 @@ export const HcmExhibitGalleryView: React.FC<{ onOpenMedia?: () => void }> = ({ 
 
   return (
     <div className="space-y-4">
-      {/* 5-Mode Exhibition & 3D Switcher */}
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border-2 border-amber-300 bg-gradient-to-r from-[#FBF5EA] via-white to-[#EFF6FF] p-3 shadow-sm">
-        <div className="flex items-center gap-2 text-xs">
-          <Landmark className="h-4 w-4 text-[#751D2C] shrink-0" />
-          <span className="font-extrabold text-slate-900">
-            Không gian trưng bày &amp; bảo tàng số
-          </span>
-        </div>
+      {/* Compact Single-Row Museum Mode Bar (Streamlined from 7 buttons to 4 crisp primary tabs) */}
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-amber-300/90 bg-gradient-to-r from-[#FBF5EA] to-white px-3 py-2 shadow-2xs">
         <div className="flex flex-wrap items-center gap-1.5">
-          <button
-            type="button"
-            onClick={() => setStageMode('BTHCM_CORE')}
-            className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-black cursor-pointer transition-all shadow-2xs border ${
-              stageMode === 'BTHCM_CORE'
-                ? 'bg-[#751D2C] text-amber-300 border-[#751D2C] ring-2 ring-amber-400/50'
-                : 'bg-white border-amber-300 text-[#751D2C] hover:bg-amber-50'
-            }`}
-          >
-            <Landmark className="h-3.5 w-3.5 text-amber-500" />
-            <span>🏛️ Bảo Tàng BTHCM (Trưng Bày &amp; Hiện Vật)</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setStageMode('NATIONAL_3D')}
-            className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-black cursor-pointer transition-all shadow-2xs border ${
-              stageMode === 'NATIONAL_3D'
-                ? 'bg-amber-700 text-white border-amber-800 ring-2 ring-amber-400/50'
-                : 'bg-white border-amber-300 text-amber-900 hover:bg-amber-50'
-            }`}
-          >
-            <Globe className="h-3.5 w-3.5 text-amber-500" />
-            <span>🌐 9 Di Tích 3D Toàn Quốc</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setStageMode('PHOTO_EXHIBITION_117')}
-            className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-black cursor-pointer transition-all shadow-2xs border ${
-              stageMode === 'PHOTO_EXHIBITION_117'
-                ? 'bg-rose-800 text-amber-200 border-rose-900 ring-2 ring-rose-400/50'
-                : 'bg-white border-rose-300 text-rose-900 hover:bg-rose-50'
-            }`}
-          >
-            <Film className="h-3.5 w-3.5 text-rose-500" />
-            <span>🖼️ 117 Tư Liệu Ảnh (9 Giai Đoạn)</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setStageMode('VIRTUAL_3D')}
-            className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold cursor-pointer transition-colors ${
-              stageMode === 'VIRTUAL_3D'
-                ? 'bg-rose-700 text-white shadow-2xs'
-                : 'bg-white border border-slate-200 text-slate-700 hover:bg-rose-50'
-            }`}
-          >
-            <Compass className="h-3.5 w-3.5" />
-            <span>Phòng 3D (360°)</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setStageMode('MINIMAP_3D')}
-            className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold cursor-pointer transition-colors ${
-              stageMode === 'MINIMAP_3D'
-                ? 'bg-amber-600 text-white shadow-2xs'
-                : 'bg-white border border-slate-200 text-slate-700 hover:bg-amber-50'
-            }`}
-          >
-            <Layers className="h-3.5 w-3.5" />
-            <span>Sa Bàn 3D</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setStageMode('ARTIFACTS_3D')}
-            className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold cursor-pointer transition-colors ${
-              stageMode === 'ARTIFACTS_3D'
-                ? 'bg-purple-700 text-white shadow-2xs'
-                : 'bg-white border border-slate-200 text-slate-700 hover:bg-purple-50'
-            }`}
-          >
-            <Award className="h-3.5 w-3.5" />
-            <span>Hiện Vật 3D (360°)</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setStageMode('CLASSIC')}
-            className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold cursor-pointer transition-colors ${
-              stageMode === 'CLASSIC'
-                ? 'bg-blue-600 text-white shadow-2xs'
-                : 'bg-white border border-slate-200 text-slate-700 hover:bg-blue-50'
-            }`}
-          >
-            <Landmark className="h-3.5 w-3.5" />
-            <span>Danh Mục 8 Gian</span>
-          </button>
+          {[
+            { id: 'VIRTUAL_3D' as const, label: '🏛️ Phòng Triển Lãm 3D (5 Phòng)', activeCls: 'bg-[#751D2C] text-amber-200 border-[#751D2C]' },
+            { id: 'BTHCM_CORE' as const, label: '💎 Bảo Tàng BTHCM & Hiện Vật', activeCls: 'bg-[#751D2C] text-amber-200 border-[#751D2C]' },
+            { id: 'PHOTO_EXHIBITION_117' as const, label: '🖼️ 117 Tư Liệu Ảnh', activeCls: 'bg-[#751D2C] text-amber-200 border-[#751D2C]' },
+            { id: 'NATIONAL_3D' as const, label: '🌐 Di Tích 3D Toàn Quốc', activeCls: 'bg-[#751D2C] text-amber-200 border-[#751D2C]' },
+          ].map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setStageMode(tab.id)}
+              className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-extrabold cursor-pointer transition-all border ${
+                stageMode === tab.id
+                  ? `${tab.activeCls} shadow-xs`
+                  : 'bg-white border-amber-200/80 text-slate-700 hover:bg-amber-50 hover:text-rose-900'
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
         </div>
+
+        <select
+          aria-label="Chế độ xem phụ"
+          value={
+            stageMode === 'MINIMAP_3D' || stageMode === 'ARTIFACTS_3D' || stageMode === 'CLASSIC'
+              ? stageMode
+              : ''
+          }
+          onChange={(e) => {
+            if (e.target.value) setStageMode(e.target.value as any);
+          }}
+          className="rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-bold text-slate-600 cursor-pointer"
+        >
+          <option value="">Xem thêm chế độ…</option>
+          <option value="MINIMAP_3D">📐 Sa Bàn 3D Tổng Thể</option>
+          <option value="ARTIFACTS_3D">🏺 Hiện Vật 3D Xoay 360°</option>
+          <option value="CLASSIC">📋 Danh Mục 8 Gian Cổ Điển</option>
+        </select>
       </div>
 
       {stageMode === 'BTHCM_CORE' ? (
