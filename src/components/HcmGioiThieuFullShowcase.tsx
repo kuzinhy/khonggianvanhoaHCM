@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import {
   Award,
   BookOpen,
@@ -8,92 +8,13 @@ import {
   ExternalLink,
   FileCheck2,
   Globe,
-  Image as ImageIcon,
   Landmark,
   MapPin,
   ShieldCheck,
   Sparkles,
   Users,
-  X,
-  ZoomIn,
 } from 'lucide-react';
 import type { SpaceTab } from './ProfessionalNavbar';
-
-interface GalleryPhoto {
-  id: string;
-  title: string;
-  category: string;
-  imageUrl: string;
-  caption: string;
-  source: string;
-}
-
-const INTRO_GALLERY_PHOTOS: GalleryPhoto[] = [
-  {
-    id: 'g-01',
-    title: 'Nhà Truyền Thống Phường Thủ Dầu Một',
-    category: 'Di sản Đất Thủ',
-    imageUrl: '/assets/hcm-space/nha-truyen-thong-mat-tien-chuan.jpg',
-    caption: 'Không gian lưu giữ hàng nghìn tư liệu, hiện vật truyền thống cách mạng và Không gian Văn hóa Hồ Chí Minh trung tâm của Đảng bộ, Nhân dân Thủ Dầu Một.',
-    source: 'Tư liệu Đảng bộ Phường Thủ Dầu Một, TP. Hồ Chí Minh',
-  },
-  {
-    id: 'g-02',
-    title: 'Đình Thần & Nhà Việc Phú Cường Xưa',
-    category: 'Kiến trúc Cổ',
-    imageUrl: '/assets/hcm-space/nha-viec-phu-cuong-chinh-dien.jpg',
-    caption: 'Dấu ấn văn hóa cộng đồng hàng trăm năm tuổi tại vùng đất Thủ Dầu Một — gắn kết giáo dục truyền thống yêu nước với đời sống khu phố.',
-    source: 'Hồ sơ Di sản Văn hóa Thủ Dầu Một',
-  },
-  {
-    id: 'g-03',
-    title: 'Bến Nhà Rồng — Nơi Bác Ra Đi Tìm Đường Cứu Nước (05/6/1911)',
-    category: 'Hành trình 1911',
-    imageUrl: '/assets/hcm-space/nha-rong.jpg',
-    caption: 'Ngày 05/6/1911, người thanh niên Nguyễn Tất Thành mang tên Văn Ba rời Bến cảng Nhà Rồng trên tàu Amiral Latouche-Tréville mở đầu hành trình 30 năm cứu nước.',
-    source: 'Bảo tàng Hồ Chí Minh — Chi nhánh TP. Hồ Chí Minh',
-  },
-  {
-    id: 'g-04',
-    title: 'Hang Pác Bó & Suối Lê-nin (Cao Bằng, 1941)',
-    category: 'Về nguồn 1941',
-    imageUrl: '/assets/hcm-space/relic_hang_pac_bo.jpg',
-    caption: 'Nơi Chủ tịch Hồ Chí Minh trở về Tổ quốc ngày 28/01/1941 sau 30 năm bôn ba, trực tiếp lãnh đạo Cách mạng Tháng Tám thành công.',
-    source: 'Khu Di tích Quốc gia đặc biệt Pác Bó',
-  },
-  {
-    id: 'g-05',
-    title: 'Chủ tịch Hồ Chí Minh tại Chiến khu Việt Bắc',
-    category: 'Kháng chiến',
-    imageUrl: '/assets/hcm-space/bac-ho-chien-khu-viet-bac.jpg',
-    caption: '9 năm kháng chiến trường kỳ gian khổ với tinh thần “Dĩ bất biến, ứng vạn biến”, làm nên chiến thắng Điện Biên Phủ lừng lẫy năm châu.',
-    source: 'Tư liệu Bảo tàng Hồ Chí Minh (baotanghochiminh.vn)',
-  },
-  {
-    id: 'g-06',
-    title: 'Nếp sống giản dị tại Nhà sàn Phủ Chủ tịch',
-    category: 'Phong cách Bác',
-    imageUrl: '/assets/hcm-space/bac-ho-nha-san-giandi.jpg',
-    caption: 'Ngôi nhà sàn mộc mạc là biểu tượng trường tồn của phong cách sống Cần, Kiệm, Liêm, Chính, Chí công vô tư của Chủ tịch Hồ Chí Minh.',
-    source: 'Khu Di tích Chủ tịch Hồ Chí Minh tại Phủ Chủ tịch',
-  },
-  {
-    id: 'g-07',
-    title: 'Bác Hồ thăm gia đình người lao động nghèo đêm Giao thừa',
-    category: 'Gần dân – Trọng dân',
-    imageUrl: '/assets/hcm-space/bac-tham-gia-dinh-ngheo-dem-giao-thua.jpg',
-    caption: 'Tình thương yêu bao la của Bác dành cho người lao động nghèo — nguồn cảm hứng cho các mô hình Bếp cơm 0 đồng và Bản đồ Nhân ái tại Phường Thủ Dầu Một.',
-    source: 'Hồ Chí Minh Toàn tập & Tư liệu ảnh Quốc gia',
-  },
-  {
-    id: 'g-08',
-    title: 'Đường Sách & Không gian Văn hóa Đọc Đất Thủ',
-    category: 'Văn hóa Đọc',
-    imageUrl: '/assets/hcm-space/duong-sach.jpg',
-    caption: 'Lan tỏa tinh thần tự học suốt đời của Chủ tịch Hồ Chí Minh đến thanh thiếu nhi, học sinh và cộng đồng dân cư trên địa bàn Phường.',
-    source: 'Không gian Văn hóa Đọc Phường Thủ Dầu Một',
-  },
-];
 
 const HISTORICAL_5_CHAPTERS = [
   {
@@ -164,8 +85,6 @@ export const HcmGioiThieuFullShowcase: React.FC<HcmGioiThieuFullShowcaseProps> =
   onNavigate,
   onOpenAiModelAdvisor,
 }) => {
-  const [lightboxPhoto, setLightboxPhoto] = useState<GalleryPhoto | null>(null);
-
   return (
     <div className="hcm-home-shell space-y-10 my-10">
       {/* 1. HỒ SƠ TOÀN CẢNH KHÔNG GIAN VĂN HÓA HỒ CHÍ MINH PHƯỜNG THỦ DẦU MỘT */}
@@ -263,7 +182,7 @@ export const HcmGioiThieuFullShowcase: React.FC<HcmGioiThieuFullShowcaseProps> =
             className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-rose-900 text-amber-200 text-xs font-bold hover:brightness-110 cursor-pointer"
           >
             <Box className="w-4 h-4" />
-            <span>Bước vào Bảo tàng 3D (5 Phòng) →</span>
+            <span>Bước vào Bảo tàng 3D (6 Phòng · 72 Điểm) →</span>
           </button>
         </div>
 
@@ -297,55 +216,7 @@ export const HcmGioiThieuFullShowcase: React.FC<HcmGioiThieuFullShowcaseProps> =
         </div>
       </section>
 
-      {/* 3. BỘ SƯU TẬP ẢNH TƯ LIỆU & DI SẢN ĐẤT THỦ (CÓ LIGHTBOX PHÓNG TO) */}
-      <section className="space-y-4">
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <p className="text-[11px] font-black uppercase tracking-widest text-amber-800 flex items-center gap-1.5">
-              <ImageIcon className="w-3.5 h-3.5" />
-              <span>THƯ VIỆN HÌNH ẢNH CHÍNH THỐNG</span>
-            </p>
-            <h2 className="font-serif text-2xl font-black text-rose-950">
-              Hình Ảnh Di Sản Hồ Chí Minh &amp; Dấu Ấn Phường Thủ Dầu Một
-            </h2>
-          </div>
-          <span className="text-xs font-semibold text-slate-500">Bấm vào từng bức ảnh để phóng to &amp; xem chú thích nguồn</span>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {INTRO_GALLERY_PHOTOS.map((photo) => (
-            <button
-              key={photo.id}
-              type="button"
-              onClick={() => setLightboxPhoto(photo)}
-              className="group text-left rounded-2xl overflow-hidden border border-slate-200 bg-white hover:border-amber-400 hover:shadow-md transition flex flex-col cursor-pointer"
-            >
-              <div className="relative h-44 w-full overflow-hidden bg-slate-100">
-                <img
-                  src={photo.imageUrl}
-                  alt={photo.title}
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                  loading="lazy"
-                />
-                <span className="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-black/65 text-amber-200 text-[10px] font-bold">
-                  {photo.category}
-                </span>
-                <span className="absolute bottom-2 right-2 p-1.5 rounded-full bg-white/90 text-rose-900 opacity-0 group-hover:opacity-100 transition shadow">
-                  <ZoomIn className="w-3.5 h-3.5" />
-                </span>
-              </div>
-              <div className="p-3.5 space-y-1">
-                <h3 className="font-serif text-xs sm:text-[13px] font-black text-slate-900 line-clamp-2 leading-snug">
-                  {photo.title}
-                </h3>
-                <p className="text-[11px] text-slate-600 line-clamp-2">{photo.caption}</p>
-              </div>
-            </button>
-          ))}
-        </div>
-      </section>
-
-      {/* 4. HỆ SINH THÁI 6 TIỆN ÍCH THÔNG MINH (1-CLICK LAUNCHPAD) */}
+      {/* 3. HỆ SINH THÁI 6 TIỆN ÍCH THÔNG MINH (1-CLICK LAUNCHPAD) */}
       <section className="rounded-3xl bg-gradient-to-br from-rose-950 via-[#7F1D1D] to-[#92400E] text-white p-6 sm:p-8 shadow-lg space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -365,8 +236,8 @@ export const HcmGioiThieuFullShowcase: React.FC<HcmGioiThieuFullShowcaseProps> =
           {[
             {
               icon: Box,
-              title: 'Bảo tàng 3D WebGL (05 Phòng)',
-              desc: 'Đi bộ 360° qua 5 giai đoạn lịch sử, 35 khung tranh & tủ kính hiện vật BTHCM kèm AI thuyết minh.',
+              title: 'Bảo tàng 3D WebGL (06 Phòng)',
+              desc: 'Đi bộ 360° qua 6 phòng chuyên đề, 72 khung tranh & tủ kính hiện vật BTHCM độc nhất kèm AI thuyết minh.',
               action: () => onNavigate('EXHIBIT'),
             },
             {
@@ -477,45 +348,6 @@ export const HcmGioiThieuFullShowcase: React.FC<HcmGioiThieuFullShowcaseProps> =
           </div>
         </div>
       </section>
-
-      {/* Photo Lightbox Modal */}
-      {lightboxPhoto && (
-        <div
-          className="fixed inset-0 z-[140] bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4"
-          onClick={() => setLightboxPhoto(null)}
-        >
-          <div
-            className="bg-white max-w-3xl w-full rounded-3xl overflow-hidden border-2 border-amber-300 shadow-2xl"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="relative bg-slate-950">
-              <img
-                src={lightboxPhoto.imageUrl}
-                alt={lightboxPhoto.title}
-                className="w-full max-h-[62vh] object-contain mx-auto"
-              />
-              <button
-                type="button"
-                onClick={() => setLightboxPhoto(null)}
-                className="absolute top-3 right-3 w-9 h-9 rounded-full bg-black/60 hover:bg-black/80 text-white flex items-center justify-center cursor-pointer"
-                aria-label="Đóng"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-            <div className="p-5 space-y-2">
-              <span className="text-[10.5px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-900">
-                {lightboxPhoto.category}
-              </span>
-              <h3 className="font-serif text-xl font-black text-rose-950">{lightboxPhoto.title}</h3>
-              <p className="text-sm text-slate-700 leading-relaxed">{lightboxPhoto.caption}</p>
-              <div className="text-xs text-slate-500 font-semibold pt-1 border-t border-slate-100">
-                Nguồn tư liệu: {lightboxPhoto.source}
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 };
