@@ -20,6 +20,7 @@ import './HcmHomeRefinement.css';
 import { HcmHomeHeritagePreview } from './HcmHomeHeritagePreview';
 import { HcmSiteHeader } from './HcmSiteHeader';
 import { HcmDailyFlashcardWidget } from './HcmDailyFlashcardWidget';
+import { HcmGioiThieuFullShowcase } from './HcmGioiThieuFullShowcase';
 
 interface HcmHomeExhibitionViewProps {
   activeTab?: SpaceTab;
@@ -449,6 +450,7 @@ export const HcmHomeExhibitionView: React.FC<HcmHomeExhibitionViewProps> = (prop
       </div>
     </section>
 
+    <HcmGioiThieuFullShowcase onNavigate={navigate} onOpenAiModelAdvisor={props.onOpenAiModelAdvisor} />
     <section className="hcm-home-story-wrap" aria-labelledby="home-story-title"><div className="hcm-home-shell hcm-home-story-grid">
       {story ? (<>
       <div className="hcm-home-story-image"><img src={story.imageUrl || `${ASSETS}bac-doc-sach-card.jpg`} alt={`Hình ảnh minh họa câu chuyện: ${story.title}`} loading="lazy" width="650" height="450" className="object-cover w-full h-full" /><span><BookOpen size={17} />MỖI LẦN ĐỌC, MỘT ĐIỀU SUY NGẪM</span></div>
