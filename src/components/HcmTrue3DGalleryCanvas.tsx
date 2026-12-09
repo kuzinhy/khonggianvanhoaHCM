@@ -52,9 +52,9 @@ interface PlacementNode {
   viewYaw: number;
 }
 
-const HALL_W = 16;
-const HALL_L = 22;
-const HALL_H = 5.6;
+const HALL_W = 16.5;
+const HALL_L = 28;
+const HALL_H = 5.8;
 
 function createMarbleFloorTexture(): THREE.CanvasTexture {
   const canvas = document.createElement('canvas');
@@ -192,6 +192,7 @@ export const HcmTrue3DGalleryCanvas: React.FC<HcmTrue3DGalleryCanvasProps> = ({
   };
 
   useEffect(() => {
+    setActiveSubImg(null);
     if (selectedItem?.id) markDiscovered(selectedItem.id);
   }, [selectedItem?.id]);
 
@@ -201,14 +202,15 @@ export const HcmTrue3DGalleryCanvas: React.FC<HcmTrue3DGalleryCanvasProps> = ({
   const [aiAnswer, setAiAnswer] = useState('');
   const [aiLoading, setAiLoading] = useState(false);
 
-  const [playerHud, setPlayerHud] = useState({ x: 0, z: 8.6, yaw: 0 });
+  const [playerHud, setPlayerHud] = useState({ x: 0, z: 11.4, yaw: 0 });
   const [room6ThemeId, setRoom6ThemeId] = useState<string>(ROOM_6_DYNAMIC_THEMES[0].id);
+  const [activeSubImg, setActiveSubImg] = useState<string | null>(null);
 
   const museumRooms = useMemo(() => buildDynamicMuseumRooms(room6ThemeId), [room6ThemeId]);
   const totalInteractiveExhibits = useMemo(
     () =>
       museumRooms.reduce(
-        (acc, r) => acc + r.wallExhibits.slice(0, 4).length + r.vitrineArtifacts.slice(0, 3).length,
+        (acc, r) => acc + r.wallExhibits.slice(0, 8).length + r.vitrineArtifacts.slice(0, 4).length,
         0
       ),
     [museumRooms]
@@ -219,10 +221,10 @@ export const HcmTrue3DGalleryCanvas: React.FC<HcmTrue3DGalleryCanvasProps> = ({
   const nextRoom = roomIdx < museumRooms.length - 1 ? museumRooms[roomIdx + 1] : null;
 
   const { wallNodes, vitrineNodes } = useMemo(() => {
-    const zWallSlots = [-4.2, 3.6];
-    const wNodes: PlacementNode[] = currentRoom.wallExhibits.slice(0, 4).map((item, idx) => {
-      const isLeft = idx < 2;
-      const z = zWallSlots[idx % 2];
+    const zWallSlots = [-8.6, -3.3, 2.0, 7.3];
+    const wNodes: PlacementNode[] = currentRoom.wallExhibits.slice(0, 8).map((item, idx) => {
+      const isLeft = idx < 4;
+      const z = zWallSlots[idx % 4];
       const wallX = isLeft ? -HALL_W / 2 + 0.16 : HALL_W / 2 - 0.16;
       const rotY = isLeft ? Math.PI / 2 : -Math.PI / 2;
       const viewX = isLeft ? -HALL_W / 2 + 3.6 : HALL_W / 2 - 3.6;
@@ -231,17 +233,18 @@ export const HcmTrue3DGalleryCanvas: React.FC<HcmTrue3DGalleryCanvasProps> = ({
     });
 
     const vitrinePositions: Array<[number, number, number, number]> = [
-      [-3.1, -1.2, -1.1, Math.PI / 2],
-      [3.1, -1.2, 1.1, -Math.PI / 2],
-      [0, 3.8, 0, 0],
+      [-3.15, -5.6, -1.1, Math.PI / 2],
+      [3.15, -5.6, 1.1, -Math.PI / 2],
+      [-3.15, 2.8, -1.1, Math.PI / 2],
+      [3.15, 2.8, 1.1, -Math.PI / 2],
     ];
-    const vNodes: PlacementNode[] = currentRoom.vitrineArtifacts.slice(0, 3).map((item, idx) => {
+    const vNodes: PlacementNode[] = currentRoom.vitrineArtifacts.slice(0, 4).map((item, idx) => {
       const [vx, vz, viewX, viewYaw] = vitrinePositions[idx % vitrinePositions.length];
       return {
         item,
         pos: [vx, 0, vz],
         rotY: viewYaw,
-        viewPos: [viewX, 1.72, idx === 2 ? vz + 2.5 : vz],
+        viewPos: [viewX, 1.72, vz],
         viewYaw,
       };
     });
@@ -261,11 +264,11 @@ export const HcmTrue3DGalleryCanvas: React.FC<HcmTrue3DGalleryCanvasProps> = ({
   const camStateRef = useRef({
     x: 0,
     y: 1.72,
-    z: 8.6,
+    z: 11.4,
     yaw: 0,
     pitch: 0.02,
     targetX: 0,
-    targetZ: 8.6,
+    targetZ: 11.4,
     targetYaw: 0,
     lerping: false,
   });
@@ -298,11 +301,11 @@ export const HcmTrue3DGalleryCanvas: React.FC<HcmTrue3DGalleryCanvasProps> = ({
       camStateRef.current = {
         x: 0,
         y: 1.72,
-        z: 8.6,
+        z: 11.4,
         yaw: 0,
         pitch: 0.02,
         targetX: 0,
-        targetZ: 8.6,
+        targetZ: 11.4,
         targetYaw: 0,
         lerping: false,
       };
@@ -322,6 +325,7 @@ export const HcmTrue3DGalleryCanvas: React.FC<HcmTrue3DGalleryCanvasProps> = ({
     camStateRef.current.lerping = true;
     if (item) {
       setSelectedItem(item);
+      setActiveSubImg(null);
       setAiAnswer('');
     }
   };
@@ -1219,7 +1223,7 @@ export const HcmTrue3DGalleryCanvas: React.FC<HcmTrue3DGalleryCanvasProps> = ({
 
             <button
               type="button"
-              onClick={() => teleportToPoint(0, 8.6, 0)}
+              onClick={() => teleportToPoint(0, 11.4, 0)}
               className="p-1.5 rounded-xl bg-slate-900/80 hover:bg-slate-900 text-white border border-white/15 cursor-pointer"
               title="Về cửa phòng hiện tại"
             >
@@ -1310,8 +1314,8 @@ export const HcmTrue3DGalleryCanvas: React.FC<HcmTrue3DGalleryCanvasProps> = ({
               />
             </div>
             <div className="flex items-center justify-between text-[9px] text-slate-300">
-              <span>🟡 4 Gian tường</span>
-              <span>🔷 3 Tủ kính</span>
+              <span>🟡 {wallNodes.length} Gian tường</span>
+              <span>🔷 {vitrineNodes.length} Tủ kính</span>
             </div>
           </div>
         )}
@@ -1350,17 +1354,53 @@ export const HcmTrue3DGalleryCanvas: React.FC<HcmTrue3DGalleryCanvasProps> = ({
             </div>
 
             <img
-              src={selectedItem.imageUrl}
+              src={activeSubImg || selectedItem.imageUrl}
               alt={selectedItem.title}
               onError={(e) => {
                 if (selectedItem.fallbackImageUrl) {
                   (e.currentTarget as HTMLImageElement).src = selectedItem.fallbackImageUrl;
                 }
               }}
-              className="w-full h-40 object-contain bg-black/50 rounded-xl border border-amber-300/35"
+              className="w-full h-44 object-contain bg-black/50 rounded-xl border border-amber-300/35"
             />
 
-            <p className="text-xs text-slate-200 leading-relaxed">{selectedItem.narrative}</p>
+            {selectedItem.galleryImages && selectedItem.galleryImages.length > 0 && (
+              <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+                {[selectedItem.imageUrl, ...selectedItem.galleryImages].map((gUrl, gi) => (
+                  <button
+                    key={`${gUrl}-${gi}`}
+                    type="button"
+                    onClick={() => setActiveSubImg(gUrl)}
+                    className={`w-12 h-9 rounded-lg overflow-hidden border shrink-0 cursor-pointer transition ${
+                      (activeSubImg || selectedItem.imageUrl) === gUrl
+                        ? 'border-amber-300 ring-1 ring-amber-300'
+                        : 'border-white/20 opacity-75 hover:opacity-100'
+                    }`}
+                  >
+                    <img src={gUrl} alt="" className="w-full h-full object-cover" />
+                  </button>
+                ))}
+              </div>
+            )}
+
+            <p className="text-xs text-slate-200 leading-relaxed whitespace-pre-line">{selectedItem.narrative}</p>
+
+            {selectedItem.historicalFacts && selectedItem.historicalFacts.length > 0 && (
+              <div className="rounded-xl bg-amber-500/10 border border-amber-300/30 p-2.5 space-y-1">
+                <div className="text-[10px] font-black uppercase tracking-wider text-amber-300">
+                  📌 Mốc tư liệu &amp; Dữ kiện lịch sử trọng tâm
+                </div>
+                <ul className="space-y-1 text-[11px] text-amber-50/95">
+                  {selectedItem.historicalFacts.map((fact, fi) => (
+                    <li key={fi} className="flex items-start gap-1.5 leading-snug">
+                      <span className="text-amber-300 shrink-0">•</span>
+                      <span>{fact}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
             <blockquote className="text-xs italic text-amber-200 border-l-2 border-amber-400 pl-2.5">
               {selectedItem.quoteOrLesson}
             </blockquote>
