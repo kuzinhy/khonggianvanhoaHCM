@@ -12,6 +12,9 @@ import {
   BookOpen,
   Award,
   Building2,
+  Volume2,
+  VolumeX,
+  CheckCircle2,
 } from 'lucide-react';
 import {
   getEventsForDate,
@@ -32,6 +35,65 @@ export const HcmOnThisDayWidget: React.FC<HcmOnThisDayWidgetProps> = ({
   const [selectedDay, setSelectedDay] = useState<number>(today.getDate());
   const [selectedMonth, setSelectedMonth] = useState<number>(today.getMonth() + 1);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [speakingId, setSpeakingId] = useState<string | null>(null);
+  const [audioLoadingId, setAudioLoadingId] = useState<string | null>(null);
+  const audioRef = React.useRef<HTMLAudioElement | null>(null);
+
+  const stopVoice = () => {
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current = null;
+    }
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+    }
+    setSpeakingId(null);
+    setAudioLoadingId(null);
+  };
+
+  const handlePlay60sBroadcast = async (ev: OnThisDayEvent) => {
+    if (speakingId === ev.id) {
+      stopVoice();
+      return;
+    }
+    stopVoice();
+    const script =
+      ev.audioScript60s ||
+      `Bác Hồ với ngày ${ev.day} tháng ${ev.month} năm ${ev.year}. ${ev.title}. ${ev.summary}`;
+    setAudioLoadingId(ev.id);
+    try {
+      const resp = await fetch('/api/voice-studio/synthesize', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text: script, voiceProfile: 'female_north' }),
+      });
+      if (resp.ok) {
+        const blob = await resp.blob();
+        const url = URL.createObjectURL(blob);
+        const audio = new Audio(url);
+        audioRef.current = audio;
+        audio.onended = () => {
+          URL.revokeObjectURL(url);
+          setSpeakingId(null);
+        };
+        setAudioLoadingId(null);
+        setSpeakingId(ev.id);
+        await audio.play();
+        return;
+      }
+    } catch {
+      // Fallback to browser TTS below
+    }
+    setAudioLoadingId(null);
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      const utter = new SpeechSynthesisUtterance(script);
+      utter.lang = 'vi-VN';
+      utter.rate = 0.96;
+      utter.onend = () => setSpeakingId(null);
+      setSpeakingId(ev.id);
+      window.speechSynthesis.speak(utter);
+    }
+  };
 
   const events = getEventsForDate(selectedDay, selectedMonth);
 
@@ -185,7 +247,31 @@ export const HcmOnThisDayWidget: React.FC<HcmOnThisDayWidgetProps> = ({
               </div>
 
               {/* Actions */}
-              <div className="flex items-center gap-1.5">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => void handlePlay60sBroadcast(ev)}
+                  className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-xs font-bold border transition cursor-pointer ${
+                    speakingId === ev.id
+                      ? 'bg-rose-700 text-white border-rose-800'
+                      : 'bg-amber-100 hover:bg-amber-200 text-amber-950 border-amber-300'
+                  }`}
+                  title="Nghe bản tin 60 giây bằng giọng đọc AI"
+                >
+                  {speakingId === ev.id ? (
+                    <VolumeX className="w-3.5 h-3.5" />
+                  ) : (
+                    <Volume2 className="w-3.5 h-3.5 text-rose-700" />
+                  )}
+                  <span>
+                    {audioLoadingId === ev.id
+                      ? 'Đang tạo...'
+                      : speakingId === ev.id
+                      ? 'Dừng nghe'
+                      : 'Nghe 60s'}
+                  </span>
+                </button>
+
                 <button
                   type="button"
                   onClick={() => handleCopyEvent(ev)}
@@ -266,6 +352,16 @@ export const HcmOnThisDayWidget: React.FC<HcmOnThisDayWidgetProps> = ({
                 </div>
               )}
             </div>
+
+            {ev.dailyAction && (
+              <div className="rounded-xl bg-amber-50/70 border border-amber-200/90 p-2.5 flex items-start gap-2 text-[11px]">
+                <CheckCircle2 className="w-3.5 h-3.5 text-amber-700 shrink-0 mt-0.5" />
+                <div>
+                  <span className="font-bold text-amber-950">Gợi ý 01 việc làm hôm nay (365 Ngày): </span>
+                  <span className="text-amber-900">{ev.dailyAction}</span>
+                </div>
+              </div>
+            )}
           </article>
         ))}
       </div>

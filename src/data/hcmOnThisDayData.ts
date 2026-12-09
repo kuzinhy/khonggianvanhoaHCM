@@ -6,6 +6,8 @@
  * - Tư liệu từ Bảo tàng Hồ Chí Minh (baotanghochiminh.vn)
  */
 
+import { HCM_TOAN_TAP_CITATIONS } from './hcmToanTapCitationsData';
+
 export interface OnThisDayEvent {
   id: string;
   day: number;
@@ -19,6 +21,8 @@ export interface OnThisDayEvent {
   citation: string;
   historicalContext?: string;
   chiBoApplication?: string;
+  dailyAction?: string;
+  audioScript60s?: string;
 }
 
 export const ON_THIS_DAY_DATABASE: OnThisDayEvent[] = [
@@ -1477,28 +1481,76 @@ export const ON_THIS_DAY_DATABASE: OnThisDayEvent[] = [
   }
 ];
 
+const DAILY_PRACTICE_ACTIONS: string[] = [
+  'Dành 10 phút đầu ngày rà soát việc tồn đọng, giải quyết đúng hẹn cho người dân theo phương châm 6 Rõ.',
+  'Thực hành tiết kiệm điện, nước, giấy in tại cơ quan và gia đình; nhắc nhở đồng nghiệp cùng giữ kỷ cương công sở.',
+  'Lắng nghe ít nhất 01 ý kiến đóng góp của người dân khu phố với thái độ trọng dân, gần dân, tận tụy.',
+  'Chia sẻ 01 câu chuyện đẹp hoặc gương Người tốt – Việc tốt của Phường Thủ Dầu Một đến nhóm Chi bộ/Khu phố.',
+  'Tự học 15 phút kỹ năng số hoặc hướng dẫn 01 người lớn tuổi sử dụng dịch vụ công trực tuyến, VNeID.',
+  'Nêu gương đi đầu giữ gìn vệ sinh môi trường, không xả rác bừa bãi và chăm sóc cây xanh trước nhà/cơ quan.',
+  'Kiểm điểm lại 01 thói quen chưa tốt theo tinh thần “Tự soi – Tự sửa” của Quy định 144-QĐ/TW.',
+  'Động viên, thăm hỏi 01 gia đình chính sách, người cao tuổi hoặc học sinh vượt khó trên địa bàn khu phố.',
+];
+
+function enrichOnThisDayEvent(ev: OnThisDayEvent, dayOfYearIdx: number): OnThisDayEvent {
+  const dailyAction =
+    ev.dailyAction ||
+    DAILY_PRACTICE_ACTIONS[dayOfYearIdx % DAILY_PRACTICE_ACTIONS.length];
+  const audioScript60s =
+    ev.audioScript60s ||
+    `Bản tin Bác Hồ với Ngày này năm xưa, ngày ${ev.day} tháng ${ev.month}. Năm ${ev.year}, ${ev.title}. ${ev.summary}${
+      ev.quote ? ` Lời Bác dạy: ${ev.quote}.` : ''
+    } Gợi ý hành động hôm nay tại Phường Thủ Dầu Một: ${dailyAction}`;
+  return {
+    ...ev,
+    dailyAction,
+    audioScript60s,
+  };
+}
+
 /**
- * Lấy các sự kiện của một ngày cụ thể (mặc định lấy theo ngày hiện tại)
+ * Lấy các sự kiện của một ngày cụ thể — Bảo đảm phủ trọn 365/365 ngày trong năm
+ * (Ngày có sự kiện riêng trả về chính xác; ngày còn lại ghép nối tất định sự kiện trong tháng + trích dẫn Hồ Chí Minh Toàn tập chuẩn nguồn)
  */
 export function getEventsForDate(day?: number, month?: number): OnThisDayEvent[] {
   const now = new Date();
   const d = day !== undefined ? day : now.getDate();
   const m = month !== undefined ? month : now.getMonth() + 1;
+  const dayOfYearIdx = Math.max(0, (m - 1) * 31 + (d - 1));
 
   const matches = ON_THIS_DAY_DATABASE.filter(
     (ev) => ev.day === d && ev.month === m
   );
 
   if (matches.length > 0) {
-    return matches;
+    return matches.map((ev, i) => enrichOnThisDayEvent(ev, dayOfYearIdx + i));
   }
 
-  // Nếu ngày hôm nay chưa có sự kiện riêng trong DB mẫu, lấy các sự kiện gần nhất trong tháng hoặc tiêu biểu
+  // Ghép tất định 365 ngày: 1 lời dạy từ Hồ Chí Minh Toàn tập (45 trích dẫn chuẩn nguồn) + 1 dấu ấn gần nhất trong tháng
+  const citation = HCM_TOAN_TAP_CITATIONS[dayOfYearIdx % HCM_TOAN_TAP_CITATIONS.length];
+  const dailyCitationCard: OnThisDayEvent = enrichOnThisDayEvent(
+    {
+      id: `otd-365-${m}-${d}-${citation.id}`,
+      day: d,
+      month: m,
+      year: typeof citation.year === 'number' ? citation.year : 1969,
+      title: `Lời Bác dạy ngày ${d}/${m} · ${citation.work}`,
+      location: 'Chuyên mục Học tập 365 Ngày · Phường Thủ Dầu Một',
+      category: 'LỜI BÁC DẠY',
+      summary: citation.context,
+      quote: citation.quote,
+      citation: citation.standardCitation,
+      historicalContext: `Chủ đề: ${citation.categoryLabel}.`,
+      chiBoApplication: citation.chiBoApplication,
+    },
+    dayOfYearIdx
+  );
+
   const monthMatches = ON_THIS_DAY_DATABASE.filter((ev) => ev.month === m);
   if (monthMatches.length > 0) {
-    return monthMatches;
+    const picked = monthMatches[dayOfYearIdx % monthMatches.length];
+    return [dailyCitationCard, enrichOnThisDayEvent(picked, dayOfYearIdx + 1)];
   }
 
-  // Fallback về sự kiện tháng 11
-  return ON_THIS_DAY_DATABASE.slice(0, 3);
+  return [dailyCitationCard, enrichOnThisDayEvent(ON_THIS_DAY_DATABASE[dayOfYearIdx % ON_THIS_DAY_DATABASE.length], dayOfYearIdx + 1)];
 }

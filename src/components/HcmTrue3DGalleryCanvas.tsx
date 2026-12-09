@@ -29,7 +29,9 @@ import {
 import type { VirtualMuseumZone } from './HcmVirtualMuseum3DStage';
 import { BTHCM_THEMATIC_EXHIBITIONS } from '../data/hcmMuseumExhibitsData';
 import {
-  MUSEUM_5_ROOMS,
+  buildDynamicMuseumRooms,
+  getExhibitMuseologyMeta,
+  ROOM_6_DYNAMIC_THEMES,
   type Museum3DExhibitItem,
   type Museum3DRoomConfig,
 } from '../data/hcmMuseum5RoomsData';
@@ -200,10 +202,21 @@ export const HcmTrue3DGalleryCanvas: React.FC<HcmTrue3DGalleryCanvasProps> = ({
   const [aiLoading, setAiLoading] = useState(false);
 
   const [playerHud, setPlayerHud] = useState({ x: 0, z: 8.6, yaw: 0 });
+  const [room6ThemeId, setRoom6ThemeId] = useState<string>(ROOM_6_DYNAMIC_THEMES[0].id);
 
-  const currentRoom: Museum3DRoomConfig = MUSEUM_5_ROOMS[roomIdx] || MUSEUM_5_ROOMS[0];
-  const prevRoom = roomIdx > 0 ? MUSEUM_5_ROOMS[roomIdx - 1] : null;
-  const nextRoom = roomIdx < MUSEUM_5_ROOMS.length - 1 ? MUSEUM_5_ROOMS[roomIdx + 1] : null;
+  const museumRooms = useMemo(() => buildDynamicMuseumRooms(room6ThemeId), [room6ThemeId]);
+  const totalInteractiveExhibits = useMemo(
+    () =>
+      museumRooms.reduce(
+        (acc, r) => acc + r.wallExhibits.slice(0, 4).length + r.vitrineArtifacts.slice(0, 3).length,
+        0
+      ),
+    [museumRooms]
+  );
+
+  const currentRoom: Museum3DRoomConfig = museumRooms[roomIdx] || museumRooms[0];
+  const prevRoom = roomIdx > 0 ? museumRooms[roomIdx - 1] : null;
+  const nextRoom = roomIdx < museumRooms.length - 1 ? museumRooms[roomIdx + 1] : null;
 
   const { wallNodes, vitrineNodes } = useMemo(() => {
     const zWallSlots = [-4.2, 3.6];
@@ -273,7 +286,7 @@ export const HcmTrue3DGalleryCanvas: React.FC<HcmTrue3DGalleryCanvasProps> = ({
   };
 
   const enterRoom = (nextIdx: number) => {
-    const safeIdx = Math.max(0, Math.min(MUSEUM_5_ROOMS.length - 1, nextIdx));
+    const safeIdx = Math.max(0, Math.min(museumRooms.length - 1, nextIdx));
     if (safeIdx === roomIdx) return;
     stopAudio();
     setRoomTransitioning(true);
@@ -1059,7 +1072,7 @@ export const HcmTrue3DGalleryCanvas: React.FC<HcmTrue3DGalleryCanvasProps> = ({
       {/* ULTRA-SLIM SINGLE-ROW 5-ROOM STRIP (38px tall so 3D stage stays immediately visible!) */}
       <div className="flex flex-wrap items-center justify-between gap-1.5 rounded-2xl bg-[#5c111e] border border-amber-400/60 px-2.5 py-1.5 shadow-sm">
         <div className="flex flex-wrap items-center gap-1">
-          {MUSEUM_5_ROOMS.map((room, idx) => {
+          {museumRooms.map((room, idx) => {
             const active = idx === roomIdx;
             return (
               <button
@@ -1083,6 +1096,25 @@ export const HcmTrue3DGalleryCanvas: React.FC<HcmTrue3DGalleryCanvasProps> = ({
         </div>
 
         <div className="flex items-center gap-2 text-[11px]">
+          {currentRoom.roomNumber === 6 && (
+            <select
+              aria-label="Chọn chuyên đề động Phòng 6"
+              value={room6ThemeId}
+              onChange={(e) => {
+                setSelectedItem(null);
+                setAiDocentTour(false);
+                stopAudio();
+                setRoom6ThemeId(e.target.value);
+              }}
+              className="rounded-lg bg-amber-400/95 text-rose-950 px-2 py-1 text-[10.5px] font-black cursor-pointer shadow-xs"
+            >
+              {ROOM_6_DYNAMIC_THEMES.map((theme) => (
+                <option key={theme.id} value={theme.id} className="text-slate-900">
+                  ✨ {theme.shortLabel}
+                </option>
+              ))}
+            </select>
+          )}
           <span
             className={`px-2 py-0.5 rounded-full font-black border ${
               discoveredIds.length >= 5
@@ -1092,7 +1124,7 @@ export const HcmTrue3DGalleryCanvas: React.FC<HcmTrue3DGalleryCanvasProps> = ({
             title="Khám phá từ 5 điểm trưng bày 3D để mở khóa Huy hiệu Tham quan 3D Tiêu biểu"
           >
             {discoveredIds.length >= 5 ? '🏅 Huy hiệu 3D · ' : '🔍 Khám phá: '}
-            {discoveredIds.length}/35
+            {discoveredIds.length}/{totalInteractiveExhibits}
           </span>
           {onSwitchEngine && (
             <select
@@ -1332,6 +1364,34 @@ export const HcmTrue3DGalleryCanvas: React.FC<HcmTrue3DGalleryCanvasProps> = ({
             <blockquote className="text-xs italic text-amber-200 border-l-2 border-amber-400 pl-2.5">
               {selectedItem.quoteOrLesson}
             </blockquote>
+
+            {/* Structured Museology Catalog Card */}
+            {(() => {
+              const meta = getExhibitMuseologyMeta(selectedItem);
+              return (
+                <div className="rounded-xl bg-white/5 border border-amber-300/25 p-2.5 grid grid-cols-1 gap-1 text-[10.5px] text-slate-200">
+                  <div className="font-black uppercase tracking-wider text-amber-300 text-[9.5px]">
+                    📋 Hồ sơ Bảo tàng học & Kiểm chứng Nguồn
+                  </div>
+                  <div>
+                    <span className="text-slate-400">Mã hồ sơ:</span>{' '}
+                    <span className="font-mono font-bold text-amber-100">{meta.inventoryCode}</span>
+                  </div>
+                  <div>
+                    <span className="text-slate-400">Chất liệu / Dạng:</span> {meta.material}
+                  </div>
+                  <div>
+                    <span className="text-slate-400">Lưu giữ / Nguồn:</span> {meta.repository}
+                  </div>
+                  {selectedItem.citation && (
+                    <div>
+                      <span className="text-slate-400">Trích dẫn:</span>{' '}
+                      <span className="text-amber-200/90">{selectedItem.citation}</span>
+                    </div>
+                  )}
+                </div>
+              );
+            })()}
 
             <div className="flex flex-wrap items-center gap-2 pt-1">
               <button

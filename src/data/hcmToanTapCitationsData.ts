@@ -440,6 +440,188 @@ export const HCM_TOAN_TAP_CITATIONS: ToanTapCitation[] = [
     context: 'Đề cao sức mạnh giáo dục từ những tấm gương bình dị hằng ngày trong đời sống nhân dân.',
     standardCitation: 'Hồ Chí Minh: Toàn tập, t.14, tr.533, Nxb. Chính trị quốc gia Sự thật, Hà Nội, 2011.',
     chiBoApplication: 'Định hướng xây dựng chuyên mục “Gương sáng Đất Thủ” và bình chọn gương người tốt việc tốt hằng quý tại 7 Khu phố.'
+  },
+  {
+    id: 'tt_04_515_vanhoa',
+    quote: 'Văn hóa phải soi đường cho quốc dân đi.',
+    volume: 4,
+    page: '515–516',
+    work: 'Diễn văn khai mạc Hội nghị Văn hóa toàn quốc lần thứ nhất (24/11/1946)',
+    year: 1946,
+    category: 'TU_LUC_CANH_SINH',
+    categoryLabel: 'Tự lực tự cường & Phát triển',
+    context: 'Khẳng định vai trò dẫn dắt tinh thần, đạo đức và bản sắc văn hóa dân tộc trong sự nghiệp dựng nước và giữ nước.',
+    standardCitation: 'Hồ Chí Minh: Toàn tập, t.4, tr.515–516, Nxb. Chính trị quốc gia Sự thật, Hà Nội, 2011.',
+    chiBoApplication: 'Cơ sở lý luận trực tiếp để xây dựng và lan tỏa Không gian Văn hóa Hồ Chí Minh tại Phường Thủ Dầu Một.'
+  },
+  {
+    id: 'tt_04_07_binhdan',
+    quote: 'Một dân tộc dốt là một dân tộc yếu. Vì vậy tôi đề nghị mở một chiến dịch để chống nạn mù chữ.',
+    volume: 4,
+    page: '7',
+    work: 'Những nhiệm vụ cấp bách của Nhà nước Việt Nam Dân chủ Cộng hòa (03/9/1945)',
+    year: 1945,
+    category: 'THANH_THIEU_NHI',
+    categoryLabel: 'Thanh thiếu nhi & Giáo dục',
+    context: 'Phiên họp đầu tiên của Chính phủ lâm thời ngay sau ngày Tuyên ngôn Độc lập, đặt diệt giặc dốt ngang hàng với diệt giặc đói và giặc ngoại xâm.',
+    standardCitation: 'Hồ Chí Minh: Toàn tập, t.4, tr.7, Nxb. Chính trị quốc gia Sự thật, Hà Nội, 2011.',
+    chiBoApplication: 'Triển khai phong trào “Bình dân học vụ số” tại các khu phố, giúp người cao tuổi và người dân làm chủ dịch vụ công trực tuyến.'
+  },
+  {
+    id: 'tt_10_377_hoctap',
+    quote: 'Học hỏi là một việc phải tiếp tục suốt đời. Suốt đời phải gắn liền lý luận với công tác thực tế. Không ai có thể tự cho mình đã biết đủ rồi, biết hết rồi.',
+    volume: 10,
+    page: '377',
+    work: 'Bài nói chuyện tại lớp nghiên cứu chính trị khóa I Trường Đại học Nhân dân Việt Nam (21/7/1956)',
+    year: 1956,
+    category: 'CAN_BO_NEU_GUONG',
+    categoryLabel: 'Cán bộ & Nêu gương',
+    context: 'Bác căn dặn cán bộ, trí thức tinh thần cầu thị, khiêm tốn và tự học không ngừng để đáp ứng yêu cầu phát triển của thời đại.',
+    standardCitation: 'Hồ Chí Minh: Toàn tập, t.10, tr.377, Nxb. Chính trị quốc gia Sự thật, Hà Nội, 2011.',
+    chiBoApplication: 'Mỗi cán bộ, công chức phường xây dựng kế hoạch tự học kỹ năng số, AI và nghiệp vụ phục vụ nhân dân hằng năm.'
+  },
+  {
+    id: 'tt_05_273_suadoi',
+    quote: 'Cán bộ là cái gốc của mọi công việc. Muôn việc thành công hoặc thất bại, đều do cán bộ tốt hoặc kém.',
+    volume: 5,
+    page: '273–280',
+    work: 'Tác phẩm “Sửa đổi lối làm việc” (10/1947)',
+    year: 1947,
+    category: 'CAN_BO_NEU_GUONG',
+    categoryLabel: 'Cán bộ & Nêu gương',
+    context: 'Tác phẩm kinh điển về công tác xây dựng Đảng, rèn luyện lề lối làm việc khoa học, chống bệnh quan liêu, hình thức.',
+    standardCitation: 'Hồ Chí Minh: Toàn tập, t.5, tr.273–280, Nxb. Chính trị quốc gia Sự thật, Hà Nội, 2011.',
+    chiBoApplication: 'Đổi mới đánh giá cán bộ theo phương châm “6 Rõ” của Chỉ thị 07-CT/TW, lấy hiệu quả phục vụ nhân dân làm thước đo.'
+  },
+  {
+    id: 'tt_05_292_chongquanlieu',
+    quote: 'Bệnh quan liêu là xa rời thực tế, xa rời quần chúng, chỉ biết khai hội, viết chỉ thị, xem báo cáo trên giấy chứ không kiểm tra đến nơi đến chốn.',
+    volume: 5,
+    page: '292',
+    work: 'Tác phẩm “Sửa đổi lối làm việc” (10/1947)',
+    year: 1947,
+    category: 'DAO_DUC_144',
+    categoryLabel: 'Quy định 144 & Đạo đức CM',
+    context: 'Bác thẳng thắn chỉ rõ nguồn gốc của bệnh quan liêu, mệnh lệnh và yêu cầu cán bộ phải sâu sát cơ sở.',
+    standardCitation: 'Hồ Chí Minh: Toàn tập, t.5, tr.292, Nxb. Chính trị quốc gia Sự thật, Hà Nội, 2011.',
+    chiBoApplication: 'Thực hiện nghiêm chế độ cấp ủy dự sinh hoạt khu phố, trực tiếp đối thoại và giải quyết phản ánh của người dân tại hiện trường.'
+  },
+  {
+    id: 'tt_07_356_thamolangphi',
+    quote: 'Tham ô, lãng phí và bệnh quan liêu là kẻ thù của nhân dân, của bộ đội và của Chính phủ.',
+    volume: 7,
+    page: '356',
+    work: 'Bài nói chuyện tại buổi lễ phát động phong trào sản xuất và tiết kiệm (3/1952)',
+    year: 1952,
+    category: 'DAO_DUC_144',
+    categoryLabel: 'Quy định 144 & Đạo đức CM',
+    context: 'Nhấn mạnh đấu tranh phòng, chống tham nhũng, tiêu cực và lãng phí là nhiệm vụ sống còn để bảo vệ niềm tin của nhân dân.',
+    standardCitation: 'Hồ Chí Minh: Toàn tập, t.7, tr.356, Nxb. Chính trị quốc gia Sự thật, Hà Nội, 2011.',
+    chiBoApplication: 'Thực hành tiết kiệm điện, nước, văn phòng phẩm, thời gian họp hành và minh bạch tài chính công khai tại phường.'
+  },
+  {
+    id: 'tt_09_518_chinhphu',
+    quote: 'Chính phủ ta là Chính phủ của nhân dân, chỉ có một mục đích là ra sức phụng sự lợi ích của nhân dân.',
+    volume: 9,
+    page: '518',
+    work: 'Lời kêu gọi nhân dịp kỷ niệm Cách mạng Tháng Tám và Quốc khánh 2/9 (1955)',
+    year: 1955,
+    category: 'DAN_VAN',
+    categoryLabel: 'Dân vận & Gần dân',
+    context: 'Khẳng định bản chất Nhà nước pháp quyền xã hội chủ nghĩa Việt Nam: của nhân dân, do nhân dân và vì nhân dân.',
+    standardCitation: 'Hồ Chí Minh: Toàn tập, t.9, tr.518, Nxb. Chính trị quốc gia Sự thật, Hà Nội, 2011.',
+    chiBoApplication: 'Nâng cao chỉ số hài lòng tại Bộ phận Một cửa Phường Thủ Dầu Một, trả kết quả đúng hẹn và hướng dẫn tận tình.'
+  },
+  {
+    id: 'tt_14_140_khoahoc',
+    quote: 'Khoa học phải từ sản xuất mà ra và phải trở lại phục vụ sản xuất, phục vụ quần chúng, nhằm nâng cao năng suất lao động và không ngừng cải thiện đời sống của nhân dân.',
+    volume: 14,
+    page: '140',
+    work: 'Bài nói chuyện tại Đại hội đại biểu toàn quốc lần thứ nhất Hội Phổ biến khoa học và kỹ thuật Việt Nam (18/5/1963)',
+    year: 1963,
+    category: 'TU_LUC_CANH_SINH',
+    categoryLabel: 'Tự lực tự cường & Phát triển',
+    context: 'Tư tưởng đi trước thời đại về vai trò của khoa học – công nghệ gắn với thực tiễn đời sống nhân dân.',
+    standardCitation: 'Hồ Chí Minh: Toàn tập, t.14, tr.140, Nxb. Chính trị quốc gia Sự thật, Hà Nội, 2011.',
+    chiBoApplication: 'Ứng dụng công nghệ 3D, AI, QR và chuyển đổi số vào phục vụ cộng đồng thiết thực, không hình thức.'
+  },
+  {
+    id: 'tt_02_289_dangvung',
+    quote: 'Đảng có vững cách mệnh mới thành công, cũng như người cầm lái có vững thuyền mới chạy.',
+    volume: 2,
+    page: '289',
+    work: 'Tác phẩm “Đường Kách mệnh” (1927)',
+    year: 1927,
+    category: 'DANG_CHI_BO',
+    categoryLabel: 'Xây dựng Đảng & Chi bộ',
+    context: 'Luận điểm nền tảng về vai trò lãnh đạo quyết định của Đảng Cộng sản đối với sự nghiệp cách mạng Việt Nam.',
+    standardCitation: 'Hồ Chí Minh: Toàn tập, t.2, tr.289, Nxb. Chính trị quốc gia Sự thật, Hà Nội, 2011.',
+    chiBoApplication: 'Củng cố năng lực lãnh đạo và sức chiến đấu của từng chi bộ khu phố, chi bộ trường học và chi bộ cơ quan.'
+  },
+  {
+    id: 'tt_12_403_dangdaoduc',
+    quote: 'Đảng ta là đạo đức, là văn minh, là thống nhất, độc lập, là hòa bình ấm no.',
+    volume: 12,
+    page: '403',
+    work: 'Bài nói tại Lễ kỷ niệm 30 năm Ngày thành lập Đảng (05/01/1960)',
+    year: 1960,
+    category: 'DANG_CHI_BO',
+    categoryLabel: 'Xây dựng Đảng & Chi bộ',
+    context: 'Khái quát sâu sắc bản chất văn hóa, đạo đức và sứ mệnh nhân văn cao cả của Đảng Cộng sản Việt Nam.',
+    standardCitation: 'Hồ Chí Minh: Toàn tập, t.12, tr.403, Nxb. Chính trị quốc gia Sự thật, Hà Nội, 2011.',
+    chiBoApplication: 'Xây dựng văn hóa công sở chuẩn mực, ứng xử văn minh, tạo hình ảnh đẹp của người đảng viên trong lòng nhân dân.'
+  },
+  {
+    id: 'tt_13_298_thanhnien',
+    quote: 'Đâu cần thanh niên có, việc gì khó có thanh niên.',
+    volume: 13,
+    page: '298',
+    work: 'Bài nói chuyện với cán bộ, đoàn viên thanh niên (1962)',
+    year: 1962,
+    category: 'THANH_THIEU_NHI',
+    categoryLabel: 'Thanh thiếu nhi & Giáo dục',
+    context: 'Khơi dậy tinh thần xung kích, dấn thân, sáng tạo của tuổi trẻ Việt Nam trong mọi nhiệm vụ khó khăn, mới mẻ.',
+    standardCitation: 'Hồ Chí Minh: Toàn tập, t.13, tr.298, Nxb. Chính trị quốc gia Sự thật, Hà Nội, 2011.',
+    chiBoApplication: 'Phát huy đội hình Thanh niên tình nguyện chuyển đổi số, số hóa 18 Địa chỉ đỏ và hỗ trợ an sinh tại Phường Thủ Dầu Một.'
+  },
+  {
+    id: 'tt_12_368_trongcay',
+    quote: 'Mùa xuân là Tết trồng cây, làm cho đất nước càng ngày càng xuân.',
+    volume: 12,
+    page: '368',
+    work: 'Bài viết “Tết trồng cây” đăng trên Báo Nhân Dân (28/11/1959)',
+    year: 1959,
+    category: 'TU_LUC_CANH_SINH',
+    categoryLabel: 'Tự lực tự cường & Phát triển',
+    context: 'Bác phát động phong trào trồng cây gây rừng, bảo vệ môi trường sinh thái — tầm nhìn phát triển xanh bền vững.',
+    standardCitation: 'Hồ Chí Minh: Toàn tập, t.12, tr.368, Nxb. Chính trị quốc gia Sự thật, Hà Nội, 2011.',
+    chiBoApplication: 'Gắn với phong trào “Tuyến đường hoa – Khu phố xanh – Không rác thải nhựa” của Phường Thủ Dầu Một.'
+  },
+  {
+    id: 'tt_01_284_neuguong',
+    quote: 'Một tấm gương sống còn có giá trị hơn một trăm bài diễn văn tuyên truyền.',
+    volume: 1,
+    page: '284',
+    work: 'Bài viết “Đông Dương” đăng trên Tạp chí La Revue Communiste (1921)',
+    year: 1921,
+    category: 'CAN_BO_NEU_GUONG',
+    categoryLabel: 'Cán bộ & Nêu gương',
+    context: 'Khẳng định sức mạnh thuyết phục cao nhất trong giáo dục và lãnh đạo là sự gương mẫu bằng hành động thực tế.',
+    standardCitation: 'Hồ Chí Minh: Toàn tập, t.1, tr.284, Nxb. Chính trị quốc gia Sự thật, Hà Nội, 2011.',
+    chiBoApplication: 'Người đứng đầu cấp ủy, chính quyền và tổ trưởng dân phố nêu gương đi đầu trong mọi phong trào của phường.'
+  },
+  {
+    id: 'tt_15_672_nguoitot',
+    quote: 'Lấy gương người tốt, việc tốt để hằng ngày giáo dục lẫn nhau là một trong những cách tốt nhất để xây dựng Đảng, xây dựng các tổ chức cách mạng, xây dựng con người mới, cuộc sống mới.',
+    volume: 15,
+    page: '672',
+    work: 'Lời nói đầu sách “Người tốt, việc tốt” (1968)',
+    year: 1968,
+    category: 'DAN_VAN',
+    categoryLabel: 'Dân vận & Gần dân',
+    context: 'Chỉ dẫn phương pháp tuyên truyền nhân văn: lấy cái đẹp dẹp cái xấu, nhân rộng điều tử tế trong cộng đồng.',
+    standardCitation: 'Hồ Chí Minh: Toàn tập, t.15, tr.672, Nxb. Chính trị quốc gia Sự thật, Hà Nội, 2011.',
+    chiBoApplication: 'Duy trì đều đặn chuyên mục “Mỗi tuần một gương sáng Đất Thủ” trên Cổng Không gian Văn hóa Hồ Chí Minh.'
   }
 ];
 
@@ -511,6 +693,75 @@ export const CHI_BO_THEMATIC_TEMPLATES: ChiBoThematicTemplate[] = [
       'Chi bộ phụ trách giúp đỡ ít nhất 02 hộ có hoàn cảnh khó khăn vươn lên trong cuộc sống.',
       'Phối hợp Ban điều hành khu phố hoàn thành 100% chỉ tiêu vận động phong trào toàn dân.',
       'Không để xảy ra điểm nóng, khiếu kiện phức tạp kéo dài trên địa bàn.'
+    ]
+  },
+  {
+    id: 'chibo_chuyen_doi_so_6_ro',
+    title: 'Thực Hành Chỉ Thị 07-CT/TW & Chuyển Đổi Số Theo Phương Châm 6 Rõ',
+    topic: 'Đưa khoa học công nghệ, AI và cải cách hành chính phục vụ thiết thực đời sống Nhân dân',
+    targetMonth: 'Sinh hoạt Chuyên đề Chuyển đổi số',
+    coreQuote: 'Khoa học phải từ sản xuất mà ra và phải trở lại phục vụ sản xuất, phục vụ quần chúng, nhằm nâng cao năng suất lao động và không ngừng cải thiện đời sống của nhân dân.',
+    quoteCitation: 'Hồ Chí Minh Toàn tập, Tập 14, tr. 140, NXB Chính trị quốc gia Sự thật, 2011.',
+    objectives: [
+      'Quán triệt phương châm “6 Rõ” (Rõ người, rõ việc, rõ thời gian, rõ trách nhiệm, rõ thẩm quyền, rõ kết quả) trong từng phần việc chi bộ.',
+      'Triển khai mô hình “Bình dân học vụ số” hỗ trợ người dân sử dụng VNeID và dịch vụ công trực tuyến.',
+      'Ứng dụng Sổ tay đảng viên điện tử và Không gian Văn hóa Hồ Chí Minh số trong sinh hoạt định kỳ.'
+    ],
+    discussionPoints: [
+      'Những thủ tục, khâu trung gian nào tại khu phố/cơ quan có thể số hóa để giảm thời gian chờ đợi cho dân?',
+      'Cách phân công đảng viên trẻ kèm cặp đảng viên lớn tuổi và hộ dân tiếp cận tiện ích số.',
+      'Đánh giá hiệu quả ứng dụng AI Trợ lý Chi bộ trong chuẩn bị tài liệu sinh hoạt chuyên đề.'
+    ],
+    actionPledge: [
+      '100% đảng viên trong độ tuổi sử dụng thành thạo Sổ tay đảng viên điện tử và các tiện ích số của phường.',
+      'Mỗi chi bộ khu phố tổ chức ít nhất 02 đợt hướng dẫn “Bình dân học vụ số” tại nhà văn hóa khu phố.',
+      'Công khai tiến độ giải quyết kiến nghị của nhân dân rõ thời hạn và đầu mối chịu trách nhiệm.'
+    ]
+  },
+  {
+    id: 'chibo_khong_gian_van_hoa_hcm',
+    title: 'Xây Dựng Không Gian Văn Hóa Hồ Chí Minh Thấm Sâu: Tri → Tình → Hành',
+    topic: 'Biến di sản tư tưởng, đạo đức, phong cách Hồ Chí Minh thành nếp sống tự giác hằng ngày',
+    targetMonth: 'Sinh hoạt Chuyên đề Quý II / 2026',
+    coreQuote: 'Văn hóa phải soi đường cho quốc dân đi. Lấy gương người tốt, việc tốt để hằng ngày giáo dục lẫn nhau là một trong những cách tốt nhất.',
+    quoteCitation: 'Hồ Chí Minh Toàn tập, Tập 4, tr. 515–516 & Tập 15, tr. 672, NXB CTQG Sự thật, 2011.',
+    objectives: [
+      'Kết hợp hài hòa giữa không gian vật lý (góc trưng bày, tủ sách, di tích) và không gian số (Bảo tàng 3D, Hộ chiếu Địa chỉ Đỏ).',
+      'Gắn việc học tập Bác với bảo tồn, phát huy 18 Địa chỉ Đỏ tiêu biểu trên địa bàn Phường Thủ Dầu Một.',
+      'Nhân rộng các mô hình văn hóa ứng xử văn minh, nghĩa tình trong cơ quan, trường học, khu dân cư.'
+    ],
+    discussionPoints: [
+      'Làm thế nào để Không gian Văn hóa Hồ Chí Minh không dừng ở trưng bày hình thức mà đi vào hành động hằng ngày?',
+      'Kế hoạch tổ chức hành trình về nguồn, check-in Hộ chiếu Địa chỉ Đỏ cho chi bộ và đoàn thể.',
+      'Phát hiện, giới thiệu gương người tốt – việc tốt tiêu biểu của khu phố lên chuyên trang số.'
+    ],
+    actionPledge: [
+      '100% đảng viên tham gia trải nghiệm Bảo tàng 3D và hoàn thành tối thiểu 03 chặng Hộ chiếu Địa chỉ Đỏ.',
+      'Xây dựng và duy trì bền vững ít nhất 01 mô hình “Học và làm theo Bác” gắn với an sinh hoặc môi trường.',
+      'Định kỳ hằng quý giới thiệu tối thiểu 01 gương sáng địa phương để biểu dương, lan tỏa.'
+    ]
+  },
+  {
+    id: 'chibo_hoc_tap_suot_doi',
+    title: 'Thực Hành Tinh Thần “Học Tập Suốt Đời” & Nêu Gương Cán Bộ, Đảng Viên',
+    topic: 'Chống bệnh chủ quan, thỏa mãn; không ngừng rèn luyện lý luận gắn liền thực tiễn',
+    targetMonth: 'Sinh hoạt Chuyên đề Quý III / 2026',
+    coreQuote: 'Học hỏi là một việc phải tiếp tục suốt đời. Suốt đời phải gắn liền lý luận với công tác thực tế. Không ai có thể tự cho mình đã biết đủ rồi, biết hết rồi.',
+    quoteCitation: 'Hồ Chí Minh Toàn tập, Tập 10, tr. 377, NXB Chính trị quốc gia Sự thật, 2011.',
+    objectives: [
+      'Khơi dậy phong trào tự đọc sách, tự nghiên cứu Nghị quyết và bồi dưỡng kỹ năng mới trong toàn chi bộ.',
+      'Đề cao vai trò nêu gương của cán bộ chủ chốt theo tinh thần “Một tấm gương sống còn có giá trị hơn một trăm bài diễn văn tuyên truyền”.',
+      'Xây dựng gia đình học tập, khu phố học tập gắn với Tủ sách số Hồ Chí Minh.'
+    ],
+    discussionPoints: [
+      'Mỗi đảng viên chia sẻ 01 cuốn sách hoặc 01 câu chuyện về Bác có tác động sâu sắc nhất đến công việc hiện tại.',
+      'Khắc phục tâm lý ngại học cái mới, ngại tiếp cận công nghệ số trong đội ngũ cán bộ cơ sở.',
+      'Giải pháp phối hợp Hội Khuyến học phường chăm lo học bổng cho học sinh vượt khó.'
+    ],
+    actionPledge: [
+      'Mỗi đảng viên đọc/nghe tối thiểu 01 chuyên đề trên Tủ sách Hồ Chí Minh mỗi tháng.',
+      'Xây dựng tủ sách cộng đồng hoặc góc QR đọc sách điện tử tại trụ sở khu phố.',
+      'Hỗ trợ ít nhất 02 suất học bổng khuyến học cho học sinh có hoàn cảnh khó khăn trên địa bàn.'
     ]
   }
 ];
