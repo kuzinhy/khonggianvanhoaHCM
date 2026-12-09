@@ -55,6 +55,7 @@ import {
   verifyAndSaveFacebookFanpageConfig,
   likeDatThuItem,
   readFanpageMediaFromBlob,
+  pickTopicFallbackImage,
   type ExemplaryTheme,
 } from './datThuFanpageConnector.js';
 import { buildKnowledgeGovernanceReport } from './knowledgeAuditEngine.js';
@@ -1143,16 +1144,52 @@ export function createHcmSpaceRouter(dbPath?: string): Router {
   // KẾT NỐI FANPAGE ĐẤT THỦ QUÊ HƯƠNG TÔI & QUẢN LÝ GƯƠNG SÁNG THỦ CÔNG
   // =========================================================================
 
-  // 1. Lấy danh sách bài viết gương sáng & mô hình an sinh
+  // 1. Lấy danh sách bài viết gương sáng & mô hình an sinh (tự động đồng bộ nền nếu quá 3 giờ)
+  let autoSyncRunning = false;
+  let lastAutoSyncAttemptAt = 0;
+
   router.get('/fanpage-dat-thu/items', (req, res) => {
     try {
       const { theme, source, khuPho, query } = req.query;
-      const items = listDatThuExemplaryItems({
+      const rawItems = listDatThuExemplaryItems({
         theme: theme ? String(theme) : undefined,
         source: source ? String(source) : undefined,
         khuPho: khuPho ? String(khuPho) : undefined,
         query: query ? String(query) : undefined,
       });
+
+      // Chuẩn hóa ảnh đại diện: tránh các bài cũ không có ảnh bị lặp chung 1 ảnh khu-pho.jpg
+      const items = rawItems.map((it) => {
+        if (!it.avatarUrl || it.avatarUrl === '/assets/hcm-space/khu-pho.jpg') {
+          return {
+            ...it,
+            avatarUrl: pickTopicFallbackImage(it.title || '', it.storyContent || it.goodDeedSummary || ''),
+          };
+        }
+        return it;
+      });
+
+      // Tự động kích hoạt đồng bộ nền nếu lần sync gần nhất đã quá 3 giờ
+      const nowMs = Date.now();
+      const THREE_HOURS_MS = 3 * 60 * 60 * 1000;
+      if (!autoSyncRunning && nowMs - lastAutoSyncAttemptAt > THREE_HOURS_MS) {
+        try {
+          const status = getFanpageConnectionStatus();
+          const lastSyncMs = status.lastSyncedAt ? Date.parse(status.lastSyncedAt) : 0;
+          if (!lastSyncMs || nowMs - lastSyncMs > THREE_HOURS_MS) {
+            autoSyncRunning = true;
+            lastAutoSyncAttemptAt = nowMs;
+            void triggerFanpageSync({ force: false })
+              .catch(() => {})
+              .finally(() => {
+                autoSyncRunning = false;
+              });
+          }
+        } catch {
+          // ignore status read errors
+        }
+      }
+
       res.json({ success: true, count: items.length, data: items });
     } catch (err: any) {
       res.status(500).json({ success: false, error: err?.message || 'Không thể lấy dữ liệu gương sáng.' });

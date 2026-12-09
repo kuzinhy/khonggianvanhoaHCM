@@ -1156,6 +1156,44 @@ function extFromContentType(contentType: string): string {
   return 'jpg';
 }
 
+const TOPIC_FALLBACK_POOL = [
+  '/assets/hcm-space/nha-truyen-thong-mat-tien-chuan.jpg',
+  '/assets/hcm-space/nha-viec-phu-cuong-chinh-dien.jpg',
+  '/assets/hcm-space/duong-sach.jpg',
+  '/assets/hcm-space/ueh-3d.jpg',
+  '/assets/hcm-space/bac-tham-gia-dinh-ngheo-dem-giao-thua.jpg',
+  '/assets/hcm-space/bac-trong-cay-card.jpg',
+  '/assets/hcm-space/khu-pho.jpg',
+];
+
+export function pickTopicFallbackImage(title: string, content = ''): string {
+  const txt = `${title} ${content}`.toLowerCase();
+  if (/phụ nữ|an sinh|bếp cơm|nghĩa tình|tặng quà|hộ nghèo|thiện nguyện|chăm lo/.test(txt)) {
+    return '/assets/hcm-space/bac-tham-gia-dinh-ngheo-dem-giao-thua.jpg';
+  }
+  if (/chuyển đổi số|công nghệ|vneid|trực tuyến|số hóa|ai|học vụ số/.test(txt)) {
+    return '/assets/hcm-space/ueh-3d.jpg';
+  }
+  if (/phát thanh|đọc sách|thư viện|tuyên truyền|văn hóa|báo chí/.test(txt)) {
+    return '/assets/hcm-space/duong-sach.jpg';
+  }
+  if (/bầu cử|đảng bộ|chi bộ|kiện toàn|đại hội|nghị quyết|chỉ thị/.test(txt)) {
+    return '/assets/hcm-space/nha-truyen-thong-mat-tien-chuan.jpg';
+  }
+  if (/phòng cháy|chữa cháy|pccc|an ninh|trật tự|thông báo|cảnh báo|điện, gas/.test(txt)) {
+    return '/assets/hcm-space/nha-viec-phu-cuong-chinh-dien.jpg';
+  }
+  if (/thiếu nhi|học sinh|trường học|giáo dục|thanh niên|đoàn viên/.test(txt)) {
+    return '/assets/hcm-space/bac-voi-thieu-nhi-card.jpg';
+  }
+  if (/môi trường|trồng cây|xanh|sạch|đô thị văn minh/.test(txt)) {
+    return '/assets/hcm-space/bac-trong-cay-card.jpg';
+  }
+  let hash = 0;
+  for (let i = 0; i < title.length; i++) hash = (hash * 31 + title.charCodeAt(i)) >>> 0;
+  return TOPIC_FALLBACK_POOL[hash % TOPIC_FALLBACK_POOL.length];
+}
+
 async function mirrorFanpageImageToBlob(sourceUrl: string, dedupeKey: string): Promise<string> {
   if (!sourceUrl || !/^https?:\/\//i.test(sourceUrl)) return sourceUrl;
   if (sourceUrl.startsWith(FANPAGE_MEDIA_API_PREFIX)) return sourceUrl;
@@ -1164,10 +1202,19 @@ async function mirrorFanpageImageToBlob(sourceUrl: string, dedupeKey: string): P
 
   try {
     const resp = await fetch(sourceUrl, {
-      signal: AbortSignal.timeout(8000),
-      headers: { 'User-Agent': 'Mozilla/5.0 (compatible; HCMCulturalSpaceBot/1.0)' },
+      signal: AbortSignal.timeout(10000),
+      redirect: 'follow',
+      headers: {
+        'User-Agent':
+          'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36',
+        Accept: 'image/avif,image/webp,image/apng,image/*,*/*;q=0.8',
+        'Accept-Language': 'vi-VN,vi;q=0.9,en;q=0.8',
+      },
     });
-    if (!resp.ok) return sourceUrl;
+    if (!resp.ok) {
+      console.warn(`[Fanpage Mirror] Fetch failed HTTP ${resp.status} for ${dedupeKey}`);
+      return sourceUrl;
+    }
     const contentType = resp.headers.get('content-type') || 'image/jpeg';
     if (!contentType.toLowerCase().startsWith('image/')) return sourceUrl;
     const arrBuf = await resp.arrayBuffer();
@@ -1177,15 +1224,27 @@ async function mirrorFanpageImageToBlob(sourceUrl: string, dedupeKey: string): P
     const hash = crypto.createHash('sha1').update(dedupeKey).digest('hex').slice(0, 16);
     const mediaKey = `fanpage_${hash}.${ext}`;
     const { put } = await import('@vercel/blob');
-    await put(`${FANPAGE_MEDIA_BLOB_PREFIX}${mediaKey}`, Buffer.from(arrBuf), {
-      access: 'private',
-      token,
-      addRandomSuffix: false,
-      allowOverwrite: true,
-      contentType,
-    });
-    return `${FANPAGE_MEDIA_API_PREFIX}${mediaKey}`;
-  } catch {
+    try {
+      await put(`${FANPAGE_MEDIA_BLOB_PREFIX}${mediaKey}`, Buffer.from(arrBuf), {
+        access: 'private',
+        token,
+        addRandomSuffix: false,
+        allowOverwrite: true,
+        contentType,
+      });
+      return `${FANPAGE_MEDIA_API_PREFIX}${mediaKey}`;
+    } catch {
+      const publicBlob = await put(`${FANPAGE_MEDIA_BLOB_PREFIX}${mediaKey}`, Buffer.from(arrBuf), {
+        access: 'public',
+        token,
+        addRandomSuffix: false,
+        allowOverwrite: true,
+        contentType,
+      });
+      return publicBlob.url;
+    }
+  } catch (err: any) {
+    console.warn(`[Fanpage Mirror] Error for ${dedupeKey}:`, err?.message || err);
     return sourceUrl;
   }
 }
@@ -1546,7 +1605,11 @@ export async function triggerFanpageSync(options?: { force?: boolean }): Promise
       const summary = lines.slice(0, 3).join(' ').slice(0, 260);
       const firstSubattachmentImg = p.attachments?.data?.[0]?.subattachments?.data?.[0]?.media?.image?.src;
       const firstAttachmentImg = p.attachments?.data?.[0]?.media?.image?.src;
-      const rawImageUrl = firstSubattachmentImg || firstAttachmentImg || p.full_picture || '/assets/hcm-space/khu-pho.jpg';
+      const rawImageUrl =
+        firstSubattachmentImg ||
+        firstAttachmentImg ||
+        p.full_picture ||
+        pickTopicFallbackImage(title, rawMsg);
       const postDate = p.created_time ? String(p.created_time).slice(0, 10) : now.slice(0, 10);
       const sourceUrl = normalizeFacebookPostUrl(p.permalink_url || `https://www.facebook.com/${p.id}`);
 

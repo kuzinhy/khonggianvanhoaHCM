@@ -122,7 +122,7 @@ export const HcmHomeExhibitionView: React.FC<HcmHomeExhibitionViewProps> = (prop
         category: fa.themeLabel || fa.categoryLabel || 'Fanpage Đất Thủ',
         date: fa.postDate || 'Mới cập nhật',
         snippet: fa.goodDeedSummary || (fa.storyContent ? fa.storyContent.slice(0, 160) + '…' : 'Bản tin từ Fanpage Đất Thủ Quê Hương Tôi.'),
-        imageUrl: fa.avatarUrl || '/assets/hcm-space/khu-pho.jpg',
+        imageUrl: fa.avatarUrl && fa.avatarUrl !== '/assets/hcm-space/khu-pho.jpg' ? fa.avatarUrl : (['/assets/hcm-space/nha-truyen-thong-mat-tien-chuan.jpg', '/assets/hcm-space/duong-sach.jpg', '/assets/hcm-space/nha-viec-phu-cuong-chinh-dien.jpg'][i % 3]),
         url: fa.sourceUrl,
       }));
     }
@@ -689,7 +689,7 @@ export const HcmHomeExhibitionView: React.FC<HcmHomeExhibitionViewProps> = (prop
                   height="300"
                   loading="lazy"
                   onError={(e) => {
-                    (e.currentTarget as HTMLImageElement).src = '/assets/hcm-space/khu-pho.jpg';
+                    const imgEl = e.currentTarget as HTMLImageElement; const pool = ['/assets/hcm-space/nha-truyen-thong-mat-tien-chuan.jpg', '/assets/hcm-space/duong-sach.jpg', '/assets/hcm-space/nha-viec-phu-cuong-chinh-dien.jpg']; const idx = Math.abs(String(item.id || item.title).split('').reduce((a, c) => a + c.charCodeAt(0), 0)) % pool.length; if (!imgEl.src.endsWith(pool[idx])) imgEl.src = pool[idx];
                   }}
                 />
                 <span className="hcm-home-news-category">{item.category}</span>
