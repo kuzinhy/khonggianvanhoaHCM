@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Users,
   Award,
@@ -6,14 +6,10 @@ import {
   Volume2,
   VolumeX,
   Share2,
-  BookOpen,
+  ChevronLeft,
   ChevronRight,
-  Heart,
-  ShieldCheck,
-  GraduationCap,
-  Briefcase,
-  Flame,
-  Stethoscope,
+  Pause,
+  Play,
 } from 'lucide-react';
 import { hcmVoiceService } from '../services/hcmVoiceService';
 
@@ -120,13 +116,126 @@ export const DEMOGRAPHICS_WISDOM: DemographicWisdomItem[] = [
   },
 ];
 
+const CARD_WIDTH = 176; // px
+const CARD_GAP = 12; // px
+const STEP_PX = CARD_WIDTH + CARD_GAP; // 188px per tab card
+const TOTAL_ITEMS = DEMOGRAPHICS_WISDOM.length; // 8
+const SINGLE_LOOP_PX = TOTAL_ITEMS * STEP_PX; // 1504px
+
 export const HcmDemographicsWisdomCompass: React.FC<{
   onOpenQuoteCard?: (text: string, source: string) => void;
 }> = ({ onOpenQuoteCard }) => {
-  const [selectedId, setSelectedId] = useState<string>('cadre');
+  const [selectedIdx, setSelectedIdx] = useState<number>(0);
   const [isPlaying, setIsPlaying] = useState(false);
+  const [autoGlide, setAutoGlide] = useState(true);
+  const [slowMode, setSlowMode] = useState<'VERY_SLOW' | 'NORMAL'>('VERY_SLOW');
+  const [isHovered, setIsHovered] = useState(false);
+  const [cardProgress, setCardProgress] = useState(0); // 0..100 progress inside current card
 
-  const activeItem = DEMOGRAPHICS_WISDOM.find((d) => d.id === selectedId) || DEMOGRAPHICS_WISDOM[0];
+  const trackRef = useRef<HTMLDivElement | null>(null);
+  const viewportRef = useRef<HTMLDivElement | null>(null);
+  // offsetPx grows continuously (moving track right -> left via translateX(-offsetPx))
+  const offsetRef = useRef<number>(SINGLE_LOOP_PX);
+  const targetOffsetRef = useRef<number | null>(null);
+  const lastIdxRef = useRef<number>(0);
+
+  const activeItem = DEMOGRAPHICS_WISDOM[selectedIdx] || DEMOGRAPHICS_WISDOM[0];
+
+  // Triple the items for seamless infinite right-to-left conveyor loop
+  const loopedItems = [
+    ...DEMOGRAPHICS_WISDOM,
+    ...DEMOGRAPHICS_WISDOM,
+    ...DEMOGRAPHICS_WISDOM,
+  ];
+
+  const autoGlideRef = useRef(autoGlide);
+  autoGlideRef.current = autoGlide;
+  const isHoveredRef = useRef(isHovered);
+  isHoveredRef.current = isHovered;
+  const isPlayingRef = useRef(isPlaying);
+  isPlayingRef.current = isPlaying;
+  const slowModeRef = useRef(slowMode);
+  slowModeRef.current = slowMode;
+
+  // Smooth RAF conveyor loop: Right -> Left, automatically activates whichever tab passes the spotlight
+  useEffect(() => {
+    let rafId = 0;
+    let lastTs = performance.now();
+    let lastProgressTick = 0;
+
+    // Center card 0 on initial mount only
+    const initVp = viewportRef.current?.clientWidth || 960;
+    offsetRef.current = SINGLE_LOOP_PX - initVp / 2 + CARD_WIDTH / 2;
+
+    const animate = (now: number) => {
+      rafId = requestAnimationFrame(animate);
+      const dt = Math.min(0.05, (now - lastTs) / 1000);
+      lastTs = now;
+
+      const vpWidth = viewportRef.current?.clientWidth || 960;
+      const spotlightCenterX = vpWidth / 2;
+
+      if (targetOffsetRef.current !== null) {
+        const diff = targetOffsetRef.current - offsetRef.current;
+        if (Math.abs(diff) < 0.8) {
+          offsetRef.current = targetOffsetRef.current;
+          targetOffsetRef.current = null;
+        } else {
+          offsetRef.current += diff * Math.min(1, dt * 7);
+        }
+      } else if (autoGlideRef.current && !isHoveredRef.current && !isPlayingRef.current) {
+        // VERY_SLOW = ~20px/s (~9.4s per tab to read comfortably), NORMAL = ~32px/s (~5.8s per tab)
+        const speedPxPerSec = slowModeRef.current === 'VERY_SLOW' ? 20 : 32;
+        offsetRef.current += speedPxPerSec * dt;
+      }
+
+      // Seamless wrap within [SINGLE_LOOP_PX, 2 * SINGLE_LOOP_PX)
+      if (offsetRef.current >= SINGLE_LOOP_PX * 2) {
+        offsetRef.current -= SINGLE_LOOP_PX;
+        if (targetOffsetRef.current !== null) targetOffsetRef.current -= SINGLE_LOOP_PX;
+      } else if (offsetRef.current < SINGLE_LOOP_PX) {
+        offsetRef.current += SINGLE_LOOP_PX;
+        if (targetOffsetRef.current !== null) targetOffsetRef.current += SINGLE_LOOP_PX;
+      }
+
+      if (trackRef.current) {
+        trackRef.current.style.transform = `translate3d(${-offsetRef.current}px, 0, 0)`;
+      }
+
+      // Determine which card center is currently at the spotlightCenterX
+      const worldCenterX = offsetRef.current + spotlightCenterX - CARD_WIDTH / 2;
+      const rawStep = worldCenterX / STEP_PX;
+      const nearestIndex = ((Math.round(rawStep) % TOTAL_ITEMS) + TOTAL_ITEMS) % TOTAL_ITEMS;
+      const frac = rawStep - Math.floor(rawStep);
+
+      if (now - lastProgressTick > 120) {
+        lastProgressTick = now;
+        setCardProgress(Math.round(frac * 100));
+      }
+
+      if (nearestIndex !== lastIdxRef.current) {
+        lastIdxRef.current = nearestIndex;
+        setSelectedIdx(nearestIndex);
+      }
+    };
+
+    rafId = requestAnimationFrame(animate);
+    return () => cancelAnimationFrame(rafId);
+  }, []);
+
+  const scrollToLogicalIndex = (targetIdx: number) => {
+    if (isPlaying) {
+      hcmVoiceService.stop();
+      setIsPlaying(false);
+    }
+    const vpWidth = viewportRef.current?.clientWidth || 960;
+    const normalizedIdx = ((targetIdx % TOTAL_ITEMS) + TOTAL_ITEMS) % TOTAL_ITEMS;
+    // Pick the nearest copy in the middle loop
+    const baseOffset = SINGLE_LOOP_PX + normalizedIdx * STEP_PX - vpWidth / 2 + CARD_WIDTH / 2;
+    targetOffsetRef.current = baseOffset;
+    lastIdxRef.current = normalizedIdx;
+    setSelectedIdx(normalizedIdx);
+  };
 
   const handleToggleVoice = () => {
     if (isPlaying) {
@@ -147,63 +256,149 @@ export const HcmDemographicsWisdomCompass: React.FC<{
     <section
       className="rounded-3xl border border-amber-200 bg-gradient-to-br from-white via-[#FAF5EA]/40 to-[#FDFBF7] p-5 sm:p-7 shadow-sm space-y-5"
       aria-labelledby="demographics-compass-title"
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
     >
-      {/* Header */}
+      {/* Header + Conveyor Controls */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-4 border-b border-amber-200/80">
         <div className="flex items-center gap-3">
           <div className="w-11 h-11 rounded-2xl bg-[#751D2C] p-2 flex items-center justify-center text-amber-300 shadow-md shrink-0">
             <Users className="w-6 h-6" />
           </div>
           <div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <span className="rounded-md bg-amber-100 border border-amber-200 px-2 py-0.5 text-[10px] font-bold text-amber-900">
                 CHỈ DẪN THỰC HÀNH CƠ SỞ
               </span>
-              <span className="text-xs font-semibold text-slate-500">8 Giới đồng bào &amp; lực lượng xã hội</span>
+              <span className="text-xs font-semibold text-slate-500">
+                8 Giới đồng bào · {selectedIdx + 1}/{TOTAL_ITEMS}
+              </span>
+              <span className="text-[10.5px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
+                {isHovered
+                  ? '⏸ Đang tạm dừng để bạn đọc'
+                  : isPlaying
+                  ? '🔊 Đang phát lời dạy'
+                  : autoGlide
+                  ? '⟵ Đang trượt chậm phải → trái'
+                  : '⏸ Đã tạm dừng'}
+              </span>
             </div>
-            <h3 id="demographics-compass-title" className="text-lg sm:text-xl font-black font-serif text-[#751D2C] tracking-tight mt-0.5">
+            <h3
+              id="demographics-compass-title"
+              className="text-lg sm:text-xl font-black font-serif text-[#751D2C] tracking-tight mt-0.5"
+            >
               Lời Bác Dạy Từng Giới Đồng Bào &amp; Hành Động Hôm Nay
             </h3>
           </div>
         </div>
 
-        <span className="text-xs text-slate-500 font-medium hidden md:inline">
-          Chọn đối tượng để xem lời dạy và phương hướng rèn luyện
-        </span>
+        {/* Compact Controls */}
+        <div className="flex flex-wrap items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => scrollToLogicalIndex(selectedIdx - 1)}
+            className="p-1.5 rounded-xl border border-amber-200 bg-white hover:bg-amber-50 text-rose-900 cursor-pointer transition"
+            title="Giới trước"
+            aria-label="Giới trước"
+          >
+            <ChevronLeft className="w-4 h-4" />
+          </button>
+          <button
+            type="button"
+            onClick={() => setAutoGlide((v) => !v)}
+            className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-bold border transition cursor-pointer ${
+              autoGlide
+                ? 'bg-[#751D2C] text-amber-100 border-amber-500/60'
+                : 'bg-white text-slate-700 border-slate-200 hover:bg-amber-50'
+            }`}
+          >
+            {autoGlide ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
+            <span>{autoGlide ? 'Tạm dừng' : 'Chạy tự động'}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setSlowMode((m) => (m === 'VERY_SLOW' ? 'NORMAL' : 'VERY_SLOW'))}
+            className="px-2.5 py-1.5 rounded-xl text-[11px] font-bold border border-amber-200 bg-amber-50/70 hover:bg-amber-100 text-amber-950 cursor-pointer transition"
+            title="Điều chỉnh tốc độ trượt"
+          >
+            {slowMode === 'VERY_SLOW' ? '🐢 Rất chậm (dễ đọc)' : '🚶 Chậm vừa'}
+          </button>
+          <button
+            type="button"
+            onClick={() => scrollToLogicalIndex(selectedIdx + 1)}
+            className="p-1.5 rounded-xl border border-amber-200 bg-white hover:bg-amber-50 text-rose-900 cursor-pointer transition"
+            title="Giới tiếp theo"
+            aria-label="Giới tiếp theo"
+          >
+            <ChevronRight className="w-4 h-4" />
+          </button>
+        </div>
       </div>
 
-      {/* Grid of 8 Demographic Buttons */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2">
-        {DEMOGRAPHICS_WISDOM.map((item) => {
-          const isSelected = selectedId === item.id;
-          return (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => {
-                if (isPlaying) {
-                  hcmVoiceService.stop();
-                  setIsPlaying(false);
-                }
-                setSelectedId(item.id);
-              }}
-              className={`p-2.5 rounded-2xl border text-center transition-all cursor-pointer flex flex-col items-center justify-center gap-1.5 ${
-                isSelected
-                  ? 'border-amber-600 bg-[#751D2C] text-white shadow-md ring-2 ring-amber-400/50'
-                  : 'border-slate-200 bg-white hover:border-amber-300 text-slate-700 hover:bg-amber-50/50'
-              }`}
-            >
-              <span className="text-xl">{item.icon}</span>
-              <span className={`text-[11px] font-bold leading-tight ${isSelected ? 'text-amber-200' : 'text-slate-800'}`}>
-                {item.groupName}
-              </span>
-            </button>
-          );
-        })}
+      {/* Smooth Right-to-Left Conveyor Ribbon with Center Spotlight Pointer */}
+      <div className="relative pt-3 pb-2">
+        {/* Center Reading Spotlight Indicator */}
+        <div className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center">
+          <span className="px-2 py-0.5 rounded-full bg-[#751D2C] text-amber-200 text-[9.5px] font-black uppercase tracking-wider shadow-xs">
+            ▼ Tiêu điểm đang đọc
+          </span>
+        </div>
+
+        {/* Viewport with soft left/right edge fade */}
+        <div
+          ref={viewportRef}
+          className="relative overflow-hidden py-3"
+          style={{
+            maskImage: 'linear-gradient(to right, transparent 0%, black 8%, black 92%, transparent 100%)',
+            WebkitMaskImage: 'linear-gradient(to right, transparent 0%, black 8%, black 92%, transparent 100%)',
+          }}
+        >
+          <div
+            ref={trackRef}
+            className="flex items-stretch will-change-transform"
+            style={{ gap: `${CARD_GAP}px` }}
+          >
+            {loopedItems.map((item, loopIdx) => {
+              const logicalIdx = loopIdx % TOTAL_ITEMS;
+              const isSelected = selectedIdx === logicalIdx;
+              return (
+                <button
+                  key={`${item.id}-${loopIdx}`}
+                  type="button"
+                  onClick={() => scrollToLogicalIndex(logicalIdx)}
+                  style={{ width: `${CARD_WIDTH}px` }}
+                  className={`shrink-0 p-3 rounded-2xl border text-center transition-all duration-300 cursor-pointer flex flex-col items-center justify-center gap-1.5 relative overflow-hidden ${
+                    isSelected
+                      ? 'border-amber-500 bg-[#751D2C] text-white shadow-lg ring-2 ring-amber-400/70 scale-[1.04] z-10'
+                      : 'border-slate-200 bg-white/95 hover:border-amber-300 text-slate-700 hover:bg-amber-50/50 opacity-80 hover:opacity-100'
+                  }`}
+                >
+                  <span className="text-xl">{item.icon}</span>
+                  <span
+                    className={`text-[11.5px] font-bold leading-tight ${
+                      isSelected ? 'text-amber-200' : 'text-slate-800'
+                    }`}
+                  >
+                    {item.groupName}
+                  </span>
+                  {isSelected && (
+                    <span
+                      className="absolute bottom-0 left-0 h-1 bg-gradient-to-r from-amber-300 to-amber-500 transition-[width] duration-150"
+                      style={{ width: `${Math.max(8, cardProgress)}%` }}
+                    />
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        </div>
       </div>
 
-      {/* Detail Card */}
-      <div className="rounded-3xl border border-amber-300 bg-white p-5 sm:p-6 shadow-sm space-y-4">
+      {/* Detail Card with Smooth Cross-Fade Transition */}
+      <div
+        key={activeItem.id}
+        className="rounded-3xl border border-amber-300 bg-white p-5 sm:p-6 shadow-sm space-y-4 animate-in fade-in slide-in-from-right-2 duration-500"
+      >
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
           <div className="space-y-0.5">
             <div className="flex items-center gap-2">
