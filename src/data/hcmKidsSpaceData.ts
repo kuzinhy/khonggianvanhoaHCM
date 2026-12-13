@@ -972,6 +972,78 @@ export const MORAL_STORIES: MoralStoryItem[] = [
       explanation: 'Bác dạy: Dù ở cương vị nào thì trước pháp luật và kỷ luật công cộng, mọi công dân đều bình đẳng và phải tự giác xếp hàng.',
     },
   },
+  {
+    id: 'story_dat_thu_01',
+    title: 'Thầy thuốc áo vải bên mái Chùa Hội Khánh',
+    subtitle: 'Câu chuyện Cụ Phó bảng Nguyễn Sinh Sắc (thân sinh Bác Hồ) tại Thủ Dầu Một',
+    lesson: 'Yêu thương người nghèo, sống giản dị và trân trọng cội nguồn quê hương Đất Thủ',
+    suitableAge: 'Tiểu học & THCS (Lớp 3 – 9)',
+    gradeCategory: 'Lớp 4 – 5',
+    teachingGroup: 'DIEU_1',
+    teachingGroupTitle: 'Điều 1: Yêu Tổ quốc, yêu đồng bào',
+    readingTime: '3 phút',
+    icon: '🏯',
+    historicalPeriod: 'Giai đoạn 1923 – 1926 • Chùa Hội Khánh, Phường Thủ Dầu Một',
+    historicalSource: 'Tư liệu Lịch sử Di tích Quốc gia Chùa Hội Khánh — Phường Thủ Dầu Một',
+    goldenQuote: 'Sống thanh bạch giữa lòng nhân dân, lấy lòng thương người và tinh thần yêu nước làm lẽ sống.',
+    content:
+      'Hơn một trăm năm trước, dưới mái ngói rêu phong của Tổ đình Chùa Hội Khánh ngay tại Phường Thủ Dầu Một quê em, có một ông cụ dáng người gầy thanh, mặc bộ bà ba nâu giản dị thường ngồi bắt mạch, bốc thuốc nam miễn phí cho bà con lao động nghèo. Đó chính là Cụ Phó bảng Nguyễn Sinh Sắc — thân sinh kính yêu của Bác Hồ!\n\nMỗi buổi sáng, Cụ dạy chữ, kể chuyện lịch sử nước nhà cho học trò và cùng Hòa thượng Thích Từ Văn sáng lập Hội Danh dự yêu nước. Cụ không bao giờ nhận tiền công của người nghèo, chỉ dặn mọi người giữ gìn tình thương yêu đùm bọc nhau. Chính tấm lòng nhân hậu và nếp sống thanh cao của Cụ đã hun đúc nên nhân cách vĩ đại của Chủ tịch Hồ Chí Minh.',
+    moralLesson:
+      'Tấm lòng yêu thương người nghèo và nếp sống thanh bạch của Cụ Phó bảng Nguyễn Sinh Sắc tại Chùa Hội Khánh là cội nguồn nuôi dưỡng tình yêu đồng bào vô hạn của Bác Hồ.',
+    dailyActionPledge:
+      'Hôm nay em sẽ tìm hiểu thêm về một di tích quê hương Thủ Dầu Một và giúp đỡ bạn bè, người xung quanh.',
+    questions: [
+      'Cụ Phó bảng Nguyễn Sinh Sắc đã làm những việc tốt nào cho bà con Đất Thủ tại Chùa Hội Khánh?',
+      'Em học được bài học gì từ nếp sống giản dị, thương dân của Cụ?',
+    ],
+    interactiveQuiz: {
+      question: 'Cụ Phó bảng Nguyễn Sinh Sắc từng lưu trú, dạy học và bốc thuốc chữa bệnh cho dân nghèo tại ngôi chùa cổ nào ở Phường Thủ Dầu Một?',
+      options: [
+        'Chùa Hội Khánh',
+        'Chùa Một Cột',
+        'Chùa Thiên Mụ',
+        'Chùa Keo',
+      ],
+      correctAnswer: 0,
+      explanation: 'Tổ đình Chùa Hội Khánh (số 35 đường Bác sĩ Yersin, Phường Thủ Dầu Một) là Di tích Quốc gia lưu giữ dấu ấn thiêng liêng của Cụ Phó bảng Nguyễn Sinh Sắc giai đoạn 1923–1926.',
+    },
+  },
+  {
+    id: 'story_dat_thu_02',
+    title: 'Đôi bàn tay khéo léo của Làng nghề Sơn mài & Gốm Đất Thủ',
+    subtitle: 'Tự hào truyền thống lao động cần cù của quê hương Thủ Dầu Một',
+    lesson: 'Yêu lao động, kiên trì rèn luyện và biết trân trọng sản phẩm của người thợ thủ công',
+    suitableAge: 'Tiểu học & THCS (Lớp 3 – 9)',
+    gradeCategory: 'Lớp 4 – 5',
+    teachingGroup: 'DIEU_2',
+    teachingGroupTitle: 'Điều 2: Học tập tốt, lao động tốt',
+    readingTime: '3 phút',
+    icon: '🏺',
+    historicalPeriod: 'Truyền thống trăm năm • Tương Bình Hiệp & Chánh Nghĩa, Thủ Dầu Một',
+    historicalSource: 'Hồ sơ Di sản Văn hóa Phi vật thể Quốc gia Phường Thủ Dầu Một',
+    goldenQuote: 'Lao động là vinh quang — Tuổi nhỏ làm việc nhỏ, tùy theo sức của mình.',
+    content:
+      'Để làm ra một bức tranh sơn mài lấp lánh ở Tương Bình Hiệp hay một chiếc lu, chiếc chén gốm bền đẹp ở làng gốm Chánh Nghĩa, các cô chú nghệ nhân quê em phải trải qua hàng chục công đoạn tỉ mỉ: từ chọn gỗ, nhào đất sét, vẽ họa tiết, sơn then cho đến mài bóng dưới nước suốt nhiều tuần lễ.\n\nCũng giống như lời Bác Hồ dạy thiếu nhi “Học tập tốt, lao động tốt”, mỗi nét chữ ngay ngắn trong vở hay mỗi việc nhỏ em phụ giúp cha mẹ hằng ngày đều là cách rèn luyện sự kiên trì để lớn lên xây dựng quê hương Thủ Dầu Một ngày càng giàu đẹp.',
+    moralLesson:
+      'Mỗi sản phẩm sơn mài hay gốm sứ đều là kết tinh của bàn tay khéo léo và sự kiên trì bền bỉ — nhắc nhở thiếu nhi luôn yêu lao động và trân trọng di sản quê hương.',
+    dailyActionPledge:
+      'Hôm nay em sẽ giữ gìn đồ dùng học tập gọn gàng và phụ giúp cha mẹ một việc nhà vừa sức.',
+    questions: [
+      'Vì sao các nghệ nhân sơn mài và gốm Đất Thủ cần rất nhiều sự kiên trì?',
+      'Em có thể thực hiện lời dạy “Học tập tốt, lao động tốt” bằng những việc nhỏ nào?',
+    ],
+    interactiveQuiz: {
+      question: 'Làng nghề truyền thống nổi tiếng nào ở Thủ Dầu Một được công nhận là Di sản Văn hóa Phi vật thể Quốc gia?',
+      options: [
+        'Làng nghề Sơn mài Tương Bình Hiệp',
+        'Làng nón lá Huế',
+        'Làng lụa Hà Đông',
+        'Làng chiếu Nga Sơn',
+      ],
+      correctAnswer: 0,
+      explanation: 'Làng nghề Sơn mài Tương Bình Hiệp là Di sản Văn hóa Phi vật thể Quốc gia tiêu biểu của vùng đất Thủ Dầu Một.',
+    },
+  },
 ];
 
 // 5. 8 BÀI HÁT THIẾU NHI BẤT HỦ VỀ BÁC HỒ
@@ -1223,6 +1295,71 @@ export const KIDS_QUIZ_QUESTIONS: KidsQuizQuestion[] = [
     correctAnswer: 1,
     explanation:
       'Bác Hồ dạy: "Vì lợi ích mười năm thì phải trồng cây, vì lợi ích trăm năm thì phải trồng người." Đây là kim chỉ nam cho sự nghiệp giáo dục trồng người.',
+  },
+  {
+    id: 11,
+    topic: 'Di Sản Quê Hương Đất Thủ',
+    question: 'Thân sinh của Bác Hồ — Cụ Phó bảng Nguyễn Sinh Sắc — từng dạy học và bốc thuốc chữa bệnh cho người nghèo tại di tích nào ở Phường Thủ Dầu Một?',
+    options: [
+      'A. Chùa Hội Khánh',
+      'B. Bến xe Thủ Dầu Một',
+      'C. Chợ Phú Thọ',
+      'D. Đền Hùng',
+    ],
+    correctAnswer: 0,
+    explanation: 'Trong giai đoạn 1923–1926, Cụ Phó bảng Nguyễn Sinh Sắc từng lưu trú, dạy học và bốc thuốc miễn phí cho nhân dân tại Tổ đình Chùa Hội Khánh (Phường Thủ Dầu Một).',
+  },
+  {
+    id: 12,
+    topic: 'Di Sản Quê Hương Đất Thủ',
+    question: 'Nhà Truyền Thống Thủ Dầu Một bên bờ sông Bạch Đằng được phục dựng trên nền móng di tích lịch sử nào?',
+    options: [
+      'A. Trường Dục Thanh',
+      'B. Nhà việc Phú Cường (nơi khởi nghĩa 25/8/1945)',
+      'C. Bến cảng Hải Phòng',
+      'D. Phủ Chủ tịch',
+    ],
+    correctAnswer: 1,
+    explanation: 'Nhà Truyền Thống Thủ Dầu Một phục dựng trên nền Nhà việc Phú Cường — nơi nhân dân Đất Thủ giành chính quyền thắng lợi sáng 25/8/1945.',
+  },
+  {
+    id: 13,
+    topic: 'Di Sản Quê Hương Đất Thủ',
+    question: 'Công trình biểu tượng đô thị nào ở trung tâm Phường Thủ Dầu Một có Tháp Đồng hồ cổ được xây dựng từ năm 1935?',
+    options: [
+      'A. Chợ Bến Thành',
+      'B. Chợ Thủ Dầu Một',
+      'C. Chợ Đồng Xuân',
+      'D. Chợ Lớn',
+    ],
+    correctAnswer: 1,
+    explanation: 'Chợ Thủ Dầu Một cùng Tháp Đồng hồ cổ xây dựng năm 1935 là biểu tượng lịch sử – văn hóa gắn bó gần 100 năm với người dân Đất Thủ.',
+  },
+  {
+    id: 14,
+    topic: 'Di Sản Quê Hương Đất Thủ',
+    question: 'Làng nghề truyền thống nào của Thủ Dầu Một nổi tiếng khắp cả nước và được công nhận Di sản Văn hóa Phi vật thể Quốc gia?',
+    options: [
+      'A. Làng nghề Sơn mài Tương Bình Hiệp',
+      'B. Làng tranh Đông Hồ',
+      'C. Làng gốm Bát Tràng',
+      'D. Làng chiếu Nga Sơn',
+    ],
+    correctAnswer: 0,
+    explanation: 'Làng nghề Sơn mài Tương Bình Hiệp là niềm tự hào thủ công mỹ nghệ lâu đời của vùng đất Thủ Dầu Một.',
+  },
+  {
+    id: 15,
+    topic: 'Hành Trình Bác Hồ',
+    question: 'Ngày 05/6/1911, người thanh niên Nguyễn Tất Thành đã rời bến cảng nào ở Sài Gòn để ra đi tìm đường cứu nước?',
+    options: [
+      'A. Bến Bạch Đằng',
+      'B. Bến Nhà Rồng',
+      'C. Cảng Đà Nẵng',
+      'D. Cảng Hải Phòng',
+    ],
+    correctAnswer: 1,
+    explanation: 'Ngày 05/6/1911, từ Bến cảng Nhà Rồng (Sài Gòn), người thanh niên Nguyễn Tất Thành với tên gọi Văn Ba lên tàu Đô đốc Latouche-Tréville bắt đầu hành trình 30 năm cứu nước.',
   },
 ];
 

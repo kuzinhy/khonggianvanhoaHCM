@@ -209,7 +209,49 @@ export const NATIONAL_TREASURES_COLLECTION: NationalTreasureItem[] = [
     imageUrl: '/assets/hcm-space/ueh-3d.jpg',
     audioVoiceText:
       'Đôi dép cao su của Bác Hồ là biểu tượng bất tử của đức tính cần kiệm, liêm chính và tình yêu thương vô hạn với nhân dân.',
-    citation: 'Hồ sơ hiện vật Bảo tàng Hồ Chí Minh',
+    citation: 'Hồ Chí Minh Toàn tập & Hồ sơ hiện vật Bảo tàng Hồ Chí Minh',
+  },
+  {
+    id: 'treasure-ba-chiec-xe-o-to-2024',
+    name: 'Bộ 03 Chiếc Xe Ô Tô Phục Vụ Chủ Tịch Hồ Chí Minh (ZIS, Pobeda, Peugeot 404)',
+    category: 'BẢO VẬT QUỐC GIA',
+    decisionNumber: 'Quyết định số 1712/QĐ-TTg của Thủ tướng Chính phủ (Đợt 13 — 31/12/2024)',
+    decisionYear: 2024,
+    creationPeriod: 'Sử dụng từ năm 1954 đến năm 1969 tại Phủ Chủ tịch',
+    currentLocation: 'Khu Di tích Chủ tịch Hồ Chí Minh tại Phủ Chủ tịch (Hà Nội)',
+    material: 'Kim loại, nội thất nguyên bản bảo quản đặc biệt tại Nhà trưng bày xe',
+    dimensions: '03 xe nguyên chiếc: ZIS 115 (Liên Xô tặng 1954), Pobeda (1955), Peugeot 404 (Việt kiều Tân Đảo tặng 1964)',
+    significance:
+      'Bảo vật Quốc gia mới nhất gắn liền với Chủ tịch Hồ Chí Minh (công nhận cuối năm 2024). Ba chiếc xe là chứng nhân sinh động cho hàng nghìn chuyến công tác sâu sát cơ sở, thăm hỏi đồng bào, chiến sĩ và tình cảm thiêng liêng của kiều bào xa Tổ quốc hướng về Bác.',
+    historicalContext:
+      'Trong suốt 15 năm sống tại Phủ Chủ tịch, Bác thường ưu tiên dùng chiếc Pobeda giản dị khi đi thăm nông dân, nhà máy để gần gũi với nhân dân; còn chiếc Peugeot 404 là món quà chứa chan tình yêu Tổ quốc của bà con Việt kiều Tân Đảo (New Caledonia) gửi kính tặng Bác năm 1964.',
+    originalQuote:
+      'Bà con kiều bào dù ở xa Tổ quốc nhưng tấm lòng luôn hướng về quê hương đất nước — Bác rất trân trọng tấm lòng ấy.',
+    imageUrl: '/assets/hcm-space/relic_nha_san.jpg',
+    audioVoiceText:
+      'Bộ ba chiếc xe ô tô ZIS, Pobeda và Peugeot 404 phục vụ Chủ tịch Hồ Chí Minh tại Khu di tích Phủ Chủ tịch vừa được Thủ tướng Chính phủ công nhận là Bảo vật Quốc gia đợt 13 ngày 31 tháng 12 năm 2024.',
+    citation: 'Quyết định 1712/QĐ-TTg (31/12/2024) & Khu Di tích Chủ tịch Hồ Chí Minh tại Phủ Chủ tịch',
+  },
+  {
+    id: 'treasure-tuyen-ngon-doc-lap-1945',
+    name: 'Bản Thảo & Văn Bản Lịch Sử "Tuyên Ngôn Độc Lập" (02/09/1945)',
+    category: 'BÚT TÍCH VIẾT TAY',
+    decisionNumber: 'Văn kiện Khai quốc Đặc biệt của Dân tộc Việt Nam',
+    decisionYear: 2012,
+    creationPeriod: 'Cuối tháng 8/1945 tại số nhà 48 Hàng Ngang, Hà Nội',
+    currentLocation: 'Bảo tàng Hồ Chí Minh & Cục Lưu trữ Quốc gia',
+    material: 'Bản đánh máy sửa tay mực tím và bản ghi âm lịch sử tại Ba Đình',
+    dimensions: 'Văn kiện tuyên bố khai sinh nước Việt Nam Dân chủ Cộng hòa',
+    significance:
+      'Áng thiên cổ hùng văn thế kỷ XX, khẳng định quyền độc lập, tự do và quyền con người thiêng liêng của dân tộc Việt Nam trước toàn thế giới.',
+    historicalContext:
+      'Soạn thảo khẩn trương trong căn phòng tầng 2 số nhà 48 Hàng Ngang và được Chủ tịch Hồ Chí Minh trịnh trọng đọc trước hơn 50 vạn đồng bào tại Quảng trường Ba Đình chiều 02/9/1945.',
+    originalQuote:
+      'Nước Việt Nam có quyền hưởng tự do và độc lập, và sự thật đã thành một nước tự do độc lập.',
+    imageUrl: '/assets/hcm-space/tuyen-ngon-1945-manuscript.jpg',
+    audioVoiceText:
+      'Bản Tuyên ngôn Độc lập ngày 02 tháng 9 năm 1945 do Chủ tịch Hồ Chí Minh soạn thảo tại số 48 Hàng Ngang đã khai sinh nước Việt Nam Dân chủ Cộng hòa, mở ra kỷ nguyên độc lập tự do cho dân tộc.',
+    citation: 'Hồ Chí Minh Toàn tập, Tập 4, tr. 1–3, NXB Chính trị quốc gia Sự thật, 2011',
   },
 ];
 
