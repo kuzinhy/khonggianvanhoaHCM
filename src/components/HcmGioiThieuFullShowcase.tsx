@@ -248,8 +248,8 @@ export const HcmGioiThieuFullShowcase: React.FC<HcmGioiThieuFullShowcaseProps> =
             },
             {
               icon: Database,
-              title: 'Bộ não AI 28 Mô hình Liên đơn vị',
-              desc: 'Gemini AI tham chiếu 28 mô hình tiêu biểu TP.HCM để thiết kế khung 6 Rõ cho Chi bộ, Khu phố, Trường học.',
+              title: 'Bộ não AI 40 Mô hình Liên đơn vị',
+              desc: 'Gemini AI tham chiếu 40 mô hình tiêu biểu kèm KPI & lộ trình 4 tuần để thiết kế khung 6 Rõ cho Chi bộ, Khu phố, Trường học.',
               action: () => (onOpenAiModelAdvisor ? onOpenAiModelAdvisor() : onNavigate('PRACTICE_07')),
             },
             {
