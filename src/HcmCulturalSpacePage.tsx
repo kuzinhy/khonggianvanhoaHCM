@@ -50,6 +50,7 @@ const HcmSmartCompanion = React.lazy(() =>
 import { type SpaceTab } from './components/ProfessionalNavbar';
 import { HcmHomeExhibitionView } from './components/HcmHomeExhibitionView';
 import { HcmPageLoader } from './components/HcmPageLoader';
+import { HcmGlobalUxEnhancer } from './components/HcmGlobalUxEnhancer';
 import { type WardFeatureTab } from './components/HcmWardNewFeaturesHubModal';
 
 // Lazy-loaded tab views & heavy interactive modals (code-splitting for fast 4G/QR load)
@@ -1912,6 +1913,16 @@ export const HcmCulturalSpacePage: React.FC = () => {
           handleSelectTab('MEDIA');
           window.scrollTo({ top: 0, behavior: 'smooth' });
         }}
+      />
+
+      {/* Nâng cấp UX toàn trang: Thanh tiến trình đọc, Trợ năng cỡ chữ/dịu mắt, Nút lên đầu trang, Ctrl+K & Thanh điều hướng Mobile */}
+      <HcmGlobalUxEnhancer
+        activeTab={activeTab}
+        onSelectTab={(tab) => {
+          handleSelectTab(tab);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
+        onOpenSearch={() => setSearchOpen(true)}
       />
     </div>
   );

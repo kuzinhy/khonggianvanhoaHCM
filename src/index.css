@@ -507,3 +507,24 @@ html.hcm-a11y-reduce-motion *::after {
   transition-duration: 0.001ms !important;
   scroll-behavior: auto !important;
 }
+
+/* Global UX Enhancer: Reading Comfort, Focus-Visible & Mobile Bottom Dock Clearance */
+html.hcm-text-large {
+  font-size: 112%;
+}
+html.hcm-text-xlarge {
+  font-size: 124%;
+}
+html.hcm-warm-reading body {
+  background-color: #fbf4e4 !important;
+  filter: sepia(0.14) contrast(0.98);
+}
+:focus-visible {
+  outline: 2px solid #d97706;
+  outline-offset: 2px;
+}
+@media (max-width: 767px) {
+  body {
+    padding-bottom: 68px;
+  }
+}
