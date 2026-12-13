@@ -21,6 +21,8 @@ import {
   Volume2,
   VolumeX,
   Wand2,
+  Download,
+  Printer,
 } from 'lucide-react';
 import {
   createPracticeTask,
@@ -43,6 +45,12 @@ import {
   SYMPOSIUM_PAPERS,
   type SymposiumBestModel,
 } from '../data/hcmDirective07SymposiumData';
+import {
+  DIRECTIVE_ONE_PAGE_SUMMARIES,
+  PRACTICE_DOCUMENT_TEMPLATES,
+  downloadTemplateAsWordDoc,
+  printTemplateA4,
+} from '../data/hcmPracticeTemplatesData';
 
 type PracticeTab =
   | 'TASKS_6_RO'
@@ -1362,6 +1370,103 @@ export const HcmDirective07PracticeView: React.FC<{
       {activeTab === 'AI_ADVISOR' && (
         <HcmAiModelAdvisor onApplyToPractice6Ro={handleApplyAiSuggestedModel} />
       )}
+
+      {/* KHO VĂN KIỆN TÓM TẮT 1 TRANG & 06 BIỂU MẪU THỰC HÀNH CHUẨN (.DOC / IN A4) */}
+      <section className="rounded-3xl border border-amber-300/80 bg-gradient-to-br from-[#FFFDF8] via-white to-amber-50/40 p-5 sm:p-6 shadow-sm space-y-5 mt-6">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-amber-200 pb-3">
+          <div>
+            <span className="text-[10.5px] font-black uppercase tracking-wider text-rose-800 bg-rose-50 border border-rose-200 px-2 py-0.5 rounded-md">
+              Tài liệu Thực hành Chi bộ &amp; Khu phố
+            </span>
+            <h3 className="font-serif text-lg sm:text-xl font-black text-rose-950 mt-1">
+              Tóm Tắt 1 Trang Văn Kiện &amp; 06 Biểu Mẫu Thực Hành Tải Ngay (.doc / In A4)
+            </h3>
+          </div>
+          <span className="text-xs font-semibold text-slate-500">
+            Chuẩn thể thức Đảng bộ Phường Thủ Dầu Một
+          </span>
+        </div>
+
+        {/* 4 Tóm tắt 1 trang dễ nhớ */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          {DIRECTIVE_ONE_PAGE_SUMMARIES.map((doc) => (
+            <div
+              key={doc.id}
+              className="rounded-2xl border border-amber-200 bg-white p-4 space-y-2 shadow-2xs"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="px-2.5 py-0.5 rounded-full bg-rose-900 text-amber-200 text-[10.5px] font-black">
+                  {doc.code}
+                </span>
+                <span className="text-[11px] font-semibold text-slate-500">
+                  {doc.issuer} · {doc.date}
+                </span>
+              </div>
+              <h4 className="font-serif text-sm font-black text-slate-900 leading-snug">
+                {doc.title}
+              </h4>
+              <p className="text-xs text-slate-700 leading-relaxed">{doc.coreMessage}</p>
+              <ul className="space-y-1 text-[11px] text-slate-700 pt-1">
+                {doc.keyPillars.map((p, idx) => (
+                  <li key={idx} className="flex items-start gap-1.5">
+                    <span className="text-rose-700 font-bold">•</span>
+                    <span>{p}</span>
+                  </li>
+                ))}
+              </ul>
+              <div className="text-[11px] text-emerald-900 bg-emerald-50/80 border border-emerald-200 rounded-xl px-2.5 py-1.5">
+                <strong>Vận dụng tại Phường Thủ Dầu Một:</strong> {doc.localApplication}
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* 06 Biểu mẫu chuẩn xuất Word (.doc) / In A4 */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          {PRACTICE_DOCUMENT_TEMPLATES.map((tpl) => (
+            <div
+              key={tpl.id}
+              className="rounded-2xl border border-slate-200 bg-white hover:border-amber-400 p-4 flex flex-col justify-between gap-3 transition shadow-2xs"
+            >
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between gap-1.5">
+                  <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md bg-amber-100 text-amber-950">
+                    {tpl.code}
+                  </span>
+                  <span className="text-[10px] font-semibold text-slate-500">{tpl.categoryLabel}</span>
+                </div>
+                <h4 className="font-serif text-sm font-black text-rose-950 leading-snug">
+                  {tpl.title}
+                </h4>
+                <p className="text-[11.5px] text-slate-600 leading-relaxed">{tpl.summary}</p>
+                <div className="text-[10.5px] text-slate-500">
+                  <strong>Đối tượng:</strong> {tpl.targetAudience}
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2 pt-2 border-t border-slate-100">
+                <button
+                  type="button"
+                  onClick={() => downloadTemplateAsWordDoc(tpl)}
+                  className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-900 hover:bg-rose-800 text-amber-100 text-xs font-bold cursor-pointer transition"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  <span>Tải Word (.doc)</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => printTemplateA4(tpl)}
+                  className="inline-flex items-center justify-center gap-1 px-3 py-1.5 rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-950 text-xs font-bold cursor-pointer transition"
+                  title="Xem & In chuẩn khổ A4"
+                >
+                  <Printer className="w-3.5 h-3.5" />
+                  <span>In A4</span>
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
     </div>
   );
 };
