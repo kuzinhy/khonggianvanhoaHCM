@@ -41,6 +41,26 @@ export const HCM_LEARNING_PATHS: LearningPath[] = [
     { title: 'Học cách thực hành', minutes: 10, instruction: 'Đọc một chuyện kể và liên hệ với tình huống phục vụ người dân. Khi thảo luận, không đưa thông tin cá nhân nhạy cảm vào ghi chép.', tab: 'STORIES_LEARNING' },
     { title: 'Chọn cải tiến', minutes: 10, instruction: 'Tham khảo mô hình, chọn một thay đổi nhỏ, xác định cách tiếp nhận ý kiến và thời điểm xem lại kết quả.', tab: 'MODELS' },
   ] },
+  { id: 'citizen-museum-3d', audience: 'citizen', title: 'Tham quan Bảo tàng 3D & Hộ chiếu Địa chỉ Đỏ', goal: 'Trải nghiệm 6 Phòng triển lãm 3D (72 hiện vật) và thực hành hành trình về nguồn tại 27 di tích Đất Thủ.', question: 'Hiện vật nào gây xúc động nhất và di tích nào gần nơi bạn ở nhất?', outcome: 'Hoàn thành ít nhất 5 điểm khám phá 3D và check-in 01 Địa chỉ Đỏ tại Phường Thủ Dầu Một.', steps: [
+    { title: 'Đi bộ 360° trong 6 Phòng 3D', minutes: 10, instruction: 'Mở Bảo tàng 3D, bật Tour AI Dẫn Chuyện để tham quan từ Làng Sen, Pác Bó, Nhà sàn đến Đất Thủ hôm nay.', tab: 'EXHIBIT' },
+    { title: 'So sánh Xưa & Nay tại Địa chỉ Đỏ', minutes: 5, instruction: 'Chọn Nhà Truyền thống hoặc Chùa Hội Khánh, kéo thanh trượt Xưa & Nay và nghe thuyết minh song ngữ.', tab: 'TDM_HOUSE' },
+    { title: 'Hoàn thành thử thách Hộ chiếu số', minutes: 10, instruction: 'Đăng nhập Hộ chiếu Địa chỉ Đỏ, trả lời 3 câu hỏi tìm hiểu và nhận dấu xác nhận hoàn thành chặng.', tab: 'TDM_HOUSE' },
+  ] },
+  { id: 'student-contest-5dieu', audience: 'student', title: 'Thực hành 5 Điều Bác Dạy & Chinh phục Hội thi', goal: 'Vừa củng cố kiến thức lịch sử chính thống, vừa rèn kỹ năng xử lý tình huống đạo đức hằng ngày.', question: 'Trong 5 điều Bác Hồ dạy, em sẽ rèn điều nào rõ nét nhất trong tuần này?', outcome: 'Đạt chứng nhận Hội thi trực tuyến (Bảng C/B) và ghi nhận 01 việc tốt hằng tuần.', steps: [
+    { title: 'Khám phá Không gian Thiếu nhi & Đời thường Bác', minutes: 5, instruction: 'Đọc 01 câu chuyện về tình thương của Bác với thiếu nhi hoặc bức thư khai trường 9/1945.', tab: 'STORIES_LEARNING' },
+    { title: 'Nghe bản tin 60s Ngày này năm xưa', minutes: 5, instruction: 'Mở chuyên mục Ngày này năm xưa, nghe bản tin giọng đọc AI và xem gợi ý việc làm hôm nay.', tab: 'QUOTES' },
+    { title: 'Tham gia Hội thi Trực tuyến (135 câu)', minutes: 15, instruction: 'Chọn Bảng thi phù hợp, đọc kỹ phần giải thích trích dẫn Toàn tập sau khi nộp bài.', tab: 'CONTEST' },
+  ] },
+  { id: 'unit-directive07-6ro', audience: 'unit', title: 'Triển khai Chỉ thị 07 (6 Rõ) & Biểu mẫu Chi bộ', goal: 'Chuyển hóa nghị quyết thành kế hoạch 6 Rõ có người phụ trách, hạn hoàn thành và biểu mẫu chuẩn.', question: 'Đơn vị cần chọn khâu đột phá nào để người dân cảm nhận rõ sự chuyển biến trong 30 ngày?', outcome: 'Hoàn chỉnh 01 Kế hoạch 6 Rõ (tải Word .doc) và 01 Bản cam kết Quy định 144-QĐ/TW.', steps: [
+    { title: 'Đọc Tóm tắt 1 trang Chỉ thị 07 & Quy định 144', minutes: 5, instruction: 'Nắm chắc 5 chuẩn mực đạo đức cách mạng và phương châm 6 Rõ tại trang Thực hành Chỉ thị 07.', tab: 'PRACTICE_07' },
+    { title: 'Tham khảo Bộ não AI 40 Mô hình Liên đơn vị', minutes: 10, instruction: 'Dùng Trợ lý AI Mô hình để đối chiếu KPI và lộ trình 4 tuần phù hợp với đặc thù khu phố/cơ quan.', tab: 'PRACTICE_07' },
+    { title: 'Tải Biểu mẫu Word (.doc) / In A4 triển khai', minutes: 10, instruction: 'Tải trực tiếp Kế hoạch 6 Rõ và Biên bản sinh hoạt chuyên đề Chi bộ để đưa vào thực hiện ngay.', tab: 'PRACTICE_07' },
+  ] },
+  { id: 'unit-digital-literacy', audience: 'unit', title: 'Tổ chức “Bình dân Học vụ Số” tại Khu phố', goal: 'Kế thừa Sắc lệnh 17-SL (1945) của Bác Hồ vào công tác hỗ trợ người dân tiếp cận VNeID và dịch vụ công.', question: 'Nhóm người dân nào (người cao tuổi, tiểu thương, công nhân trọ) đang cần hỗ trợ số nhiều nhất?', outcome: 'Tổ chức ít nhất 01 buổi hướng dẫn cầm tay chỉ việc tại Nhà văn hóa Khu phố.', steps: [
+    { title: 'Tìm hiểu Sắc lệnh 17-SL & Di sản Bình dân học vụ', minutes: 5, instruction: 'Đọc tư liệu Sắc lệnh khai quốc năm 1945 và lời dạy “Một dân tộc dốt là một dân tộc yếu”.', tab: 'MASTER_COMPENDIUM' },
+    { title: 'Xem mô hình Đội hình Áo xanh Số hóa Đất Thủ', minutes: 5, instruction: 'Tham khảo cách làm thực tế của Đoàn Thanh niên và Tổ Công nghệ số cộng đồng phường.', tab: 'EXEMPLARY_PEOPLE' },
+    { title: 'Lập lịch hỗ trợ & đo lường kết quả', minutes: 10, instruction: 'Đăng ký mô hình Dân vận khéo và ghi nhận số lượt người dân được hỗ trợ thành công.', tab: 'PRACTICE_07' },
+  ] },
 ];
 export const learningStepKey = (path: LearningPath, index: number) => `${path.id}:${index}`;
 export function parseLearningProgress(raw: string | null): string[] {
