@@ -1,6 +1,7 @@
 import crypto from 'node:crypto';
 import { Router } from 'express';
 import { getSqliteDb, withSqliteTransaction } from './db/sqliteClient.js';
+import { persistRemoteDbNow } from './db/remoteDb.js';
 import {
   authenticateUser,
   revokeSession,
@@ -9,6 +10,12 @@ import {
   VERIFIER_ROLES,
   APPROVER_ROLES,
   ADMIN_ROLES,
+  ROLE_PERMISSION_MATRIX,
+  listManagedAccountsPublic,
+  createManagedAccount,
+  updateManagedAccount,
+  deleteManagedAccount,
+  changeOwnPassword,
   requireApiRoles,
   sanitizeAuditPayload,
 } from './apiIdentity.js';
@@ -895,6 +902,22 @@ export function createHcmSpaceRouter(dbPath?: string): Router {
     }
   });
 
+  router.delete('/v2/dossiers/:id', requireApiRoles(...APPROVER_ROLES), async (req, res) => {
+    try {
+      const id = String(req.params.id || '').trim();
+      const db = getSqliteDb(dbPath);
+      const del = db.prepare('DELETE FROM hcm_dossiers WHERE id = ?').run(id);
+      if (Number(del.changes || 0) === 0) {
+        return res.status(404).json({ success: false, error: 'Không tìm thấy hồ sơ cần xóa.' });
+      }
+      db.prepare('DELETE FROM hcm_dossier_versions WHERE dossier_id = ?').run(id);
+      await persistRemoteDbNow();
+      res.json({ success: true, deletedId: id, message: 'Đã xóa hồ sơ thành công.' });
+    } catch (err: any) {
+      res.status(400).json({ success: false, error: err?.message || 'Không thể xóa hồ sơ.' });
+    }
+  });
+
   router.post('/v2/dossiers/:id/workflow', requireApiRoles(...EDITOR_ROLES, 'verifier'), (req, res) => {
     const actor = extractActor(req);
     const action = String(req.body?.action || '').toUpperCase() as
@@ -1005,6 +1028,81 @@ export function createHcmSpaceRouter(dbPath?: string): Router {
   router.get('/auth/me', (req, res) => {
     const actor = getEffectiveActor(req);
     res.json({ success: true, data: actor });
+  });
+
+  router.post('/auth/change-password', requireApiRoles(...EDITOR_ROLES), async (req, res) => {
+    try {
+      const actor = getEffectiveActor(req);
+      const oldPassword = String(req.body?.oldPassword || '');
+      const newPassword = String(req.body?.newPassword || '');
+      changeOwnPassword(actor.uid, oldPassword, newPassword);
+      await persistRemoteDbNow();
+      res.json({ success: true, message: 'Đã đổi mật khẩu thành công.' });
+    } catch (err: any) {
+      res.status(400).json({ success: false, error: err?.message || 'Không thể đổi mật khẩu.' });
+    }
+  });
+
+  // =========================================================================
+  // QUẢN LÝ TÀI KHOẢN & PHÂN QUYỀN QUẢN TRỊ (RBAC — CHỈ QUẢN TRỊ VIÊN)
+  // =========================================================================
+  router.get('/admin/accounts', requireApiRoles(...ADMIN_ROLES), (_req, res) => {
+    try {
+      res.json({
+        success: true,
+        data: {
+          accounts: listManagedAccountsPublic(),
+          roleMatrix: ROLE_PERMISSION_MATRIX,
+        },
+      });
+    } catch (err: any) {
+      res.status(500).json({ success: false, error: err?.message || 'Không thể tải danh sách tài khoản.' });
+    }
+  });
+
+  router.post('/admin/accounts', requireApiRoles(...ADMIN_ROLES), async (req, res) => {
+    try {
+      const created = createManagedAccount({
+        email: String(req.body?.email || ''),
+        alias: req.body?.alias ? String(req.body.alias) : undefined,
+        name: String(req.body?.name || ''),
+        role: (req.body?.role || 'editor') as any,
+        password: String(req.body?.password || ''),
+        unit: req.body?.unit ? String(req.body.unit) : undefined,
+      });
+      await persistRemoteDbNow();
+      res.status(201).json({ success: true, data: created, message: 'Đã tạo tài khoản phân quyền mới.' });
+    } catch (err: any) {
+      res.status(400).json({ success: false, error: err?.message || 'Không thể tạo tài khoản.' });
+    }
+  });
+
+  router.patch('/admin/accounts/:uid', requireApiRoles(...ADMIN_ROLES), async (req, res) => {
+    try {
+      const updated = updateManagedAccount(String(req.params.uid || ''), {
+        name: req.body?.name,
+        role: req.body?.role,
+        isActive: req.body?.isActive,
+        password: req.body?.password,
+        unit: req.body?.unit,
+        alias: req.body?.alias,
+      });
+      await persistRemoteDbNow();
+      res.json({ success: true, data: updated, message: 'Đã cập nhật thông tin & phân quyền tài khoản.' });
+    } catch (err: any) {
+      res.status(400).json({ success: false, error: err?.message || 'Không thể cập nhật tài khoản.' });
+    }
+  });
+
+  router.delete('/admin/accounts/:uid', requireApiRoles(...ADMIN_ROLES), async (req, res) => {
+    try {
+      const ok = deleteManagedAccount(String(req.params.uid || ''));
+      if (!ok) return res.status(404).json({ success: false, error: 'Không tìm thấy tài khoản.' });
+      await persistRemoteDbNow();
+      res.json({ success: true, message: 'Đã xóa tài khoản khỏi hệ thống.' });
+    } catch (err: any) {
+      res.status(400).json({ success: false, error: err?.message || 'Không thể xóa tài khoản.' });
+    }
   });
 
   // =========================================================================

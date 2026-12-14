@@ -1,5 +1,9 @@
 import type { Request, Response, NextFunction, RequestHandler } from 'express';
 import crypto from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
+import { isVercelServerless, remoteDbFilePath } from './db/remoteDb.js';
 
 export type UserRole = 'viewer' | 'editor' | 'verifier' | 'approver' | 'admin';
 
@@ -45,7 +49,55 @@ export interface ManagedAccount {
   role: UserRole;
   passwordHash: string;
   isActive: boolean;
+  unit?: string;
+  createdAt?: string;
+  updatedAt?: string;
 }
+
+export interface PublicManagedAccount {
+  uid: string;
+  email: string;
+  aliases: string[];
+  name: string;
+  role: UserRole;
+  isActive: boolean;
+  unit: string;
+  createdAt: string;
+  updatedAt: string;
+  isSystemRoot: boolean;
+}
+
+export const ROLE_PERMISSION_MATRIX: Array<{
+  role: UserRole;
+  label: string;
+  description: string;
+  permissions: string[];
+}> = [
+  {
+    role: 'admin',
+    label: 'Quản trị viên Hệ thống (Toàn quyền)',
+    description: 'Toàn quyền quản trị hệ thống, phân quyền tài khoản, cấu hình giao diện/menu và thêm/sửa/xóa mọi nội dung.',
+    permissions: ['Quản lý tài khoản & phân quyền', 'Thêm / Sửa / Xóa mọi bài viết & hồ sơ', 'Phê duyệt & Xuất bản công khai', 'Cấu hình Menu, Fanpage, Bảo tàng & Đồng bộ'],
+  },
+  {
+    role: 'approver',
+    label: 'Phê duyệt & Xuất bản (Ban Thường trực)',
+    description: 'Kiểm duyệt cuối cùng, xuất bản công khai, thu hồi hoặc xóa bài viết/hồ sơ chưa đạt chuẩn.',
+    permissions: ['Thêm / Sửa / Xóa hồ sơ & bài viết', 'Phê duyệt & Xuất bản công khai', 'Thu hồi / Khôi phục phiên bản cũ', 'Xem báo cáo tổng hợp cộng đồng'],
+  },
+  {
+    role: 'verifier',
+    label: 'Thẩm định Lịch sử & Tư liệu',
+    description: 'Thẩm định tính chính xác lịch sử, trích dẫn Hồ Chí Minh Toàn tập và xử lý đề nghị đính chính.',
+    permissions: ['Thêm / Sửa bản nháp', 'Thẩm định & Xác nhận nguồn Cấp A', 'Gắn cờ yêu cầu bổ sung nguồn', 'Xử lý góp ý đính chính bạn đọc'],
+  },
+  {
+    role: 'editor',
+    label: 'Biên tập viên / Chi bộ Cơ sở',
+    description: 'Soạn thảo, tải lên bài viết, hình ảnh, gương sáng và gửi duyệt lên Ban Thường trực.',
+    permissions: ['Thêm mới & Chỉnh sửa bài viết / hồ sơ nháp', 'Tải ảnh, tài liệu đính kèm', 'Gửi hồ sơ chờ thẩm định / phê duyệt', 'Cập nhật gương người tốt việc tốt'],
+  },
+];
 
 const SALT = 'HCM_SPACE_AUTH_SALT_2026_TDM';
 const SESSION_TTL_MS = 24 * 60 * 60 * 1000; // 24 giờ
@@ -99,6 +151,7 @@ function getManagedAccounts(): ManagedAccount[] {
     {
       uid: 'acc_admin_01',
       email: 'admin@tuyengiao.hcm.gov.vn',
+      aliases: personalAdminEmail ? ['sysadmin'] : ['admin'],
       name: 'Quản trị viên Hệ thống Số',
       role: 'admin',
       passwordHash: hashPassword(envAdminPass || 'Admin@HCM2026'),
@@ -120,6 +173,246 @@ function getManagedAccounts(): ManagedAccount[] {
 }
 
 export const MANAGED_ACCOUNTS: ManagedAccount[] = getManagedAccounts();
+
+// =========================================================================
+// LƯU TRỮ TÀI KHOẢN QUẢN TRỊ PHÂN QUYỀN (RBAC) BỀN VỮNG TRONG SQLITE
+// =========================================================================
+function openAuthDb(): DatabaseSync | null {
+  try {
+    const dbPath = isVercelServerless() ? remoteDbFilePath() : path.resolve('data', 'hcm_space.db');
+    const dir = path.dirname(dbPath);
+    if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+    const db = new DatabaseSync(dbPath);
+    db.exec(`
+      CREATE TABLE IF NOT EXISTS admin_accounts (
+        uid TEXT PRIMARY KEY,
+        email TEXT NOT NULL UNIQUE,
+        aliases_json TEXT NOT NULL DEFAULT '[]',
+        name TEXT NOT NULL,
+        role TEXT NOT NULL,
+        password_hash TEXT NOT NULL,
+        is_active INTEGER NOT NULL DEFAULT 1,
+        unit TEXT NOT NULL DEFAULT 'Phường Thủ Dầu Một',
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+      );
+    `);
+    const cntRow: any = db.prepare('SELECT COUNT(*) as cnt FROM admin_accounts').get();
+    if (!cntRow || Number(cntRow.cnt) === 0) {
+      const now = new Date().toISOString();
+      const ins = db.prepare(`
+        INSERT OR IGNORE INTO admin_accounts (uid, email, aliases_json, name, role, password_hash, is_active, unit, created_at, updated_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      `);
+      for (const acc of getManagedAccounts()) {
+        ins.run(
+          acc.uid,
+          acc.email.toLowerCase(),
+          JSON.stringify(acc.aliases || []),
+          acc.name,
+          acc.role,
+          acc.passwordHash,
+          acc.isActive ? 1 : 0,
+          'Ban Tuyên giáo & Dân vận Đảng ủy Phường Thủ Dầu Một',
+          now,
+          now
+        );
+      }
+    }
+    return db;
+  } catch (err) {
+    console.warn('[apiIdentity] SQLite auth store unavailable, falling back to static seed:', err);
+    return null;
+  }
+}
+
+function loadAllAccountsFromStore(): ManagedAccount[] {
+  const db = openAuthDb();
+  if (!db) return getManagedAccounts();
+  try {
+    const rows = db.prepare('SELECT * FROM admin_accounts ORDER BY created_at ASC').all() as any[];
+    return rows.map((r) => ({
+      uid: String(r.uid),
+      email: String(r.email),
+      aliases: (() => {
+        try {
+          const arr = JSON.parse(r.aliases_json || '[]');
+          return Array.isArray(arr) ? arr.map(String) : [];
+        } catch {
+          return [];
+        }
+      })(),
+      name: String(r.name),
+      role: (['viewer', 'editor', 'verifier', 'approver', 'admin'].includes(r.role) ? r.role : 'editor') as UserRole,
+      passwordHash: String(r.password_hash),
+      isActive: Number(r.is_active) === 1,
+      unit: String(r.unit || 'Phường Thủ Dầu Một'),
+      createdAt: String(r.created_at || ''),
+      updatedAt: String(r.updated_at || ''),
+    }));
+  } finally {
+    db.close();
+  }
+}
+
+export function listManagedAccountsPublic(): PublicManagedAccount[] {
+  return loadAllAccountsFromStore().map((a) => ({
+    uid: a.uid,
+    email: a.email,
+    aliases: a.aliases || [],
+    name: a.name,
+    role: a.role,
+    isActive: a.isActive,
+    unit: a.unit || 'Phường Thủ Dầu Một',
+    createdAt: a.createdAt || '',
+    updatedAt: a.updatedAt || '',
+    isSystemRoot: a.uid === 'acc_admin_01' || a.uid === 'acc_admin_personal',
+  }));
+}
+
+export function createManagedAccount(input: {
+  email: string;
+  alias?: string;
+  name: string;
+  role: UserRole;
+  password: string;
+  unit?: string;
+}): PublicManagedAccount {
+  const email = String(input.email || '').trim().toLowerCase();
+  const name = String(input.name || '').trim();
+  const password = String(input.password || '');
+  const role: UserRole = (['editor', 'verifier', 'approver', 'admin'].includes(input.role)
+    ? input.role
+    : 'editor') as UserRole;
+  const alias = String(input.alias || '').trim().toLowerCase();
+  const unit = String(input.unit || 'Phường Thủ Dầu Một').trim();
+
+  if (!email || !name) throw new Error('Vui lòng nhập đầy đủ Email/Tên đăng nhập và Họ tên.');
+  if (password.length < 6) throw new Error('Mật khẩu tối thiểu 6 ký tự.');
+
+  const db = openAuthDb();
+  if (!db) throw new Error('Không thể kết nối kho lưu trữ tài khoản.');
+  try {
+    const existing = db.prepare('SELECT uid FROM admin_accounts WHERE LOWER(email) = ?').get(email);
+    if (existing) throw new Error('Email / tên đăng nhập này đã tồn tại trong hệ thống.');
+
+    const uid = `acc_${crypto.randomBytes(5).toString('hex')}`;
+    const now = new Date().toISOString();
+    const aliases = alias ? [alias] : [];
+    db.prepare(`
+      INSERT INTO admin_accounts (uid, email, aliases_json, name, role, password_hash, is_active, unit, created_at, updated_at)
+      VALUES (?, ?, ?, ?, ?, ?, 1, ?, ?, ?)
+    `).run(uid, email, JSON.stringify(aliases), name, role, hashPassword(password), unit, now, now);
+
+    return {
+      uid,
+      email,
+      aliases,
+      name,
+      role,
+      isActive: true,
+      unit,
+      createdAt: now,
+      updatedAt: now,
+      isSystemRoot: false,
+    };
+  } finally {
+    db.close();
+  }
+}
+
+export function updateManagedAccount(
+  uid: string,
+  patch: { name?: string; role?: UserRole; isActive?: boolean; password?: string; unit?: string; alias?: string }
+): PublicManagedAccount {
+  const db = openAuthDb();
+  if (!db) throw new Error('Không thể kết nối kho lưu trữ tài khoản.');
+  try {
+    const row: any = db.prepare('SELECT * FROM admin_accounts WHERE uid = ?').get(uid);
+    if (!row) throw new Error('Không tìm thấy tài khoản quản trị.');
+    const isRoot = uid === 'acc_admin_01' || uid === 'acc_admin_personal';
+    if (isRoot && patch.isActive === false) {
+      throw new Error('Không thể khóa tài khoản Quản trị viên gốc của hệ thống.');
+    }
+    if (isRoot && patch.role && patch.role !== 'admin') {
+      throw new Error('Không thể hạ quyền tài khoản Quản trị viên gốc.');
+    }
+
+    const nextName = patch.name !== undefined ? String(patch.name).trim() || row.name : row.name;
+    const nextRole =
+      patch.role && ['editor', 'verifier', 'approver', 'admin'].includes(patch.role) ? patch.role : row.role;
+    const nextActive = patch.isActive !== undefined ? (patch.isActive ? 1 : 0) : row.is_active;
+    const nextUnit = patch.unit !== undefined ? String(patch.unit).trim() || row.unit : row.unit;
+    const nextHash =
+      patch.password && patch.password.length >= 6 ? hashPassword(patch.password) : row.password_hash;
+    let nextAliases = row.aliases_json;
+    if (patch.alias !== undefined) {
+      const clean = patch.alias
+        .split(',')
+        .map((s) => s.trim().toLowerCase())
+        .filter(Boolean);
+      nextAliases = JSON.stringify(clean);
+    }
+    const now = new Date().toISOString();
+
+    db.prepare(`
+      UPDATE admin_accounts
+      SET name = ?, role = ?, is_active = ?, unit = ?, password_hash = ?, aliases_json = ?, updated_at = ?
+      WHERE uid = ?
+    `).run(nextName, nextRole, nextActive, nextUnit, nextHash, nextAliases, now, uid);
+
+    return {
+      uid,
+      email: String(row.email),
+      aliases: JSON.parse(nextAliases || '[]'),
+      name: nextName,
+      role: nextRole as UserRole,
+      isActive: nextActive === 1,
+      unit: nextUnit,
+      createdAt: String(row.created_at),
+      updatedAt: now,
+      isSystemRoot: isRoot,
+    };
+  } finally {
+    db.close();
+  }
+}
+
+export function deleteManagedAccount(uid: string): boolean {
+  if (uid === 'acc_admin_01' || uid === 'acc_admin_personal') {
+    throw new Error('Không được phép xóa tài khoản Quản trị viên gốc của hệ thống.');
+  }
+  const db = openAuthDb();
+  if (!db) throw new Error('Không thể kết nối kho lưu trữ tài khoản.');
+  try {
+    const res = db.prepare('DELETE FROM admin_accounts WHERE uid = ?').run(uid);
+    return Number(res.changes || 0) > 0;
+  } finally {
+    db.close();
+  }
+}
+
+export function changeOwnPassword(uid: string, oldPassword: string, newPassword: string): boolean {
+  if (newPassword.length < 6) throw new Error('Mật khẩu mới phải có tối thiểu 6 ký tự.');
+  const db = openAuthDb();
+  if (!db) throw new Error('Không thể kết nối kho lưu trữ tài khoản.');
+  try {
+    const row: any = db.prepare('SELECT * FROM admin_accounts WHERE uid = ?').get(uid);
+    if (!row) throw new Error('Không tìm thấy tài khoản.');
+    if (row.password_hash !== hashPassword(oldPassword)) {
+      throw new Error('Mật khẩu hiện tại không chính xác.');
+    }
+    const now = new Date().toISOString();
+    db.prepare('UPDATE admin_accounts SET password_hash = ?, updated_at = ? WHERE uid = ?').run(
+      hashPassword(newPassword),
+      now,
+      uid
+    );
+    return true;
+  } finally {
+    db.close();
+  }
+}
 
 // Revocation list (in-memory best-effort for current instance)
 const revokedTokens = new Set<string>();
@@ -155,7 +448,7 @@ function verifyToken(token: string): ApiActor | null {
 
 export function authenticateUser(emailOrAlias: string, pass: string): { token: string; actor: ApiActor } | null {
   const norm = emailOrAlias.trim().toLowerCase();
-  const accounts = getManagedAccounts();
+  const accounts = loadAllAccountsFromStore();
   const acc = accounts.find(
     (a) =>
       a.isActive &&

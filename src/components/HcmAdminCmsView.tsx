@@ -18,12 +18,15 @@ import {
   Send,
   ShieldCheck,
   Sparkles,
+  Trash2,
+  Users,
   X,
   XCircle,
   HardDrive,
 } from 'lucide-react';
 import { HCM_DRIVE_STORAGE_CONFIG } from '../lib/hcmDriveStorage';
 import { HcmAdminArticlesAndMenuPanel } from './HcmAdminArticlesAndMenuPanel';
+import { HcmAdminRbacPanel } from './HcmAdminRbacPanel';
 import { HcmKnowledgeGovernancePanel } from './HcmKnowledgeGovernancePanel';
 import {
   fetchCommunitySummary,
@@ -31,6 +34,7 @@ import {
   type CommunitySummaryResponse,
 } from '../services/communitySyncService';
 import {
+  deleteHcmDossierV2,
   fetchHcmDossierDetail,
   proposeHcmEnrichmentDraft,
   rollbackHcmDossierVersion,
@@ -57,7 +61,8 @@ type CmsPanelTab =
   | 'AUDIT'
   | 'CORRECTIONS'
   | 'COMMUNITY_REPORT'
-  | 'KNOWLEDGE_GOVERNANCE';
+  | 'KNOWLEDGE_GOVERNANCE'
+  | 'RBAC_ACCOUNTS';
 
 const DOSSIER_TYPES: Array<{ value: HcmDossierType; label: string }> = [
   { value: 'EVENT', label: 'Sự kiện lịch sử' },
@@ -241,6 +246,22 @@ export const HcmAdminCmsView: React.FC<{
     }
   };
 
+  const handleDeleteDossier = async (dossierId: string, title: string) => {
+    if (!window.confirm(`Bạn chắc chắn muốn XÓA VĨNH VIỄN hồ sơ "${title}"? Thao tác này không thể hoàn tác.`)) {
+      return;
+    }
+    setBusyId(dossierId);
+    try {
+      await deleteHcmDossierV2(dossierId);
+      await onRefreshOverview();
+      notify('ok', `Đã xóa hồ sơ "${title}" khỏi kho dữ liệu.`);
+    } catch (err: any) {
+      notify('err', err?.message || 'Không thể xóa hồ sơ.');
+    } finally {
+      setBusyId(null);
+    }
+  };
+
   if (!overview) {
     return (
       <div className="rounded-2xl border border-slate-200 bg-white p-6 text-center text-xs text-slate-600">
@@ -350,6 +371,7 @@ export const HcmAdminCmsView: React.FC<{
             { id: 'CORRECTIONS' as const, label: '6. Tiếp nhận Góp ý & Đính chính', icon: ShieldCheck },
             { id: 'COMMUNITY_REPORT' as const, label: '7. Báo cáo Hội thi · QĐ 144 & Xuất Excel', icon: Archive },
             { id: 'KNOWLEDGE_GOVERNANCE' as const, label: '8. Trung tâm Phát triển Tri thức & Khoảng trống', icon: Sparkles },
+            { id: 'RBAC_ACCOUNTS' as const, label: '9. Tài khoản & Phân quyền (RBAC)', icon: Users },
           ].map((tb) => {
             const Icon = tb.icon;
             return (
@@ -390,6 +412,10 @@ export const HcmAdminCmsView: React.FC<{
 
       {cmsTab === 'KNOWLEDGE_GOVERNANCE' && (
         <HcmKnowledgeGovernancePanel onDraftCreated={onRefreshOverview} />
+      )}
+
+      {cmsTab === 'RBAC_ACCOUNTS' && (
+        <HcmAdminRbacPanel currentActorRole={overview.actor.role} />
       )}
 
       {/* 1. DOSSIERS & WORKFLOW */}
@@ -502,6 +528,16 @@ export const HcmAdminCmsView: React.FC<{
                       className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 font-bold text-slate-600 hover:bg-slate-100 cursor-pointer"
                     >
                       <Archive className="h-3 w-3" /> Lưu trữ
+                    </button>
+                  )}
+                  {canApprove && (
+                    <button
+                      type="button"
+                      disabled={busyId === d.id}
+                      onClick={() => void handleDeleteDossier(d.id, d.title)}
+                      className="inline-flex items-center gap-1 rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1.5 font-bold text-rose-700 hover:bg-rose-100 cursor-pointer"
+                    >
+                      <Trash2 className="h-3 w-3" /> Xóa
                     </button>
                   )}
                   <button

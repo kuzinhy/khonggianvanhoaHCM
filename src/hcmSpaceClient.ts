@@ -1488,3 +1488,83 @@ export async function hcmAdminLogout(): Promise<void> {
   }
   setHcmAuthToken('');
 }
+
+export interface AdminAccountDto {
+  uid: string;
+  email: string;
+  aliases: string[];
+  name: string;
+  role: 'viewer' | 'editor' | 'verifier' | 'approver' | 'admin';
+  isActive: boolean;
+  unit: string;
+  createdAt: string;
+  updatedAt: string;
+  isSystemRoot: boolean;
+}
+
+export interface AdminRoleMatrixItemDto {
+  role: 'viewer' | 'editor' | 'verifier' | 'approver' | 'admin';
+  label: string;
+  description: string;
+  permissions: string[];
+}
+
+export async function fetchAdminAccounts(): Promise<{
+  accounts: AdminAccountDto[];
+  roleMatrix: AdminRoleMatrixItemDto[];
+}> {
+  return callV2Json('/api/hcm-space/admin/accounts');
+}
+
+export async function createAdminAccount(payload: {
+  email: string;
+  alias?: string;
+  name: string;
+  role: 'admin' | 'approver' | 'verifier' | 'editor';
+  password: string;
+  unit?: string;
+}): Promise<AdminAccountDto> {
+  return callV2Json('/api/hcm-space/admin/accounts', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function updateAdminAccount(
+  uid: string,
+  patch: {
+    name?: string;
+    role?: 'admin' | 'approver' | 'verifier' | 'editor';
+    isActive?: boolean;
+    password?: string;
+    unit?: string;
+    alias?: string;
+  }
+): Promise<AdminAccountDto> {
+  return callV2Json(`/api/hcm-space/admin/accounts/${encodeURIComponent(uid)}`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(patch),
+  });
+}
+
+export async function deleteAdminAccount(uid: string): Promise<void> {
+  await callV2Json(`/api/hcm-space/admin/accounts/${encodeURIComponent(uid)}`, {
+    method: 'DELETE',
+  });
+}
+
+export async function changeMyAdminPassword(oldPassword: string, newPassword: string): Promise<void> {
+  await callV2Json('/api/hcm-space/auth/change-password', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ oldPassword, newPassword }),
+  });
+}
+
+export async function deleteHcmDossierV2(id: string): Promise<void> {
+  await callV2Json(`/api/hcm-space/v2/dossiers/${encodeURIComponent(id)}`, {
+    method: 'DELETE',
+  });
+}
